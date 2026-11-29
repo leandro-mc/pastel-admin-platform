@@ -18,7 +18,7 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 ## 3. Pendientes transversales
 - **Motor documental** (Typst, `Pastel.Documents`, CCR-2): está en `dev`; quedan las fuentes autoalojadas de la interfaz. Cosecha lo reutilizará; en Ágora falta la tarjeta para compartir.
 - **Identidad visual por app**: pendiente de la revisión visual del propietario de los prototipos; hasta entonces los tokens de `module-themes.css` de las apps sin estabilizar son provisionales.
-- **Selección de apps en el registro y membresías**: hoy el registro asigna solo `Member`; reglas en `docs/product/PASTEL-PRODUCT-AND-UX.md`.
+- **Selección de apps en el registro**: el acceso ya se activa o se asigna (`docs/SECURITY.md`); falta preguntarlo al registrarse. Reglas en `docs/product/PASTEL-PRODUCT-AND-UX.md`.
 - **Catálogo persistente de aplicaciones.**
 - Decisiones abiertas por app: en el progreso de cada una. Registro completo de la investigación: `docs/requirements/DECISIONES-Y-HALLAZGOS.md` §7.
 

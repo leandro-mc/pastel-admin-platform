@@ -37,8 +37,12 @@ public sealed record PermissionGroup(
     IReadOnlyList<PermissionInfo> Permissions,
     PermissionGrantPolicy GrantPolicy = PermissionGrantPolicy.Delegable);
 
-/// <summary>Rol sugerido. Se crea una sola vez si no existe; nunca se sobrescribe lo que administración haya editado.</summary>
-public sealed record SuggestedRole(string Name, string Description, IReadOnlyList<string> PermissionCodes);
+/// <summary>
+/// Rol sugerido. Se crea una sola vez si no existe; nunca se sobrescribe lo que administración haya editado.
+/// Con <c>SelfService</c>, cualquier cuenta puede dárselo y quitárselo a sí misma (activar la aplicación); admite solo
+/// permisos <see cref="PermissionGrantPolicy.Delegable"/> y como máximo uno por módulo.
+/// </summary>
+public sealed record SuggestedRole(string Name, string Description, IReadOnlyList<string> PermissionCodes, bool SelfService = false);
 
 /// <summary>Contrato de un módulo de Pastel (ver <c>docs/ARCHITECTURE.md</c> sección 4).</summary>
 public interface IPastelModule
@@ -54,6 +58,12 @@ public interface IPastelModule
     IReadOnlyList<PermissionGroup> Permissions { get; }
 
     IReadOnlyList<SuggestedRole> SuggestedRoles { get; }
+
+    /// <summary>
+    /// Permisos que tiene toda cuenta activa mientras el módulo esté habilitado, sin rol ni asignación (una excepción
+    /// individual que los niegue sigue valiendo). Solo permisos <see cref="PermissionGrantPolicy.Delegable"/> del módulo.
+    /// </summary>
+    IReadOnlyList<string> EveryAccountPermissions => [];
 
     void ConfigureServices(IServiceCollection services, IConfiguration configuration);
 

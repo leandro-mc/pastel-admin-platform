@@ -22,6 +22,9 @@ internal sealed class AgoraModule : IPastelModule
 
     public IReadOnlyList<PermissionGroup> Permissions => AgoraPermissions.Groups;
 
+    // Ágora la tiene toda cuenta: guardar, seguir, reaccionar y señalar errores no necesita asignación.
+    public IReadOnlyList<string> EveryAccountPermissions => [AgoraPermissions.SavedManage];
+
     public IReadOnlyList<SuggestedRole> SuggestedRoles { get; } =
     [
         new("Ágora — Autor", "Crea, edita y publica contenido.", [AgoraPermissions.Access, AgoraPermissions.ContentManage]),

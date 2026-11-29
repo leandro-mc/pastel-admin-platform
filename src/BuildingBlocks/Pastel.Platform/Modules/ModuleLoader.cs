@@ -71,6 +71,33 @@ public static partial class ModuleLoader
                     }
                 }
             }
+
+            ValidateAutomaticAccess(module);
+        }
+    }
+
+    /// <summary>
+    /// Lo que se obtiene sin que nadie lo asigne (toda cuenta o activación propia) debe ser del propio módulo y no estar
+    /// reservado: un error de declaración detiene el arranque en lugar de conceder de más.
+    /// </summary>
+    private static void ValidateAutomaticAccess(IPastelModule module)
+    {
+        var selfService = module.SuggestedRoles.Where(role => role.SelfService).ToArray();
+        if (selfService.Length > 1)
+        {
+            throw new InvalidOperationException($"El módulo '{module.Code}' declara más de un rol de activación propia.");
+        }
+
+        var delegable = module.Permissions
+            .Where(group => group.GrantPolicy == PermissionGrantPolicy.Delegable)
+            .SelectMany(group => group.Permissions)
+            .Select(permission => permission.Code)
+            .ToHashSet(StringComparer.Ordinal);
+        var automatic = module.EveryAccountPermissions.Concat(selfService.SelectMany(role => role.PermissionCodes));
+        if (automatic.FirstOrDefault(code => !delegable.Contains(code)) is { } forbidden)
+        {
+            throw new InvalidOperationException(
+                $"El módulo '{module.Code}' no puede conceder '{forbidden}' sin asignación: no es un permiso propio y delegable.");
         }
     }
 
@@ -84,6 +111,18 @@ public sealed class ModuleCatalog(IReadOnlyList<IPastelModule> modules)
     public IReadOnlyList<IPastelModule> Modules { get; } = modules;
 
     public IEnumerable<PermissionGroup> AllGroups => Modules.SelectMany(m => m.Permissions);
+
+    /// <summary>Permisos que tiene toda cuenta activa (<see cref="IPastelModule.EveryAccountPermissions"/>).</summary>
+    public IReadOnlyList<string> EveryAccountPermissions { get; } =
+        modules.SelectMany(m => m.EveryAccountPermissions).Distinct(StringComparer.Ordinal).ToArray();
+
+    /// <summary>
+    /// Aplicaciones cuyos roles se asignan desde sus «Accesos»: las que sugieren roles, salvo Identity y las reservadas a
+    /// la cuenta propietaria.
+    /// </summary>
+    public IEnumerable<IPastelModule> ManagedApps => Modules.Where(m =>
+        m.Code != ModuleLoader.IdentityCode && m.SuggestedRoles.Count > 0
+        && m.Permissions.All(g => g.GrantPolicy != PermissionGrantPolicy.OwnerAccountOnly));
 
     /// <summary>Política de concesión del grupo al que pertenece el permiso; <see cref="PermissionGrantPolicy.Delegable"/> si ningún módulo cargado lo declara.</summary>
     public PermissionGrantPolicy GrantPolicyOf(string permissionCode) =>

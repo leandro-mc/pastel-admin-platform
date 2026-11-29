@@ -1,3 +1,5 @@
+import { UserCog } from "lucide-react";
+import { MANAGE_ACCESS_PERMISSION, useManagedApps } from "@/core/apps";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { RouterProvider } from "react-aria-components";
@@ -87,9 +89,20 @@ export default function Shell() {
     : null;
   const currentModule = direct ?? byRoute ?? accountFallback;
 
-  const items = currentModule
+  const managed = useManagedApps();
+  const ownItems = currentModule
     ? visibleNavItems(currentModule, hasPermission)
     : [];
+  // «Accesos» lo aporta la plataforma a las apps con roles asignables, para quien administra cuentas.
+  const items =
+    currentModule &&
+    hasPermission(MANAGE_ACCESS_PERMISSION) &&
+    managed.data?.some((app) => app.code === currentModule.code)
+      ? [
+          ...ownItems,
+          { label: shellStrings.appAccess.nav, to: "accesos", icon: UserCog },
+        ]
+      : ownItems;
   const hasBottomNav = items.length >= 2;
   const trail = buildTrail({ pathname, module: currentModule, items, matches });
   const context = useMemo(

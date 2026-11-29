@@ -10,7 +10,7 @@ namespace Pastel.IntegrationTests.Agora;
 
 /// <summary>
 /// Pruebas HTTP esenciales de Ágora (docs/modules/AGORA.md §7, Etapa 1): lo público solo muestra piezas publicadas y las
-/// escrituras de personas registradas exigen sesión y permiso. Necesitan la base aislada (ver <see cref="RequiresPostgresFactAttribute"/>).
+/// escrituras de personas registradas exigen sesión (toda cuenta tiene el permiso). Necesitan la base aislada (ver <see cref="RequiresPostgresFactAttribute"/>).
 /// </summary>
 [Collection(IdentityApiCollection.Name)]
 public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
@@ -35,16 +35,13 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
     }
 
     [RequiresPostgresFact]
-    public async Task A_member_without_the_permission_cannot_save_react_or_report()
+    public async Task Any_account_may_interact_but_a_piece_that_does_not_exist_answers_404()
     {
         using var client = QaSupport.NewClient(_factory);
         await QaSupport.LoginAsync(client, MemberEmail, MemberPassword);
 
-        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(client, HttpMethod.Put, "/api/agora/articles/cualquier-pieza/saved"));
-        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(client, HttpMethod.Put, "/api/agora/articles/cualquier-pieza/reactions/helped"));
-        Assert.Equal(
-            HttpStatusCode.Forbidden,
-            await QaSupport.StatusOfAsync(client, HttpMethod.Post, "/api/agora/articles/cualquier-pieza/error-reports", new { text = "Hay un dato incorrecto." }));
+        Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(client, HttpMethod.Put, "/api/agora/articles/cualquier-pieza/saved"));
+        Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(client, HttpMethod.Put, "/api/agora/articles/cualquier-pieza/reactions/helped"));
     }
 
     [RequiresPostgresFact]
@@ -171,7 +168,7 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
     }
 
     [RequiresPostgresFact]
-    public async Task Saved_slugs_need_the_permission_and_list_what_the_person_saved()
+    public async Task Saved_slugs_need_a_session_and_list_only_what_the_person_saved()
     {
         var (_, publishedSlug) = await SeedDraftAndPublishedAsync();
         using var anonymous = QaSupport.NewClient(_factory);
@@ -179,7 +176,7 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
 
         using var member = QaSupport.NewClient(_factory);
         await QaSupport.LoginAsync(member, MemberEmail, MemberPassword);
-        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Get, "/api/agora/me/saved/slugs"));
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(member, HttpMethod.Get, "/api/agora/me/saved/slugs"));
 
         using var owner = QaSupport.NewClient(_factory);
         await QaSupport.LoginAsync(owner, OwnerEmail, OwnerPassword);
