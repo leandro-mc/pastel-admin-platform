@@ -17,6 +17,9 @@ internal sealed record PageQuery(int? Page, int? PageSize);
 /// <summary>Categorías que la persona sigue: alimentan «Para usted» en el inicio. Sin ranking oculto: solo sus elecciones.</summary>
 internal sealed record FollowedDto(IReadOnlyList<string> CategorySlugs);
 
+/// <summary>Slugs de las piezas que la persona tiene guardadas: marcan sus tarjetas sin una consulta por pieza.</summary>
+internal sealed record SavedSlugsDto(IReadOnlyList<string> Slugs);
+
 /// <summary>Estado de una pieza para la persona que la lee: si la guardó, cómo reaccionó y si sigue su categoría.</summary>
 internal sealed record ViewerDto(bool Saved, IReadOnlyList<string> Reactions, bool FollowingCategory);
 
@@ -29,6 +32,7 @@ internal static class SavedAndFollowEndpoints
     public static void Map(IEndpointRouteBuilder api)
     {
         Protect(api.MapGet("/me/saved", ListSavedAsync));
+        Protect(api.MapGet("/me/saved/slugs", ListSavedSlugsAsync));
         Protect(api.MapGet("/me/followed", ListFollowedAsync));
         Protect(api.MapGet("/articles/{slug}/viewer", ViewerAsync));
         Protect(api.MapPut("/articles/{slug}/saved", SaveAsync));
@@ -59,6 +63,22 @@ internal static class SavedAndFollowEndpoints
         var page = await saved.Skip(paging.Skip).Take(paging.PageSize).ToListAsync(cancellationToken);
         var cards = await ArticleProjection.CardsAsync(db, options.Value, page, cancellationToken);
         return Results.Json(new PagedResult<ArticleCardDto>(cards, paging.Page, paging.PageSize, total));
+    }
+
+    private static async Task<IResult> ListSavedSlugsAsync(AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
+    {
+        if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
+        {
+            return failure!;
+        }
+
+        var slugs = await (
+                from s in db.SavedArticles.AsNoTracking()
+                join a in db.Articles.AsNoTracking() on s.ArticleId equals a.Id
+                where s.UserId == userId && a.Status == ArticleStatus.Published
+                select a.Slug)
+            .ToListAsync(cancellationToken);
+        return Results.Json(new SavedSlugsDto(slugs));
     }
 
     private static async Task<IResult> ListFollowedAsync(AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)

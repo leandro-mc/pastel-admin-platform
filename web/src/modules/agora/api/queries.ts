@@ -14,6 +14,7 @@ import {
   newsSchema,
   pageSchema,
   reviewVerificationSchema,
+  savedSlugsSchema,
   taxonomySchema,
   viewerSchema,
 } from "./schemas";
@@ -112,6 +113,15 @@ export function useSaved(page: number, { enabled = true }: Gate = {}) {
       ),
     enabled,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useSavedSlugs({ enabled = true }: Gate = {}) {
+  return useQuery({
+    queryKey: agoraKeys.savedSlugs,
+    queryFn: ({ signal }) =>
+      api.get("/api/agora/me/saved/slugs", savedSlugsSchema, { signal }),
+    enabled,
   });
 }
 

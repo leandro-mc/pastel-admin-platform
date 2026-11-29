@@ -20,6 +20,8 @@ export const agoraKeys = {
   news: (topic: string, page: number) =>
     ["agora", "news", topic, page] as const,
   saved: (page: number) => ["agora", "saved", page] as const,
+  /** Bajo el prefijo `saved`: guardar o quitar la refresca junto con el listado. */
+  savedSlugs: ["agora", "saved", "slugs"] as const,
   followed: ["agora", "followed"] as const,
 
   editorialArticles: (filters: EditorialFilters) =>

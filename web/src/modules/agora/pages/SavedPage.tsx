@@ -21,6 +21,8 @@ export function Component() {
   const allowed =
     auth.status === "authenticated" && auth.hasPermission(agoraPermissions.saved);
   const saved = useSaved(page, { enabled: allowed });
+  // Quitar la última pieza de una página deja esa página vacía: se vuelve a la anterior.
+  if (page > 1 && saved.data && saved.data.items.length === 0) setPage(page - 1);
 
   return (
     <AgoraPage rail={<Rail />}>

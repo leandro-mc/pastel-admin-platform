@@ -176,6 +176,8 @@ export const viewerSchema = z.object({
 });
 export type Viewer = z.infer<typeof viewerSchema>;
 
+export const savedSlugsSchema = z.object({ slugs: z.array(z.string()) });
+
 export const followedSchema = z.object({ categorySlugs: z.array(z.string()) });
 
 export const createdSchema = z.object({ id: z.string() });

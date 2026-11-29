@@ -170,6 +170,25 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Get, "/api/agora/editorial/review"));
     }
 
+    [RequiresPostgresFact]
+    public async Task Saved_slugs_need_the_permission_and_list_what_the_person_saved()
+    {
+        var (_, publishedSlug) = await SeedDraftAndPublishedAsync();
+        using var anonymous = QaSupport.NewClient(_factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Get, "/api/agora/me/saved/slugs"));
+
+        using var member = QaSupport.NewClient(_factory);
+        await QaSupport.LoginAsync(member, MemberEmail, MemberPassword);
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Get, "/api/agora/me/saved/slugs"));
+
+        using var owner = QaSupport.NewClient(_factory);
+        await QaSupport.LoginAsync(owner, OwnerEmail, OwnerPassword);
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Put, $"/api/agora/articles/{publishedSlug}/saved"));
+        using var response = await owner.GetAsync("/api/agora/me/saved/slugs");
+        var slugs = (await ReadAsync(response)).GetProperty("slugs").EnumerateArray().Select(item => item.GetString());
+        Assert.Contains(publishedSlug, slugs);
+    }
+
     private async Task<Guid> CreateAndPublishAsync(HttpClient author)
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];

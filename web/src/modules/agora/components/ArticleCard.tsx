@@ -1,4 +1,4 @@
-import { Bookmark, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Link } from "react-router";
 import { useAuth } from "@/core/auth";
 import type { ArticleCard as ArticleCardData } from "../api/schemas";
@@ -7,6 +7,7 @@ import { agoraPaths } from "../paths";
 import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
 import { ContentTypeBadge, VideoChip } from "./ContentTypeBadge";
+import { SaveButton } from "./SaveButton";
 import { SealBar } from "./SealBadge";
 import { VideoFacade } from "./VideoFacade";
 import { cardClass, linkClass, serifClass } from "./styles";
@@ -82,12 +83,7 @@ export function ArticleCard({
             </Link>
           </>
         ) : null}
-        {canSave ? (
-          <Link to={`${href}?accion=guardar`} className={action}>
-            <Bookmark aria-hidden="true" size={18} />
-            {t.save}
-          </Link>
-        ) : null}
+        {canSave ? <SaveButton slug={article.slug} title={article.title} className={action} /> : null}
         <Link to={href} className={action}>
           <MessageCircle aria-hidden="true" size={18} />
           {t.share}

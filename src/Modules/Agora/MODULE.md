@@ -57,6 +57,7 @@ Personas registradas: sesión y `agora.saved.manage`, límite de tasa `agora-int
 |---|---|---|
 | `GET /me/saved` | `agora.saved.manage` | Piezas guardadas publicadas, más reciente primero; paginado |
 | `PUT` / `DELETE /articles/{slug}/saved` | `agora.saved.manage` | Guardar / quitar (204) |
+| `GET /me/saved/slugs` | `agora.saved.manage` | Slugs de las piezas guardadas por la persona (marcan sus tarjetas) |
 | `GET /me/followed` | `agora.saved.manage` | Slugs de las categorías que sigue |
 | `PUT` / `DELETE /categories/{slug}/follow` | `agora.saved.manage` | Seguir / dejar de seguir (204) |
 | `GET /articles/{slug}/viewer` | `agora.saved.manage` | `{ saved, reactions[], followingCategory }` de la persona |
