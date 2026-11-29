@@ -9,14 +9,14 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 | App | Estado | Rama / PR | Progreso |
 |---|---|---|---|
 | Plataforma (Identity, shell, infraestructura) | Completa y validada en lo esencial | `dev` | `docs/progress/PLATAFORMA.md` |
-| Huella | **Estable** (MVP de Etapa 1); falta llevarla a `dev` | `feat/huella-mvp` · PR #43 | `docs/progress/HUELLA.md` |
-| Ágora | Esqueleto; requisitos y prototipo listos | — | `docs/progress/AGORA.md` |
-| Brisa | Esqueleto; requisitos y prototipo aprobado | — | `docs/progress/BRISA.md` |
-| Balance | Esqueleto; requisitos y prototipo nuevos | — | `docs/progress/BALANCE.md` |
-| Cosecha | Esqueleto; requisitos, prototipo y guías por rol | — | `docs/progress/COSECHA.md` |
+| Huella | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-28 | `dev` | `docs/progress/HUELLA.md` |
+| Ágora | Implementada en su rama; por probar | `feat/agora-mvp` · PR #47 | `docs/progress/AGORA.md` |
+| Brisa | Implementada en su rama; por probar | `feat/brisa-mvp` · PR #45 | `docs/progress/BRISA.md` |
+| Balance | Implementada en su rama; por probar | `feat/balance-mvp` · PR #44 | `docs/progress/BALANCE.md` |
+| Cosecha | Implementada en su rama; por probar | `feat/cosecha-mvp` · PR #46 | `docs/progress/COSECHA.md` |
 
 ## 3. Pendientes transversales
-- **Motor documental** (Typst, `Pastel.Documents`, CCR-2): llega a `dev` con el PR #43; quedan las fuentes autoalojadas de la interfaz. Cosecha y Ágora lo reutilizan.
+- **Motor documental** (Typst, `Pastel.Documents`, CCR-2): está en `dev`; quedan las fuentes autoalojadas de la interfaz. Cosecha y Ágora lo reutilizan.
 - **Identidad visual por app**: pendiente de la revisión visual del propietario de los prototipos; hasta entonces los tokens de `module-themes.css` son provisionales.
 - **Selección de apps en el registro y membresías**: hoy el registro asigna solo `Member`; reglas en `docs/product/PASTEL-PRODUCT-AND-UX.md`.
 - **Catálogo persistente de aplicaciones.**
