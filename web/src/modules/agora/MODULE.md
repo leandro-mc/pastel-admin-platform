@@ -21,7 +21,7 @@ Reglas: no importar de otro módulo, solo de `@/core/*`; utilidades de Tailwind 
 
 | Ruta | Página | Acceso |
 |---|---|---|
-| `/agora` | `HomePage`: inicio finito («Hoy en 5 minutos», recientes con tope, cierre «Está al día») | Público |
+| `/agora` | `HomePage`: flujo finito por fecha, búsqueda, «Hoy en 5 minutos» plegado tras la segunda pieza y cierre «Está al día» | Público |
 | `/agora/explorar` | `ExplorePage`: temas, series, etiquetas y búsqueda; los filtros viven en la dirección (`?categoria=&serie=&etiqueta=&q=&pagina=`) | Público |
 | `/agora/p/:slug` | `ArticlePage`: pieza completa, fuentes, correcciones y «Cómo sabemos esto» | Público |
 | `/agora/actualidad` | `NewsPage`: noticias enlazadas; con el modo calma activo no se muestran | Público |

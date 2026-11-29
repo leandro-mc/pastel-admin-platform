@@ -29,7 +29,7 @@ Permisos: `agora.access` (solo para el panel editorial), `agora.content.manage` 
 
 | Ruta | Pantalla | Notas |
 |---|---|---|
-| `/agora` | **Inicio público** | Piezas destacadas, categorías y series, bloque "Actualidad" con enlaces a noticias |
+| `/agora` | **Inicio público** | Flujo de publicaciones (como una red social, finito y por fecha), búsqueda, «Hoy en 5 minutos» plegado y "Actualidad" en la columna lateral (propietario, 2026-11-28) |
 | `/agora/c/:categoria`, `/agora/s/:serie` | Listados | Filtros y búsqueda por título en la URL |
 | `/agora/p/:slug` | **Pieza** | Resumen, video (fachada), cuerpo, fuentes, sello de verificación, correcciones, guardar |
 | `/agora/guardados` | Mis guardados | Registrado |
