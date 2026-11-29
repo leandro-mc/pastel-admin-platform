@@ -105,7 +105,10 @@ export function AgoraPage({ children, rail }: { children: ReactNode; rail?: Reac
       className="mx-auto grid w-full max-w-6xl items-start justify-center gap-5 px-3 py-4 sm:px-6 xl:grid-cols-[minmax(0,42rem)_19rem]"
     >
       <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">{children}</div>
-      <div className="mx-auto w-full max-w-2xl xl:sticky xl:top-20">{rail}</div>
+      {/* En escritorio la columna lateral se queda fija y se desplaza por su cuenta, sin esperar al final del flujo. */}
+      <div className="mx-auto w-full max-w-2xl xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:overscroll-contain xl:[scrollbar-width:thin]">
+        {rail}
+      </div>
     </div>
   );
 }
