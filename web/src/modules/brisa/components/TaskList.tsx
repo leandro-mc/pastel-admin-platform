@@ -1,4 +1,4 @@
-import { CircleCheck, Pencil, RotateCcw, type LucideIcon } from "lucide-react";
+import { Circle, CircleCheck, Pencil, RotateCcw, type LucideIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Task } from "../api/schemas";
 import { formatShort } from "../domain/calendar";
@@ -19,7 +19,10 @@ type TaskListProps = {
   empty: { icon: LucideIcon; title: string; description: string };
 };
 
-/** Lista de Vencidas y Fechas límite: barra del color de la tarea, fecha que la ordena, detalle y acciones. */
+/**
+ * Lista de Vencidas y Fechas límite: barra del color de la tarea, fecha que la ordena, detalle y acciones. En teléfono toda
+ * la fila abre el editor y solo queda, a la derecha, un círculo para marcarla.
+ */
 export function TaskList({ title, description, tag, rows, empty }: TaskListProps) {
   const { today, zone, edit, toggle, busyIds } = useBrisa();
   const EmptyIcon = empty.icon;
@@ -31,7 +34,7 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
           <h2 className="text-sm font-bold text-fg">{title}</h2>
           <p className="text-xs text-muted">{description}</p>
         </div>
-        <span className="rounded-full border border-line px-2.5 py-0.5 text-[0.68rem] font-bold tracking-wider text-fg-secondary">
+        <span className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-[0.68rem] font-bold tracking-wider whitespace-nowrap text-fg-secondary">
           {tag}
         </span>
       </header>
@@ -47,7 +50,7 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
       ) : (
         <ul className="divide-y divide-line">
           {rows.map(({ task, kicker, date }) => (
-            <li key={task.id} className="flex flex-wrap items-stretch gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap">
+            <li key={task.id} className="relative flex items-stretch gap-x-3 px-4 py-2.5 max-md:gap-x-2.5 max-md:pr-1.5 max-md:pl-3">
               <span
                 aria-hidden="true"
                 style={{ "--task-color": task.colorHex } as CSSProperties}
@@ -62,7 +65,7 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
                   type="button"
                   onClick={() => edit(task)}
                   aria-label={strings.task.edit(task.title)}
-                  className={`block min-h-0! w-full text-left text-sm font-bold wrap-anywhere hover:underline pointer-coarse:min-h-11! ${focusRing} ${task.completed ? "text-muted line-through" : "text-fg"}`}
+                  className={`block min-h-0! w-full text-left text-sm font-bold wrap-anywhere hover:underline max-md:after:absolute max-md:after:inset-0 md:pointer-coarse:min-h-11! ${focusRing} ${task.completed ? "text-muted line-through" : "text-fg"}`}
                 >
                   {task.title}
                 </button>
@@ -78,28 +81,34 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
                   <StateBadge done={task.completed} overdue={isOverdue(task, today, zone)} />
                 </p>
               </div>
-              <div className="flex w-full items-center gap-1 pl-4.5 sm:w-auto sm:pl-0">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={() => toggle(task)}
                   disabled={busyIds.has(task.id)}
                   aria-label={task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title)}
-                  className={`inline-flex items-center gap-1.5 border px-2.5 text-xs font-bold disabled:opacity-60 ${focusRing} ${
+                  title={task.completed ? strings.editor.markOpen : strings.editor.markDone}
+                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 border px-2.5 text-xs font-bold disabled:opacity-60 max-md:size-11 max-md:border-0 max-md:bg-transparent max-md:p-0 ${focusRing} ${
                     task.completed
-                      ? "border-line-strong bg-surface text-fg hover:bg-accent-soft"
-                      : "border-transparent bg-accent-soft text-accent-strong hover:border-accent"
+                      ? "border-line-strong bg-surface text-fg hover:bg-accent-soft max-md:text-accent-strong"
+                      : "border-transparent bg-accent-soft text-accent-strong hover:border-accent max-md:text-fg-secondary"
                   }`}
                 >
                   {task.completed ? (
-                    <RotateCcw aria-hidden="true" className="size-3.5" />
+                    <RotateCcw aria-hidden="true" className="size-3.5 max-md:hidden" />
                   ) : (
-                    <CircleCheck aria-hidden="true" className="size-3.5" />
+                    <CircleCheck aria-hidden="true" className="size-3.5 max-md:hidden" />
                   )}
-                  {task.completed ? strings.task.reopen : strings.task.complete}
+                  <span className="max-md:hidden">{task.completed ? strings.task.reopen : strings.task.complete}</span>
+                  {task.completed ? (
+                    <CircleCheck aria-hidden="true" className="size-5 md:hidden" />
+                  ) : (
+                    <Circle aria-hidden="true" className="size-5 md:hidden" />
+                  )}
                 </button>
                 <button
                   type="button"
-                  className={iconButtonClass}
+                  className={`${iconButtonClass} max-md:hidden`}
                   onClick={() => edit(task)}
                   aria-label={strings.task.editNamed(task.title)}
                   title={strings.task.editShort}

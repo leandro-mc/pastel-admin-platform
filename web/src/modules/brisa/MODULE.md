@@ -39,7 +39,7 @@ Reglas: no importar de otro módulo, solo de `@/core/*`; utilidades de Tailwind 
 - **Color de tarjeta:** claro = el color pastel; oscuro = `color-mix` al 28 % con `--surface` (sin tokens nuevos).
 - **Estado y prioridad** nunca solo con color: icono + texto y punto + texto.
 - **Semana:** centrar el día enfocado mueve solo el carrusel (nunca la página). El contenedor es `relative`: sin eso los textos ocultos de las tarjetas ensanchan la página.
-- **Teléfono (< 768 px), como la app Android:** la Semana dibuja su propia cabecera (título, rango, «N por hacer · M hechas», «Ir a hoy», flechas y la búsqueda), columnas estrechas y altas con el día vecino a la vista y una sola columna de tarjetas: prioridad arriba, un círculo para marcar y toda la tarjeta abre el editor. En las demás pantallas la cabecera omite el rótulo.
+- **Teléfono (< 768 px), como la app Android:** la Semana dibuja su propia cabecera (título, rango, «N por hacer · M hechas», «Ir a hoy», flechas y la búsqueda), columnas estrechas y altas con el día vecino a la vista y una sola columna de tarjetas: prioridad arriba, un círculo para marcar y toda la tarjeta abre el editor. Vencidas y Fechas límite siguen el mismo patrón (toda la fila abre el editor; círculo a la derecha, sin lápiz). En las demás pantallas la cabecera omite el rótulo.
 - **«Nueva tarea»:** botón en la cabecera y flotante en pantallas estrechas; siempre abre en hoy.
 - **Búsqueda** en el cliente (sin tildes ni mayúsculas) sobre las tareas propias ya cargadas.
 - **«Deshacer»:** aviso de 8 s; la reversión la hace el servidor (`POST /api/brisa/undo/{id}`) y puede responder 409 si la tarea cambió.
