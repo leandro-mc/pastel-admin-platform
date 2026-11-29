@@ -4,7 +4,7 @@ namespace Pastel.Modules.Balance.Domain;
 internal sealed record Currency(string Code, int NumericCode, string Name, string Symbol, int Decimals, int SortOrder);
 
 /// <summary>
-/// Catálogo de 40 monedas (inventario §12.8: no se agrega una para llegar a 41). Fuente de verdad de la lógica; la migración
+/// Catálogo de 40 monedas (D8: no se agrega una para llegar a 41). Fuente de verdad de la lógica; la migración
 /// siembra <c>balance.currencies</c> con estos mismos datos para que la base impida códigos fuera del catálogo.
 /// Para actualizarlo: editar esta lista y agregar una migración con el <c>INSERT</c> o <c>UPDATE</c> equivalente (ver <c>MODULE.md</c>).
 /// </summary>

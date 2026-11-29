@@ -4,8 +4,8 @@ using Xunit;
 namespace Pastel.Modules.Balance.Tests;
 
 /// <summary>
-/// Casos dorados de Balance (<c>docs/requirements/balance/INVENTARIO-BALANCE.md</c> §9.3). Los resultados esperados vienen de la
-/// especificación aprobada (D1 y D2), no del código, y coinciden con <c>prototype/money.test.js</c>.
+/// Casos dorados de Balance (inventario archivado §9.3). Los resultados esperados vienen de la
+/// especificación aprobada (D1 y D2), no del código.
 /// </summary>
 public sealed class GoldenCaseTests
 {

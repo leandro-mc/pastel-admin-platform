@@ -7,7 +7,7 @@ internal sealed record Transfer(Guid From, Guid To, Int128 Units);
 /// D2: liquidación codiciosa y <b>determinista</b>. Deudores y acreedores se ordenan por monto descendente y, en empate, por
 /// orden de alta; se paga el mínimo entre el primer deudor y el primer acreedor y se reordena con la misma clave tras cada pago.
 /// El resultado no depende del orden de entrada ni del de la base de datos. A lo sumo (deudores + acreedores − 1) pagos;
-/// no minimiza el número de transferencias (inventario G32). Solo muestra transferencias sugeridas: no registra pagos.
+/// no minimiza el número de transferencias (caso G32). Solo muestra transferencias sugeridas: no registra pagos.
 /// </summary>
 internal static class SettlementCalculator
 {

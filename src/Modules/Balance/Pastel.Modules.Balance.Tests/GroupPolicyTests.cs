@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Pastel.Modules.Balance.Tests;
 
-/// <summary>Autorización por rol dentro del grupo (<c>ROLES-Y-PERMISOS.md</c> §3 y §4): se decide siempre en el servidor.</summary>
+/// <summary>Autorización por rol dentro del grupo (<c>docs/modules/BALANCE.md</c> §1): se decide siempre en el servidor.</summary>
 public sealed class GroupPolicyTests
 {
     private static readonly Guid Admin = new(1, 0, 0, new byte[8]);

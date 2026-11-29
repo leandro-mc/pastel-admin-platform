@@ -12,7 +12,7 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 | Huella | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-28 | `dev` | `docs/progress/HUELLA.md` |
 | Ágora | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/AGORA.md` |
 | Brisa | Implementada en su rama; por probar | `feat/brisa-mvp` · PR #45 | `docs/progress/BRISA.md` |
-| Balance | Implementada en su rama; por probar | `feat/balance-mvp` · PR #44 | `docs/progress/BALANCE.md` |
+| Balance | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/BALANCE.md` |
 | Cosecha | Implementada en su rama; por probar | `feat/cosecha-mvp` · PR #46 | `docs/progress/COSECHA.md` |
 
 ## 3. Pendientes transversales

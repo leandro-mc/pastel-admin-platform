@@ -1,6 +1,6 @@
 # Decisiones importantes, hallazgos y funcionalidades nuevas
 
-> Huella y Ágora ya son estables: su investigación y decisiones propias están en la rama `archive/modulos`.
+> Huella, Ágora y Balance ya son estables: su investigación y decisiones propias están en la rama `archive/modulos`.
 
 > Complementa los tres documentos de requerimientos. Aquí está **lo que se decidió y por qué**, **lo que usted no había pedido pero la investigación y la empatía con cada actor hicieron necesario**, y **lo que no se pudo verificar**.
 > Método: para cada app se asumió sucesivamente el rol de *product owner*, de *persona usuaria experta* en cada actor (productor, gestor, comprador, reclutador, candidata, lectora…) y de *revisor adversarial* ("¿cómo falla esto en la vida real?"). Cada decisión cita su evidencia (ver [`research/FUENTES.md`](research/FUENTES.md)).
@@ -25,34 +25,21 @@ Tras revisar sus capturas del navegador (ver `REVISION-UX-V1.md`, archivada) y s
 | D-70 | **Estudio en una sola pantalla** con vista previa; se elimina el «Resultado» vacío | Callejón sin salida en las capturas |
 | D-73 | **Revisión visual del propietario** como verificación obligatoria; las pruebas automáticas no ven el aspecto | Lección L6 del método |
 
-## 0b. Cambios de la v3 (2026-11-09): Brisa y Balance
+## 0b. Cambios de la v3 (2026-11-09): Brisa
 
-Se sumaron las dos apps que **ya existen** y se migran a Pastel, partiendo de las ramas `docs/brisa-inventory` y `docs/balance-inventory` (desactualizadas respecto del formato actual). Sus inventarios se conservan **intactos**; las decisiones que el propietario ya tomó (Brisa §13, Balance D1–D9) **prevalecen** y no se reabren.
+Se sumó Brisa, que ya existe y se migra a Pastel, partiendo de la rama `docs/brisa-inventory` (desactualizada respecto del formato actual). Su inventario se conserva **intacto**; las decisiones que el propietario ya tomó (Brisa §13) **prevalecen** y no se reabren.
 
 | ID | Decisión | Por qué |
 |---|---|---|
 | D-80 | **Brisa no se rediseña:** se conserva el prototipo del carrusel que el propietario aprobó y se le agrega barra de desarrollo con 5 situaciones, tema Auto/Claro/Oscuro, reloj simulado y estados | «Me gusta mucho» → no se cambia lo aprobado; solo lo que el método exige |
 | D-81 | **La regla de reprogramación diaria de Brisa vive en un módulo puro y probado** (`brisa/prototype/logic.js`): V1–V10 y AC1–AC7 del inventario como pruebas | Es el requisito obligatorio de Brisa; ahora es verificable (46 pruebas, con las del «Deshacer» de D-106) |
 | D-82 | **Brisa oscuro: el texto dentro de las tarjetas pastel se aclara** (`#f7f8f5`, secundario `#eceff1`) conservando la mezcla al 36 % | 7 de 10 tarjetas quedaban entre 4,34 y 4,49:1; el secundario bajaba de 4,5:1. **Superado el 2026-11-13 por D-105:** se resuelve con la mezcla al 28 % y los tokens existentes, sin token ni CCR |
-| D-83 | **Balance se rediseña** con el concepto «cuentas claras»: *su situación* primero, saldos **en palabras y cifra**, liquidación como **recibo**, saldos con **barra de eje central** | SaldApp mostraba una tabla de todos; la evidencia apunta a que la conversación sobre el dinero, no la aritmética, es el problema |
-| D-84 | **Balance: paleta sin rojo/verde:** verde azulado = *le deben*, ámbar = *debe*; rojo solo para errores; Public Sans | Deber no es fallar; rojo/verde falla para daltonismo; todo medido AA |
-| D-85 | **Balance: dominio ejecutable** (`money.js`, `rules.js`) probado con los casos dorados G01–G41 y 6 000 escenarios aleatorios | El diseño nuevo descansa sobre reglas ya verificadas (D1, D2, D4, D8, D3, D7) |
-| D-86 | **Balance: página de invitación** para quien no tiene cuenta (3 pasos y regreso al código), **la misma** para cualquier enlace | La cuenta obligatoria (D3) es decisión del propietario; la fricción se compensa, no se cambia la decisión |
-| D-87 | **Balance: «Copiar monto»** en los pagos propios | SINPE Móvil exige teclear el monto. ~~Propuesta, no aprobada~~ **Aprobada el 2026-11-13 (D-99)** |
-| D-88 | **Balance: lista de todos los gastos** del grupo con orden definido y edición desde la fila | Problema 10.3.8 de SaldApp |
 | D-89 | **Los inventarios se movieron a `docs/requirements/<app>/INVENTARIO-*.md`**; las ramas `docs/*-inventory` quedan **sustituidas** (no se borraron) | Una sola ubicación y un solo formato; evita duplicados al fusionar |
-| D-91 | **Balance: «Gestión de gastos»** (administración; desde el 2026-11-13 también miembros, limitada a sus gastos, D-95) con el modelo del prototipo original (hoja con **borrador y guardado atómico**, validación de todas las filas, descartar, aviso de cambios sin guardar), ampliada con teclado, selección múltiple, pegar desde Excel (todo o nada) y deshacer el guardado | El propietario detectó que se había perdido la gestión masiva de gastos; con muchos gastos un formulario por cada uno no es viable. Una primera versión de la hoja guardaba celda por celda y se **sustituyó** por el modelo del original, que protege mejor la integridad |
-| D-92 | **Balance: filtros de gastos** (texto, quién pagó incl. «por mí/otras», fechas, orden con A–Z) y **vista por persona** (Resumen, Saldos, Personas) | También se había perdido: el «Detalles» por integrante |
-| D-93 | **Balance: se rescata del prototipo original** el Resumen por participante, la fila de totales con «Cuadra», «Por qué queda saldado», sus grupos con búsqueda y filtros, «Cómo funciona», la ayuda para quien no administra, «Copiar enlace y código», las flechas en las pestañas y el foco atrapado en los diálogos. No se rescata el icono por categoría (decorativo y «juzga» el gasto) ni lo que gobierna la plataforma (cuenta y tema) | Cruce del prototipo original con la investigación y las necesidades del propietario (`balance/REQUERIMIENTOS-BALANCE.md` §12b) |
 | D-90 | **`check-hard-rules.js`** (sin morado ni símbolos de IA) forma parte de las pruebas | Las reglas duras de `AGENTS.md` §7 se vigilan también en los prototipos |
 
 **Hallazgos de la v3**
-- **El inventario de Balance dice «41 códigos ISO» y su tabla trae 40** (contado por programa). Se implementaron los 40. **Resuelto el 2026-11-13 (D-96):** se mantienen las 40.
-- **El motor de dinero reproduce al centavo G26** (20 integrantes, 19 pagos) y cumple las propiedades: partes y saldos exactos, a lo sumo *n−1* pagos, independiente del orden de entrada.
-- **Tensiones de diseño entre decisiones del propietario y la evidencia** (se dejaron como riesgo y pregunta): D3 (cuenta obligatoria) frente a la fricción de invitar; D6 (partes iguales sin excepción) frente a la equidad percibida. **El propietario las mantuvo el 2026-11-13 (D-97, D-98).**
 - **Defecto de arranque (Brisa):** si «hoy» no existe al cargar los datos de ejemplo, las fechas salen inválidas y se guardan. Cubierto por prueba.
 - **Singular:** el contador de Brisa decía «1 hechas».
-- **Revisión del propietario sobre Balance (2026-11):** el rediseño había perdido funciones del prototipo original (gestión masiva de gastos, detalle por persona, totales, explicación de la liquidación, filtros de grupos, ayuda). **Error mío:** busqué ese prototipo en el repositorio y no estaba; se había pedido solo la rama de inventario, que contiene únicamente texto. El propietario aportó el archivo, se guardó en `balance/referencia/balance-prototipo-original.html` y se recuperó todo lo útil (D-91 a D-93; tabla de paridad en `balance/REQUERIMIENTOS-BALANCE.md` §12b). La revisión visual con navegador sin cabeza halló defectos que las pruebas no ven (el atributo `hidden` anulado por el CSS, columnas cortadas, un resumen que se desbordaba). **Defecto del arnés de pruebas:** su `click` no era cancelable y ocultó un fallo del aviso de cambios sin guardar; se corrigió. Quedan por confirmar la **fecha de inicio y de cierre** del grupo (existían en el SaldApp real, no en el prototipo original).
 - **Fusión a `dev`:** ver `PLAN-DE-FUSION-A-DEV.md`, archivado. *(Actualizado el 2026-11-13: `refactor/modular-foundation` ya se integró en esta rama —merge `a619019`—; el **CCR-1** se reaplicará adaptado durante la integración a `dev`, que sigue sin autorizarse.)*
 
 ---
@@ -72,15 +59,6 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 
 | ID | Decisión | Estado | Dónde |
 |---|---|---|---|
-| D-94 | **Balance:** se muestran la fecha de inicio (al crear el grupo, no editable) y la de cierre de cada grupo | Decidido (en el prototipo) | `balance/REQUERIMIENTOS-BALANCE.md` BL-26 |
-| D-95 | **Balance:** los miembros registran y gestionan sus propios gastos, también en la Gestión de gastos, limitados a los suyos; la administración conserva sus facultades | Decidido (en el prototipo) | BL-18; `balance/ROLES-Y-PERMISOS.md` |
-| D-96 | **Balance:** se mantienen las 40 monedas del inventario; no se inventa una 41.ª | Decidido | `balance/INVENTARIO-BALANCE.md` (nota), §10 de los requerimientos |
-| D-97 | **Balance:** se mantienen la cuenta obligatoria (D3) y la página de invitación como mitigación | Decidido | BL-13 |
-| D-98 | **Balance:** se mantiene el reparto en partes iguales, sin excepciones (D6) | Decidido | §10 de los requerimientos |
-| D-99 | **Balance:** «Copiar monto» y el aviso de verificar el pago antes de darlo por recibido | Decidido (en el prototipo) | BL-14, BL-25 |
-| D-100 | **Balance:** los enlaces de invitación no vencen inicialmente (se reevaluará con el uso) | Decidido | BL-04 |
-| D-101 | **Balance:** el resumen compartible por WhatsApp queda para una fase posterior | Decidido | BL-28 |
-| D-102 | **Balance:** sin notificaciones cuando alguien registra un gasto en el MVP | Decidido | BL-27 |
 | D-103 | **Brisa:** se conserva la tipografía actual | Decidido | `brisa/REQUERIMIENTOS-BRISA.md` §14 |
 | D-104 | **Brisa:** no se agrega el indicador de días acumulados | Decidido | §10 de los requerimientos |
 | D-105 | **Brisa:** el contraste oscuro de las tarjetas se resuelve con la mezcla al 28 % y los tokens existentes, sin token nuevo ni CCR. Medido: el texto secundario general solo llega a 3,85:1 a esa mezcla, así que la fecha límite usa el texto general | Decidido (en el prototipo); su apariencia queda **pendiente de revisión visual** | §0 y §11 de los requerimientos; `prototype-tests/contrast.py` |
@@ -185,7 +163,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 | **Cuarto frío** propio o alquilado | Disponibilidad y costos reales; no se decidió |
 | **Dominio de correo** para las secuencias | Confirmar su disponibilidad |
 | Admisibilidad, factura electrónica, datos personales, marco editorial y validez de cláusulas | SFE/PROCOMER, contador y abogado (D-08) |
-| Preselección de la casilla de Balance al registrarse (inventario §12.11, P23) | Agente de Identity/plataforma |
 | Versión y licencia de Typst y licencias de las familias tipográficas | Verificación previa a CCR-2 |
 
 ### Pendiente de revisión visual
@@ -194,15 +171,10 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 | **Revisión visual del propietario de los cinco prototipos** (D-73) | Es la verificación que las pruebas automáticas no sustituyen; incluye los cambios del 2026-11-13 |
 | **Brisa:** tarjetas oscuras al 28 % y aviso con «Deshacer» | Aplicados en el prototipo; falta verlos |
 | **Brisa: acento claro** | Los documentos aprobados citan `#315B4A` (inventario §13.7) y el prototipo y los tokens provisionales usan `#48775b`/`#416b52`. No se cambió: se resuelve con la revisión visual y la reaplicación de CCR-1 |
-| **Balance:** tipografía real, cifras tabulares, hoja de miembros y fechas | La tipografía viene de Google Fonts; sin Internet se vio la del sistema |
 
 ### Preguntas abiertas para el propietario (ninguna respuesta se asumió)
 | # | Tema | Pregunta |
 |---|---|---|
-| 1 | Balance | ¿Columnas adicionales (categoría, notas) o importar un CSV en la hoja? |
-| 2 | Balance | ¿Se muestra «Su parte será ₡…» al registrar un gasto? |
-| 3 | Balance | «Marcarlo como recibido»: hoy el aviso es solo informativo (Balance no registra pagos, D6). ¿Se quiere una marca de «recibido»? Eso reabriría D6 |
-| 4 | Balance | Fechas: al reabrir, ¿se borra la fecha de cierre (supuesto del prototipo) o se conserva? ¿El inicio por defecto es «hoy» en la zona del grupo? |
 | 5 | Brisa | ¿La reversión segura del «Deshacer» pasa a prueba esencial de la Etapa 1? ¿Basta la ventana de 8 s? |
 | 6 | Brisa | La prueba esencial 3 de `docs/modules/BRISA.md` (idempotencia con `Guid` de cliente) contradice el §3 de la misma ficha, que deja ese mecanismo para la sincronización. ¿Se ajusta la prueba? |
 | 9 | Cosecha | Capital para el tope de caja o financiamiento puente; SINPE como medio único y productores sin cuenta |
@@ -220,7 +192,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 - **Cifras de IA** (cuotas, modelos) cambian a diario: tabla editable.
 - **v3 · revisión visual:** esta vez **sí** se abrieron Brisa y Balance en un navegador sin cabeza (escritorio y móvil, claro y oscuro) y se corrigieron un desborde móvil y un botón duplicado; **no** sustituye su revisión. La tipografía de Balance viene de Google Fonts: sin Internet se vio la del sistema, así que **su efecto real queda por revisar** (incluida la función de cifras tabulares).
 - **v3 · fuentes sin verificar:** Masicampo y Baumeister (2011) y el artículo de Verhoeff (2004) **no se leyeron completos**; la URL que devolvió el buscador para Gollwitzer y Sheeran (2006) no coincidía con el título; la **Ley 8968** no se evaluó. Las comparativas de apps son comerciales (C) y sus cifras cambian.
-- **v3 · alcance del prototipo de Balance:** datos en memoria, sin servidor, sin concurrencia (409), sin correo de invitación y con token de demostración (no criptográfico). **No** prueba SINPE Móvil.
 - **v3 · pruebas de CV:** en el entorno de esta iteración no estaban `typst` ni `python-docx`, por lo que **no se volvieron a correr** las 4 suites de CV de Huella (ajenas a esta iteración). Las demás, sí. *(Cifras vigentes tras el 2026-11-13: 428 comprobaciones y 217/217 pares de contraste; las suites de CV siguen sin ejecutarse en este entorno.)*
 - **v3 · una sola rama:** todo (Brisa, Balance, la política de pruebas por etapas y la investigación) vive en `research/requirements-and-prototypes`. La rama intermedia `research/brisa-balance-prototypes` se reunió aquí (9 commits, sin conflictos); su retiro está aprobado pero **solo después de una integración exitosa y verificada** (ver §7). `dev`, `main`, `refactor/*` y `docs/*` no se tocaron.
 - **Seguridad:** el token de GitHub compartido en la conversación (otra vez en la v3) debe considerarse expuesto: **revóquelo**. Se usó solo en memoria del entorno y **no está en el repositorio** (verificado en archivos e historial).

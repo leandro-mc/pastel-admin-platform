@@ -4,7 +4,7 @@ using System.Text;
 namespace Pastel.Modules.Balance.Domain;
 
 /// <summary>
-/// Credenciales de ingreso de un grupo (inventario §12.3.5): token aleatorio de 192 bits (≥ 128 exigidos) y código de 4 dígitos.
+/// Credenciales de ingreso de un grupo (D3): token aleatorio de 192 bits (≥ 128 exigidos) y código de 4 dígitos.
 /// Nunca se derivan del identificador del grupo. No vencen: solo dejan de servir al regenerarse.
 /// El token y el código nunca se registran en logs.
 /// </summary>

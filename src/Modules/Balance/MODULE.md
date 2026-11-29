@@ -1,122 +1,52 @@
-# Balance — ficha técnica (backend)
+# Balance — backend
 
-Estado: **en construcción** (rama `feat/balance-mvp`). Hecho: dominio puro, esquema de datos y API. El estado vigente está en `docs/progress/BALANCE.md`.
+Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel.Modules.Balance`. Producto y reglas D1–D9: `docs/modules/BALANCE.md`. Frontend: `web/src/modules/balance/MODULE.md`.
 
-- Código: `balance` · esquema de base de datos `balance` · API `/api/balance` · proyecto `Pastel.Modules.Balance`.
-- Producto: `docs/modules/BALANCE.md` (fuente de verdad funcional). Frontend: `web/src/modules/balance/MODULE.md`.
-
-## Permisos
-
-| Código | Qué permite |
+## Mapa
+| Carpeta | Qué hay |
 |---|---|
-| `balance.access` | Entrar al módulo (hub y router) |
-| `balance.groups.manage` | Gestionar los grupos de los que la persona forma parte |
+| `Features/` | `Groups`, `Participants`, `Join`, `Expenses` (incluye la hoja), `Balances`, `Reference` (monedas) |
+| `Domain/` | Puro: `Money`, `Currency` (catálogo), `ShareCalculator` (D1), `SettlementCalculator` (D2), `GroupPolicy` (D3, D7), `Invitation`, `GroupTimeZone` (D9), entidades |
+| `Common/` | `GroupAccess` (pertenencia y rol), `LedgerReader`, `GroupJournal` (historial), DTO y validación |
+| `Security/` | `JoinAttemptLimiter`: 5 fallos por cuenta y enlace, o 20 por cuenta, bloquean 15 min (en memoria, un nodo) |
+| `Persistence/` | `BalanceDbContext` y migraciones |
 
-Balance se **activa por cuenta propia** (`SelfService`) o se asigna en `/balance/accesos` (`docs/SECURITY.md`). Roles sugeridos (se crean una sola vez si no existen; nunca se sobrescriben):
-
-- `Balance — Usuario`: `balance.access`, `balance.groups.manage`
-
-El rol `Administrator` no recibe los permisos de esta app al sincronizar el catálogo (solo `Owner/Superuser`); ver `docs/SECURITY.md`.
-
-## Reglas de servidor (de la ficha)
-
-- Una persona solo ve los grupos y gastos de los que es miembro (verificación en el servidor).
-- Los roles dentro de un grupo (administrador del grupo, miembro) son datos del dominio de Balance, no roles de plataforma.
-- El nombre anterior «SaldApp» no se usa en código ni interfaz. Inventario y decisiones de migración: `docs/requirements/balance/INVENTARIO-BALANCE.md`.
-
-## Dominio (`Domain/`, puro y sin acceso a datos)
-
-Dinero en **unidades mínimas enteras** (`Int128`; nunca coma flotante). Los montos viajan como cadena decimal con punto (`"12.50"`, `"1500"`).
-
-| Pieza | Regla (inventario §12) |
-|---|---|
-| `Money` | `Parse` valida D4 (mayor que cero, decimales de la moneda, máximo 16 dígitos enteros = `numeric(18,2)`); `Format`, `ToDecimal`, `TryFromDecimal` |
-| `CurrencyCatalog` | 40 monedas ISO 4217 (código, número, nombre, símbolo, decimales 0/2); verificadas contra ISO. Para cambiarlo: editar la lista y agregar una migración con el `INSERT`/`UPDATE` |
-| `ShareCalculator` | D1: partes iguales; las `total mod n` unidades sobrantes van una a una a las primeras personas por **orden de alta**. Falla con `BalanceInvariantException` si las partes o los saldos no cuadran |
-| `SettlementCalculator` | D2: liquidación codiciosa determinista (monto descendente, empate por orden de alta). No registra pagos |
-| `GroupPolicy` | D3/D7: quién puede qué (`Check`) y la hoja de gestión (`CheckSheet`); devuelve el `Error` con motivo y a quién pedirlo |
-| `Invitation` | Token de 192 bits y código de 4 dígitos; comparación en tiempo constante |
-| `JoinAttemptLimiter` (`Security/`) | 5 fallos por cuenta y enlace bloquean 15 min; 20 por cuenta frenan el barrido de enlaces. En memoria, un solo nodo |
-| `GroupTimeZone` | D9: zona IANA por grupo; la fecha de un gasto es de calendario y no cambia al cambiar la zona |
-
-Pruebas (`Pastel.Modules.Balance.Tests`): casos dorados G01–G41 y propiedades (`GoldenCaseTests`), política de roles (`GroupPolicyTests`) y limitador (`JoinAttemptLimiterTests`).
+## Permisos y aislamiento
+`balance.access` (leer y entrar) y `balance.groups.manage` (toda escritura). El rol `Balance — Usuario` es de activación propia (`SelfService`) o se asigna en los «Accesos»; `Administrator` no recibe permisos de la app (`docs/SECURITY.md`). Dentro del grupo decide `GroupPolicy`, siempre en el servidor: no miembro **404**, sin derecho **403** con motivo y a quién pedirlo, grupo cerrado **409** al escribir.
 
 ## Endpoints (`/api/balance`)
+| Ruta | Quién · nota |
+|---|---|
+| `GET /currencies` | `access` · catálogo |
+| `GET/POST /groups` | Mis grupos paginados (con datos de tarjeta) · quien crea administra |
+| `GET /groups/{id}` · `/participants` · `/balances` · `/settlement` | Miembro · la liquidación no registra pagos |
+| `PATCH /groups/{id}` · `PUT …/currency` | Administra · `version`; moneda sin conversión |
+| `POST …/close` · `/reopen` · `DELETE /groups/{id}` · `GET …/history` | Administra · borrar solo sin gastos |
+| `PUT …/participants/{pid}/role` · `DELETE …/participants/{pid}` | Administra · no quita a quien pagó ni a la última administración |
+| `POST …/leave` | Miembro sin gastos pagados |
+| `GET …/invitation` · `POST …/invitation/regenerate` | Administra |
+| `POST /join` (`token`, `code`) | `access`, con límite de intentos · quien ya es miembro entra |
+| `GET …/expenses` (`page`, `pageSize` ≤ 100, `q`, `payerId`, `from`, `to`, `order`) | Miembro |
+| `POST …/expenses` · `PUT/DELETE …/expenses/{eid}` (`version`) | Administra, o quien pagó |
+| `GET/PUT …/expenses/sheet` | Administra todo; miembro lo suyo · atómico, borrados como lista de ids |
 
-Leer y entrar exigen `balance.access`; **toda escritura** exige `balance.groups.manage`. Además, dentro del grupo se aplica el rol de la persona
-(`GroupPolicy`, siempre en el servidor): quien **no es miembro recibe 404** (el grupo «no existe» para esa persona); un miembro sin derecho recibe 403
-con el motivo y a quién pedirlo; un grupo cerrado solo se lee (409 al escribir). Los montos van y vienen como **cadena decimal con punto**.
+## Reglas que no se rompen
+- Dinero en **unidades mínimas enteras** (`Int128`); en la API, cadena decimal con punto; en la base, `numeric(18,2)`. PostgreSQL redondea en silencio: los decimales se validan antes (D4).
+- `ShareCalculator` lanza `BalanceInvariantException` si partes o saldos no cuadran.
+- El **orden de alta** sale de `groups.participant_seq`, que nunca retrocede. Quien sale se elimina y su rastro queda en `group_events`.
+- La base garantiza: pagador del mismo grupo (FK compuesta), sin borrar grupos con gastos ni a quien pagó (`RESTRICT`) y **al menos una persona administradora** (disparador diferido `trg_participants_keep_admin`).
+- Escrituras en transacción serializable con reintento (`TransactionRunner`); `xmin` como `version` → 409.
+- El token (192 bits) viaja en el cuerpo y en el `#` del enlace, nunca en la ruta ni en registros; `join_credentials` va aparte de `groups`. Un fallo de ingreso responde siempre igual.
+- Cuentas solo como `account_id`: sin claves foráneas a otros esquemas. El nombre visible es una copia tomada al ingresar.
+- Cambiar el catálogo de monedas exige editar `CurrencyCatalog` y una migración de `balance.currencies`.
 
-| Método y ruta | Permiso | Quién puede en el grupo |
-|---|---|---|
-| `GET /currencies` | access | — (catálogo de 40 monedas) |
-| `GET /groups` · `POST /groups` | access · manage | mis grupos paginados · cualquiera (queda como administrador) |
-| `GET /groups/{id}` | access | miembro |
-| `PATCH /groups/{id}` (nombre, descripción, zona; `version`) | manage | administrador |
-| `PUT /groups/{id}/currency` | manage | administrador (reexpresa sin convertir; 409 si hay montos con más decimales) |
-| `POST /groups/{id}/close` · `/reopen` · `DELETE /groups/{id}` | manage | administrador (borrar solo sin gastos) |
-| `GET /groups/{id}/history` | access | administrador |
-| `GET /groups/{id}/participants` | access | miembro |
-| `PUT /groups/{id}/participants/{pid}/role` · `DELETE …/{pid}` | manage | administrador (no quita a quien pagó ni a la última administración) |
-| `POST /groups/{id}/leave` | manage | miembro (sin gastos pagados) |
-| `GET /groups/{id}/invitation` · `POST …/invitation/regenerate` | access · manage | administrador |
-| `POST /join` (`token`, `code`) | access + límite de tasa | cualquier cuenta con el enlace y el código |
-| `GET /groups/{id}/expenses` (`page`, `pageSize` ≤ 100, `q`, `payerId`, `from`, `to`, `order`) | access | miembro |
-| `POST /groups/{id}/expenses` · `PUT …/{eid}` · `DELETE …/{eid}?version=` | manage | administrador, o el miembro solo para gastos que él pagó |
-| `GET /groups/{id}/expenses/sheet` · `PUT …/sheet` | access · manage | administrador ve todo; un miembro, lo suyo. Guardado atómico: si una fila no es válida o permitida no se guarda nada; los borrados van como lista explícita de ids |
-| `GET /groups/{id}/balances` · `GET …/settlement` | access | miembro (la liquidación solo se muestra, no registra pagos) |
+Tablas: `currencies`, `groups`, `join_credentials`, `participants`, `expenses`, `group_events`.
 
-Ingreso por enlace: el token (192 bits) viaja en el **cuerpo**; el enlace lo lleva en el fragmento `#`, que no llega a servidores ni a logs. Un enlace o código
-inválido responde siempre igual; 5 fallos por cuenta y enlace (o 20 por cuenta) bloquean 15 minutos (429 con `Retry-After`). Quien ya es miembro simplemente entra.
-Regenerar invalida de inmediato los anteriores. Escrituras: transacción serializable con reintento; `version` (`xmin`) en grupos y gastos → 409 si cambió.
-
-## Datos (esquema `balance`)
-
-Identificadores `Guid` v7; instantes en `timestamptz`; fechas de gasto en `date`; dinero en `numeric(18,2)` (moneda = la del grupo); columnas en snake_case; versión de fila `xmin`.
-**Sin claves foráneas hacia otros esquemas**: las cuentas de Identity se guardan solo como `account_id`/`created_by`.
-
-| Tabla | Para qué | Integridad que impone la base |
-|---|---|---|
-| `currencies` | Catálogo de 40 monedas (sembrado por migración) | PK `code`; `numeric_code` único; `decimals IN (0,2)` |
-| `groups` | Grupo, moneda, zona, cierre, contador de altas | FK a `currencies` (`RESTRICT`); nombre no vacío; `xmin` |
-| `join_credentials` | Enlace y código de ingreso (1:1, **aparte** de `groups` para no exponerlos por accidente) | PK = `group_id` (`CASCADE`); `token` único; código = 4 dígitos |
-| `participants` | Personas del grupo y su rol (`admin`/`member`) | `UNIQUE(group_id, account_id)`; `UNIQUE(group_id, join_order)`; clave alterna `(group_id, id)`; rol restringido |
-| `expenses` | Gastos | `amount > 0`; descripción 4–500; FK a `groups` y **FK compuesta `(group_id, payer_participant_id)`** (el pagador siempre es del mismo grupo), ambas `RESTRICT`; `xmin` |
-| `group_events` | Historial visible («quién hizo qué») | FK a `groups` (`CASCADE`); índice `(group_id, occurred_at)` |
-
-Decisiones de diseño:
-- **El orden de alta** (`join_order`) sale de `groups.participant_seq`, un contador que nunca retrocede: quien sale y vuelve queda al final. Quien sale o es quitado se **elimina** (no tiene gastos); su rastro queda en `group_events`.
-- **Un grupo con gastos no se borra** y **quien pagó no se elimina** porque las FK son `RESTRICT`; la aplicación lo valida antes para dar un mensaje claro, pero la base lo garantiza.
-- **Siempre al menos una persona administradora**: disparador de restricción diferido (`trg_participants_keep_admin`) que valida al confirmar la transacción; permite relevar a la única administración dentro de una misma transacción y no aplica al borrar el grupo.
-- PostgreSQL **redondea en silencio** un monto con más de 2 decimales: por eso la API valida los decimales de la moneda (D4) y nunca confía en la columna.
-- Edición concurrente: `xmin` de `groups` y de `expenses`; las escrituras del grupo van en transacción serializable con reintento (`TransactionRunner`).
-- Actualizar el catálogo de monedas: editar `CurrencyCatalog` y agregar una migración con el `INSERT`/`UPDATE` de `balance.currencies`.
-- La migración `BalanceMvpSchema` se escribió a mano y coincide con el modelo (`has-pending-model-changes`, 2026-11-29).
-
-## Códigos de error
-
-| Código | Estado | Cuándo |
-|---|---|---|
-| `balance.resource.not_found` | 404 | El recurso pedido no existe |
-| `balance.group.not_found` | 404 | El grupo no existe **o** la persona no es miembro |
-| `balance.participant.not_found` · `balance.expense.not_found` | 404 | No existe en ese grupo |
-| `balance.forbidden` | 403 | Acción reservada a administración o a quien pagó; el mensaje dice el motivo y a quién pedirlo |
-| `balance.group.closed` | 409 | Escribir en un grupo cerrado (también para administración) |
-| `balance.group.already_closed` · `balance.group.not_closed` | 409 | Cerrar uno ya cerrado · reabrir uno abierto |
-| `balance.group.last_admin` | 409 | Quitar o degradar a la única administración |
-| `balance.group.has_expenses` | 409 | Borrar un grupo con gastos |
-| `balance.participant.has_expenses` | 409 | Quitar o salir siendo quien pagó gastos |
-| `balance.group.currency_decimals_incompatible` | 409 | Cambiar a una moneda con menos decimales que algún monto |
-| `balance.join.invalid` | 400 | Enlace o código inválidos (misma respuesta en todos los casos) |
-| `balance.join.rate_limited` | 429 | Demasiados intentos de ingreso (`Retry-After`) |
-| `balance.validation_failed` | 400 | Datos inválidos, con detalle por campo (`rows.N.campo` en la hoja) |
-| `balance.currency.unknown` · `balance.group.time_zone_invalid` | 400 | Moneda fuera del catálogo · zona IANA inválida |
-| `balance.amount.required` · `invalid` · `not_positive` · `too_large` · `too_many_decimals` | 400 | Monto inválido (D4); nunca se redondea en silencio |
-| `platform.concurrency_conflict` | 409 | La versión cambió desde que la persona la vio |
-
-## Pendiente (decisiones y dependencias)
-
-- **BL-13:** el ingreso conserva el fragmento `#` y permite registrarse sin perder la invitación; no hay página pública propia.
-- Nombre visible: se guarda como instantánea al ingresar (no se refresca si la cuenta cambia de nombre).
-- Al reabrir se borra la fecha de cierre (el historial conserva ambos hechos); unirse a un grupo cerrado se rechaza; el historial lo ve solo la administración. Pendientes de confirmar con el propietario.
-- Pruebas de integración y de borde (Etapa 2 de la ficha) a cargo de QA.
+## Códigos de error (`Errors.cs` y validación)
+| Estado | Códigos |
+|---|---|
+| 400 | `balance.validation_failed` (hoja: `rows.N.campo`), `balance.join.invalid`, `balance.currency.unknown`, `balance.group.time_zone_invalid`, `balance.amount.{required,invalid,not_positive,too_large,too_many_decimals}` |
+| 403 | `balance.forbidden` |
+| 404 | `balance.{resource,group,participant,expense}.not_found` (`group`: también si no es miembro) |
+| 409 | `balance.group.{closed,already_closed,not_closed,last_admin,has_expenses,currency_decimals_incompatible}`, `balance.participant.has_expenses`, `platform.concurrency_conflict` |
+| 429 | `balance.join.rate_limited` (`Retry-After`) |

@@ -8,7 +8,7 @@ internal enum ParticipantRole
     Admin,
 }
 
-/// <summary>Acciones sobre un grupo. La matriz completa está en <c>docs/requirements/balance/ROLES-Y-PERMISOS.md</c> §3.</summary>
+/// <summary>Acciones sobre un grupo. La matriz está en <c>docs/modules/BALANCE.md</c> §1.</summary>
 internal enum GroupAction
 {
     View,
