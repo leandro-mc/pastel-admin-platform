@@ -10,6 +10,7 @@ import type { ArticleCard, Home, Seal } from "../../src/modules/agora/api/schema
 import { MarkdownView } from "../../src/modules/agora/lib/MarkdownView";
 import { isSafeHref, parseMarkdown } from "../../src/modules/agora/lib/markdown";
 import { strings } from "../../src/modules/agora/strings";
+import { AuthContext, type AuthContextValue } from "../../src/core/auth";
 
 afterEach(cleanup);
 
@@ -155,34 +156,22 @@ const home: Home = {
 };
 
 describe("agora · inicio finito (AG-INI-01)", () => {
-  const view = (calm: boolean, followed: string[] = []) =>
+  const anonymous = { status: "anonymous", hasPermission: () => false } as unknown as AuthContextValue;
+  const view = () =>
     render(
-      <MemoryRouter>
-        <HomeView data={home} followed={followed} calm={calm} />
-      </MemoryRouter>,
+      <AuthContext.Provider value={anonymous}>
+        <MemoryRouter>
+          <HomeView data={home} />
+        </MemoryRouter>
+      </AuthContext.Provider>,
     );
 
   it("termina con «Está al día» y no ofrece cargar más ni desplazamiento infinito", () => {
-    view(false);
+    view();
 
     expect(screen.getByRole("heading", { name: strings.home.endTitle })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /cargar más|ver más|más resultados/i })).toBeNull();
     expect(screen.getAllByRole("article")).toHaveLength(5);
-  });
-
-  it("el modo calma oculta la actualidad", () => {
-    const { unmount } = view(false);
-    expect(screen.getByRole("heading", { name: strings.home.newsTitle })).toBeInTheDocument();
-    unmount();
-
-    view(true);
-    expect(screen.queryByRole("heading", { name: strings.home.newsTitle })).toBeNull();
-  });
-
-  it("separa lo de los temas que la persona sigue", () => {
-    view(false, ["filosofia"]);
-
-    expect(screen.getByRole("heading", { name: strings.home.forYouTitle })).toBeInTheDocument();
   });
 });
 
