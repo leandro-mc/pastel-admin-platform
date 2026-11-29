@@ -1,4 +1,4 @@
-# Notas de investigación · Cosecha v2 y Ágora v2 (2026-10-24)
+# Notas de investigación · Cosecha v2 (2026-10-24)
 
 > Confianza: A (primaria/oficial/revisada por pares) · B (guía especializada) · C (blog/comercial). Los estudios son de otros países (Kenia, Etiopía, EE. UU., Taiwán): **dan dirección, no certeza para Costa Rica**; cada decisión incluye cómo validarla con personas reales.
 
@@ -41,22 +41,3 @@
 | Barreras de chefs: **disponibilidad constante 52 %**, **calidad constante 33 %**, puntualidad 24 %, precio 14 %, ubicar productores 10 %, facturación 5 % | Produce Outlook Buyers Survey (ccd.uky.edu) | B | Prometer solo la **oferta prometible**; aviso temprano de cambios; ficha de calidad |
 | Valoran **comunicación temprana ante problemas**, factura con cada entrega, muestras, empaque a su especificación y **"la cara y el lugar"** detrás del producto; el no cumplir un pedido suele cortar la relación | UK Extension, SARE, UMN, Cornell | B | Aviso proactivo; historia de la asociación en el kit; factura/ comprobante en cada entrega |
 | Los compradores formales no logran **comunicar sus requisitos de calidad** al productor; los estándares escritos ayudan | Chang & Griffith 2011 (PNG) | B | **Ficha de calidad** con fotos (aceptable / no aceptable) compartida por ambas partes |
-
-## ÁGORA
-
-### Contexto costarricense
-| Hallazgo | Fuente | Conf. | Decisión |
-|---|---|---|---|
-| Apoyo a la democracia 56 % pero **satisfacción 43 %** (Latinobarómetro); **~74 %** con poca o ninguna confianza en que el gobierno resuelva problemas (CIEP); **84–87 %** sin simpatía partidaria; indecisión muy alta; abstencionismo récord 2022 (40,65 % en primera ronda) y leve recuperación en feb. 2026; decisiones por **candidatos más que por partidos** | delfino.cr; nacion.com; observador.cr (CIEP-UCR) | A/B | El público **no está dividido en dos bandos: está desencantado, indeciso y desconfiado**. Ágora debe **orientar y dar herramientas**, no "debatir" |
-| **80 %** considera grave la desinformación; en 2026 hubo ataques sin precedentes contra el TSE; la polarización es más de **desconfianza y escepticismo** que de bandos | PROLEDI-CIEP-UCR; Diario Extra | A/B | "Cómo sabemos esto", sello y fuentes visibles; **neutralidad electoral estricta** (guías para comparar propuestas, no recomendaciones) |
-| Los jóvenes se informan en redes; las mujeres, jóvenes y personas con menor escolaridad concentran la indecisión | CIEP-UCR | B | Formatos cortos y de video; lenguaje llano; accesibilidad |
-
-### Mecanismos para reducir la hostilidad
-| Hallazgo | Fuente | Conf. | Decisión |
-|---|---|---|---|
-| **Megaestudio (n = 32 059, *Science* 2024)**: **23 de 25** intervenciones breves (<8 min) redujeron la animosidad entre grupos; las más fuertes: mostrar **personas relatables con ideas distintas**, resaltar una **identidad común** ("mayoría agotada") y **corregir percepciones erróneas** sobre "los otros"; el efecto **decae a las 2 semanas** (necesita repetirse) | Voelkel et al.; news.stanford.edu; news.cornell.edu | A | Formatos **"Voces cercanas"**, **"Lo que nos une"**, **"Lo que sí piensa la mayoría"**; exposición **ligera y recurrente** (semanal), no un evento |
-| **Ranking por puentes** (*bridging*): elevar lo que **personas de grupos distintos** valoran (Polis/vTaiwan, Community Notes); **Polis**: se vota afirmaciones (de acuerdo / en desacuerdo / paso) **sin responderse**; revela acuerdos entre grupos y reduce la **ignorancia pluralista**. Limitaciones: puede subir afirmaciones vagas; participación autoseleccionada | icip.cat; reframetech.de; arxiv 2503.05830; wiki.p2pfoundation | A/B | **"Escucha ciudadana"**: afirmaciones moderadas, voto sin comentarios, resultados con **acuerdos entre grupos** y aviso de que **no es una encuesta representativa** |
-| Community Notes: solo notas valoradas por perspectivas diversas se muestran; **menos de 10 %** pasan | icip.cat | B | Sello por revisoras con **diversidad de formación** y alcance escrito |
-
-### Roles y permisos
-Diseño propio (no hay estándar único): **mínimo privilegio**, **separación de funciones** (quien escribe no verifica; quien modera no edita contenido), **auditoría** de acciones sensibles y **rotación** de permisos temporales. Ver `agora/ROLES-Y-PERMISOS.md`.
