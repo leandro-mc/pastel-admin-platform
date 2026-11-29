@@ -10,7 +10,7 @@ using Xunit;
 namespace Pastel.IntegrationTests.QA;
 
 /// <summary>
-/// Pruebas esenciales de Etapa 1 de Brisa (ficha §6, pruebas 2, 4 y 7) contra la API real y la base aislada
+/// Pruebas esenciales de Etapa 1 de Brisa (ficha §6, pruebas 2, 3, 4, 6 y 7) contra la API real y la base aislada
 /// <c>pastel_integration_tests</c>. Las cuentas se crean una sola vez por fixture: el limitador de autenticación admite
 /// 12 inicios de sesión por minuto y TestServer comparte IP.
 /// </summary>
@@ -66,6 +66,45 @@ public sealed class BrisaApiTests : IClassFixture<IdentityApiFactory>
 
         // La tarea de A quedó intacta.
         Assert.Contains(await ListIdsAsync(actors.A), listed => listed == id);
+    }
+
+    // ---------------------------------------------------------------- Prueba 3: «Deshacer» seguro
+
+    [RequiresPostgresFact]
+    public async Task Undo_restores_the_exact_previous_state_once_only_for_its_owner_and_never_over_later_changes()
+    {
+        var actors = await ActorsAsync();
+        var created = await CreateTaskAsync(actors.A, "Para deshacer");
+        var id = created.GetProperty("id").GetString()!;
+        var completedPath = $"{TasksPath}/{id}/completed";
+
+        await ActAsync(actors.A, HttpMethod.Put, completedPath, new { completed = true });
+        var completedAt = (await FindAsync(actors.A, id)).GetProperty("completedAt").GetDateTimeOffset();
+        var reopened = await ActAsync(actors.A, HttpMethod.Put, completedPath, new { completed = false });
+        var reopenUndo = $"/api/brisa/undo/{reopened.GetProperty("undoId").GetString()}";
+
+        // La reversión es solo de su dueño.
+        Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(actors.B, HttpMethod.Post, reopenUndo));
+
+        // Restaura el estado exacto, incluido el instante de cierre, y se usa una sola vez.
+        var restored = await ActAsync(actors.A, HttpMethod.Post, reopenUndo);
+        Assert.True(restored.GetProperty("completed").GetBoolean());
+        Assert.Equal(completedAt, restored.GetProperty("completedAt").GetDateTimeOffset());
+        await AssertConflictAsync(actors.A, reopenUndo, "brisa.undo.used");
+
+        // Deshacer una eliminación devuelve la tarea.
+        var deleted = await ActAsync(actors.A, HttpMethod.Post, $"{TasksPath}/{id}/delete");
+        await ActAsync(actors.A, HttpMethod.Post, $"/api/brisa/undo/{deleted.GetProperty("undoId").GetString()}");
+
+        // Si la tarea cambió después de la acción, se rechaza y no se pisa la edición.
+        var again = await ActAsync(actors.A, HttpMethod.Put, completedPath, new { completed = false });
+        var current = await FindAsync(actors.A, id);
+        var edit = new { title = "Editada después", scheduledDate = "2026-10-18", version = current.GetProperty("version").GetString() };
+        await ActAsync(actors.A, HttpMethod.Put, $"{TasksPath}/{id}", edit);
+        await AssertConflictAsync(actors.A, $"/api/brisa/undo/{again.GetProperty("undoId").GetString()}", "brisa.undo.stale");
+        var final = await FindAsync(actors.A, id);
+        Assert.Equal("Editada después", final.GetProperty("title").GetString());
+        Assert.False(final.GetProperty("completed").GetBoolean());
     }
 
     // ---------------------------------------------------------------- Prueba 4: borrado lógico, updatedSince y concurrencia
@@ -169,6 +208,24 @@ public sealed class BrisaApiTests : IClassFixture<IdentityApiFactory>
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement.Clone();
     }
+
+    private static async Task<JsonElement> ActAsync(HttpClient client, HttpMethod method, string path, object? body = null)
+    {
+        using var response = await QaSupport.SendAsync(client, method, path, body);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return document.RootElement.Clone();
+    }
+
+    private static async Task AssertConflictAsync(HttpClient client, string path, string code)
+    {
+        using var response = await QaSupport.SendAsync(client, HttpMethod.Post, path);
+        var problem = await QaSupport.AssertProblemAsync(response, HttpStatusCode.Conflict);
+        Assert.Equal(code, problem.GetProperty("code").GetString());
+    }
+
+    private static async Task<JsonElement> FindAsync(HttpClient client, string id) =>
+        (await ListAsync(client)).Single(item => item.GetProperty("id").GetString() == id);
 
     private static async Task<JsonElement> PostImportAsync(HttpClient client, string content, bool dryRun)
     {

@@ -17,9 +17,3 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 - Contador de Vencidas en el menú lateral: el manifiesto no admite contadores.
 - En tema oscuro el fondo tras los diálogos se aclara (`core/ui/Dialog.tsx`, zona compartida; afecta a toda la plataforma).
 - Sincronización con Android (`updatedSince`, borrado lógico y `Version` ya están preparados; falta el mecanismo de ids de cliente).
-
-## Decisiones del propietario pendientes
-- ¿La reversión segura del «Deshacer» pasa a prueba esencial? ¿Bastan 8 s? (Está implementada y sin prueba esencial propia.)
-- La prueba esencial 3 de la ficha (idempotencia con `Guid` de cliente) contradice su §3, que deja ese mecanismo para la sincronización: ¿se ajusta la prueba? No se implementó.
-- El texto normativo de eliminar dice «No podrás recuperarla…», pero ahora existe «Deshacer» durante 8 s: ¿se mantiene la confirmación tal cual, se matiza o se deja solo «Deshacer»?
-- La eliminación es `POST /tasks/{id}/delete` (no `DELETE`) porque devuelve el id para deshacer y el cliente central no lee el cuerpo de un `DELETE`: ¿se acepta o se amplía el cliente?

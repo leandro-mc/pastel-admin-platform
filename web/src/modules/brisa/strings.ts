@@ -126,7 +126,7 @@ export const strings = {
     discardConfirm: "Descartar",
     discardKeep: "Seguir editando",
     deleteTitle: "¿Eliminar esta tarea?",
-    deleteDescription: "No podrás recuperarla después de eliminarla.",
+    deleteDescription: "Podrás deshacerlo durante unos segundos.",
     deleteConfirm: "Eliminar",
     deleteKeep: "Conservar",
   },

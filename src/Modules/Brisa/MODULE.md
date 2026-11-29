@@ -79,8 +79,4 @@ Los mensajes usan **tuteo** (regla propia de Brisa, `docs/modules/BRISA.md` §7)
 
 ## Pruebas
 
-`Pastel.Modules.Brisa.Tests/TaskRulesTests.cs` (regla de fechas y validación), `ImportParserTests.cs` (importación con el archivo de §9.5) y `tests/Pastel.IntegrationTests/QA/BrisaApiTests.cs` (permisos 401/403, aislamiento, borrado lógico, `updatedSince`, 409 e importación). Se escriben pero no se ejecutan hasta que el propietario lo pida (`AGENTS.md` §4).
-
-## Pendiente
-
-Prueba esencial 3 (idempotencia con Guid de cliente): contradice §3 de la ficha y espera decisión del propietario (`docs/progress/BRISA.md`).
+`Pastel.Modules.Brisa.Tests/TaskRulesTests.cs` (regla de fechas y validación), `ImportParserTests.cs` (importación con el archivo de §9.5) y `tests/Pastel.IntegrationTests/QA/BrisaApiTests.cs` (permisos 401/403, aislamiento, «Deshacer» seguro, borrado lógico, `updatedSince`, 409 e importación). Se escriben pero no se ejecutan hasta que el propietario lo pida (`AGENTS.md` §4).
