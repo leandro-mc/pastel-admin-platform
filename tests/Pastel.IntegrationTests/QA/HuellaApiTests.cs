@@ -48,6 +48,7 @@ public sealed class HuellaApiTests : IClassFixture<IdentityApiFactory>, IDisposa
     {
         var owner = await OwnerAsync();
         await SaveProfileAsync(owner, headline: "QA Engineer publicado", email: "marta.oculta@correo.test", showEmail: false);
+        await SaveOverviewAsync(owner, "QA Engineer publicado");
         var token = await NewLinkAsync(owner);
         await PostAsync(owner, "/api/huella/publication/publish");
 
@@ -59,7 +60,7 @@ public sealed class HuellaApiTests : IClassFixture<IdentityApiFactory>, IDisposa
         Assert.DoesNotContain("marta.oculta@correo.test", body, StringComparison.Ordinal);
         Assert.Contains("noindex", string.Join(",", first.Headers.GetValues("X-Robots-Tag")), StringComparison.Ordinal);
 
-        await SaveProfileAsync(owner, headline: "Borrador sin publicar", email: "marta.oculta@correo.test", showEmail: false);
+        await SaveOverviewAsync(owner, "Borrador sin publicar");
         using var after = await PublicGetAsync(anonymous, token);
         var afterBody = await after.Content.ReadAsStringAsync();
         Assert.Contains("QA Engineer publicado", afterBody, StringComparison.Ordinal);
@@ -306,10 +307,11 @@ public sealed class HuellaApiTests : IClassFixture<IdentityApiFactory>, IDisposa
         // El prompt lleva el banco en crudo y nunca los datos de contacto.
         using (var package = await QaSupport.SendAsync(owner, HttpMethod.Post, "/api/huella/tasks/cv/ai-package", new { level = "junior", paper = "letter", languages = new[] { "es", "en" } }))
         {
-            var text = await package.Content.ReadAsStringAsync();
             Assert.Equal(HttpStatusCode.OK, package.StatusCode);
-            Assert.Contains("Automaticé 140 pruebas", text, StringComparison.Ordinal);
-            Assert.DoesNotContain(OwnerEmail, text, StringComparison.OrdinalIgnoreCase);
+            using var body = JsonDocument.Parse(await package.Content.ReadAsStringAsync());
+            var prompt = body.RootElement.GetProperty("prompt").GetString()!;
+            Assert.Contains("140 pruebas con Playwright", prompt, StringComparison.Ordinal);
+            Assert.DoesNotContain(OwnerEmail, prompt, StringComparison.OrdinalIgnoreCase);
         }
 
         object Version(string language, string bullet) => new
@@ -405,7 +407,7 @@ public sealed class HuellaApiTests : IClassFixture<IdentityApiFactory>, IDisposa
             company = "Acme",
             rawText = "Buscamos QA con Playwright, k6 y GitHub Actions para un equipo remoto. Se requiere experiencia en pruebas de API.",
         });
-        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         using var offerJson = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
         var offerId = offerJson.RootElement.GetProperty("id").GetString();
 
@@ -614,6 +616,14 @@ public sealed class HuellaApiTests : IClassFixture<IdentityApiFactory>, IDisposa
         var client = QaSupport.NewClient(_factory);
         _clients.Add(client);
         return client;
+    }
+
+    // El titular que se publica es el del contenido público; el del perfil solo sirve mientras ese esté vacío.
+    private static async Task SaveOverviewAsync(HttpClient owner, string headline)
+    {
+        using var saved = await QaSupport.SendAsync(
+            owner, HttpMethod.Put, "/api/huella/profile/content/overview", new { headline, summary = "Resumen de la prueba." });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
     }
 
     private async Task<HttpClient> OwnerAsync()

@@ -4,6 +4,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { isApiError } from "@/core/api";
 import { useAuth, type AuthOptions } from "@/core/auth";
+import { CheckboxField } from "@/core/ui";
+import { labelClass } from "@/core/ui/styles";
 import { describeError, type ShownError } from "../errors";
 import { identityStrings } from "../strings";
 import { primaryButton } from "../styles";
@@ -34,12 +36,19 @@ function buildSchema(policy: AuthOptions["passwordPolicy"]) {
 /** Autorregistro con contraseña (solo si `localRegistration`). La política de contraseña viene del servidor. */
 export function RegisterForm({
   policy,
+  apps,
+  suggested,
   onSuccess,
 }: {
   policy: AuthOptions["passwordPolicy"];
+  apps: AuthOptions["apps"];
+  suggested?: string;
   onSuccess: () => void;
 }) {
   const auth = useAuth();
+  const [chosen, setChosen] = useState<readonly string[]>(() =>
+    apps.filter((app) => !app.included && app.code === suggested).map((app) => app.code),
+  );
   const [failure, setFailure] = useState<ShownError | null>(null);
   const {
     register,
@@ -51,7 +60,7 @@ export function RegisterForm({
   const submit = handleSubmit(async (values) => {
     setFailure(null);
     try {
-      await auth.register(values.email, values.displayName, values.password);
+      await auth.register(values.email, values.displayName, values.password, chosen);
       onSuccess();
     } catch (error) {
       if (isApiError(error) && error.isValidation) {
@@ -98,6 +107,26 @@ export function RegisterForm({
         error={errors.password?.message}
         {...register("password")}
       />
+      {apps.length > 0 ? (
+        <fieldset className="flex flex-col gap-1">
+          <legend className={labelClass}>{t.apps.title}</legend>
+          <p className="text-sm text-muted">{t.apps.hint}</p>
+          {apps.map((app) => (
+            <CheckboxField
+              key={app.code}
+              label={app.name}
+              description={app.included ? t.apps.included : undefined}
+              disabled={app.included}
+              checked={app.included || chosen.includes(app.code)}
+              onChange={(event) =>
+                setChosen((current) =>
+                  event.target.checked ? [...current, app.code] : current.filter((code) => code !== app.code),
+                )
+              }
+            />
+          ))}
+        </fieldset>
+      ) : null}
       <button type="submit" disabled={isSubmitting} className={primaryButton}>
         {isSubmitting ? t.submitting : t.submit}
       </button>
