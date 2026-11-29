@@ -88,6 +88,7 @@ export const strings = {
   },
 
   article: {
+    tabTitle: "Publicación",
     notFoundTitle: "No encontramos esa pieza",
     notFoundDescription:
       "Puede que se haya despublicado o que el enlace esté incompleto.",

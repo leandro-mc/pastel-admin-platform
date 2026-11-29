@@ -25,7 +25,7 @@ const h2 = "text-lg font-bold text-fg";
 export function Component() {
   const { slug = "" } = useParams();
   const query = useArticle(slug);
-  useDocumentTitle(query.data?.card.title);
+  useDocumentTitle(strings.article.tabTitle);
 
   return (
     <AgoraPage rail={<Rail />}>
