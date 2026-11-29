@@ -50,7 +50,7 @@ function Card({ title, description, children }: { title: string; description?: s
 
 /**
  * Importar tareas: elegir un archivo JSON, ver la vista previa con totales (no se guarda nada), confirmar y, si hace falta,
- * revertir. Todo o nada: con un solo error no se importa ningún registro (inventario §9.4).
+ * revertir. Todo o nada: con un solo error no se importa ningún registro (ficha §5).
  */
 export function ImportView() {
   const { zone } = useBrisa();

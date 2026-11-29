@@ -44,7 +44,7 @@ const randomColor = () =>
 /**
  * Editor de tarea (crear y modificar). Foco en el título; «Enter» guarda; pide confirmación al cerrar solo si hay texto
  * escrito (en una nueva: título o notas; en una existente: distintos de lo guardado). En «Día asignado» muestra el día
- * efectivo, pero `ScheduledDate` solo se envía si la persona lo cambia (inventario §13.1, §13.6).
+ * efectivo, pero `ScheduledDate` solo se envía si la persona lo cambia (ficha §3 y §4).
  */
 export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }: TaskEditorProps) {
   const task = target.kind === "edit" ? target.task : null;

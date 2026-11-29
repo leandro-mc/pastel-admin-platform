@@ -1,5 +1,5 @@
 /**
- * Reglas de fechas de Brisa. Port de `docs/requirements/brisa/prototype/logic.js` (inventario §13.1–§13.4) y espejo de
+ * Reglas de fechas de Brisa (`docs/modules/BRISA.md` §3). Espejo de
  * `Domain/TaskRules.cs` del backend: el servidor calcula el día efectivo al responder y esta función lo recalcula en el
  * navegador (p. ej. al pasar la medianoche con la pantalla abierta) sin pedir datos nuevos.
  *
@@ -74,7 +74,7 @@ export function dateFromInstant(
 }
 
 /**
- * Día efectivo (§13.1). Abierta: la referencia es hoy. Hecha: el día local de `completedAt`; si no existe, se queda en su
+ * Día efectivo (ficha §3). Abierta: la referencia es hoy. Hecha: el día local de `completedAt`; si no existe, se queda en su
  * día asignado. Sin fecha límite nunca se mueve. Un dato inconsistente (límite anterior al día) se devuelve sin error.
  */
 export function effectiveDate(
@@ -94,7 +94,7 @@ export function effectiveDate(
 }
 
 /**
- * «Vencida» (§13.2, dos criterios): abierta y, con fecha límite, esa fecha ya pasó; sin ella, su día efectivo ya pasó.
+ * «Vencida» (ficha §3, dos criterios): abierta y, con fecha límite, esa fecha ya pasó; sin ella, su día efectivo ya pasó.
  */
 export function isOverdue(
   task: DatedTask & { deletedAt?: string | null },
@@ -110,7 +110,7 @@ export function isOverdue(
 const byPriorityDesc = (a: RankedTask, b: RankedTask) =>
   (RANK[b.priority] ?? 0) - (RANK[a.priority] ?? 0);
 
-/** Pantalla «Vencidas» (§5.3): orden por (fecha límite o día efectivo) ascendente y prioridad descendente. */
+/** Pantalla «Vencidas» (ficha §4): orden por (fecha límite o día efectivo) ascendente y prioridad descendente. */
 export function overdueTasks<T extends RankedTask>(
   tasks: readonly T[],
   today: string,
@@ -126,7 +126,7 @@ export function overdueTasks<T extends RankedTask>(
     );
 }
 
-/** Pantalla «Fechas límite» (§5.3): con fecha límite y no (hecha y ya vencida). Abiertas antes que hechas, límite ↑, prioridad ↓. */
+/** Pantalla «Fechas límite» (ficha §4): con fecha límite y no (hecha y ya vencida). Abiertas antes que hechas, límite ↑, prioridad ↓. */
 export function deadlineTasks<T extends RankedTask>(
   tasks: readonly T[],
   today: string,
@@ -150,7 +150,7 @@ export type TaskValidation =
   | { ok: false; code: string; field: TaskField; message: string };
 
 /**
- * Validación bloqueante al crear y modificar (§13.2 y §13.4). Se compara el día elegido (o el guardado), no el efectivo.
+ * Validación bloqueante al crear y modificar (ficha §3). Se compara el día elegido (o el guardado), no el efectivo.
  * Título y notas se cuentan tras recortar; nada se trunca en silencio. El servidor valida lo mismo y es la garantía.
  */
 export function validateTask(task: {
@@ -190,7 +190,7 @@ export const normalizeText = (value: string | null | undefined) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-/** Búsqueda (§13.6): título y notas, sin distinguir mayúsculas ni tildes, entre las tareas propias no eliminadas. */
+/** Búsqueda (ficha §4): título y notas, sin distinguir mayúsculas ni tildes, entre las tareas propias no eliminadas. */
 export function searchTasks<
   T extends { title: string; notes: string; deletedAt?: string | null },
 >(tasks: readonly T[], query: string): T[] {
@@ -202,6 +202,6 @@ export function searchTasks<
   );
 }
 
-/** Singular correcto (§13.8): «1 hecha», «2 hechas». */
+/** Singular correcto: «1 hecha», «2 hechas». */
 export const plural = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;

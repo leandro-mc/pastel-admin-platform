@@ -11,8 +11,8 @@ internal readonly record struct TaskDates(DateOnly Scheduled, DateOnly? Due, boo
 internal sealed record TaskDraft(string Title, string Notes, DateOnly ScheduledDate, DateOnly? DueDate, string? ColorHex);
 
 /// <summary>
-/// Reglas puras de fechas y validación de Brisa. Es el port de <c>docs/requirements/brisa/prototype/logic.js</c>
-/// (inventario §13.1–§13.4): reprogramación diaria <b>derivada</b> (el día asignado no se reescribe; se calcula el
+/// Reglas puras de fechas y validación de Brisa. Son las de <c>docs/modules/BRISA.md</c> §3
+/// (ficha §3): reprogramación diaria <b>derivada</b> (el día asignado no se reescribe; se calcula el
 /// «día efectivo»), dos criterios de «Vencida» y validación día ≤ fecha límite. «Hoy» sale siempre de la zona de la
 /// persona, nunca de la del servidor ni de la del navegador.
 /// </summary>
@@ -43,7 +43,7 @@ internal static class TaskRules
     public static string FormatDate(DateOnly date) => date.ToString(DateFormat, CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Día efectivo (§13.1). Abierta: la referencia es hoy. Hecha: el día local de <c>CompletedAt</c>; si es desconocido, se queda en su día asignado.
+    /// Día efectivo (ficha §3). Abierta: la referencia es hoy. Hecha: el día local de <c>CompletedAt</c>; si es desconocido, se queda en su día asignado.
     /// Sin fecha límite nunca se mueve. Un dato inconsistente (límite anterior al día) se devuelve sin error.
     /// </summary>
     public static DateOnly EffectiveDate(TaskDates task, DateOnly today, TimeZoneInfo zone)
@@ -82,7 +82,7 @@ internal static class TaskRules
     }
 
     /// <summary>
-    /// «Vencida» (§13.2, dos criterios): abierta y, con fecha límite, esa fecha ya pasó; sin fecha límite, su día efectivo ya pasó.
+    /// «Vencida» (ficha §3, dos criterios): abierta y, con fecha límite, esa fecha ya pasó; sin fecha límite, su día efectivo ya pasó.
     /// </summary>
     public static bool IsOverdue(TaskDates task, DateOnly today, TimeZoneInfo zone)
     {
@@ -95,7 +95,7 @@ internal static class TaskRules
     }
 
     /// <summary>
-    /// Validación bloqueante al crear, modificar e importar (§13.2 y §13.4). Se compara el día elegido (o el guardado),
+    /// Validación bloqueante al crear, modificar e importar (ficha §3). Se compara el día elegido (o el guardado),
     /// no el efectivo. Título y notas se cuentan tras recortar; nada se trunca en silencio.
     /// </summary>
     public static Result<TaskDraft> Validate(string? title, string? notes, string? scheduledDate, string? dueDate, string? colorHex)

@@ -1,8 +1,8 @@
 import { plural, type Priority } from "./domain/dates";
 
 /**
- * Todos los textos de Brisa. Es una app personal: **tuteo**, tono cálido y sin culpa (inventario §13.8; excepción del
- * propietario a la regla general de usted, `docs/modules/BRISA.md` §7). Los textos originales de Android se conservan; los
+ * Todos los textos de Brisa. Es una app personal: **tuteo**, tono cálido y sin culpa (excepción del
+ * propietario a la regla general de usted, `docs/modules/BRISA.md` §6). Los textos originales de Android se conservan; los
  * nuevos de la web (búsqueda, validaciones, errores, confirmación al cerrar) usan el mismo tono.
  */
 export const priorityNames: Record<Priority, string> = {
@@ -270,7 +270,7 @@ export const taskPalette = [
   { name: "Azul bruma", hex: "#D7E4F0" },
 ] as const;
 
-/** Color del punto de cada prioridad (inventario §13.7). Nunca va solo: siempre con el texto. */
+/** Color del punto de cada prioridad (ficha §6). Nunca va solo: siempre con el texto. */
 export const priorityDot: Record<Priority, string> = {
   HIGH: "#C8755A",
   MEDIUM: "#B79A40",

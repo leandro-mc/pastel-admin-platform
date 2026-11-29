@@ -1,7 +1,7 @@
 import { addDays } from "./dates";
 
 /**
- * Calendario y formato de fechas de Brisa (inventario §13.8). Los nombres se escriben aquí (no con `Intl`) para que el
+ * Calendario y formato de fechas de Brisa (ficha §6). Los nombres se escriben aquí (no con `Intl`) para que el
  * texto sea idéntico en cualquier navegador: «Sábado 17 de octubre», «17 oct», «Octubre 2026», «LUN».
  */
 
@@ -29,7 +29,7 @@ export const mondayIndex = (date: string) => (dayOfWeek(date) + 6) % 7;
 /** Lunes de la semana de la fecha. */
 export const weekStart = (date: string) => addDays(date, -mondayIndex(date));
 
-/** Los siete días del carrusel de la Semana: dos antes del día enfocado y cuatro después (inventario §2.1). */
+/** Los siete días del carrusel de la Semana: dos antes del día enfocado y cuatro después (ficha §4). */
 export const carouselDates = (focus: string): string[] => Array.from({ length: 7 }, (_, i) => addDays(focus, i - 2));
 
 /** Primer día del mes que está `delta` meses de distancia de la fecha. */

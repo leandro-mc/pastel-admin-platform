@@ -28,7 +28,7 @@ function read(): Saved | null {
 }
 
 /**
- * Día enfocado de la Semana. Sobrevive a una recarga (inventario §13.6, Q18) sin poner datos en la URL; en un día nuevo
+ * Día enfocado de la Semana. Sobrevive a una recarga (ficha §4) sin poner datos en la URL; en un día nuevo
  * se vuelve a empezar en hoy, para no abrir la app en un día que ya pasó.
  */
 export function useFocusDate(today: string): [string, (date: string) => void] {

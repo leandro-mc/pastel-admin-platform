@@ -8,7 +8,7 @@ using Pastel.SharedKernel;
 
 namespace Pastel.Modules.Brisa.Features.Settings;
 
-/// <summary>Ajustes de la persona y su «hoy» actual. Cambiar la zona solo cambia «hoy»: no hay nada que reescribir (§13.3).</summary>
+/// <summary>Ajustes de la persona y su «hoy» actual. Cambiar la zona solo cambia «hoy»: no hay nada que reescribir (ficha §3).</summary>
 internal sealed record SettingsResponse(string TimeZoneId, string Today);
 
 internal sealed record UpdateSettingsRequest(string? TimeZoneId);

@@ -23,8 +23,8 @@ import {
 } from "@/modules/brisa/domain/dates";
 
 /**
- * Pruebas esenciales de Etapa 1 de Brisa (ficha §6, pruebas 1 y 5). Los esperados salen del inventario
- * (INVENTARIO-BRISA.md §13.1–§13.4 y §13.11), no del código. «Hoy» = 2026-10-18 salvo indicación.
+ * Pruebas esenciales de Etapa 1 de Brisa (ficha §8, pruebas 1 y 5). Los esperados salen de la ficha
+ * (`docs/modules/BRISA.md` §3), no del código. «Hoy» = 2026-10-18 salvo indicación.
  */
 const CR = "America/Costa_Rica";
 const TODAY = "2026-10-18";
@@ -44,7 +44,7 @@ const done = (scheduled: number, due: number | undefined, completedAt: string | 
 });
 const effective = (task: DatedTask, today: number) => effectiveDate(task, d(today), CR);
 
-describe("día efectivo (§13.1)", () => {
+describe("día efectivo (ficha §3)", () => {
   it.each([
     ["V1", open(15), 15, true],
     ["V2", open(15, 20), 18, false],
@@ -115,7 +115,7 @@ describe("día efectivo (§13.1)", () => {
   });
 });
 
-describe("zona horaria de la persona (§13.3)", () => {
+describe("zona horaria de la persona (ficha §3)", () => {
   it("C26/N19: «hoy» sigue la zona, no la del navegador", () => {
     const at2330 = new Date("2026-10-19T05:30:00Z");
     expect(todayInZone(CR, at2330)).toBe("2026-10-18");
@@ -143,7 +143,7 @@ describe("zona horaria de la persona (§13.3)", () => {
   });
 });
 
-describe("órdenes de Vencidas y Fechas límite (§5.3)", () => {
+describe("órdenes de Vencidas y Fechas límite (ficha §4)", () => {
   const make = (id: string, scheduled: number, due: number | undefined, priority: RankedTask["priority"], completed = false): RankedTask & { id: string } => ({
     id,
     ...(completed ? done(scheduled, due, "2026-10-17T12:00:00Z") : open(scheduled, due)),
@@ -178,7 +178,7 @@ describe("órdenes de Vencidas y Fechas límite (§5.3)", () => {
   });
 });
 
-describe("validación (§13.2, §13.4)", () => {
+describe("validación (ficha §3)", () => {
   const base = { title: "Tarea", notes: "", scheduledDate: TODAY, dueDate: null as string | null };
 
   it.each([
@@ -239,13 +239,13 @@ describe("búsqueda y plurales", () => {
 });
 
 describe("calendario y formato", () => {
-  it("formatos de fecha en español (§13.8)", () => {
+  it("formatos de fecha en español (ficha §6)", () => {
     expect(formatLong("2026-10-17")).toBe("Sábado 17 de octubre");
     expect(formatShort("2026-10-17")).toBe("17 oct");
     expect(formatMonthYear("2026-10-18")).toBe("Octubre 2026");
   });
 
-  it("el carrusel va de dos días antes del enfocado a cuatro después (§2.1)", () => {
+  it("el carrusel va de dos días antes del enfocado a cuatro después (ficha §4)", () => {
     expect(carouselDates("2026-10-18")).toEqual(["2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22"]);
   });
 

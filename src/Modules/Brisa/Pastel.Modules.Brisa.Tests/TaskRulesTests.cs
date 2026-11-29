@@ -5,8 +5,8 @@ using Xunit;
 namespace Pastel.Modules.Brisa.Tests;
 
 /// <summary>
-/// Pruebas esenciales de Etapa 1 (ficha §6, pruebas 1 y 5). Los resultados esperados salen del inventario
-/// (<c>docs/requirements/brisa/INVENTARIO-BRISA.md</c> §13.1–§13.4 y §13.11), no del código. «Hoy» = 2026-10-18 salvo indicación.
+/// Pruebas esenciales de Etapa 1 (ficha §8, pruebas 1 y 5). Los resultados esperados salen de la ficha
+/// (<c>docs/modules/BRISA.md</c> §3), no del código. «Hoy» = 2026-10-18 salvo indicación.
 /// </summary>
 public sealed class TaskRulesTests
 {
@@ -24,7 +24,7 @@ public sealed class TaskRulesTests
     private static DateOnly Effective(TaskDates task, int today) =>
         TaskRules.EffectiveDate(task, D(today), CostaRica);
 
-    // ── Vectores V1–V10 (§13.1) ──
+    // ── Casos V1–V10 (ficha §3) ──
     [Theory]
     [InlineData(15, null, false, null, 15, true)] // V1
     [InlineData(15, 20, false, null, 18, false)] // V2
@@ -45,7 +45,7 @@ public sealed class TaskRulesTests
         Assert.Equal(expectedOverdue, TaskRules.IsOverdue(task, Today, CostaRica));
     }
 
-    // ── Criterios de aceptación (§13.1) ──
+    // ── Criterios de aceptación (ficha §3) ──
     [Fact]
     public void Ac1_Ac2_an_open_task_advances_each_day_until_its_deadline()
     {
@@ -108,7 +108,7 @@ public sealed class TaskRulesTests
         Assert.All(new[] { 18, 19, 21 }, today => Assert.Equal(D(18), Effective(task, today)));
     }
 
-    // ── Casos de paridad y nuevos (§11, §13.10, §13.11) ──
+    // ── Casos de paridad y nuevos (inventario archivado) ──
     [Fact]
     public void C03_open_without_deadline_in_the_past_is_overdue_and_not_rescheduled()
     {
@@ -167,7 +167,7 @@ public sealed class TaskRulesTests
         Assert.Equal(D(15), task.Scheduled);
     }
 
-    // ── Zona horaria (§13.3, ficha §6 prueba 5) ──
+    // ── Zona horaria (ficha §3 y prueba esencial 5) ──
     [Fact]
     public void C26_N19_today_follows_the_person_zone_at_the_costa_rica_midnight_boundary()
     {
@@ -213,7 +213,7 @@ public sealed class TaskRulesTests
         Assert.Equal(TimeSpan.FromHours(-6), zone.BaseUtcOffset);
     }
 
-    // ── Validación (§13.2, §13.4) ──
+    // ── Validación (ficha §3) ──
     [Theory]
     [InlineData("2026-10-18", "2026-10-17")] // N08/N26
     [InlineData("2026-10-18", "2026-10-16")] // N28

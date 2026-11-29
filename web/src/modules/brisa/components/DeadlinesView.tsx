@@ -6,7 +6,7 @@ import { useBrisa } from "../state/BrisaContext";
 import { strings } from "../strings";
 import { TaskList } from "./TaskList";
 
-/** Fechas límite: abiertas antes que hechas, por vencimiento; «VENCIDA» solo si lo está (§5.3). */
+/** Fechas límite: abiertas antes que hechas, por vencimiento; «VENCIDA» solo si lo está (ficha §4). */
 export function DeadlinesView() {
   const { tasks, today, zone } = useBrisa();
   const rows = useMemo(

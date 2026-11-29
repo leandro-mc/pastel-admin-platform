@@ -1,6 +1,6 @@
 namespace Pastel.Modules.Brisa.Domain;
 
-/// <summary>Los 10 colores de tarjeta de la app (inventario §4). El color por defecto de una alta rápida es uno al azar.</summary>
+/// <summary>Los 10 colores de tarjeta de la app Android (ficha §6). El color por defecto de una alta rápida es uno al azar.</summary>
 internal static class TaskPalette
 {
     public static readonly string[] Colors =

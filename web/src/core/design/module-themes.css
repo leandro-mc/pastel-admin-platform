@@ -10,8 +10,9 @@
  */
 
 /*
- * Brisa: el verde del prototipo aprobado sobre neutros fríos, como los demás módulos (decisión del propietario,
- * 2026-11-29: ni el fondo claro ni el oscuro deben verse cálidos). Los colores de las tarjetas no cambian.
+ * Brisa: el verde del prototipo aprobado (archivado en la rama archive/modulos) sobre neutros fríos, como los demás
+ * módulos (decisión del propietario, 2026-11-29: ni el fondo claro ni el oscuro deben verse cálidos). Los colores de las
+ * tarjetas no cambian.
  */
 [data-module="brisa"] {
   --app-bg: #edf1f3;

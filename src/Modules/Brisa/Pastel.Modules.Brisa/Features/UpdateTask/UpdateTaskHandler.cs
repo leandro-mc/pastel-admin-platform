@@ -29,7 +29,7 @@ internal sealed class UpdateTaskHandler(BrisaDbContext db, PersonContext people,
             return BrisaErrors.VersionRequired;
         }
 
-        // Se valida el día elegido (el que llega), no el efectivo que muestra el editor (§13.2).
+        // Se valida el día elegido (el que llega), no el efectivo que muestra el editor (ficha §3).
         var draft = TaskRules.Validate(request.Title, request.Notes, request.ScheduledDate, request.DueDate, request.ColorHex);
         if (draft.IsFailure)
         {

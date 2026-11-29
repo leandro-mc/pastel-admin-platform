@@ -9,7 +9,7 @@ export type BarInput =
   | { kind: "info" | "error"; message: string };
 export type BarMessage = BarInput & { id: number };
 
-/** El aviso con «Deshacer» queda visible 8 s (BR-19); un aviso informativo, 4 s; un error, 9 s. */
+/** El aviso con «Deshacer» queda visible 8 s (ficha §4); un aviso informativo, 4 s; un error, 9 s. */
 const DURATION_MS = { undo: 8000, info: 4000, error: 9000 } as const;
 
 type UndoBarProps = {

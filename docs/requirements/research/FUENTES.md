@@ -55,18 +55,3 @@ Detalle de hallazgos y decisiones en [`NOTAS-COSECHA-V2.md`](NOTAS-COSECHA-V2.md
 | https://arxiv.org/pdf/2601.11537 · https://www.ictworks.org/12-reasons-why-farmers-do-not-use-mobile-agritech-services/ · https://www.hrnstiftung.org/muddy-boots/hotspot-to-harvest · https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8907870/ | Confianza, canal multicanal, voz, relevo humano, no instalar apps | A/B |
 | https://www.freightwaves.com · https://gao.gov/assets/a315300.html · https://fleetrabbit.com · https://truckstop.com | Espera, citas, pagos tardíos, prueba de entrega y temperatura | A/B/C |
 | https://ccd.uky.edu (Produce Outlook Buyers Survey) · https://agrifood.info/review/2011/Chang_Griffith.html | Qué quieren los compradores de proveedores pequeños | B |
-
----
-
-# Fuentes de la v3 (Brisa, 2026-11-09)
-
-> Mismas reglas: todo parafraseado; A = primaria/oficial/estudio; B = guía especializada o prensa seria; C = blog/comercial/testimonio. Las comparativas de apps son **comerciales** y sus cifras cambian: revisar antes de decidir.
-
-## Brisa
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| Gollwitzer y Sheeran (2006), *Advances in Experimental Social Psychology* 38 — se consultó un resumen; la URL del buscador no coincidía con el título | 94 pruebas, efecto medio d ≈ 0,65 de los planes «cuándo/dónde» | A (URL por verificar) |
-| https://www.zenithwithin.com/p/implementation-intentions-habits · https://yukaichou.com/gamification-analysis/implementation-intentions-if-then-planning-gollwitzer/ | Divulgación de la misma meta-análisis | C |
-| https://www.indiehackers.com/post/i-stopped-opening-todo-apps-because-of-the-guilt-so-i-built-one-with-no-overdue-label-at-all-gEmxidjhiObz4OgDfPs4 · https://www.indiehackers.com/post/i-think-productivity-apps-accidentally-optimize-for-guilt-retention-a6049f01c8 | Testimonios de abandono por la culpa de las «vencidas» | C |
-| https://goalsandprogress.com/why-task-systems-fail/ · https://suraj1074.github.io/Drift-Website/blog/todo-list-guilt.html | Blogs sobre por qué fallan los sistemas de tareas | C |
-

@@ -11,7 +11,7 @@ internal sealed record TaskWriteRequest(
 
 /// <summary>
 /// Tarea tal como la ve la persona. <see cref="EffectiveDate"/> es el día efectivo calculado en el servidor con la zona de la
-/// persona (inventario §13.1); <see cref="ScheduledDate"/> es lo que ella eligió y nunca se reescribe.
+/// persona (ficha §3); <see cref="ScheduledDate"/> es lo que ella eligió y nunca se reescribe.
 /// </summary>
 internal sealed record TaskDto(
     Guid Id,

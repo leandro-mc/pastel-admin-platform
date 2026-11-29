@@ -10,7 +10,7 @@ using Xunit;
 namespace Pastel.IntegrationTests.QA;
 
 /// <summary>
-/// Pruebas esenciales de Etapa 1 de Brisa (ficha §6, pruebas 2, 3, 4, 6 y 7) contra la API real y la base aislada
+/// Pruebas esenciales de Etapa 1 de Brisa (ficha §8, pruebas 2, 3, 4, 6 y 7) contra la API real y la base aislada
 /// <c>pastel_integration_tests</c>. Las cuentas se crean una sola vez por fixture: el limitador de autenticación admite
 /// 12 inicios de sesión por minuto y TestServer comparte IP.
 /// </summary>

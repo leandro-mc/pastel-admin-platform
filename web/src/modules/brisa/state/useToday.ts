@@ -15,7 +15,7 @@ function safeToday(zone: string, fallback: string): string {
 /**
  * «Hoy» en la zona de la persona (nunca la del navegador). Se vuelve a calcular cada pocos segundos y al volver a la
  * pestaña, así que al pasar la medianoche con la pantalla abierta todo se reubica solo, sin recargar y sin escribir nada
- * (AC1, inventario §13.1).
+ * (ficha §3).
  */
 export function useToday(zone: string, fallback: string): string {
   const [today, setToday] = useState(() => safeToday(zone, fallback));

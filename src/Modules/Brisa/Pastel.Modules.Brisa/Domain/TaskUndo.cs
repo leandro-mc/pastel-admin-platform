@@ -3,7 +3,7 @@ namespace Pastel.Modules.Brisa.Domain;
 /// <summary>
 /// Estado anterior de una acción deshacible (marcar/reabrir o eliminar), guardado en el servidor para que la reversión sea
 /// segura: restaura el estado exacto (sin recalcular <c>CompletedAt</c>), toca solo esos tres campos, se rechaza si la tarea
-/// cambió después (<see cref="AfterUpdatedAt"/>) y es de un solo uso (<see cref="UsedAt"/>). BR-19.
+/// cambió después (<see cref="AfterUpdatedAt"/>) y es de un solo uso (<see cref="UsedAt"/>). Ficha §4.
 /// </summary>
 internal sealed class TaskUndo
 {

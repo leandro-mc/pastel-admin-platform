@@ -7,7 +7,7 @@ using Pastel.SharedKernel;
 namespace Pastel.Modules.Brisa.Features.UndoChange;
 
 /// <summary>
-/// «Deshacer» seguro (BR-19): restaura el estado exacto anterior tocando solo hecha, instante de cierre y eliminación lógica;
+/// «Deshacer» seguro (ficha §4): restaura el estado exacto anterior tocando solo hecha, instante de cierre y eliminación lógica;
 /// se rechaza con 409 si la tarea cambió después de la acción; es de un solo paso y de un solo uso.
 /// </summary>
 internal sealed class UndoChangeHandler(BrisaDbContext db, PersonContext people, IClock clock)

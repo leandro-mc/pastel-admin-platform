@@ -15,7 +15,7 @@ internal sealed record ImportRecord(
     bool Completed,
     DateTimeOffset? CreatedAt)
 {
-    /// <summary>¿La tarea guardada tiene el mismo contenido? Se comparan los campos de §9.3; <c>CreatedAt</c> solo si el archivo lo trae.</summary>
+    /// <summary>¿La tarea guardada tiene el mismo contenido? Se comparan los campos del archivo; <c>CreatedAt</c> solo si el archivo lo trae.</summary>
     public bool SameAs(BrisaTask task) =>
         task.Title == Title
         && task.Notes == Notes
@@ -50,7 +50,7 @@ internal sealed record ImportSummary(int Records, int Open, int Done, int WithDe
 }
 
 /// <summary>
-/// Lee y valida un archivo de importación (inventario §9.2–§9.4): el arreglo crudo de <c>tasks_json</c> o el sobre
+/// Lee y valida un archivo de importación (ficha §5): el arreglo crudo de <c>tasks_json</c> o el sobre
 /// <c>brisa-export</c>. Es puro (sin base de datos). Estricto y de todo o nada: cualquier registro inválido rechaza el lote y
 /// se informa fila, campo y motivo. Única tolerancia: prioridad desconocida → Media con aviso.
 /// </summary>

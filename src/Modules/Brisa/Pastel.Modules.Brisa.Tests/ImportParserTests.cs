@@ -4,8 +4,8 @@ using Xunit;
 namespace Pastel.Modules.Brisa.Tests;
 
 /// <summary>
-/// Prueba esencial 6 de Etapa 1 (ficha §6): importación con el archivo sintético de inventario §9.5. Los esperados salen del
-/// inventario: 5 registros, 4 abiertas y 1 hecha, 3 con fecha límite; todo o nada; prioridad desconocida → Media con aviso.
+/// Prueba esencial 6 de Etapa 1 (ficha §8): importación con el archivo sintético de ejemplo (ficha §5). Los esperados salen de la
+/// ficha: 5 registros, 4 abiertas y 1 hecha, 3 con fecha límite; todo o nada; prioridad desconocida → Media con aviso.
 /// </summary>
 public sealed class ImportParserTests
 {

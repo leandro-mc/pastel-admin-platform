@@ -1,18 +1,20 @@
 # Progreso — Brisa
 
-Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualización: 2026-11-29.
+Estado actual (no es un diario). Última actualización: 2026-11-29.
 
 ## Estado
-- **Código:** MVP completo en la rama `feat/brisa-mvp` (PR a `dev` abierto, sin integrar), al día con `dev`. Interfaz rehecha según el prototipo aprobado, en versión compacta, con logo y títulos de pestaña; en teléfono, la Semana sigue el aspecto de la app Android.
-- **Comprobado en local (2026-11-29):** compilan el módulo, sus pruebas y las de integración; la migración se aplica y coincide con el modelo; `tsc --noEmit`; y a mano en Chrome (claro, oscuro y móvil): alta con «Enter», marcar y «Deshacer», validación `día ≤ fecha límite`, eliminar y deshacer, descartar, carrusel (flechas y arrastre), búsqueda, Mes → Semana y rechazo de un archivo inválido; en teléfono táctil emulado (360, 390 y 412 px), la Semana, tocar y marcar tarjetas.
-- **Especificación:** ficha `docs/modules/BRISA.md`; requisitos, investigación, inventario de la app Android (su §13 prevalece) y prototipo en `docs/requirements/brisa/`.
+- **Estable** (MVP de Etapa 1), aprobada por el propietario e integrada en `dev`.
+- Material inicial (investigación, requisitos, inventario de la app Android, prototipo) en `archive/modulos`.
+
+## Verificado (2026-11-29)
+- Compilan el módulo, sus pruebas y las de integración; la migración coincide con el modelo y se aplicó en local; `tsc --noEmit`.
+- A mano en Chrome (escritorio y teléfono emulado, claro y oscuro): alta, marcar y «Deshacer», validación de fechas, eliminar, descartar, carrusel, búsqueda, Mes, listas e importación inválida. En Firefox: Semana, editor e importación completa con reversión.
 
 ## Por verificar
-- **Pruebas escritas y no ejecutadas** (`AGENTS.md` §4): `TaskRulesTests`, `ImportParserTests`, `BrisaApiTests.cs` (necesita PostgreSQL aislado) y `brisa-dates.test.ts`.
-- `lint`, formato y `check-design`.
-- Lector de pantalla y texto «Muy grande». En Firefox se comprobaron Semana, el editor y la importación completa (vista previa, confirmar y revertir).
+- **Pruebas escritas y no ejecutadas:** `TaskRulesTests`, `ImportParserTests`, `BrisaApiTests.cs` y `brisa-dates.test.ts`.
+- ESLint, Prettier, `check-design` y CI.
+- Un teléfono real, lector de pantalla y texto «Muy grande».
 
 ## Pendiente
-- Tema «Del sistema» (BR-12): la plataforma solo tiene Claro/Oscuro; exige cambiar `web/src/core/preferences` (zona compartida).
-- Contador de Vencidas en el menú lateral: el manifiesto no admite contadores.
-- Sincronización con Android (`updatedSince`, borrado lógico y `Version` ya están preparados; falta el mecanismo de ids de cliente).
+- Tema «Del sistema» (exige `web/src/core/preferences`) y contador de Vencidas en el menú (el manifiesto no admite contadores).
+- Sincronización con Android (ficha §7).

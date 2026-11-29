@@ -6,7 +6,7 @@ using Pastel.SharedKernel;
 
 namespace Pastel.Modules.Brisa.Features.SetCompleted;
 
-/// <summary>Marca o reabre una tarea. <c>CompletedAt</c> lo asigna el servidor y vuelve a nulo al reabrir (BR-11).</summary>
+/// <summary>Marca o reabre una tarea. <c>CompletedAt</c> lo asigna el servidor y vuelve a nulo al reabrir (ficha §3).</summary>
 internal sealed class SetCompletedHandler(BrisaDbContext db, PersonContext people, IClock clock)
 {
     public async Task<Result<TaskChangeResponse>> HandleAsync(Guid id, bool completed, CancellationToken cancellationToken)
