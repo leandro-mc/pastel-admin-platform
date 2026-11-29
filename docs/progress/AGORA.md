@@ -10,7 +10,7 @@ Estado actual (no es un diario). Actualizado: 2026-11-29.
 2026-11-28, antes del rediseño: pruebas unitarias, HTTP con PostgreSQL, arquitectura, Vitest, `tsc`, `check-design` y fronteras en verde. Lo posterior se verificó compilando y con pruebas a mano en Chrome y Firefox.
 
 ## Por verificar
-- `agora-content.test.tsx` y el resto del frontend sin ejecutar (las unitarias y HTTP del módulo pasaron el 2026-11-29).
+- Las pruebas del módulo (unitarias, HTTP y Vitest) pasaron el 2026-11-29; sin ESLint, Prettier ni guardas.
 - Panel editorial y flujo completo en el navegador (escribir, guardar un video, publicar, verificar con otra persona); guardar y quitar con sesión.
 - TikTok en teléfono, un iPhone real, claro/oscuro, 320 px, texto «Muy grande» y teclado.
 - Al 2026-11-28: ESLint con 1 error (`tabIndex` en `lib/MarkdownView.tsx`) y 27 archivos sin Prettier.
