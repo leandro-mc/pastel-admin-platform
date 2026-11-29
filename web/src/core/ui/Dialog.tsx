@@ -38,7 +38,7 @@ export function Dialog({
         if (!open) onClose();
       }}
       isDismissable
-      className="fixed inset-0 z-50 flex items-center justify-center bg-fg/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
     >
       <Modal
         className={`max-h-full w-full ${maxWidthClassName} overflow-y-auto rounded-2xl border border-line bg-surface-raised shadow-lg outline-none`.trim()}

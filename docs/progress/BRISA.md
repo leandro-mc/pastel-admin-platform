@@ -15,5 +15,4 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 ## Pendiente
 - Tema «Del sistema» (BR-12): la plataforma solo tiene Claro/Oscuro; exige cambiar `web/src/core/preferences` (zona compartida).
 - Contador de Vencidas en el menú lateral: el manifiesto no admite contadores.
-- En tema oscuro el fondo tras los diálogos se aclara (`core/ui/Dialog.tsx`, zona compartida; afecta a toda la plataforma).
 - Sincronización con Android (`updatedSince`, borrado lógico y `Version` ya están preparados; falta el mecanismo de ids de cliente).
