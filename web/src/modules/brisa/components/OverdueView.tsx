@@ -1,41 +1,31 @@
+import { Sprout } from "lucide-react";
 import { useMemo } from "react";
-import { StateView } from "@/core/ui";
-import { overdueTasks } from "../domain/dates";
+import { formatLong } from "../domain/calendar";
+import { effectiveDate, overdueTasks } from "../domain/dates";
 import { useBrisa } from "../state/BrisaContext";
 import { strings } from "../strings";
-import { TaskCard } from "./TaskCard";
+import { TaskList } from "./TaskList";
 
-/** Vencidas («Pendientes atrasados»): por (fecha límite o día efectivo) y prioridad. Cada tarjeta dice «PROGRAMADA PARA». */
+/** Vencidas («Pendientes atrasados»): por (fecha límite o día efectivo) y prioridad. Cada fila dice «PROGRAMADA PARA». */
 export function OverdueView() {
-  const { tasks, today, zone, edit, toggle, busyIds } = useBrisa();
-  const overdue = useMemo(() => overdueTasks(tasks, today, zone), [tasks, today, zone]);
+  const { tasks, today, zone } = useBrisa();
+  const rows = useMemo(
+    () =>
+      overdueTasks(tasks, today, zone).map((task) => ({
+        task,
+        kicker: strings.overdue.scheduledFor,
+        date: formatLong(effectiveDate(task, today, zone)),
+      })),
+    [tasks, today, zone],
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-lg font-semibold text-fg">{strings.overdue.count(overdue.length)}</p>
-      {overdue.length === 0 ? (
-        <StateView
-          status="success"
-          title={strings.overdue.emptyTitle}
-          description={strings.overdue.emptyDescription}
-        />
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {overdue.map((task) => (
-            <li key={task.id}>
-              <TaskCard
-                task={task}
-                today={today}
-                zone={zone}
-                variant="overdue"
-                busy={busyIds.has(task.id)}
-                onToggle={toggle}
-                onOpen={edit}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <TaskList
+      title={strings.overdue.count(rows.length)}
+      description={strings.overdue.order}
+      tag={strings.overdue.tag}
+      rows={rows}
+      empty={{ icon: Sprout, title: strings.overdue.emptyTitle, description: strings.overdue.emptyDescription }}
+    />
   );
 }

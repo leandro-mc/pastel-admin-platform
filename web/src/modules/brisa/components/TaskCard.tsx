@@ -1,116 +1,98 @@
-import { Check, CircleAlert, Circle } from "lucide-react";
+import { Check, CheckCheck, CircleCheck, Flag, Pencil } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Task } from "../api/schemas";
-import { formatLong, formatShort } from "../domain/calendar";
-import { effectiveDate, isOverdue } from "../domain/dates";
-import { strings } from "../strings";
-import { PriorityChip } from "./PriorityChip";
-
-export type TaskCardVariant = "plain" | "overdue" | "deadline";
+import { formatShort } from "../domain/calendar";
+import { isOverdue } from "../domain/dates";
+import { priorityNames, strings } from "../strings";
+import { PriorityDot } from "./PriorityDot";
+import { focusRing, taskSurfaceClass } from "./styles";
 
 type TaskCardProps = {
   task: Task;
   today: string;
   zone: string;
-  variant?: TaskCardVariant;
-  busy?: boolean;
+  busy: boolean;
   onToggle: (task: Task) => void;
   onOpen: (task: Task) => void;
 };
 
-/**
- * Tarjeta de tarea. Claro: el color pastel tal cual. Oscuro: ese color mezclado al 28 % con `--surface`
- * (`docs/modules/BRISA.md` §7), sin tokens nuevos. Estado = icono y texto; prioridad = punto y texto.
- */
-export function TaskCard({
-  task,
-  today,
-  zone,
-  variant = "plain",
-  busy = false,
-  onToggle,
-  onOpen,
-}: TaskCardProps) {
+/** Tarjeta de un día en la Semana: título (abre el editor), prioridad, fecha límite y marcar con un toque. */
+export function TaskCard({ task, today, zone, busy, onToggle, onOpen }: TaskCardProps) {
   const overdue = isOverdue(task, today, zone);
-  const effective = effectiveDate(task, today, zone);
 
   return (
     <article
       style={{ "--task-color": task.colorHex } as CSSProperties}
-      className="flex flex-col gap-2 rounded-2xl border border-line bg-(--task-color) p-3 text-fg dark:bg-[color-mix(in_srgb,var(--task-color)_28%,var(--surface))]"
+      className={`flex flex-col gap-1 rounded-xl border border-line px-2.5 py-2 text-fg ${taskSurfaceClass} ${task.completed ? "opacity-80" : ""}`}
     >
-      {variant === "overdue" ? (
-        <p className="text-xs font-semibold tracking-wide text-muted">
-          {strings.overdue.scheduledFor}{" "}
-          <span className="text-fg">{formatLong(effective)}</span>
-        </p>
-      ) : null}
-      {variant === "deadline" && task.dueDate ? (
-        <p className="text-xs font-semibold tracking-wide text-muted">
-          {overdue ? strings.deadlines.overdueLabel : strings.deadlines.label}{" "}
-          <span className="text-fg">{formatLong(task.dueDate)}</span>
+      <button
+        type="button"
+        onClick={() => onOpen(task)}
+        aria-label={strings.task.edit(task.title)}
+        className={`min-h-0! w-full text-left text-[0.82rem] leading-snug font-bold wrap-anywhere pointer-coarse:min-h-11! ${focusRing} ${task.completed ? "line-through" : ""}`}
+      >
+        {task.title}
+      </button>
+
+      <p className="flex flex-wrap items-center gap-x-1.5 text-[0.66rem] font-bold uppercase">
+        <PriorityDot priority={task.priority} />
+        <span>
+          <span className="sr-only">{strings.task.priorityPrefix} </span>
+          {priorityNames[task.priority]}
+        </span>
+        {task.completed ? <span>· {strings.task.done}</span> : null}
+        {overdue ? <span className="text-danger dark:text-fg">· {strings.task.overdue}</span> : null}
+      </p>
+
+      {task.dueDate ? (
+        <p className="flex items-center gap-1 text-[0.68rem] text-fg-secondary dark:text-fg">
+          <Flag aria-hidden="true" className="size-3 shrink-0" />
+          {strings.task.deadline(formatShort(task.dueDate))}
         </p>
       ) : null}
 
-      <div className="flex items-start gap-2">
+      <div className="flex items-center justify-between gap-1">
         <button
           type="button"
           onClick={() => onToggle(task)}
           disabled={busy}
           aria-pressed={task.completed}
-          aria-label={
-            task.completed
-              ? strings.task.markOpen(task.title)
-              : strings.task.markDone(task.title)
-          }
-          className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-fg hover:bg-surface/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+          aria-label={task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title)}
+          title={task.completed ? strings.editor.markOpen : strings.editor.markDone}
+          className={`inline-flex min-h-8! items-center gap-1 border border-fg/20 bg-surface/60 px-2 text-[0.7rem] font-bold hover:bg-surface disabled:opacity-60 pointer-coarse:min-h-11! ${focusRing}`}
         >
           {task.completed ? (
-            <Check aria-hidden="true" className="size-5" />
+            <CheckCheck aria-hidden="true" className="size-3.5" />
           ) : (
-            <Circle aria-hidden="true" className="size-5" />
+            <CircleCheck aria-hidden="true" className="size-3.5" />
           )}
+          {strings.task.done}
         </button>
-
         <button
           type="button"
           onClick={() => onOpen(task)}
-          aria-label={strings.task.edit(task.title)}
-          className="min-h-11 min-w-0 flex-1 rounded-xl px-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label={strings.task.editNamed(task.title)}
+          title={strings.task.editShort}
+          className={`inline-grid size-8 min-h-8! place-items-center hover:bg-surface/60 pointer-coarse:size-11 ${focusRing}`}
         >
-          <span
-            className={`line-clamp-2 text-base font-semibold break-words ${task.completed ? "line-through decoration-1" : ""}`}
-          >
-            {task.title}
-          </span>
-          {task.notes ? (
-            <span className="mt-0.5 line-clamp-2 block text-sm break-words text-fg-secondary">
-              {task.notes}
-            </span>
-          ) : null}
+          <Pencil aria-hidden="true" className="size-3.5" />
         </button>
       </div>
-
-      <div className="flex flex-wrap items-center gap-2 pl-1">
-        <PriorityChip priority={task.priority} />
-        {task.dueDate ? (
-          <span className="text-xs text-fg-secondary">
-            {strings.task.deadline(formatShort(task.dueDate))}
-          </span>
-        ) : null}
-        {task.completed ? (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-fg">
-            <Check aria-hidden="true" className="size-3.5" />
-            {strings.task.done}
-          </span>
-        ) : null}
-        {overdue ? (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-danger">
-            <CircleAlert aria-hidden="true" className="size-3.5" />
-            {strings.task.overdue}
-          </span>
-        ) : null}
-      </div>
     </article>
+  );
+}
+
+/** Marca de estado de una tarea en las listas: icono o texto, nunca solo color. */
+export function StateBadge({ done, overdue }: { done: boolean; overdue: boolean }) {
+  if (done)
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-1.5 py-0.5 text-[0.7rem] font-bold text-success">
+        <Check aria-hidden="true" className="size-3" />
+        {strings.task.done}
+      </span>
+    );
+  if (!overdue) return null;
+  return (
+    <span className="rounded-md bg-danger-soft px-1.5 py-0.5 text-[0.7rem] font-bold text-danger">{strings.task.overdue}</span>
   );
 }

@@ -1,31 +1,34 @@
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
-import { Button, StateView } from "@/core/ui";
+import { Calendar, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Info, Plus } from "lucide-react";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { Button } from "@/core/ui";
 import type { Task } from "../api/schemas";
-import { formatLongInline, formatRange, formatShort, formatWeekdayShort, weekDates } from "../domain/calendar";
+import { carouselDates, formatLongInline, formatRange, formatShort, formatWeekdayShort } from "../domain/calendar";
 import { addDays, effectiveDate } from "../domain/dates";
 import { useBrisa } from "../state/BrisaContext";
+import { useDragScroll } from "../state/useDragScroll";
 import { strings } from "../strings";
+import { focusRing, iconButtonClass, kickerClass, panelClass } from "./styles";
 import { TaskCard } from "./TaskCard";
 
 const RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 } as const;
-const byPriority = (a: Task, b: Task) =>
-  RANK[b.priority] - RANK[a.priority] || a.createdAt.localeCompare(b.createdAt);
+const byPriority = (a: Task, b: Task) => RANK[b.priority] - RANK[a.priority] || a.createdAt.localeCompare(b.createdAt);
+
+const chipClass = "inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-fg-secondary";
 
 /**
- * Semana: siete columnas (lunes a domingo) con HOY marcado y el día enfocado resaltado. Cada día muestra sus abiertas y,
- * aparte, las HECHAS, según el **día efectivo**. Se recorre con las flechas de las cabeceras o los botones.
+ * Semana: carrusel de siete días (dos antes del enfocado y cuatro después) con HOY marcado y el día enfocado resaltado y
+ * centrado. Cada día muestra sus abiertas y, aparte, las HECHAS, según el **día efectivo**. Se recorre arrastrando, con
+ * trackpad o Shift + rueda, con las flechas del teclado en la cabecera de un día o con los botones.
  */
 export function WeekView() {
-  const { tasks, today, zone, focusDate, setFocusDate, createFor, edit, toggle, busyIds } = useBrisa();
-  const days = weekDates(focusDate);
-  const first = days[0] ?? focusDate;
-  const last = days[6] ?? focusDate;
-  const columns = useRef(new Map<string, HTMLElement>());
+  const { tasks, today, zone, focusDate, setFocusDate, createFor } = useBrisa();
+  const dates = useMemo(() => carouselDates(focusDate), [focusDate]);
+  const track = useRef<HTMLDivElement>(null);
+  const drag = useDragScroll();
 
   const byDay = useMemo(() => {
     const map = new Map<string, { open: Task[]; done: Task[] }>();
-    for (const date of weekDates(focusDate)) map.set(date, { open: [], done: [] });
+    for (const date of dates) map.set(date, { open: [], done: [] });
     for (const task of tasks) {
       const bucket = map.get(effectiveDate(task, today, zone));
       if (bucket) (task.completed ? bucket.done : bucket.open).push(task);
@@ -35,158 +38,187 @@ export function WeekView() {
       bucket.done.sort(byPriority);
     }
     return map;
-  }, [tasks, today, zone, focusDate]);
+  }, [tasks, today, zone, dates]);
 
-  const totals = useMemo(() => {
-    let open = 0;
-    let done = 0;
-    for (const bucket of byDay.values()) {
-      open += bucket.open.length;
-      done += bucket.done.length;
-    }
-    return { open, done };
-  }, [byDay]);
+  let open = 0;
+  let done = 0;
+  for (const bucket of byDay.values()) {
+    open += bucket.open.length;
+    done += bucket.done.length;
+  }
 
-  // La columna del día enfocado queda a la vista (carrusel en pantallas estrechas).
-  useEffect(() => {
-    columns.current.get(focusDate)?.scrollIntoView({ inline: "center", block: "nearest" });
+  // Centra el día enfocado moviendo solo el carrusel: la página no se desplaza.
+  useLayoutEffect(() => {
+    const box = track.current;
+    const column = box?.querySelector<HTMLElement>(`[data-day="${focusDate}"]`);
+    if (!box || !column) return;
+    const offset = column.getBoundingClientRect().left - box.getBoundingClientRect().left;
+    box.scrollLeft += offset - (box.clientWidth - column.offsetWidth) / 2;
   }, [focusDate]);
 
   const move = (date: string, delta: number) => {
     const next = addDays(date, delta);
     setFocusDate(next);
     window.requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(`[data-day-button="${next}"]`)?.focus(),
+      document.querySelector<HTMLElement>(`[data-day-button="${next}"]`)?.focus({ preventScroll: true }),
     );
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2.5">
       {tasks.length === 0 ? (
-        <StateView
-          status="empty"
-          title={strings.states.firstTitle}
-          description={strings.states.firstDescription}
-          action={<Button onClick={() => createFor(today)}>{strings.states.firstAction}</Button>}
-        />
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line-strong bg-accent-soft/50 px-4 py-3">
+          <div>
+            <h2 className="text-base font-bold text-fg">{strings.states.firstTitle}</h2>
+            <p className="max-w-2xl text-fg-secondary">{strings.states.firstDescription}</p>
+          </div>
+          <Button onClick={() => createFor(today)}>
+            <Plus aria-hidden="true" className="size-4" />
+            {strings.states.firstAction}
+          </Button>
+        </section>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-lg font-semibold text-fg">{formatRange(first, last)}</p>
-          <p className="text-sm text-fg-secondary">
-            {strings.week.counts(totals.open, totals.done, totals.open + totals.done)}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onClick={() => setFocusDate(addDays(focusDate, -7))}>
-            <ChevronLeft aria-hidden="true" className="size-4" />
-            {strings.week.weekBack}
-          </Button>
+      <section className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 ${panelClass}`}>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-fg">
+          <CalendarDays aria-hidden="true" className="size-4 text-accent-strong" />
+          {formatRange(dates[0]!, dates[6]!)}
+        </h2>
+        <ul className="flex flex-wrap items-center gap-1.5">
+          <li className={chipClass}>
+            <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+            <strong className="text-fg">{open}</strong> {strings.week.toDo}
+          </li>
+          <li className={chipClass}>
+            <CircleCheck aria-hidden="true" className="size-3.5" />
+            <strong className="text-fg">{done}</strong> {strings.week.doneCount(done)}
+          </li>
+          <li className={chipClass}>
+            <Calendar aria-hidden="true" className="size-3.5" />
+            <strong className="text-fg">{tasks.length}</strong> {strings.week.total}
+          </li>
+        </ul>
+        <div className="ml-auto flex items-center gap-1">
           <Button variant="secondary" onClick={() => setFocusDate(today)}>
             {strings.week.goToday}
           </Button>
-          <Button variant="secondary" onClick={() => setFocusDate(addDays(focusDate, 7))}>
-            {strings.week.weekForward}
+          <button
+            type="button"
+            className={iconButtonClass}
+            onClick={() => setFocusDate(addDays(focusDate, -1))}
+            aria-label={strings.week.dayBack}
+            title={strings.week.dayBack}
+          >
+            <ChevronLeft aria-hidden="true" className="size-4" />
+          </button>
+          <span aria-live="polite" className="min-w-14 text-center text-sm font-bold text-fg">
+            {formatShort(focusDate)}
+          </span>
+          <button
+            type="button"
+            className={iconButtonClass}
+            onClick={() => setFocusDate(addDays(focusDate, 1))}
+            aria-label={strings.week.dayForward}
+            title={strings.week.dayForward}
+          >
             <ChevronRight aria-hidden="true" className="size-4" />
-          </Button>
+          </button>
         </div>
+      </section>
+
+      <div
+        ref={track}
+        {...drag}
+        role="region"
+        aria-label={strings.week.carousel}
+        className="relative -mx-3 flex cursor-grab snap-x snap-mandatory items-stretch gap-2.5 overflow-x-auto px-3 pt-1 pb-2.5 data-dragging:cursor-grabbing data-dragging:snap-none data-dragging:select-none sm:mx-0 sm:px-1"
+      >
+        {dates.map((date) => (
+          <DayColumn key={date} date={date} bucket={byDay.get(date)!} onMove={move} />
+        ))}
       </div>
-      <p className="text-xs text-muted">{strings.week.hint}</p>
 
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 xl:mx-0 xl:px-0">
-        {days.map((date) => {
-          const bucket = byDay.get(date) ?? { open: [], done: [] };
-          const isToday = date === today;
-          const isFocus = date === focusDate;
-          const count = bucket.open.length + bucket.done.length;
-          return (
-            <section
-              key={date}
-              ref={(node) => {
-                if (node) columns.current.set(date, node);
-                else columns.current.delete(date);
-              }}
-              aria-label={formatLongInline(date)}
-              className={`flex min-w-64 flex-1 snap-start flex-col gap-3 rounded-2xl border bg-surface p-3 ${isFocus ? "border-accent ring-2 ring-accent" : "border-line"}`}
-            >
-              <header className="flex items-start justify-between gap-2">
-                <button
-                  type="button"
-                  data-day-button={date}
-                  onClick={() => setFocusDate(date)}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowRight") {
-                      event.preventDefault();
-                      move(date, 1);
-                    } else if (event.key === "ArrowLeft") {
-                      event.preventDefault();
-                      move(date, -1);
-                    }
-                  }}
-                  aria-current={isToday ? "date" : undefined}
-                  className="min-h-11 flex-1 rounded-xl px-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <span className="flex items-center gap-2 text-xs font-semibold tracking-wide text-fg-secondary">
-                    {formatWeekdayShort(date)}
-                    {isToday ? (
-                      <span className="rounded-full bg-accent px-2 py-0.5 text-[0.7rem] text-on-accent">
-                        {strings.week.today}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="block text-base font-semibold text-fg">{formatShort(date)}</span>
-                  <span className="block text-xs text-muted">
-                    {count === 0 ? strings.week.none : strings.week.tasks(count)}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFocusDate(date);
-                    createFor(date);
-                  }}
-                  aria-label={strings.week.createFor(formatLongInline(date))}
-                  className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-fg-secondary hover:bg-accent-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <Plus aria-hidden="true" className="size-5" />
-                </button>
-              </header>
-
-              <div className="flex flex-col gap-2">
-                {bucket.open.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    today={today}
-                    zone={zone}
-                    busy={busyIds.has(task.id)}
-                    onToggle={toggle}
-                    onOpen={edit}
-                  />
-                ))}
-              </div>
-
-              {bucket.done.length > 0 ? (
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-xs font-semibold tracking-wide text-muted">{strings.week.done}</h3>
-                  {bucket.done.map((task) => (
-                    <TaskCard
-                      key={task.id}
-                      task={task}
-                      today={today}
-                      zone={zone}
-                      busy={busyIds.has(task.id)}
-                      onToggle={toggle}
-                      onOpen={edit}
-                    />
-                  ))}
-                </div>
-              ) : null}
-            </section>
-          );
-        })}
-      </div>
+      <p className="flex items-start gap-2 text-xs text-muted">
+        <Info aria-hidden="true" className="mt-px size-3.5 shrink-0 text-accent" />
+        {strings.week.hint}
+      </p>
     </div>
+  );
+}
+
+type DayColumnProps = {
+  date: string;
+  bucket: { open: Task[]; done: Task[] };
+  onMove: (date: string, delta: number) => void;
+};
+
+function DayColumn({ date, bucket, onMove }: DayColumnProps) {
+  const { today, zone, focusDate, setFocusDate, createFor, edit, toggle, busyIds } = useBrisa();
+  const isToday = date === today;
+  const isFocus = date === focusDate;
+  const count = bucket.open.length + bucket.done.length;
+  const card = (task: Task) => (
+    <TaskCard key={task.id} task={task} today={today} zone={zone} busy={busyIds.has(task.id)} onToggle={toggle} onOpen={edit} />
+  );
+
+  return (
+    <section
+      data-day={date}
+      aria-label={formatLongInline(date)}
+      className={`flex min-h-72 shrink-0 basis-[82vw] snap-center flex-col overflow-hidden rounded-2xl border bg-surface sm:basis-[clamp(13rem,17vw,16.5rem)] ${
+        isFocus ? "border-accent-strong ring-2 ring-accent/20" : isToday ? "border-accent/50" : "border-line"
+      }`}
+    >
+      <header className="relative border-b border-line bg-accent-soft/40 px-2 py-1.5">
+        <button
+          type="button"
+          data-day-button={date}
+          onClick={() => setFocusDate(date)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            onMove(date, event.key === "ArrowRight" ? 1 : -1);
+          }}
+          aria-current={isToday ? "date" : undefined}
+          className={`flex w-full flex-col items-center leading-tight ${focusRing}`}
+        >
+          <span className="text-[0.7rem] font-bold tracking-wider text-muted">{formatWeekdayShort(date)}</span>
+          <span className="text-xl font-bold tracking-tight text-fg">{Number(date.slice(8))}</span>
+          <span className="flex items-center gap-1.5 text-[0.68rem] text-muted">
+            {isToday ? (
+              <span className="rounded bg-accent-strong px-1.5 text-[0.62rem] font-extrabold tracking-wider text-on-accent">
+                {strings.week.today}
+              </span>
+            ) : null}
+            {count === 0 ? strings.week.none : strings.week.tasks(count)}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setFocusDate(date);
+            createFor(date);
+          }}
+          aria-label={strings.week.createFor(formatLongInline(date))}
+          title={strings.week.createFor(formatLongInline(date))}
+          className={`absolute top-1.5 right-1.5 inline-grid size-9 place-items-center border border-line bg-surface text-accent-strong hover:border-accent hover:bg-accent-soft pointer-coarse:size-11 ${focusRing}`}
+        >
+          <Plus aria-hidden="true" className="size-4" />
+        </button>
+      </header>
+
+      <div className="grid flex-1 grid-cols-2 content-start gap-2 p-2 sm:grid-cols-1">
+        {bucket.open.map(card)}
+        {bucket.open.length === 0 ? (
+          <p className="col-span-full py-2 text-center text-xs text-muted">{strings.week.none}</p>
+        ) : null}
+        {bucket.done.length > 0 ? (
+          <>
+            <h3 className={`col-span-full border-t border-line pt-2 ${kickerClass}`}>{strings.week.done}</h3>
+            {bucket.done.map(card)}
+          </>
+        ) : null}
+      </div>
+    </section>
   );
 }

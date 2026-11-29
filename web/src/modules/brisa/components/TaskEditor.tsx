@@ -1,13 +1,16 @@
-import { Check, Trash2 } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Check, CircleCheck, RotateCcw, Save, Trash2 } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { isApiError } from "@/core/api";
-import { Alert, Button, ConfirmDialog, Dialog, SelectField, TextField } from "@/core/ui";
-import { focusClass, inputClass, labelClass } from "@/core/ui/styles";
+import { Alert, Button, ConfirmDialog, Dialog, TextField } from "@/core/ui";
+import { checkboxClass, inputClass, labelClass } from "@/core/ui/styles";
 import { useCreateTask, useUpdateTask } from "../api/mutations";
 import type { Task, TaskInput } from "../api/schemas";
-import { effectiveDate, NOTES_MAX, TITLE_MAX, validateTask, type Priority, type TaskField } from "../domain/dates";
+import { formatLong } from "../domain/calendar";
+import { effectiveDate, isIsoDate, NOTES_MAX, TITLE_MAX, validateTask, type Priority, type TaskField } from "../domain/dates";
 import { brisaMessage } from "../state/errors";
 import { priorityNames, strings, taskPalette } from "../strings";
+import { PriorityDot } from "./PriorityDot";
+import { choiceClass, densityClass, focusRing } from "./styles";
 
 export type EditorTarget =
   | { kind: "create"; date: string }
@@ -34,8 +37,6 @@ const FIELD_BY_CODE: Record<string, TaskField> = {
 };
 
 const priorities: Priority[] = ["LOW", "MEDIUM", "HIGH"];
-/** Desde cuántos caracteres del título se muestra el contador. */
-const TITLE_WARN_AT = 120;
 
 const randomColor = () =>
   taskPalette[Math.floor(Math.random() * taskPalette.length)]?.hex ?? "#DDE8D5";
@@ -66,6 +67,7 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
 
   const titleId = useId();
   const notesId = useId();
+  const dueId = useId();
   const titleRef = useRef<HTMLInputElement>(null);
 
   // Al abrir, el cursor queda en el título (el diálogo enfoca primero su contenedor).
@@ -128,63 +130,50 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
     else create.mutate(input, handlers);
   };
 
-  const notesLength = notes.trim().length;
-  const titleLength = title.trim().length;
-
   return (
     <>
       <Dialog
         title={task ? strings.editor.titleEdit : strings.editor.titleNew}
         description={task ? strings.editor.subtitleEdit : strings.editor.subtitleNew}
         onClose={requestClose}
-        maxWidthClassName="max-w-xl"
+        maxWidthClassName="max-w-2xl"
+        className={`${densityClass} gap-3! p-4! sm:p-5!`}
       >
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <form data-module="brisa" onSubmit={submit} noValidate className="flex flex-col gap-3">
           {general ? <Alert variant="error" message={general} /> : null}
 
-          <TextField
-            ref={titleRef}
-            id={titleId}
-            label={strings.editor.titleLabel}
-            placeholder={strings.editor.titlePlaceholder}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            error={errors.title}
-            hint={
-              titleLength >= TITLE_WARN_AT
-                ? strings.editor.counter(titleLength, TITLE_MAX)
-                : undefined
-            }
-            autoComplete="off"
-          />
+          <Field id={titleId} label={strings.editor.titleLabel} count={title.trim().length} max={TITLE_MAX} help={strings.editor.titleHint} error={errors.title}>
+            <input
+              ref={titleRef}
+              id={titleId}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={strings.editor.titlePlaceholder}
+              autoComplete="off"
+              aria-invalid={errors.title ? true : undefined}
+              aria-describedby={`${titleId}-help`}
+              className={inputClass}
+            />
+          </Field>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={notesId} className={labelClass}>
-              {strings.editor.notesLabel}
-            </label>
+          <Field id={notesId} label={strings.editor.notesLabel} count={notes.trim().length} max={NOTES_MAX} error={errors.notes}>
             <textarea
               id={notesId}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={strings.editor.notesPlaceholder}
-              rows={3}
+              rows={2}
               aria-invalid={errors.notes ? true : undefined}
-              aria-describedby={`${notesId}-count`}
-              className={`${inputClass} min-h-24 py-2`}
+              aria-describedby={errors.notes ? `${notesId}-help` : undefined}
+              className={`${inputClass} min-h-16 py-2`}
             />
-            <p
-              id={`${notesId}-count`}
-              className={`text-xs ${errors.notes ? "text-danger" : "text-muted"}`}
-            >
-              {errors.notes ?? strings.editor.counter(notesLength, NOTES_MAX)}
-            </p>
-          </div>
+          </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
             <TextField
               type="date"
               label={strings.editor.dayLabel}
-              hint={strings.editor.dayHint}
+              hint={isIsoDate(day) ? strings.editor.dayHint(formatLong(day)) : undefined}
               value={day}
               max={due ?? undefined}
               onChange={(e) => {
@@ -194,93 +183,113 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
               error={errors.scheduledDate}
             />
 
-            <SelectField
-              label={strings.editor.priorityLabel}
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as Priority)}
-              options={priorities.map((p) => ({ value: p, label: priorityNames[p] }))}
-            />
-          </div>
-
-          {due === null ? (
-            <div className="flex flex-col items-start gap-1">
-              <Button variant="secondary" onClick={() => setDue(comparedDay)}>
-                {strings.editor.dueAdd}
-              </Button>
-              <p className="text-xs text-muted">{strings.editor.dueHint}</p>
+            <div className="flex flex-col gap-1.5">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className={checkboxClass}
+                  checked={due !== null}
+                  onChange={(e) => setDue(e.target.checked ? comparedDay : null)}
+                />
+                <span className={labelClass}>{strings.editor.dueAdd}</span>
+              </label>
+              {due === null ? (
+                <p className="text-xs text-muted">{strings.editor.dueHint}</p>
+              ) : (
+                <>
+                  <label htmlFor={dueId} className="sr-only">
+                    {strings.editor.dueLabel}
+                  </label>
+                  <input
+                    id={dueId}
+                    type="date"
+                    value={due}
+                    min={comparedDay}
+                    onChange={(e) => setDue(e.target.value)}
+                    aria-invalid={errors.dueDate ? true : undefined}
+                    className={inputClass}
+                  />
+                  {isIsoDate(due) ? <p className="text-xs text-muted">{formatLong(due)}</p> : null}
+                </>
+              )}
               {errors.dueDate ? (
-                <p role="alert" className="text-sm text-danger">
+                <p role="alert" className="text-xs text-danger">
                   {errors.dueDate}
                 </p>
               ) : null}
             </div>
-          ) : (
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="min-w-48 flex-1">
-                <TextField
-                  type="date"
-                  label={strings.editor.dueLabel}
-                  value={due}
-                  min={comparedDay}
-                  onChange={(e) => setDue(e.target.value)}
-                  error={errors.dueDate}
-                />
-              </div>
-              <Button variant="ghost" onClick={() => setDue(null)}>
-                {strings.editor.dueRemove}
-              </Button>
-            </div>
-          )}
+          </div>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className={labelClass}>{strings.editor.colorLabel}</legend>
-            <p className="text-xs text-muted">{strings.editor.colorHint}</p>
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className={`mb-1.5 ${labelClass}`}>{strings.editor.priorityLabel}</legend>
             <div className="flex flex-wrap gap-2">
-              {taskPalette.map((swatch) => (
-                <button
-                  key={swatch.hex}
-                  type="button"
-                  title={swatch.name}
-                  aria-label={swatch.name}
-                  aria-pressed={color.toLowerCase() === swatch.hex.toLowerCase()}
-                  onClick={() => setColor(swatch.hex)}
-                  style={{ backgroundColor: swatch.hex }}
-                  className={`inline-grid size-11 place-items-center rounded-xl border border-line-strong text-[#26342e] ${focusClass}`}
-                >
-                  {color.toLowerCase() === swatch.hex.toLowerCase() ? (
-                    <Check aria-hidden="true" className="size-5" />
-                  ) : null}
+              {priorities.map((p) => (
+                <button key={p} type="button" aria-pressed={priority === p} onClick={() => setPriority(p)} className={choiceClass(priority === p)}>
+                  <PriorityDot priority={p} />
+                  {priorityNames[p]}
                 </button>
               ))}
             </div>
           </fieldset>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <div className="flex flex-wrap gap-2">
-              {task ? (
-                <>
-                  <Button variant="danger" onClick={() => setConfirm("delete")} disabled={pending}>
-                    <Trash2 aria-hidden="true" className="size-4" />
-                    {strings.editor.delete}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    disabled={pending}
-                    onClick={() => {
-                      onToggle(task);
-                      onClose();
-                    }}
+          <fieldset>
+            <legend className={`mb-1.5 ${labelClass}`}>
+              {strings.editor.colorLabel} <span className="font-normal text-muted">· {strings.editor.colorHint}</span>
+            </legend>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+              {taskPalette.map((swatch) => {
+                const selected = color.toLowerCase() === swatch.hex.toLowerCase();
+                return (
+                  <button
+                    key={swatch.hex}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setColor(swatch.hex)}
+                    className={`flex items-center gap-1.5 border bg-surface px-2 text-left text-xs text-fg hover:bg-accent-soft ${focusRing} ${
+                      selected ? "border-accent-strong ring-1 ring-accent-strong" : "border-line-strong"
+                    }`}
                   >
-                    {task.completed ? strings.editor.markOpen : strings.editor.markDone}
-                  </Button>
-                </>
-              ) : null}
+                    <span aria-hidden="true" style={{ backgroundColor: swatch.hex }} className="size-4 shrink-0 rounded-md border border-fg/15" />
+                    <span className="min-w-0 flex-1 truncate">{swatch.name}</span>
+                    {selected ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" /> : null}
+                  </button>
+                );
+              })}
             </div>
-            <div className="flex flex-wrap gap-2">
+          </fieldset>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            {task ? (
+              <Button variant="danger" onClick={() => setConfirm("delete")} disabled={pending}>
+                <Trash2 aria-hidden="true" className="size-4" />
+                {strings.editor.delete}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              {task ? (
+                <Button
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={() => {
+                    onToggle(task);
+                    onClose();
+                  }}
+                >
+                  {task.completed ? (
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                  ) : (
+                    <CircleCheck aria-hidden="true" className="size-4" />
+                  )}
+                  {task.completed ? strings.editor.markOpen : strings.editor.markDone}
+                </Button>
+              ) : null}
               <Button variant="secondary" onClick={requestClose} disabled={pending}>
                 {strings.editor.cancel}
               </Button>
               <Button type="submit" loading={pending} loadingLabel={strings.editor.saving}>
+                <Save aria-hidden="true" className="size-4" />
                 {strings.editor.save}
               </Button>
             </div>
@@ -312,5 +321,38 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
         />
       ) : null}
     </>
+  );
+}
+
+type FieldProps = {
+  id: string;
+  label: string;
+  count: number;
+  max: number;
+  help?: string;
+  error?: string | undefined;
+  children: ReactNode;
+};
+
+/** Campo de texto con su contador «usados/máximo»; se resalta al acercarse al límite. */
+function Field({ id, label, count, max, help, error, children }: FieldProps) {
+  const message = error ?? help;
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={id} className={labelClass}>
+          {label}
+        </label>
+        <span className={`text-xs tabular-nums ${count > max ? "font-bold text-danger" : count > max * 0.9 ? "font-bold text-warning" : "text-muted"}`}>
+          {strings.editor.counter(count, max)}
+        </span>
+      </div>
+      {children}
+      {message ? (
+        <p id={`${id}-help`} role={error ? "alert" : undefined} className={`text-xs ${error ? "text-danger" : "text-muted"}`}>
+          {message}
+        </p>
+      ) : null}
+    </div>
   );
 }

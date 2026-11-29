@@ -1,6 +1,6 @@
 # Brisa — ficha de migración
 
-Identidad visual por definir (investigación en curso); icono `ListChecks` provisional · esquema `brisa` · ruta `/brisa` · API `/api/brisa`.
+Identidad visual: la del prototipo aprobado; icono `ListChecks` · esquema `brisa` · ruta `/brisa` · API `/api/brisa`.
 
 ## 1. Situación
 Brisa organiza los pendientes del día a día. **Existe como aplicación Android** (con su propio almacenamiento local). Se migra a Pastel como módulo web **conservando su comportamiento**. Más adelante la aplicación Android se conectará al backend para funcionar con y sin internet con sincronización: **no se implementa ahora**, pero el diseño debe dejarlo preparado.
@@ -64,6 +64,6 @@ Se planifican cuando las cinco aplicaciones estén funcionales (`docs/TESTING.md
 Prevalecen sobre las guías generales de diseño del frontend (`docs/DESIGN_SYSTEM.md`, «Jerarquía de reglas»); lo demás sigue las reglas generales.
 
 1. **Tono y textos:** tuteo, cálido, calmado y sin culpa, igual que la app original; se conservan los textos originales (inventario §13.8) y los nuevos usan el mismo tono. Sin voseo.
-2. **Tema claro propio**, tomado de la app Android, con los dos valores ajustados a contraste (texto secundario y error). **Los valores definitivos del acento quedan pendientes de la revisión visual:** el inventario §13.7 cita `#315B4A`, mientras el prototipo y los tokens provisionales usan `#48775b`/`#416b52`.
+2. **Tema claro propio**, tomado de la app Android, con los dos valores ajustados a contraste (texto secundario y error). El acento es el del prototipo aprobado (`#48775b`/`#416b52`), que prevalece sobre el `#315B4A` del inventario §13.7 (`AGENTS.md` §7).
 3. **Tema oscuro:** el de la plataforma, sin el fondo verdoso de Android. Las tarjetas de tarea mezclan su color pastel al **28 %** con `--surface`, con los tokens existentes y sin token nuevo; la fecha límite usa el texto general (`--text`) en esa tarjeta.
 4. **Patrón de interfaz:** «Deshacer» tras marcar/reabrir o eliminar, con reversión segura (BR-19 en `docs/requirements/brisa/REQUERIMIENTOS-BRISA.md`). Los recordatorios siguen aplazados.

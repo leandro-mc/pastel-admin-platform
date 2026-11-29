@@ -59,7 +59,7 @@ Acepta el arreglo crudo de `tasks_json` o el sobre `{ "format": "brisa-export", 
 
 - `tasks`: clave `(OwnerId, Id)` — toda consulta por id exige el dueño, así que un id ajeno es 404 —; `ScheduledDate`/`DueDate` son `date`; `CreatedAt`/`UpdatedAt`/`CompletedAt`/`DeletedAt` `timestamptz`; `Version` = `xmin`; `ImportBatchId` para revertir lotes.
 - `settings` (zona por persona), `task_undos`, `import_batches`. Sin claves foráneas.
-- Migración `AddBrisaTasks` escrita a mano (sin SDK en el entorno de desarrollo): **Build debe regenerarla con `dotnet ef` y comparar** (`Persistence/BrisaDbContextFactory.cs`).
+- Migración `AddBrisaTasks` (escrita a mano; `dotnet ef` confirma que coincide con el modelo; `Persistence/BrisaDbContextFactory.cs`).
 
 ## Códigos de error
 

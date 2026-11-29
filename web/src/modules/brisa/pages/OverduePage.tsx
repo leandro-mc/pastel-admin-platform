@@ -4,7 +4,7 @@ import { strings } from "../strings";
 
 export function Component() {
   return (
-    <BrisaFrame title={strings.overdue.title} description={strings.overdue.description}>
+    <BrisaFrame section={strings.nav.overdue} title={strings.overdue.title} description={strings.overdue.description}>
       <OverdueView />
     </BrisaFrame>
   );

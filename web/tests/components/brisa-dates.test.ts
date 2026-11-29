@@ -5,7 +5,7 @@ import {
   formatShort,
   monthGrid,
   shiftMonth,
-  weekDates,
+  carouselDates,
 } from "@/modules/brisa/domain/calendar";
 import {
   DAY_AFTER_DEADLINE_MESSAGE,
@@ -245,8 +245,8 @@ describe("calendario y formato", () => {
     expect(formatMonthYear("2026-10-18")).toBe("Octubre 2026");
   });
 
-  it("la semana va de lunes a domingo y el domingo cae en su propia semana", () => {
-    expect(weekDates("2026-10-18")).toEqual(["2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18"]);
+  it("el carrusel va de dos días antes del enfocado a cuatro después (§2.1)", () => {
+    expect(carouselDates("2026-10-18")).toEqual(["2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22"]);
   });
 
   it("la cuadrícula de octubre de 2026 tiene 5 semanas de lunes a domingo", () => {

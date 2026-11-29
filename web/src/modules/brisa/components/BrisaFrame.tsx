@@ -1,29 +1,53 @@
 import { Plus } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, PageHeader, StateView } from "@/core/ui";
+import { Button, StateView } from "@/core/ui";
 import { useDeleteTask, useSetCompleted, useUndo } from "../api/mutations";
 import { useSettings, useTasks } from "../api/queries";
 import type { Settings, Task } from "../api/schemas";
 import { BrisaContext, type BrisaContextValue } from "../state/BrisaContext";
 import { brisaMessage } from "../state/errors";
 import { useFocusDate } from "../state/useFocusDate";
+import { usePageIdentity } from "../state/usePageIdentity";
 import { useToday } from "../state/useToday";
 import { strings } from "../strings";
 import { SearchPanel } from "./SearchPanel";
+import { densityClass, eyebrowClass } from "./styles";
 import { TaskEditor, type EditorTarget } from "./TaskEditor";
 import { UndoBar, type BarInput, type BarMessage } from "./UndoBar";
 
 type BrisaFrameProps = {
+  /** Nombre de la sección: va en el título de la pestaña. */
+  section: string;
   title: string;
-  description?: ReactNode;
+  description: string;
   children: ReactNode;
 };
 
+const pageClass = `mx-auto flex w-full max-w-7xl flex-col gap-3 p-3 pb-28 sm:px-5 sm:py-4 md:pb-4 ${densityClass}`;
+
+type HeaderProps = { eyebrow: string; title: string; description: string; actions?: ReactNode };
+
+/** Cabecera compacta de las pantallas: rótulo, título, explicación y, a la derecha, las acciones. */
+function Header({ eyebrow, title, description, actions }: HeaderProps) {
+  return (
+    <header className="flex items-start justify-between gap-3 sm:items-end">
+      <div className="min-w-0">
+        <p className={eyebrowClass}>{eyebrow}</p>
+        <h1 className="text-xl font-bold tracking-tight text-fg">{title}</h1>
+        <p className="text-xs text-fg-secondary">{description}</p>
+      </div>
+      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+    </header>
+  );
+}
+
 /**
  * Marco común de las pantallas de Brisa: carga los datos (con carga, error y «Reintentar»), muestra la cabecera con la
- * búsqueda, el botón flotante «Nueva tarea», el editor y el aviso «Deshacer». Las pantallas leen todo con `useBrisa()`.
+ * búsqueda y «Nueva tarea» (flotante en pantallas estrechas), el editor y el aviso «Deshacer». Las pantallas leen todo
+ * con `useBrisa()`.
  */
-export function BrisaFrame({ title, description, children }: BrisaFrameProps) {
+export function BrisaFrame({ section, title, description, children }: BrisaFrameProps) {
+  usePageIdentity(section);
   const settings = useSettings();
   const tasks = useTasks();
 
@@ -46,15 +70,15 @@ export function BrisaFrame({ title, description, children }: BrisaFrameProps) {
     body = <StateView status="loading" title={strings.states.loading} />;
   } else {
     return (
-      <Ready settings={settings.data} tasks={tasks.data} title={title} description={description}>
+      <Ready settings={settings.data} tasks={tasks.data} section={section} title={title} description={description}>
         {children}
       </Ready>
     );
   }
 
   return (
-    <section data-module="brisa" className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      <PageHeader eyebrow={strings.name} title={title} description={description} />
+    <section data-module="brisa" className={pageClass}>
+      <Header eyebrow={strings.name} title={title} description={description} />
       {body}
     </section>
   );
@@ -150,18 +174,19 @@ function Ready({ settings, tasks, title, description, children }: ReadyProps) {
 
   return (
     <BrisaContext.Provider value={value}>
-      <section data-module="brisa" className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-28 sm:p-6">
-        <PageHeader
+      <section data-module="brisa" className={pageClass}>
+        <Header
           eyebrow={`${strings.name} · ${strings.pending(openCount)}`}
           title={title}
           description={description}
           actions={
-            <SearchPanel
-              tasks={tasks}
-              today={today}
-              zone={zone}
-              onOpen={(task) => setEditor({ kind: "edit", task })}
-            />
+            <>
+              <SearchPanel />
+              <Button className="max-md:hidden!" onClick={() => setEditor({ kind: "create", date: today })}>
+                <Plus aria-hidden="true" className="size-4" />
+                {strings.newTask}
+              </Button>
+            </>
           }
         />
         {children}
@@ -169,8 +194,9 @@ function Ready({ settings, tasks, title, description, children }: ReadyProps) {
 
       <button
         type="button"
+        data-module="brisa"
         onClick={() => setEditor({ kind: "create", date: today })}
-        className="fixed right-4 bottom-[calc(var(--shell-bottomnav-height)+1rem)] z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent shadow-lg hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:right-6 md:bottom-6"
+        className="fixed right-4 bottom-[calc(var(--shell-bottomnav-height)+1rem)] z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent shadow-lg hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
       >
         <Plus aria-hidden="true" className="size-5" />
         {strings.newTask}

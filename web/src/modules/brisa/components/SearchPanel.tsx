@@ -1,109 +1,117 @@
-import { Search, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { focusClass, inputClass, labelClass } from "@/core/ui/styles";
-import type { Task } from "../api/schemas";
-import { formatLong } from "../domain/calendar";
+import { CircleCheck, RotateCcw, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Dialog } from "@/core/ui";
+import { inputClass } from "@/core/ui/styles";
+import { formatLong, formatShort } from "../domain/calendar";
 import { effectiveDate, searchTasks } from "../domain/dates";
+import { useBrisa } from "../state/BrisaContext";
 import { strings } from "../strings";
-
-type SearchPanelProps = {
-  tasks: Task[];
-  today: string;
-  zone: string;
-  onOpen: (task: Task) => void;
-};
+import { densityClass, focusRing, iconButtonClass } from "./styles";
 
 /**
  * Búsqueda discreta (un icono en la cabecera): título y notas, sin distinguir mayúsculas ni tildes, entre las tareas
- * propias abiertas y hechas, sin las eliminadas. El resultado muestra día y estado; tocarlo abre el editor.
+ * propias abiertas y hechas, sin las eliminadas. Cada resultado dice su día y estado, abre el editor o se marca.
  */
-export function SearchPanel({ tasks, today, zone, onOpen }: SearchPanelProps) {
+export function SearchPanel() {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const inputId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Al abrir, el cursor queda en el campo.
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
-  const results = useMemo(() => searchTasks(tasks, query), [tasks, query]);
-  const searching = query.trim() !== "";
-
-  if (!open) {
-    return (
+  return (
+    <>
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={strings.search.open}
-        className={`inline-grid size-11 place-items-center rounded-xl border border-line-strong bg-surface text-fg hover:bg-accent-soft ${focusClass}`}
+        title={strings.search.open}
+        className={`${iconButtonClass} border border-line-strong bg-surface`}
       >
-        <Search aria-hidden="true" className="size-5" />
+        <Search aria-hidden="true" className="size-4" />
       </button>
-    );
-  }
+      {open ? <SearchDialog onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+function SearchDialog({ onClose }: { onClose: () => void }) {
+  const { tasks, today, zone, edit, toggle, busyIds } = useBrisa();
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const results = useMemo(() => searchTasks(tasks, query), [tasks, query]);
+  const searching = query.trim() !== "";
+
+  // Al abrir, el cursor queda en el campo (el diálogo enfoca primero su contenedor).
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => input.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   return (
-    <section
-      aria-label={strings.search.label}
-      className="w-full rounded-2xl border border-line bg-surface p-3 sm:max-w-md"
+    <Dialog
+      title={strings.search.label}
+      description={strings.search.description}
+      onClose={onClose}
+      maxWidthClassName="max-w-2xl"
+      className={`${densityClass} gap-3! p-4!`}
     >
-      <div className="flex items-end gap-2">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <label htmlFor={inputId} className={labelClass}>
-            {strings.search.label}
-          </label>
-          <input
-            id={inputId}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={strings.search.placeholder}
-            className={inputClass}
-            ref={inputRef}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false);
-            setQuery("");
-          }}
-          aria-label={strings.search.close}
-          className={`inline-grid size-11 shrink-0 place-items-center rounded-xl text-fg-secondary hover:bg-accent-soft hover:text-fg ${focusClass}`}
-        >
-          <X aria-hidden="true" className="size-5" />
-        </button>
+      <div data-module="brisa" className="flex flex-col gap-2">
+        <input
+          ref={input}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={strings.search.placeholder}
+          aria-label={strings.search.label}
+          className={inputClass}
+        />
+        <p aria-live="polite" className="text-xs text-muted">
+          {searching ? strings.search.results(results.length) : strings.search.hint}
+        </p>
+        {searching && results.length === 0 ? (
+          <p className="py-3 text-center text-muted">{strings.search.none}</p>
+        ) : null}
+        {searching && results.length > 0 ? (
+          <ul className="flex max-h-[50vh] flex-col gap-1.5 overflow-y-auto">
+            {results.map((task) => (
+              <li key={task.id} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5">
+                <span
+                  aria-hidden="true"
+                  style={{ "--task-color": task.colorHex } as CSSProperties}
+                  className="w-1.5 shrink-0 self-stretch rounded-full bg-(--task-color)"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    edit(task);
+                  }}
+                  className={`min-w-0 flex-1 text-left ${focusRing}`}
+                >
+                  <span className={`block text-sm font-bold wrap-anywhere text-fg ${task.completed ? "line-through" : ""}`}>
+                    {task.title}
+                  </span>
+                  <span className="block text-xs text-muted">
+                    {formatLong(effectiveDate(task, today, zone))} · {task.completed ? strings.task.done : strings.task.open}
+                    {task.dueDate ? ` · ${strings.task.deadline(formatShort(task.dueDate))}` : ""}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={iconButtonClass}
+                  onClick={() => toggle(task)}
+                  disabled={busyIds.has(task.id)}
+                  aria-label={task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title)}
+                  title={task.completed ? strings.editor.markOpen : strings.editor.markDone}
+                >
+                  {task.completed ? (
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                  ) : (
+                    <CircleCheck aria-hidden="true" className="size-4" />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
-
-      <div aria-live="polite" className="mt-2">
-        {!searching ? (
-          <p className="text-sm text-muted">{strings.search.hint}</p>
-        ) : results.length === 0 ? (
-          <p className="text-sm text-muted">{strings.search.none}</p>
-        ) : (
-          <>
-            <p className="text-xs text-muted">{strings.search.results(results.length)}</p>
-            <ul className="mt-1 flex max-h-72 flex-col gap-1 overflow-y-auto">
-              {results.map((task) => (
-                <li key={task.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpen(task)}
-                    className={`flex min-h-11 w-full flex-col items-start rounded-xl px-3 py-2 text-left hover:bg-accent-soft ${focusClass}`}
-                  >
-                    <span className="line-clamp-1 text-sm font-medium text-fg">{task.title}</span>
-                    <span className="text-xs text-muted">
-                      {formatLong(effectiveDate(task, today, zone))} ·{" "}
-                      {task.completed ? strings.task.done : strings.task.open}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-    </section>
+    </Dialog>
   );
 }

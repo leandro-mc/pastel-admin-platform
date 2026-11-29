@@ -1,12 +1,14 @@
-import { useMemo, useState } from "react";
-import { Alert, Button, Panel, SelectField } from "@/core/ui";
-import { focusClass } from "@/core/ui/styles";
+import { Globe, Info, Type, type LucideIcon } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Alert, Button, SelectField } from "@/core/ui";
+import { labelClass } from "@/core/ui/styles";
 import { usePreferences, type TextSize, type Theme } from "@/core/preferences";
 import { useUpdateSettings } from "../api/mutations";
 import { formatLong } from "../domain/calendar";
 import { useBrisa } from "../state/BrisaContext";
 import { brisaMessage } from "../state/errors";
 import { strings } from "../strings";
+import { choiceClass, panelClass } from "./styles";
 
 /** Zonas más usadas, por si el navegador no sabe listar todas (`Intl.supportedValuesOf`). */
 const FALLBACK_ZONES = [
@@ -38,22 +40,28 @@ const themes: { value: Theme; label: string }[] = [
   { value: "dark", label: strings.settings.themeDark },
 ];
 
-/** Segmento de opciones excluyentes con estado visible (texto + marca), no solo color. */
+/** Opción de un grupo excluyente, con estado visible (texto y marca), no solo color. */
 function Choice({ selected, onSelect, children }: { selected: boolean; onSelect: () => void; children: string }) {
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onSelect}
-      className={`min-h-11 rounded-xl border px-4 text-sm font-medium ${focusClass} ${
-        selected
-          ? "border-accent bg-accent-soft text-accent-strong"
-          : "border-line-strong bg-surface text-fg hover:bg-accent-soft"
-      }`}
-    >
+    <button type="button" aria-pressed={selected} onClick={onSelect} className={choiceClass(selected)}>
       {selected ? "✓ " : ""}
       {children}
     </button>
+  );
+}
+
+function Card({ icon: Icon, title, description, children }: { icon: LucideIcon; title: string; description: string; children?: ReactNode }) {
+  return (
+    <section className={`flex flex-col gap-3 p-4 ${panelClass}`}>
+      <div>
+        <h2 className="flex items-center gap-2 text-sm font-bold text-fg">
+          <Icon aria-hidden="true" className="size-4 text-accent-strong" />
+          {title}
+        </h2>
+        <p className="mt-1 text-xs text-muted">{description}</p>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -67,10 +75,10 @@ export function SettingsView() {
   const zones = useMemo(() => listZones(zone), [zone]);
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <Panel title={strings.settings.timeZoneTitle} description={strings.settings.timeZoneDescription}>
+    <div className="grid items-start gap-3 lg:grid-cols-2">
+      <Card icon={Globe} title={strings.settings.timeZoneTitle} description={strings.settings.timeZoneDescription}>
         <form
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
             setSaved(false);
@@ -90,37 +98,38 @@ export function SettingsView() {
             options={zones.map((id) => ({ value: id, label: id }))}
           />
           <div>
-            <Button
-              type="submit"
-              loading={update.isPending}
-              loadingLabel={strings.settings.saving}
-              disabled={selected === zone}
-            >
+            <Button type="submit" loading={update.isPending} loadingLabel={strings.settings.saving} disabled={selected === zone}>
               {strings.settings.save}
             </Button>
           </div>
         </form>
-      </Panel>
+      </Card>
 
-      <Panel title={strings.settings.themeTitle} description={strings.settings.themeDescription}>
-        <div className="flex flex-wrap gap-2">
-          {themes.map((option) => (
-            <Choice key={option.value} selected={theme === option.value} onSelect={() => setTheme(option.value)}>
-              {option.label}
-            </Choice>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel title={strings.settings.textSizeTitle} description={strings.settings.textSizeDescription}>
-        <div className="flex flex-wrap gap-2">
-          {textSizes.map((size) => (
-            <Choice key={size} selected={textSize === size} onSelect={() => setTextSize(size)}>
-              {strings.settings.textSizes[size]}
-            </Choice>
-          ))}
-        </div>
-      </Panel>
+      <div className="flex flex-col gap-3">
+        <Card icon={Type} title={strings.settings.appearanceTitle} description={strings.settings.appearanceDescription}>
+          <fieldset>
+            <legend className={`mb-1.5 ${labelClass}`}>{strings.settings.textSizeTitle}</legend>
+            <div className="flex flex-wrap gap-2">
+              {textSizes.map((size) => (
+                <Choice key={size} selected={textSize === size} onSelect={() => setTextSize(size)}>
+                  {strings.settings.textSizes[size]}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className={`mb-1.5 ${labelClass}`}>{strings.settings.themeTitle}</legend>
+            <div className="flex flex-wrap gap-2">
+              {themes.map((option) => (
+                <Choice key={option.value} selected={theme === option.value} onSelect={() => setTheme(option.value)}>
+                  {option.label}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+        </Card>
+        <Card icon={Info} title={strings.settings.aboutTitle} description={strings.settings.about} />
+      </div>
     </div>
   );
 }

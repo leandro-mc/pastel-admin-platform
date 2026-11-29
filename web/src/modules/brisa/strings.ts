@@ -29,14 +29,15 @@ export const strings = {
 
   week: {
     title: "Tu semana",
-    counts: (open: number, done: number, total: number) =>
-      `${open} por hacer · ${plural(done, "hecha", "hechas")} · ${total} en total`,
+    description: "Un día a la vez. Aquí tienes tus pendientes para avanzar a tu ritmo.",
+    toDo: "por hacer",
+    doneCount: (n: number) => (n === 1 ? "hecha" : "hechas"),
+    total: "en total",
     goToday: "Ir a hoy",
     dayBack: "Un día atrás",
     dayForward: "Un día adelante",
-    weekBack: "Semana anterior",
-    weekForward: "Semana siguiente",
-    hint: "Usa las flechas o el teclado para explorar cada día.",
+    carousel: "Carrusel de días",
+    hint: "Arrastra, usa el trackpad o Shift + rueda para recorrer los días. También puedes usar las flechas o tocar «+» para crear una tarea en esa fecha.",
     today: "HOY",
     tasks: (n: number) => plural(n, "tarea", "tareas"),
     none: "Sin tareas",
@@ -50,15 +51,18 @@ export const strings = {
     previous: "Mes anterior",
     next: "Mes siguiente",
     tasks: (n: number) => plural(n, "tarea", "tareas"),
+    total: (n: number) => `${plural(n, "tarea", "tareas")} este mes`,
+    footer: "Elige un día para abrir su semana.",
     today: "HOY",
     openDay: (date: string, count: string) => `${date}: ${count}. Ver en Semana`,
   },
 
   overdue: {
     title: "Pendientes atrasados",
-    description:
-      "Puedes mover cualquier tarea a otro día sin perder sus detalles.",
+    description: "Puedes mover cualquier tarea a otro día sin perder sus detalles.",
     count: (n: number) => (n === 0 ? "Todo al día" : plural(n, "tarea", "tareas")),
+    order: "Ordenadas por vencimiento y prioridad.",
+    tag: "VENCIDAS",
     emptyTitle: "Vas al día",
     emptyDescription: "No tienes tareas pendientes de días anteriores.",
     scheduledFor: "PROGRAMADA PARA",
@@ -67,9 +71,11 @@ export const strings = {
   deadlines: {
     title: "Fechas límite",
     description: "Las fechas más próximas aparecen primero.",
+    count: (n: number) => plural(n, "fecha límite", "fechas límite"),
+    order: "Pendientes primero; las hechas quedan al final.",
+    tag: "POR FECHA",
     emptyTitle: "Sin fechas límite",
-    emptyDescription:
-      "Cuando una tarea tenga fecha límite, aparecerá aquí en orden de vencimiento.",
+    emptyDescription: "Cuando una tarea tenga fecha límite, aparecerá aquí en orden de vencimiento.",
     label: "FECHA LÍMITE",
     overdueLabel: "VENCIDA",
   },
@@ -79,10 +85,15 @@ export const strings = {
     open: "Por hacer",
     overdue: "Vencida",
     deadline: (date: string) => `Límite ${date}`,
+    priorityPrefix: "Prioridad",
     priority: (p: Priority) => `Prioridad ${priorityNames[p].toLowerCase()}`,
     markDone: (title: string) => `Marcar «${title}» como hecha`,
     markOpen: (title: string) => `Marcar «${title}» como pendiente`,
     edit: (title: string) => `Abrir «${title}»`,
+    editNamed: (title: string) => `Editar «${title}»`,
+    editShort: "Editar",
+    complete: "Marcar hecha",
+    reopen: "Reabrir",
   },
 
   editor: {
@@ -92,19 +103,18 @@ export const strings = {
     subtitleEdit: "Ajusta los detalles a tu ritmo.",
     titleLabel: "¿Qué necesitas hacer?",
     titlePlaceholder: "Ej. Preparar la presentación",
+    titleHint: "Solo el título es obligatorio. Guarda una cosa pequeña para empezar.",
     notesLabel: "Notas (opcional)",
     notesPlaceholder: "Añade un poco más de contexto…",
-    counter: (used: number, max: number) => `${used} de ${max}`,
-    dayLabel: "Día asignado",
-    dayHint: "Día de la tarea",
+    counter: (used: number, max: number) => `${used}/${max}`,
+    dayLabel: "Día de la tarea",
+    dayHint: (date: string) => `${date}. No puede quedar después de la fecha límite.`,
     priorityLabel: "Prioridad",
     colorLabel: "Color de la tarjeta",
     colorHint: "Tonos suaves que puedes cambiar cuando quieras.",
     dueLabel: "Fecha límite",
     dueAdd: "Añadir fecha límite",
     dueHint: "Opcional, para no perderla de vista.",
-    dueNone: "Sin fecha límite",
-    dueRemove: "Quitar fecha límite",
     markDone: "Marcar como hecha",
     markOpen: "Marcar como pendiente",
     cancel: "Cancelar",
@@ -122,12 +132,12 @@ export const strings = {
   },
 
   search: {
-    open: "Buscar",
-    close: "Cerrar búsqueda",
-    label: "Buscar en tus tareas",
-    placeholder: "Busca por título o notas",
-    hint: "Escribe para buscar entre tus tareas abiertas y hechas.",
-    none: "No encontramos tareas con ese texto.",
+    open: "Buscar tareas",
+    label: "Buscar tareas",
+    description: "Busca en tus títulos y notas, aunque escribas sin tildes.",
+    placeholder: "¿Qué necesitas encontrar?",
+    hint: "Escribe para ver tus tareas abiertas y hechas.",
+    none: "No encontramos esa tarea. Prueba con otra palabra del título o de las notas.",
     results: (n: number) => plural(n, "resultado", "resultados"),
   },
 
@@ -145,18 +155,28 @@ export const strings = {
     errorTitle: "No pudimos cargar tus tareas",
     errorDescription: "Revisa tu conexión e inténtalo de nuevo.",
     retry: "Reintentar",
-    firstTitle: "Tu primer día en Brisa",
+    firstTitle: "Empieza con una sola tarea",
     firstDescription:
-      "Escribe una tarea y ponla donde quieras en tu semana. Con el título basta.",
+      "Escribe qué necesitas hacer y listo: Brisa le pone prioridad media y un color suave, y la deja en hoy. Lo demás lo puedes ajustar cuando quieras.",
     firstAction: "Crear mi primera tarea",
   },
 
   import: {
     title: "Importar tareas",
-    description:
-      "Trae tus tareas desde un archivo JSON. Primero verás una vista previa y no se guarda nada hasta que lo confirmes.",
-    fileLabel: "Archivo de tareas (.json)",
-    fileHint: "Acepta la lista de tareas de la app o un archivo «brisa-export».",
+    description: "Trae tus tareas de Brisa sin duplicarlas ni perder datos.",
+    sourceTitle: "Importa un archivo JSON",
+    sourceHint: "Acepta la lista de tareas de la app o un archivo «brisa-export». Primero se revisa todo: nada se guarda hasta que lo confirmes.",
+    drop: "Selecciona o arrastra el archivo de tus tareas",
+    choose: "Elegir archivo",
+    paste: "O pega aquí el contenido JSON",
+    check: "Revisar y ver resumen",
+    rulesTitle: "Importación segura",
+    rules: [
+      ["Todo o nada", "con una sola fecha o registro inválido no se importa ninguno."],
+      ["Sin duplicados", "se conserva el identificador original; volver a importar no crea copias."],
+      ["Sin sobrescribir", "una tarea que ya existe con otro contenido se omite y se informa."],
+      ["Reversible", "puedes revertir una importación; las tareas que editaste se conservan."],
+    ],
     reading: "Revisando tu archivo…",
     readError: "No pudimos leer ese archivo. Elige otro e inténtalo de nuevo.",
     tooBig: "Ese archivo es demasiado grande. Elige uno de hasta 10 MB.",
@@ -164,8 +184,10 @@ export const strings = {
     rejectedDescription:
       "Encontramos problemas en el archivo. Corrígelos y vuelve a intentarlo: o se importa todo, o nada.",
     previewTitle: "Vista previa",
-    totals: (records: number, open: number, done: number, withDeadline: number) =>
-      `${plural(records, "tarea", "tareas")} · ${plural(open, "abierta", "abiertas")} · ${plural(done, "hecha", "hechas")} · ${withDeadline} con fecha límite`,
+    statRecords: "Registros",
+    statOpen: "Abiertas",
+    statDone: "Hechas",
+    statDeadline: "Con fecha límite",
     range: (from: string, to: string) => `Días asignados: del ${from} al ${to}.`,
     toCreate: (n: number) => `${plural(n, "tarea nueva", "tareas nuevas")} para importar.`,
     existing: (n: number) =>
@@ -182,6 +204,7 @@ export const strings = {
     doneTitle: (n: number) => `Listo, importamos ${plural(n, "tarea", "tareas")}.`,
     doneDescription: "Ya las ves en tu semana. Si algo no era lo que esperabas, puedes revertir la importación.",
     revert: "Revertir esta importación",
+    revertShort: "Revertir",
     reverting: "Revirtiendo…",
     revertTitle: "¿Revertir esta importación?",
     revertDescription:
@@ -200,27 +223,29 @@ export const strings = {
 
   settings: {
     title: "Configuración",
-    description: "Ajusta Brisa a tu manera.",
-    timeZoneTitle: "Zona horaria",
+    description: "Ajusta Brisa para que acompañe tu ritmo y tu forma de organizarte.",
+    timeZoneTitle: "Fecha y zona horaria",
     timeZoneDescription:
-      "Define cuándo empieza tu día. Cambiarla solo cambia qué día es «hoy»: tus tareas no se mueven.",
+      "Brisa trabaja con días completos. Tu zona horaria define cuándo empieza «hoy» y cuándo avanzan las tareas con fecha límite.",
     timeZoneLabel: "Tu zona horaria",
-    timeZoneNow: (date: string) => `Para ti hoy es ${date}.`,
-    save: "Guardar zona",
+    timeZoneNow: (date: string) => `Para ti hoy es ${date}. Cambiar la zona no modifica las fechas guardadas.`,
+    save: "Guardar zona horaria",
     saving: "Guardando…",
     saved: "Listo, guardamos tu zona horaria.",
+    appearanceTitle: "Lectura y apariencia",
+    appearanceDescription: "Elige un tamaño de texto cómodo y cómo quieres ver Brisa. Se aplica al momento.",
     themeTitle: "Tema",
-    themeDescription: "Elige cómo quieres ver Brisa.",
     themeLight: "Claro",
     themeDark: "Oscuro",
     textSizeTitle: "Tamaño del texto",
-    textSizeDescription: "Hazlo más cómodo para tus ojos.",
     textSizes: {
       small: "Pequeño",
       normal: "Normal",
       large: "Grande",
       xlarge: "Muy grande",
     },
+    aboutTitle: "Sobre Brisa",
+    about: "Un pendiente a la vez, con calma. Brisa no maneja horas del día, tareas repetidas, recordatorios ni notificaciones.",
   },
 
   errors: {
@@ -244,9 +269,9 @@ export const taskPalette = [
   { name: "Azul bruma", hex: "#D7E4F0" },
 ] as const;
 
-/** Punto y fondo del chip de cada prioridad (inventario §13.7). Nunca van solos: siempre con el texto. */
-export const priorityStyle: Record<Priority, { dot: string; chip: string }> = {
-  HIGH: { dot: "#C8755A", chip: "#F6DDCE" },
-  MEDIUM: { dot: "#B79A40", chip: "#F5E9B9" },
-  LOW: { dot: "#7D9A6D", chip: "#E5EDC8" },
+/** Color del punto de cada prioridad (inventario §13.7). Nunca va solo: siempre con el texto. */
+export const priorityDot: Record<Priority, string> = {
+  HIGH: "#C8755A",
+  MEDIUM: "#B79A40",
+  LOW: "#7D9A6D",
 };

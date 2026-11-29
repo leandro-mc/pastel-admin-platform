@@ -1,7 +1,8 @@
-import { X } from "lucide-react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/core/ui";
 import { strings } from "../strings";
+import { iconButtonClass } from "./styles";
 
 export type BarInput =
   | { kind: "undo"; message: string; undoId: string }
@@ -36,25 +37,22 @@ export function UndoBar({ bar, busy, onUndo, onDismiss }: UndoBarProps) {
 
   return (
     <div
+      data-module="brisa"
       role={bar.kind === "error" ? "alert" : "status"}
-      className="fixed inset-x-3 bottom-[calc(var(--shell-bottomnav-height)+5rem)] z-40 mx-auto flex max-w-md items-center gap-2 rounded-xl border border-line bg-surface-raised p-2 pl-4 text-sm text-fg shadow-lg md:bottom-6 md:left-6 md:mx-0"
+      className="fixed inset-x-3 bottom-[calc(var(--shell-bottomnav-height)+5rem)] z-40 mx-auto flex max-w-sm items-center gap-2 rounded-xl border border-line bg-surface-raised py-1.5 pr-1.5 pl-3 text-sm text-fg shadow-lg md:inset-x-auto md:right-5 md:bottom-5 md:w-96"
     >
+      {bar.kind === "error" ? (
+        <CircleAlert aria-hidden="true" className="size-4 shrink-0 text-danger" />
+      ) : (
+        <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
+      )}
       <span className="min-w-0 flex-1">{bar.message}</span>
       {bar.kind === "undo" ? (
-        <Button
-          variant="link"
-          onClick={() => onUndo(bar.undoId)}
-          disabled={busy}
-        >
+        <Button variant="link" onClick={() => onUndo(bar.undoId)} disabled={busy}>
           {strings.undo.action}
         </Button>
       ) : null}
-      <button
-        type="button"
-        onClick={onDismiss}
-        aria-label={strings.undo.dismiss}
-        className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-fg-secondary hover:bg-accent-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
+      <button type="button" onClick={onDismiss} aria-label={strings.undo.dismiss} className={iconButtonClass}>
         <X aria-hidden="true" className="size-4" />
       </button>
     </div>

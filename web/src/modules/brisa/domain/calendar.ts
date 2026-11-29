@@ -29,11 +29,8 @@ export const mondayIndex = (date: string) => (dayOfWeek(date) + 6) % 7;
 /** Lunes de la semana de la fecha. */
 export const weekStart = (date: string) => addDays(date, -mondayIndex(date));
 
-/** Los siete días (lunes a domingo) de la semana de la fecha. */
-export const weekDates = (date: string): string[] => {
-  const start = weekStart(date);
-  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
-};
+/** Los siete días del carrusel de la Semana: dos antes del día enfocado y cuatro después (inventario §2.1). */
+export const carouselDates = (focus: string): string[] => Array.from({ length: 7 }, (_, i) => addDays(focus, i - 2));
 
 /** Primer día del mes que está `delta` meses de distancia de la fecha. */
 export function shiftMonth(date: string, delta: number): string {

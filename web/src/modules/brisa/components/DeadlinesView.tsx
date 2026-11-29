@@ -1,40 +1,31 @@
+import { CalendarCheck } from "lucide-react";
 import { useMemo } from "react";
-import { StateView } from "@/core/ui";
-import { deadlineTasks } from "../domain/dates";
+import { formatLong } from "../domain/calendar";
+import { deadlineTasks, isOverdue } from "../domain/dates";
 import { useBrisa } from "../state/BrisaContext";
 import { strings } from "../strings";
-import { TaskCard } from "./TaskCard";
+import { TaskList } from "./TaskList";
 
 /** Fechas límite: abiertas antes que hechas, por vencimiento; «VENCIDA» solo si lo está (§5.3). */
 export function DeadlinesView() {
-  const { tasks, today, zone, edit, toggle, busyIds } = useBrisa();
-  const list = useMemo(() => deadlineTasks(tasks, today), [tasks, today]);
-
-  if (list.length === 0) {
-    return (
-      <StateView
-        status="empty"
-        title={strings.deadlines.emptyTitle}
-        description={strings.deadlines.emptyDescription}
-      />
-    );
-  }
+  const { tasks, today, zone } = useBrisa();
+  const rows = useMemo(
+    () =>
+      deadlineTasks(tasks, today).map((task) => ({
+        task,
+        kicker: isOverdue(task, today, zone) ? strings.deadlines.overdueLabel : strings.deadlines.label,
+        date: task.dueDate ? formatLong(task.dueDate) : "",
+      })),
+    [tasks, today, zone],
+  );
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {list.map((task) => (
-        <li key={task.id}>
-          <TaskCard
-            task={task}
-            today={today}
-            zone={zone}
-            variant="deadline"
-            busy={busyIds.has(task.id)}
-            onToggle={toggle}
-            onOpen={edit}
-          />
-        </li>
-      ))}
-    </ul>
+    <TaskList
+      title={strings.deadlines.count(rows.length)}
+      description={strings.deadlines.order}
+      tag={strings.deadlines.tag}
+      rows={rows}
+      empty={{ icon: CalendarCheck, title: strings.deadlines.emptyTitle, description: strings.deadlines.emptyDescription }}
+    />
   );
 }

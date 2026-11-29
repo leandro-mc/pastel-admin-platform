@@ -4,7 +4,7 @@ import { strings } from "../strings";
 
 export function Component() {
   return (
-    <BrisaFrame title={strings.settings.title} description={strings.settings.description}>
+    <BrisaFrame section={strings.nav.settings} title={strings.settings.title} description={strings.settings.description}>
       <SettingsView />
     </BrisaFrame>
   );
