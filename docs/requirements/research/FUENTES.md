@@ -2,18 +2,6 @@
 
 > Todo se parafraseó. **Confianza:** A = fuente primaria/oficial o estudio; B = guía especializada reciente; C = blog comercial/secundaria (usar como orientación, contrastar). Las cifras que cambian rápido (cuotas, precios, nombres de modelos) deben revisarse antes de implementar.
 
-## Ágora
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://cicom.ucr.ac.cr/cicom_informe_apps-2025/ | Uso de apps en Costa Rica 2025 (WhatsApp 96 %, Facebook 80 %, YouTube 77 %, TikTok 58 %…) | A |
-| https://observador.cr/tiktok-costa-rica-adultos-estudio-ucr/ | Resumen del informe UCR | B |
-| https://www.larepublica.net/noticia/solo-un-36-de-costarricenses-asegura-poder-reconocer-noticias-falsas-en-redes-sociales | 36 % cree reconocer noticias falsas; compartir por WhatsApp | B (estudio anterior) |
-| https://semanariouniversidad.com/?p=276928 | Desinformación y WhatsApp | B |
-| https://www.advanced-television.com/2026/06/16/report-trust-in-news-hits-record-low/ | Digital News Report 2026: confianza 37 %, plataformas como vía principal | B |
-| https://cleareurope.eu/?p=13483 | Explicadores, resúmenes; no imitar herramientas de IA genéricas | C |
-| https://voxbooster.com/blog/social-media-news-statistics-2026 | Evitación ~42 %; 62 % preocupado por contenido falso (resumen secundario del informe) | C |
-| https://reutersinstitute.politics.ox.ac.uk/sites/default/files/2026-06/DNR%202026%20FINAL_2.pdf | Informe primario (consultar para citar) | A |
-
 ## Cosecha
 
 ### Rambután en Costa Rica
@@ -53,7 +41,7 @@
 
 ---
 # Fuentes añadidas en la v2 (2026-10-24)
-Detalle de hallazgos y decisiones en [`NOTAS-COSECHA-AGORA-V2.md`](NOTAS-COSECHA-AGORA-V2.md).
+Detalle de hallazgos y decisiones en [`NOTAS-COSECHA-V2.md`](NOTAS-COSECHA-V2.md).
 
 ## Cosecha
 | Fuente | Se tomó | Conf. |
@@ -67,13 +55,6 @@ Detalle de hallazgos y decisiones en [`NOTAS-COSECHA-AGORA-V2.md`](NOTAS-COSECHA
 | https://arxiv.org/pdf/2601.11537 · https://www.ictworks.org/12-reasons-why-farmers-do-not-use-mobile-agritech-services/ · https://www.hrnstiftung.org/muddy-boots/hotspot-to-harvest · https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8907870/ | Confianza, canal multicanal, voz, relevo humano, no instalar apps | A/B |
 | https://www.freightwaves.com · https://gao.gov/assets/a315300.html · https://fleetrabbit.com · https://truckstop.com | Espera, citas, pagos tardíos, prueba de entrega y temperatura | A/B/C |
 | https://ccd.uky.edu (Produce Outlook Buyers Survey) · https://agrifood.info/review/2011/Chang_Griffith.html | Qué quieren los compradores de proveedores pequeños | B |
-
-## Ágora
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://news.stanford.edu/2022/08/29/how-to-strengthen-democracy/ · https://news.cornell.edu/node/329591 · https://sociology.stanford.edu (megaestudio) | 23 de 25 intervenciones breves reducen animosidad; efecto decae a 2 semanas | A |
-| https://www.icip.cat (bridging) · https://bridging.reframetech.de · https://arxiv.org/pdf/2503.05830 · https://wiki.p2pfoundation.net/Crowdsourced_Factchecking | Ranking por puentes, Polis/vTaiwan, Community Notes | A/B |
-| https://delfino.cr · https://observador.cr · https://www.nacion.com · https://www.diarioextra.com | Contexto costarricense: confianza, abstencionismo, desinformación (CIEP-UCR, PROLEDI) | A/B |
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **Estado:** **decisión inicial** (confirmada como tal por el propietario el 2026-11-13), **con parámetros iniciales pendientes de validación con productores reales** (§9) **y de ratificación en asamblea** (§8). **Fecha:** 2026-10-24 (actualizado 2026-11-13).
 > **Quién decide qué:** la *estructura* (anticipo + liquidación por pool + calendario fijo) está decidida aquí con evidencia. Los *porcentajes* (anticipo, fondo, gestión, adelanto) los define y ratifica la **asamblea** de la asociación; el sistema los guarda como configuración.
-> Prototipo: `prototype/` → módulo **Dinero** (`money.js`). Evidencia completa: [`../research/NOTAS-COSECHA-AGORA-V2.md`](../research/NOTAS-COSECHA-AGORA-V2.md).
+> Prototipo: `prototype/` → módulo **Dinero** (`money.js`). Evidencia completa: [`../research/NOTAS-COSECHA-V2.md`](../research/NOTAS-COSECHA-V2.md).
 
 ## 1. El problema real
 Una asociación que vende bien puede quebrar por **cobrar tarde y pagar temprano**, y puede perder a sus productores si **paga tarde, paga distinto a lo prometido o no se entiende cómo se calculó**. El productor decide entre «entregar a la asociación» y «vender por fuera» con tres preguntas: *¿cuánto me van a pagar?, ¿cuándo?, ¿puedo confiar?* El modelo de pago es, por tanto, **el principal instrumento de confianza** de la app.

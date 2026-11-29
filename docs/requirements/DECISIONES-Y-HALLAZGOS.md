@@ -1,6 +1,6 @@
 # Decisiones importantes, hallazgos y funcionalidades nuevas
 
-> Huella ya es estable: su investigación está en la rama `archive/modulos`.
+> Huella y Ágora ya son estables: su investigación y decisiones propias están en la rama `archive/modulos`.
 
 > Complementa los tres documentos de requerimientos. Aquí está **lo que se decidió y por qué**, **lo que usted no había pedido pero la investigación y la empatía con cada actor hicieron necesario**, y **lo que no se pudo verificar**.
 > Método: para cada app se asumió sucesivamente el rol de *product owner*, de *persona usuaria experta* en cada actor (productor, gestor, comprador, reclutador, candidata, lectora…) y de *revisor adversarial* ("¿cómo falla esto en la vida real?"). Cada decisión cita su evidencia (ver [`research/FUENTES.md`](research/FUENTES.md)).
@@ -23,8 +23,6 @@ Tras revisar sus capturas del navegador (ver `REVISION-UX-V1.md`, archivada) y s
 | D-68 | **Huella: banco = cuaderno privado en texto largo**; derivación de logros con preguntas por cifra; **filtros duros** | La v1 era una lista de frases; la persona *cuenta* |
 | D-69 | **CV v2** (Source Sans 3, acento sobrio) + **Word en F1**; Junior con perfil de **3 líneas** | Imagen del CV (aspecto de plantilla por defecto + defecto en Educación) y guía local de PROCOMER |
 | D-70 | **Estudio en una sola pantalla** con vista previa; se elimina el «Resultado» vacío | Callejón sin salida en las capturas |
-| D-71 | **Ágora: matriz de roles con separación de funciones** y «Sin permiso» que explica el porqué | Confianza en el sello y en la curaduría → [`agora/ROLES-Y-PERMISOS.md`](agora/ROLES-Y-PERMISOS.md) |
-| D-72 | **Ágora: despolarización** (*Voces cercanas*, *Lo que nos une*, *Perspectivas*, **Escucha ciudadana**, «leí antes de compartir») y neutralidad electoral | El público está desencantado, no dividido en bandos; evidencia de intervenciones breves → [`agora/INVESTIGACION-AGORA.md`](agora/INVESTIGACION-AGORA.md) |
 | D-73 | **Revisión visual del propietario** como verificación obligatoria; las pruebas automáticas no ven el aspecto | Lección L6 del método |
 
 ## 0b. Cambios de la v3 (2026-11-09): Brisa y Balance
@@ -88,10 +86,6 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 | D-105 | **Brisa:** el contraste oscuro de las tarjetas se resuelve con la mezcla al 28 % y los tokens existentes, sin token nuevo ni CCR. Medido: el texto secundario general solo llega a 3,85:1 a esa mezcla, así que la fecha límite usa el texto general | Decidido (en el prototipo); su apariencia queda **pendiente de revisión visual** | §0 y §11 de los requerimientos; `prototype-tests/contrast.py` |
 | D-106 | **Brisa:** «Deshacer» tras marcar/reabrir o eliminar, con reversión segura (estado exacto, solo los campos de la acción, rechazo si la tarea cambió, un solo uso) | Decidido (en el prototipo; la producción se implementa con el módulo) | BR-19 |
 | D-107 | **Brisa:** se mantiene el banner único de bienvenida; no se agrega el tour de tres pasos | Decidido | BR-15 |
-| D-108 | **Ágora:** se mantiene el trato de usted como voz predeterminada | Decidido | AG-TXT-01 |
-| D-109 | **Ágora:** el resumen semanal por correo queda para F2, siempre opcional y con consentimiento | Decidido | AG-CAL-02 |
-| D-110 | **Ágora:** la cantidad de revisores iniciales es configurable, sin número fijo; se conservan la separación de funciones y la prohibición de verificar la propia pieza | Decidido | AG-VER-02 |
-| D-111 | **Ágora:** se publica una política de correcciones antes del lanzamiento | Decidido (condición de lanzamiento; su **texto** sigue pendiente de redactar) | AG-COR-01 |
 | D-112 | **Ágora:** se mantiene la dirección de paleta propuesta | Decidido (la dirección); la **revisión visual final** del propietario sigue **pendiente de revisión visual** | §11 de los requerimientos |
 | D-113 | **Cosecha:** el modelo de pago y la política de reclamos se mantienen como decisiones iniciales (confirman D-63 y D-64) | Decidido; sus parámetros siguen **pendientes de validación externa** y de ratificación en asamblea según corresponda | `cosecha/MODELO-DE-PAGO.md`, `cosecha/POLITICA-DE-RECLAMOS.md` |
 | D-114 | **Cosecha:** se mantiene `Campaign → Season` (confirma D-05) | Aprobado, pendiente de ejecución (el código y la ficha aún dicen `Campaign`) | `cosecha/REQUERIMIENTOS-COSECHA.md` §21 |
@@ -136,17 +130,6 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 | D-41 | **Hoy es fin de temporada**: la app muestra la fase del año (cierre + prospección 2027) | Temporada julio–inicios de noviembre | Interfaz estática |
 | D-42 | **Segmento procesado/industrial** (harina de cáscara, enlatado, pulpa) para absorber descarte | UCR/TEC y otras iniciativas lo desarrollan; reduce pérdidas | Descartar el segundo grado como pérdida |
 
-## 4. Ágora
-
-| ID | Decisión | Por qué | Descartado |
-|---|---|---|---|
-| D-50 | **Andamiaje familiar (Facebook) + feed finito** "Hoy en 5 minutos" / "Está al día" | Facebook: 80 % de adultos con celular; evitación de noticias ~42 %: agotamiento | Scroll infinito |
-| D-51 | **Sin comentarios abiertos**; reacciones constructivas, preguntas al especialista curadas, "Señalar un error" | La gente prefiere compartir por WhatsApp antes que debatir en público; moderar es costoso | Comentarios desde el MVP |
-| D-52 | **Tarjeta para WhatsApp con sello y fuente** | WhatsApp 96 %; la confianza debe viajar con el enlace | Solo botón "compartir" |
-| D-53 | **Modo calma** y resumen semanal opcional | Respeta el ritmo | Notificaciones por defecto |
-| D-54 | **Compositor guiado**: Se sabe / No se sabe / Por qué importa + lista de control | Calidad constante con poco equipo | Editor Markdown libre |
-| D-55 | **Glosario en línea** y **"¿Qué entendí?"** | Objetivo declarado: comprender; mide comprensión sin guardar identidad | Solo texto |
-
 ---
 
 ## 5. Funcionalidades nuevas que no se habían pedido
@@ -173,18 +156,6 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 | **Cierre de temporada** e informe de impacto | Aliados | Aprendizaje y financiamiento | F2 |
 | **Calendario de ferias** | Comercial | Planificar presencia | F2 |
 | **Segmento procesado/industrial** | Productor (descarte) | Menos pérdida | F2 |
-
-### Ágora
-| Funcionalidad | La motivó… | Valor | Fase |
-|---|---|---|---|
-| **Hoy en 5 minutos / Está al día** | La lectora cansada | Sensación de control | F1 |
-| **Se sabe / No se sabe / Por qué importa** | La persona escéptica | Muestra el límite del conocimiento | F1 |
-| **Glosario en línea**, **¿Qué entendí?** | El objetivo de comprender | Comprensión medible | F1 |
-| **Tarjeta WhatsApp con sello** | Dónde circula la información | La confianza viaja | F1 |
-| **Modo calma** | Evitación de noticias | Retención sin presión | F1 |
-| **Pregunte al especialista**, **Señalar un error** | Interacción sin hostilidad | Comunidad moderable | F1 |
-| **Quiénes verifican** (perfiles) | Credibilidad | Confianza visible | F1 |
-| **Resumen semanal** | Quien no abre a diario | Hábito suave | F2 |
 
 ---
 
@@ -214,7 +185,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 | **Cuarto frío** propio o alquilado | Disponibilidad y costos reales; no se decidió |
 | **Dominio de correo** para las secuencias | Confirmar su disponibilidad |
 | Admisibilidad, factura electrónica, datos personales, marco editorial y validez de cláusulas | SFE/PROCOMER, contador y abogado (D-08) |
-| Envío de correos desde la plataforma (resumen semanal de Ágora, F2) | Definición técnica de la plataforma; no se asume |
 | Preselección de la casilla de Balance al registrarse (inventario §12.11, P23) | Agente de Identity/plataforma |
 | Versión y licencia de Typst y licencias de las familias tipográficas | Verificación previa a CCR-2 |
 
@@ -222,7 +192,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 | Tema | Nota |
 |---|---|
 | **Revisión visual del propietario de los cinco prototipos** (D-73) | Es la verificación que las pruebas automáticas no sustituyen; incluye los cambios del 2026-11-13 |
-| **Ágora: paleta** | La dirección está aprobada (D-112); la revisión visual final **no se ha hecho** |
 | **Brisa:** tarjetas oscuras al 28 % y aviso con «Deshacer» | Aplicados en el prototipo; falta verlos |
 | **Brisa: acento claro** | Los documentos aprobados citan `#315B4A` (inventario §13.7) y el prototipo y los tokens provisionales usan `#48775b`/`#416b52`. No se cambió: se resuelve con la revisión visual y la reaplicación de CCR-1 |
 | **Balance:** tipografía real, cifras tabulares, hoja de miembros y fechas | La tipografía viene de Google Fonts; sin Internet se vio la del sistema |
@@ -236,7 +205,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 | 4 | Balance | Fechas: al reabrir, ¿se borra la fecha de cierre (supuesto del prototipo) o se conserva? ¿El inicio por defecto es «hoy» en la zona del grupo? |
 | 5 | Brisa | ¿La reversión segura del «Deshacer» pasa a prueba esencial de la Etapa 1? ¿Basta la ventana de 8 s? |
 | 6 | Brisa | La prueba esencial 3 de `docs/modules/BRISA.md` (idempotencia con `Guid` de cliente) contradice el §3 de la misma ficha, que deja ese mecanismo para la sincronización. ¿Se ajusta la prueba? |
-| 7 | Ágora | ¿Quién redacta, decide y difunde el texto de la política de correcciones? ¿Hay un mínimo de revisores por tema? ¿Se paga la revisión? ¿Edad mínima? ¿Apelación? |
 | 9 | Cosecha | Capital para el tope de caja o financiamiento puente; SINPE como medio único y productores sin cuenta |
 
 ## 8. Limitaciones y cosas no verificadas (honestidad)

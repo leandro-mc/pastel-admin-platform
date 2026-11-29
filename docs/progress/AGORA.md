@@ -1,16 +1,28 @@
 # Progreso — Ágora
 
-Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualización: 2026-11-15.
+Estado actual (no es un diario). Actualizado: 2026-11-29.
 
 ## Estado
-- **Código:** esqueleto (permisos, roles, manifiesto y fichas); sin lógica de negocio ni rama de implementación abierta.
-- **Especificación:** ficha `docs/modules/AGORA.md`; requisitos, investigación, roles y prototipo (8 roles) en `docs/requirements/agora/`.
+- **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 (PR #47). Prototipo y material inicial en `archive/modulos`.
+- Datos de demostración: solo en la base de Docker del propietario.
 
-## Pendiente
-- Implementar el MVP según la ficha (el feed real depende de esto).
-- Tarjetas PNG para compartir: usar `Pastel.Documents` (CCR-2) cuando esté en `dev`.
-- Revisión visual final de la paleta (dirección aprobada en D-112).
+## Última validación completa
+2026-11-28, antes del rediseño: pruebas unitarias, HTTP con PostgreSQL, arquitectura, Vitest, `tsc`, `check-design` y fronteras en verde. Lo posterior se verificó compilando y con pruebas a mano en Chrome y Firefox.
+
+## Por verificar
+- Pruebas posteriores al rediseño sin ejecutar (`VideoLinkTests`, guardados por HTTP, `agora-content.test.tsx`); tampoco se repitieron las anteriores.
+- Panel editorial y flujo completo en el navegador (escribir, guardar un video, publicar, verificar con otra persona); guardar y quitar con sesión.
+- TikTok en teléfono, un iPhone real, claro/oscuro, 320 px, texto «Muy grande» y teclado.
+- Al 2026-11-28: ESLint con 1 error (`tabIndex` en `lib/MarkdownView.tsx`) y 27 archivos sin Prettier.
+
+## Limitaciones conocidas
+- `Member` no recibe `agora.saved.manage`: guardar, reaccionar y señalar errores exigen un rol o concesión (Identity, zona compartida).
+- Seguir un tema se guarda, pero desde el rediseño no cambia ninguna pantalla.
+- En Firefox simulando un iPhone, Vimeo no carga; en escritorio y con identidad de Android sí.
+- Se comparte `/api/agora/share/{slug}`; sin tarjeta PNG, metadatos en `/agora/p` ni caché pública.
 
 ## Decisiones del propietario pendientes
-- ¿Quién redacta, decide y difunde la política de correcciones? ¿Mínimo de revisores por tema? ¿Se paga la revisión? ¿Edad mínima? ¿Apelación?
-- Envío de correos desde la plataforma (resumen semanal, F2): definición técnica pendiente.
+- Texto de la política de correcciones (condición de lanzamiento).
+- Número de revisores (¿por tema?, ¿editable en administración?), si se paga la revisión, edad mínima y apelación.
+- Cómo recibe `Member` el permiso de interacción.
+- ¿Los editores ven contadores de reacciones? ¿Cómo se envía el resumen semanal (F2)?
