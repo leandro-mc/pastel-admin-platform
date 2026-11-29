@@ -10,7 +10,7 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 ## Por verificar
 - **Pruebas escritas y no ejecutadas** (`AGENTS.md` §4): `TaskRulesTests`, `ImportParserTests`, `BrisaApiTests.cs` (necesita PostgreSQL aislado) y `brisa-dates.test.ts`.
 - `lint`, formato y `check-design`.
-- Firefox, lector de pantalla, texto «Muy grande» e importación completa (confirmar y revertir) desde el navegador.
+- Lector de pantalla y texto «Muy grande». En Firefox se comprobaron Semana, el editor y la importación completa (vista previa, confirmar y revertir).
 
 ## Pendiente
 - Tema «Del sistema» (BR-12): la plataforma solo tiene Claro/Oscuro; exige cambiar `web/src/core/preferences` (zona compartida).
