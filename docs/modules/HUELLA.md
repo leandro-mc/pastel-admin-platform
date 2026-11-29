@@ -1,77 +1,59 @@
-# Huella — ficha de producto y MVP
+# Huella — ficha de producto
 
-Identidad visual por definir (investigación en curso); icono `Footprints` provisional · esquema `huella` · ruta `/huella` · API `/api/huella`.
+Perfil profesional y postulaciones del propietario. Icono `Footprints` · esquema `huella` · ruta `/huella` · API `/api/huella`.
 
 ## 1. Propósito
-Perfil profesional web **del Owner/Superuser de Pastel**, editable en privado y publicable mediante un único enlace para compartir con reclutadores. No existe un perfil de Huella por usuario ni una forma de descubrirlo desde el catálogo, la búsqueda o un directorio. Cualquier persona con el enlace vigente puede verlo sin registrarse.
+Un **banco privado** con todo lo que el Owner/Superuser ha hecho, del que la IA redacta CV, cartas y correos a la medida de cada oferta, y un **perfil web** publicable con un único enlace secreto para reclutadores. No hay perfiles por usuario ni forma de descubrirlo (catálogo, búsqueda o directorio).
 
-## 2. Roles y permisos del MVP
+## 2. Roles y permisos
 
-| Rol | Quién | Qué puede |
-|---|---|---|
-| **Owner/Superuser** | Único propietario de la plataforma | Crear/editar su perfil, previsualizar, publicar/despublicar, controlar visibilidad y regenerar el enlace público |
-| **Administrator general** | Administración de la plataforma, distinto de Owner | No puede acceder al contenido privado ni editar el perfil de Huella |
-| **Visitante público** | Cualquier persona con el enlace vigente, sin cuenta | Ver la última versión publicada y abrir sus enlaces; imprimir/guardar como PDF |
+| Rol | Puede |
+|---|---|
+| **Owner/Superuser** (único) | Todo: banco, documentos, publicar, despublicar y regenerar el enlace |
+| **Administrator** | Nada del contenido de Huella |
+| **Visitante** con el enlace vigente, sin cuenta | Ver la última versión publicada, abrir sus enlaces e imprimirla |
 
-Permisos: `huella.access` (entrar al panel), `huella.profile.manage` (editar y publicar el perfil del Owner). Solo el rol de sistema `Owner/Superuser` recibe esos permisos en la sincronización del catálogo; no se crean roles de Huella personalizados ni se permiten excepciones directas `huella.*` (lo declara `HuellaPermissions` con `PermissionGrantPolicy.OwnerAccountOnly`). Las rutas públicas son anónimas, pero necesitan el token de enlace vigente. El filtro de servidor exige el identificador Owner configurado en el perfil.
+`huella.access` (panel) y `huella.profile.manage` (editar y publicar) solo se conceden al Owner/Superuser; no hay roles ni excepciones `huella.*`.
 
-## 3. Modelo (esquema `huella`)
-`Profile` (un único registro ligado al `OwnerUserId`, `PublicTokenHash` único, nombre público, titular, resumen, ubicación general opcional, estado de publicación), `ContactPreference` (qué datos de contacto se muestran: correo, teléfono, enlaces; todo **oculto por defecto**), `Experience`, `Education`, `Certification`, `Skill` (con categoría y nivel opcional), `Language`, `Project` (descripción, tecnologías, aporte, resultados, enlaces), `ExternalLink`, `Section` (orden y visibilidad de secciones), `PublishedSnapshot` (versión publicada inmutable, JSON, número de versión, fecha), `CvPreference`.
+## 3. Alcance
+- **Banco:** material en bruto (notas privadas, experiencia, proyectos, habilidades, competencias, formación, certificaciones, idiomas y logros), con autoguardado. Nada se copia tal cual.
+- **Ofertas y CV:** análisis de la oferta contra el banco; CV propio (filtros ATS), de **competencias** (agencias de empleo y recursos humanos) o de **competencias y habilidades** (un apartado «Habilidades» con una categoría de personales, renombrable); en español, inglés o ambos; PDF, Word y texto ATS. Sin IA queda un borrador desde los logros.
+- **Edición libre:** todo el documento editable, sin topes; cada sección se puede quitar, agregar o regenerar con IA. Las dos versiones de idioma generadas juntas se mantienen al día.
+- **Carta de presentación** (formal, una página, PDF o Word) y **correo de postulación** (corto: búsqueda de empleo, la oferta, CV adjunto, evidencia y disposición).
+- **Historial:** estado, fechas, seguimiento y notas por oferta, con lo enviado.
+- **Perfil público:** por secciones, redactado por IA, editable en español (el inglés se reescribe), con selector de idioma y tema; se publica como versión congelada.
+- **Respaldo** (exportar e importar el banco) y **Apariencia** (paletas del panel).
+- Pendiente (fuera del alcance actual): preparación de entrevistas.
 
-- **Borrador vs publicado:** el propietario edita el borrador. **Publicar** crea un `PublishedSnapshot`; la página pública lee siempre el último snapshot, nunca el borrador. "Despublicar" retira el perfil público. Vista previa del borrador solo para el propietario.
-- **Token de enlace público:** generar al menos 32 bytes criptográficamente aleatorios y codificar con Base64URL. Almacenar solo el hash del token; nunca guardar ni derivar el token de un nombre, correo, slug o ID. La URL pública será `/huella/p/:token`. El token es una capacidad de lectura: cualquier persona que lo posea puede acceder a la última publicación sin login.
-- **Revocación/regeneración:** al regenerar, generar un token nuevo, almacenar el nuevo hash y hacer que el token previo falle inmediatamente. No registrar el token en logs, analítica o telemetría.
+## 4. Reglas de producto
+- **Verdad:** la IA no inventa cifras, empresas, fechas, habilidades ni experiencia; lo no respaldado se descarta. En edición libre decide la persona.
+- **IA:** cada acción tiene las tres vías con el mismo prompt (proveedor con la clave del propietario, IA externa e importar su respuesta). Al proveedor nunca van nombre, correo, teléfono ni enlaces.
+- **CV con fuerza:** el cargo vigente siempre aparece; nunca «junior», remuneración, horas, formalidad del cargo ni conteos de commits; la IA de desarrollo solo se destaca si la oferta la menciona.
+- **Privacidad pública:** correo y teléfono ocultos salvo elección; solo `https`; sin notas privadas, ofertas ni versiones no públicas; `noindex` en HTML y cabeceras.
+- **Enlace:** token aleatorio de al menos 32 bytes en `/huella/p/:token`; en la base solo su hash y una copia cifrada para volver a copiarlo; nunca en logs; regenerarlo invalida el anterior. Se audita publicar, despublicar y regenerar.
+- **Borrador y publicado:** la página pública lee la última publicación; lo editado después no aparece hasta publicar de nuevo.
+- **Metadatos al compartir** (`og:*`): pendientes; se entregan desde el servidor, sin añadir Node (decisión del propietario).
 
-## 4. Pantallas
-
-| Ruta | Pantalla | Notas |
-|---|---|---|
-| `/huella/p/:token` | **Perfil público mediante enlace secreto** | Móvil y escritorio, solo versión publicada; enlaces externos con `rel="noopener noreferrer"`; botón "Descargar CV"; token válido obligatorio y sin login |
-| `/huella` | Entrada | Con sesión y permiso: panel del propietario; sin sesión: explicación breve y "Ingresar" |
-| `/huella/panel` | Editor | Navegación por secciones, guardado explícito con indicador "Guardado/Sin guardar", vista previa lado a lado en escritorio |
-| `/huella/panel/publicar` | Publicación | Resumen de cambios desde la última versión, botón Publicar, enlace público para copiar |
-
-## 5. Reglas y detalles
-- **Privacidad:** control de qué se muestra; correo y teléfono ocultos salvo elección explícita; validar enlaces (solo `https`, sin credenciales en la URL); no exponer datos internos.
-- **CV en PDF (MVP):** hoja de estilos de impresión + botón "Guardar como PDF" (impresión del navegador). Un PDF generado en el servidor queda para una etapa posterior.
-- **Vista previa al compartir (importante para reclutadores):** las plataformas de mensajería leen metadatos sin ejecutar JavaScript. El agente debe proponer y registrar en `docs/DECISIONS.md` el método más simple para entregar `title`, `description` y `og:*` del perfil publicado en `/huella/p/:token` (p. ej. el servidor devuelve el HTML de la aplicación con metadatos inyectados), sin añadir un servidor Node. Si requiere cambios en `nginx` o en zonas protegidas, pedir autorización del propietario (zonas compartidas, `AGENTS.md` §8).
-- **Público:** endpoints anónimos con límite de tasa y caché; sin cookies de sesión; sin datos del borrador. Requerir token vigente en la ruta, almacenar solo su hash, y mantener el token fuera de logs/referrers.
-- **No indexación:** el HTML inicial contiene `<meta name="robots" content="noindex,nofollow,noarchive">` y la respuesta HTML lleva `X-Robots-Tag: noindex, nofollow, noarchive`. No depender solo de `robots.txt`; este documento noindex aplica al perfil público, no a toda la plataforma.
-- **Accesibilidad y diseño:** tipografía clara, buen contraste, orden semántico (un `h1`, secciones con `h2`), imprimible.
-- Entrada de datos con límites de longitud; texto plano o Markdown mínimo sanitizado.
-- Auditoría: publicar, despublicar y regenerar/revocar el enlace público (sin registrar el token en claro).
+## 5. Identidad visual (propietario, 2026-11-17)
+Papel gris frío y tinta con **grafito** como acento (sin verde, azul ni turquesa), claro y oscuro con contraste AA; una acción principal por vista; estados siempre con icono o texto.
 
 ## 6. Fuera del MVP
-Múltiples perfiles o plantillas, temas personalizados, subida de fotografía (requiere almacenamiento de archivos), PDF del servidor, analítica de visitas, dominio propio por perfil, internacionalización del perfil.
+Varios perfiles o plantillas, fotografía, analítica de visitas, dominio propio.
 
 ## 7. Criterios de aceptación
 
-### Etapa 1 — app funcional (obligatorio ahora)
-- Owner/Superuser crea el perfil, ve la vista previa, publica y obtiene un enlace largo y aleatorio que funciona sin sesión; despublica y el enlace deja de mostrar contenido.
-- El perfil público responde con meta robots y `X-Robots-Tag` noindex; los crawlers no deben indexarlo.
-- Lo editado después de publicar **no** aparece públicamente hasta una nueva publicación.
-- Las **pruebas esenciales** de abajo en verde; `MODULE.md` (backend y frontend) actualizados; el módulo compila y respeta las fronteras entre módulos (pruebas de arquitectura).
+### Etapa 1 — app funcional
+Crear el perfil, previsualizar, publicar y obtener un enlace que funciona sin sesión; despublicar lo deja sin contenido; el módulo compila, respeta las fronteras y mantiene sus `MODULE.md`.
 
-### Pruebas esenciales — Etapa 1 (las únicas obligatorias ahora)
+### Pruebas esenciales — Etapa 1 (política: `docs/TESTING.md` §1; no se amplían sin decisión del propietario)
+1. Anónimo con token vigente → 200 con la última publicación, sin sesión ni cookie. Solo hash y copia cifrada.
+2. Editar tras publicar no cambia la página pública.
+3. Despublicar → 404 controlado sin contenido.
+4. Token ausente, mal formado o revocado → 404 sin filtrar nada.
+5. Correo y teléfono ocultos nunca llegan en el HTML ni el JSON público.
+6. Otro propietario → 403/404; sin permiso → 403; anónimo en el panel → 401.
+7. `<script>`, `<img onerror>`, `javascript:` y enlaces `http` o con credenciales se neutralizan o rechazan.
+8. Regenerar invalida el token anterior; solo el Owner/Superuser; el token no aparece en claro en base, logs ni telemetría.
 
-Política: `docs/TESTING.md` §1; **no se amplía sin decisión del propietario**. Los resultados esperados se calculan desde esta ficha, no desde el código.
-
-1. Anónimo abre `/huella/p/<token-vigente>` publicado → 200 y contenido de la **última versión publicada**; sin sesión ni cookie de sesión. Token aleatorio de alta entropía; almacenamiento solo de hash.
-2. Se edita el borrador después de publicar → la página pública **no cambia** hasta publicar de nuevo.
-3. Despublicar → `/huella/p/<token-vigente>` muestra "no disponible" (404 controlado) y no filtra contenido.
-4. Token ausente, mal formado, no vigente o revocado → 404 controlado sin filtrar borrador, perfil ni datos del propietario. Regenerar enlace invalida el token previo.
-5. Contacto: correo y teléfono ocultos por defecto; solo aparecen si el propietario lo habilita; nunca en el HTML ni en el JSON público cuando están ocultos.
-6. Un propietario no puede leer ni editar el perfil de otro (probar con IDs ajenos) → 403/404; sin permiso → 403; anónimo en el panel → 401.
-7. Entradas con `<script>`, `<img onerror>`, `javascript:` y enlaces `http://`/con credenciales → neutralizadas o rechazadas; enlaces externos con `rel="noopener noreferrer"`.
-8. Regenerar token invalida el anterior; solo el Owner/Superuser puede regenerarlo; el token en claro no aparece en base de datos, logs ni telemetría.
-
-### Diferido a QA — Etapa 2 (no bloquea la entrega de la primera versión)
-
-Se planifican cuando las cinco aplicaciones estén funcionales (`docs/TESTING.md`, `docs/PROGRESS.md` §5):
-
-- Límite de tasa del endpoint público (429 con `Retry-After`) y cabeceras de caché correctas; sin datos del borrador.
-- Impresión: la vista imprimible conserva orden, legibilidad y contraste; no imprime botones de edición.
-- Metadatos de vista previa (`title`, `description`, `og:*`) presentes en la respuesta inicial del servidor para un perfil publicado, junto con `noindex,nofollow,noarchive` y `X-Robots-Tag`.
-- Accesibilidad de la página pública: un solo `h1`, secciones con `h2`, teclado, 320 px, texto "Muy grande".
-- Revisión de accesibilidad, impresión, 320 px y claro/oscuro del perfil público y del editor.
-- Compilación y pruebas del módulo **aislado** (`PASTEL_MODULES=<módulo>`), con `ci:completo` o antes de desplegar.
+### Diferido a QA — Etapa 2
+Límite de tasa y caché del endpoint público; impresión; metadatos `og:*`; accesibilidad (un `h1`, teclado, 320 px, texto muy grande, claro/oscuro); módulo aislado (`PASTEL_MODULES=huella`).

@@ -1,6 +1,6 @@
 # Flujo de Git: ramas, commits, PR y CI
 
-Las reglas de ramas y commits están en `AGENTS.md` §3; aquí solo el detalle que allí no cabe y su motivo. El análisis que las originó (una rama con 488 commits) está en `docs/HISTORY.md`.
+Las reglas de ramas y commits están en `AGENTS.md` §3; aquí solo el detalle que allí no cabe y su motivo.
 
 ## 1. Ramas y pull requests
 - `main` = producción; `dev` = integración.

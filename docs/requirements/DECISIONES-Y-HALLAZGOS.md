@@ -1,12 +1,14 @@
 # Decisiones importantes, hallazgos y funcionalidades nuevas
 
+> Huella ya es estable: su investigación está en la rama `archive/modulos`.
+
 > Complementa los tres documentos de requerimientos. Aquí está **lo que se decidió y por qué**, **lo que usted no había pedido pero la investigación y la empatía con cada actor hicieron necesario**, y **lo que no se pudo verificar**.
 > Método: para cada app se asumió sucesivamente el rol de *product owner*, de *persona usuaria experta* en cada actor (productor, gestor, comprador, reclutador, candidata, lectora…) y de *revisor adversarial* ("¿cómo falla esto en la vida real?"). Cada decisión cita su evidencia (ver [`research/FUENTES.md`](research/FUENTES.md)).
 
 ---
 
 ## 0. Cambios de la v2 (2026-10-24)
-Tras revisar sus capturas del navegador (ver [`REVISION-UX-V1.md`](REVISION-UX-V1.md)) y su pedido, se trabajó con el [`METODO-DE-TRABAJO.md`](METODO-DE-TRABAJO.md). Decisiones nuevas:
+Tras revisar sus capturas del navegador (ver `REVISION-UX-V1.md`, archivada) y su pedido, se trabajó con el [`METODO-DE-TRABAJO.md`](METODO-DE-TRABAJO.md). Decisiones nuevas:
 
 | ID | Decisión | Por qué |
 |---|---|---|
@@ -53,7 +55,7 @@ Se sumaron las dos apps que **ya existen** y se migran a Pastel, partiendo de la
 - **Defecto de arranque (Brisa):** si «hoy» no existe al cargar los datos de ejemplo, las fechas salen inválidas y se guardan. Cubierto por prueba.
 - **Singular:** el contador de Brisa decía «1 hechas».
 - **Revisión del propietario sobre Balance (2026-11):** el rediseño había perdido funciones del prototipo original (gestión masiva de gastos, detalle por persona, totales, explicación de la liquidación, filtros de grupos, ayuda). **Error mío:** busqué ese prototipo en el repositorio y no estaba; se había pedido solo la rama de inventario, que contiene únicamente texto. El propietario aportó el archivo, se guardó en `balance/referencia/balance-prototipo-original.html` y se recuperó todo lo útil (D-91 a D-93; tabla de paridad en `balance/REQUERIMIENTOS-BALANCE.md` §12b). La revisión visual con navegador sin cabeza halló defectos que las pruebas no ven (el atributo `hidden` anulado por el CSS, columnas cortadas, un resumen que se desbordaba). **Defecto del arnés de pruebas:** su `click` no era cancelable y ocultó un fallo del aviso de cambios sin guardar; se corrigió. Quedan por confirmar la **fecha de inicio y de cierre** del grupo (existían en el SaldApp real, no en el prototipo original).
-- **Fusión a `dev`:** ver [`PLAN-DE-FUSION-A-DEV.md`](PLAN-DE-FUSION-A-DEV.md). *(Actualizado el 2026-11-13: `refactor/modular-foundation` ya se integró en esta rama —merge `a619019`—; el **CCR-1** se reaplicará adaptado durante la integración a `dev`, que sigue sin autorizarse.)*
+- **Fusión a `dev`:** ver `PLAN-DE-FUSION-A-DEV.md`, archivado. *(Actualizado el 2026-11-13: `refactor/modular-foundation` ya se integró en esta rama —merge `a619019`—; el **CCR-1** se reaplicará adaptado durante la integración a `dev`, que sigue sin autorizarse.)*
 
 ---
 
@@ -94,10 +96,10 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 | D-113 | **Cosecha:** el modelo de pago y la política de reclamos se mantienen como decisiones iniciales (confirman D-63 y D-64) | Decidido; sus parámetros siguen **pendientes de validación externa** y de ratificación en asamblea según corresponda | `cosecha/MODELO-DE-PAGO.md`, `cosecha/POLITICA-DE-RECLAMOS.md` |
 | D-114 | **Cosecha:** se mantiene `Campaign → Season` (confirma D-05) | Aprobado, pendiente de ejecución (el código y la ficha aún dicen `Campaign`) | `cosecha/REQUERIMIENTOS-COSECHA.md` §21 |
 | D-115 | **Huella:** sigue siendo exclusiva del Owner; no se reabre. Se retiró la fase de invitados y la vista «Invitada (F3)» del prototipo | Decidido | `huella/REQUERIMIENTOS-HUELLA.md` §3 y §16 |
-| D-116 | **Typst, fuentes autoalojadas y `Pastel.Documents`** siguen aprobados (confirman D-03 y D-06). Solicitud de cambio preparada como **CCR-2** (numeración provisional), distinta de CCR-1 | Aprobado, pendiente de ejecución (CCR-2 por autorizar) | [`../requests/CCR-2-motor-documental-typst.md`](../requests/CCR-2-motor-documental-typst.md) |
-| D-117 | **CCR-1** se reaplica durante el proceso de integración, adaptado a las reglas actuales: se leyeron ambas versiones de los documentos protegidos y no hay fusión ciega ni se recuperan reglas obsoletas | **Ejecutado el 2026-11-15** al integrar en `dev` | [`../requests/CCR-1-reaplicacion-adaptada.md`](../requests/CCR-1-reaplicacion-adaptada.md) |
+| D-116 | **Typst, fuentes autoalojadas y `Pastel.Documents`** siguen aprobados (confirman D-03 y D-06). Solicitud de cambio preparada como **CCR-2** (numeración provisional), distinta de CCR-1 | Aprobado, pendiente de ejecución (CCR-2 por autorizar) | `CCR-2-motor-documental-typst.md` (archivado) |
+| D-117 | **CCR-1** se reaplica durante el proceso de integración, adaptado a las reglas actuales: se leyeron ambas versiones de los documentos protegidos y no hay fusión ciega ni se recuperan reglas obsoletas | **Ejecutado el 2026-11-15** al integrar en `dev` | `CCR-1-reaplicacion-adaptada.md` (archivado) |
 | D-118 | La **Etapa 2** de QA profundo comienza cuando las cinco aplicaciones estén funcionales | Decidido (condición de inicio) | `docs/TESTING.md`, fichas de módulo |
-| D-119 | **La fusión a `dev` no está autorizada.** Se espera a que termine `refactor/modular-foundation`, se revisan sus cambios y se repiten los ensayos de integración | **Cumplido y superado por D-121** (2026-11-15) | [`PLAN-DE-FUSION-A-DEV.md`](PLAN-DE-FUSION-A-DEV.md) |
+| D-119 | **La fusión a `dev` no está autorizada.** Se espera a que termine `refactor/modular-foundation`, se revisan sus cambios y se repiten los ensayos de integración | **Cumplido y superado por D-121** (2026-11-15) | `PLAN-DE-FUSION-A-DEV.md` (archivado) |
 | D-120 | Tras una integración exitosa y verificada se retiran `research/brisa-balance-prototypes`, `docs/brisa-inventory` y `docs/balance-inventory`. **No se toca** `backup/refactor-modular-foundation-2026-10-25` | **Ejecutado el 2026-11-15**, con etiquetas de archivo para no perder historia (D-121) | §7 |
 | D-121 | **Integración a `dev` autorizada por el propietario el 2026-11-15** («Todo validado, integra a rama dev»). Antes de integrar se repitieron los ensayos (`refactor/modular-foundation` y `dev` sin cambios; sin conflictos) y se reaplicó CCR-1 adaptado. `research/requirements-and-prototypes` entró en `dev` con un merge normal. Luego se retiraron las tres ramas sustituidas: `research/brisa-balance-prototypes` ya estaba contenida en `dev`; las de inventario tenían 13 commits propios (historial de revisiones y el carrusel original de Brisa), que se conservan en las etiquetas `archive/docs-brisa-inventory` y `archive/docs-balance-inventory` | Ejecutado | `PLAN-DE-FUSION-A-DEV.md`; `../../PROGRESS.md` |
 
@@ -115,25 +117,6 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 | D-06 | **Fuentes autoalojadas** en producción | La CSP actual bloquea terceros y es mejor para privacidad; los prototipos usan Google Fonts solo para ver el diseño | Depender de CDN | CSP/CCR |
 | D-07 | Tono de interfaz **impersonal/de usted** por defecto; mensajes a productores **siempre de usted**; voseo disponible a pedido | Respeto a personas mayores; coincide con la política del repo (voseo permitido si lo solicita) | Voseo general | — |
 | D-08 | **Todo lo normativo se marca "verificar"** y es editable | Varias fuentes consultadas eran antiguas o secundarias; no se afirma admisibilidad ni obligaciones fiscales de memoria | Presentarlo como hecho | Revisión con SFE/PROCOMER/contador/abogado |
-
-## 2. Huella
-
-| ID | Decisión | Por qué | Descartado |
-|---|---|---|---|
-| D-10 | **La IA devuelve JSON, no LaTeX/Typst.** Plantilla fija + datos | Garantiza límites de página, impide errores de compilación e inyección, permite validar cada línea | "La IA escribe el .tex" (se propuso inicialmente): no hay garantía de tamaño ni de seguridad |
-| D-11 | **Typst primario; `.tex` y `.docx` como exportaciones** desde el mismo JSON | Typst: PDF etiquetado, ligaduras controlables. DOCX: algunas fuentes lo señalan como el de mayor tasa de parseo; el `.tex` sirve para editar en Overleaf | Un solo formato |
-| D-12 | **Límites por presupuesto de líneas, verificados**: script de cálculo + prueba de estrés contra el compilador real | Las cifras "a ojo" fallaron en la primera iteración (Junior desbordaba 8 líneas; la cabecera real ocupa 2 líneas de contacto) | Tabla de caracteres sin verificar |
-| D-13 | **Junior 1 pág. · Mid 2 máx. · Senior 2 máx.**; sin tercer nivel "ejecutivo" | Consenso de guías 2026; tres páginas solo ejecutivo/académico | Dar 3 págs. a Senior |
-| D-14 | **Escalera de ajuste**: comprimir → eliminar menos relevantes → fusionar → micro-tipografía (≥10 pt) → fallar con guía | El conteo de páginas del compilador es la verdad; nunca se reduce la fuente por debajo de 10 pt | Reducir la fuente hasta que quepa |
-| D-15 | **Proveedores por nivel** (Rápido/Equilibrado/Máximo) con mapa editable y "Listar modelos" | Los nombres cambian cada trimestre (p. ej. nuevos modelos en septiembre 2026) | Codificar nombres de modelo |
-| D-16 | **Modo manual** (copiar/pegar con la misma validación) | Coste cero y respaldo cuando se agota la cuota gratuita | Obligar a tener API |
-| D-17 | **Escudo de PII** antes de enviar a la IA | En Gemini gratuito los datos pueden usarse para mejorar modelos y leerse por revisores | Enviar el CV completo |
-| D-18 | **Guardián de verdad**: `sourceIds` obligatorios, cifras verificadas, entidades copiadas, la IA solo *sugiere* habilidades | Un CV con invento es un riesgo para el candidato | "Confiar en el prompt" |
-| D-19 | **Generación por sección** con caché | Idea del propietario; además abarata, cabe en cuotas gratuitas y permite reintentar una sola sección | Una llamada monolítica |
-| D-20 | **Dos variantes por logro** (corta/larga) | La escalera de ajuste puede elegir sin llamar a la IA | Pedir siempre reescritura |
-| D-21 | Habilidades **con evidencia**, sin barras de nivel | Las barras no significan nada y los reclutadores las desconfían; la evidencia sí | Barras de porcentaje |
-| D-22 | Perfil público: **huella generativa + resaltador**; paleta tinta/papel frío/marcador amarillo; Archivo + Atkinson Hyperlegible | Nace del contenido ("huella", "subrayar lo que importa"); **se evita también el kit "anti-IA" más repetido** (crema + terracota + serif) | Kit genérico o su sustituto de moda |
-| D-23 | **Tracker de postulaciones** | Sin él no se aprende qué enfoque funciona | Solo generar CV |
 
 ## 3. Cosecha
 
@@ -169,18 +152,6 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 ## 5. Funcionalidades nuevas que no se habían pedido
 
 > Cada una nace de un actor concreto. *Fase* según los documentos de requerimientos.
-
-### Huella
-| Funcionalidad | La motivó… | Valor | Fase |
-|---|---|---|---|
-| **Resaltador** en el perfil público | El reclutador con 7 s | Comprueba encaje sin leer todo | F1 |
-| **Huella dactilar generativa** (sustituye foto) | El diseño genérico; la privacidad | Identidad sin subir archivos | F1 |
-| **Reporte ATS "lo que ve el ATS"** (doble extracción) | El ATS como actor | Confianza real en el PDF | F1 |
-| **Mapa de brechas honesto** previo a generar | El candidato que teme inflar | Evita inventos y gasto de llamadas | F1 |
-| **Modo manual** y **escudo de PII** | Cuota gratuita y privacidad | Coste cero y seguro | F1 |
-| **Variantes corta/larga** por logro | Ajuste de página | Sin llamadas extra | F1 |
-| **Tracker de postulaciones** y **aviso de apertura** del enlace | Quien postula a 15 ofertas/semana | Aprende y hace seguimiento | F2 |
-| Exportar `.tex` / `.docx` | Portales que piden Word; Overleaf | Flexibilidad | F2 |
 
 ### Cosecha
 | Funcionalidad | La motivó… | Valor | Fase |
@@ -230,7 +201,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 *Ejecutado el 2026-11-15 (D-121): la reaplicación de CCR-1, la integración a `dev` y el retiro de las ramas sustituidas.*
 | Tema | Qué falta | Condición |
 |---|---|---|
-| **CCR-2** (Typst, fuentes autoalojadas, `Pastel.Documents`) | Autorización expresa y aplicación de la solicitud ya redactada: [`../requests/CCR-2-motor-documental-typst.md`](../requests/CCR-2-motor-documental-typst.md) | Autorización del propietario; verificar versión y licencias (CCR-2, «Datos por verificar») |
 | `Campaign → Season` | Renombrar en el código y en `docs/modules/COSECHA.md` | Al implementar Cosecha |
 | **Etapa 2 de QA profundo** | Planificarla y ejecutarla | Cuando las cinco aplicaciones estén funcionales |
 
@@ -267,7 +237,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 | 5 | Brisa | ¿La reversión segura del «Deshacer» pasa a prueba esencial de la Etapa 1? ¿Basta la ventana de 8 s? |
 | 6 | Brisa | La prueba esencial 3 de `docs/modules/BRISA.md` (idempotencia con `Guid` de cliente) contradice el §3 de la misma ficha, que deja ese mecanismo para la sincronización. ¿Se ajusta la prueba? |
 | 7 | Ágora | ¿Quién redacta, decide y difunde el texto de la política de correcciones? ¿Hay un mínimo de revisores por tema? ¿Se paga la revisión? ¿Edad mínima? ¿Apelación? |
-| 8 | Huella | ¿Idiomas del CV desde F1 solo ES/EN? ¿Varios «enfoques» visibles en el perfil público? |
 | 9 | Cosecha | Capital para el tope de caja o financiamiento puente; SINPE como medio único y productores sin cuenta |
 
 ## 8. Limitaciones y cosas no verificadas (honestidad)
