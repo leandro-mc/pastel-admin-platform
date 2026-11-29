@@ -29,6 +29,7 @@ const variants: Record<string, BadgeVariant> = {
 const icons: Record<BadgeVariant, LucideIcon> = {
   neutral: Circle,
   accent: Info,
+  info: Info,
   success: CheckCircle2,
   warning: AlertTriangle,
   danger: XCircle,
