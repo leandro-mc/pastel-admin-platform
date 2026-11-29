@@ -8,12 +8,15 @@ import RequireAuth from "./guards/RequireAuth";
 import RequirePermission from "./guards/RequirePermission";
 import ModuleLayout from "./layouts/ModuleLayout";
 import RootLayout from "./layouts/RootLayout";
+import { MANAGE_ACCESS_PERMISSION } from "@/core/apps";
 import { allModules } from "./modules";
+import AppAccessPage from "./pages/AppAccessPage";
 import HubPage from "./pages/HubPage";
 import LoadingScreen from "./pages/LoadingScreen";
 import NotFoundPage from "./pages/NotFoundPage";
 import RouteErrorPage from "./pages/RouteErrorPage";
 import { routes } from "./routes";
+import { shellStrings } from "./strings";
 
 /** Ruta de módulo del manifiesto → ruta de React Router (la miga de pan viaja en `handle`). */
 function toRoute(route: ModuleRoute): RouteObject {
@@ -41,6 +44,25 @@ function permissionsOf(module: ModuleManifest): readonly string[] | null {
   return module.requiredPermission ? [module.requiredPermission] : [];
 }
 
+/** «Accesos» de la app: lo aporta la plataforma a cada módulo, con sesión y permiso de administrar cuentas. */
+function accessRoute(module: ModuleManifest): RouteObject {
+  return {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <RequirePermission anyOf={[MANAGE_ACCESS_PERMISSION]} />,
+        children: [
+          {
+            path: "accesos",
+            handle: { crumb: shellStrings.appAccess.nav },
+            element: <AppAccessPage code={module.code} />,
+          },
+        ],
+      },
+    ],
+  };
+}
+
 /**
  * Árbol de un módulo. De afuera hacia adentro: sesión (si no es público) → permiso (si lo exige) → marco del módulo
  * con su miga raíz → `errorElement` propio, para que un fallo del módulo conserve su navegación y la barra del shell.
@@ -56,6 +78,7 @@ function moduleRoute(module: ModuleManifest): RouteObject {
         errorElement: <RouteErrorPage />,
         children: [
           ...module.routes.map(toRoute),
+          ...(module.code === "identity" ? [] : [accessRoute(module)]),
           { path: "*", element: <NotFoundPage /> },
         ],
       },
@@ -64,7 +87,10 @@ function moduleRoute(module: ModuleManifest): RouteObject {
 
   const anyOf = permissionsOf(module);
   const guarded: RouteObject = anyOf
-    ? { element: <RequirePermission anyOf={anyOf} />, children: [frame] }
+    ? {
+        element: <RequirePermission anyOf={anyOf} appCode={module.code} />,
+        children: [frame],
+      }
     : frame;
   return module.access === "public"
     ? guarded

@@ -36,7 +36,7 @@
 
 ---
 
-## 2. Investigación aplicada (fuentes en [`../research/FUENTES.md`](../research/FUENTES.md); notas en [`../research/NOTAS-BRISA-BALANCE-V3.md`](../research/NOTAS-BRISA-BALANCE-V3.md))
+## 2. Investigación aplicada (fuentes en [`../research/FUENTES.md`](../research/FUENTES.md); notas en [`../research/NOTAS-BRISA-V3.md`](../research/NOTAS-BRISA-V3.md))
 
 | Hallazgo | Confianza | Decisión que provoca |
 |---|---|---|

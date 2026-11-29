@@ -13,7 +13,7 @@ Código `agora` · esquema `agora` · API `/api/agora` · proyecto `Pastel.Modul
 Tablas: `articles` (con `article_tags`, `article_contributors`, `sources`, `video_embeds`, `corrections`, `verifications`), `categories`, `series`, `tags`, `news_links` y, por persona, `saved_articles`, `followed_categories`, `reactions`, `error_reports`.
 
 ## Permisos y aislamiento
-`agora.access` (panel), `agora.content.manage` (autor), `agora.content.review` (revisor) y `agora.saved.manage` (persona registrada). Roles sugeridos: `Ágora — Autor` y `Ágora — Revisor`; se crean si no existen y no se sobrescriben. `Administrator` no recibe permisos de la app (`docs/SECURITY.md`) y **`Member` tampoco recibe hoy `agora.saved.manage`**. Lo personal siempre es de la persona de la sesión.
+`agora.access` (panel), `agora.content.manage` (autor), `agora.content.review` (revisor) y `agora.saved.manage` (persona registrada). Roles sugeridos: `Ágora — Autor` y `Ágora — Revisor`; se crean si no existen y no se sobrescriben. Toda cuenta tiene `agora.saved.manage` (`EveryAccountPermissions`); los otros se asignan en «Accesos» (`docs/SECURITY.md`). Lo personal siempre es de la persona de la sesión.
 
 ## Endpoints (`/api/agora`)
 **Públicos** (anónimos con `AllowAnonymousExplicit`, solo publicadas, 120 por minuto e IP):

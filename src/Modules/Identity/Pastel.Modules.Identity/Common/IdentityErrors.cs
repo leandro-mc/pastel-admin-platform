@@ -81,6 +81,15 @@ internal static class IdentityErrors
     public static readonly Error PrivilegeOwnerPermissionRequired = Error.Forbidden(
         "identity.privilege.owner_permission_required", "Solo Owner/Superuser puede conceder este privilegio reservado de plataforma o de una aplicación.");
 
+    public static readonly Error AppNotFound = Error.NotFound("identity.app.not_found", "No encontramos esa aplicación.");
+
+    public static readonly Error AppActivationUnavailable = Error.Conflict(
+        "identity.app.activation_unavailable", "Esta aplicación no se puede activar por cuenta propia. Pida acceso a quien administra Pastel.");
+
+    public static readonly Error AppRoleNotInApp = Error.Validation(
+        "identity.app.role_not_in_app", "Uno o más roles no pertenecen a esta aplicación.",
+        new Dictionary<string, string[]> { ["roleIds"] = ["Elija solo roles de esta aplicación."] });
+
     public static readonly Error PrivilegeAppScopeRequired = Error.Forbidden(
         "identity.privilege.app_scope_required", "Los permisos funcionales de una aplicación se administran desde la configuración de esa aplicación, no desde Workspace.");
 

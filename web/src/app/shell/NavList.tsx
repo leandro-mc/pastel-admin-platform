@@ -31,15 +31,18 @@ function groupItems(items: readonly ModuleNavItem[]): Group[] {
 /** Navegación de la app activa: un renglón por destino, icono y texto, el activo marcado con `aria-current`. */
 export default function NavList({
   module,
+  items: given,
   collapsed,
 }: {
   module: ModuleManifest;
+  /** Menú ya completo (con lo que agrega la plataforma). Sin él, el que declara la app. */
+  items?: readonly ModuleNavItem[];
   collapsed: boolean;
 }) {
   const { hasPermission } = useAuth();
   const { pathname } = useLocation();
   const { moduleCode } = useShell();
-  const items = visibleNavItems(module, hasPermission);
+  const items = given ?? visibleNavItems(module, hasPermission);
   const active = activeNavItem(module, items, pathname);
 
   return (

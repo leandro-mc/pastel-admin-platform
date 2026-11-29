@@ -58,40 +58,9 @@ Detalle de hallazgos y decisiones en [`NOTAS-COSECHA-V2.md`](NOTAS-COSECHA-V2.md
 
 ---
 
-# Fuentes de la v3 (Brisa y Balance, 2026-11-09)
+# Fuentes de la v3 (Brisa, 2026-11-09)
 
 > Mismas reglas: todo parafraseado; A = primaria/oficial/estudio; B = guía especializada o prensa seria; C = blog/comercial/testimonio. Las comparativas de apps son **comerciales** y sus cifras cambian: revisar antes de decidir.
-
-## Balance
-
-### Competencia (todas C)
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://getfinny.app/blog/best-splitwise-alternatives-2026 · https://getfinny.app/blog/splitwise-pricing-2026 | El plan gratuito de Splitwise limita entradas diarias; alternativas sin tope | C |
-| https://tricount.com/blog/top-splitwise-alternatives-in-india-2025-which-app-should-you-switch-to | Tricount entra sin cuenta (fuente del propio competidor: sesgada) | C |
-| https://app-partly.web.app/en/blog/best-bill-splitting-apps/ · https://www.finanjo.com/personal-finance/splitwise-alternatives-apps-free-and-paid · https://financer.de/persoenliche-finanzen/ausgaben-erfassen-und-mit-freunden-teilen/ · https://comparecellular.whistleout.com/CellPhones/Apps/splid-app-for-splitting-group-expenses | Comparativas de Splitwise, Tricount, Splid y Settle Up (acceso, reparto, liquidación) | C |
-
-### Dinero entre personas
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://www.gelfmagazine.com/archives/moneygrubbing.php | Entrevista sobre el estudio de Gneezy, Haruvy y Yafe (2004): partes iguales aumentan lo que se pide | B |
-| https://www.opentable.co.uk/blog/going-dutch/ | Encuesta comercial: se reparte igual por comodidad y por miedo a parecer tacaño | C |
-| https://www.rnz.co.nz/life/relationships/time-to-ditch-split-bills-why-shouting-a-good-friend-makes-you-happier | Norma comunitaria vs. de intercambio en amistades | B/C |
-
-### Liquidación de deudas
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://infedu.vu.lt/journal/INFEDU/article/612/file/pdf | Revista *Informatics in Education*: liquidación de deudas (no se leyó completo) | A/B |
-| https://web3.arxiv.org/pdf/1402.6556 | Resolución evolutiva del problema de compensar deudas | B |
-| https://github.com/nimral/splitbill · https://www.jointaro.com/interviews/questions/optimal-account-balancing/ | Implementaciones y problema clásico de mínimo de transferencias | C |
-
-### Costa Rica
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://observador.cr/monto-transado-por-sinpe-movil-crecio-un-164-en-primeros-10-meses-del-2025/amp/ | Crecimiento del monto transado por SINPE Móvil en 2025 | B |
-| https://www.teletica.com/amp/calle-7/volver-al-efectivo-monitoreo-de-sinpe-movil-genera-dudas-entre-usuarios-y-comercios_413797 | Dudas por el monitoreo de SINPE Móvil (20-jul-2026) | B |
-| https://crhoy.com/no-caiga-en-la-trampa-asi-funcionan-las-estafas-por-sinpe-movil/ | Estafas con SINPE Móvil | B |
-| https://observador.cr/banco-central-prepara-sinpe-movil-con-qr-y-alias-para-reducir-pagos-en-efectivo/ · https://www.nacion.com/economia/sinpe-movil-cambiara-bccr-prepara-una-nueva/UN4SPSK2FVCQDFSRTD3ZVMP2YA/story/ | El BCCR prepara QR y alias | B |
 
 ## Brisa
 | Fuente | Se tomó | Conf. |

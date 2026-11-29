@@ -45,6 +45,11 @@ export const identityStrings = {
     name: "Nombre completo",
     namePlaceholder: "Su nombre",
     submit: "Crear cuenta",
+    apps: {
+      title: "Aplicaciones que quiere usar",
+      hint: "Podrá cambiarlas luego en «Mi cuenta».",
+      included: "Incluida en toda cuenta",
+    },
     submitting: "Creando cuenta…",
     toLoginPrompt: "¿Ya tiene cuenta?",
     toLogin: "Iniciar sesión",
@@ -52,6 +57,16 @@ export const identityStrings = {
       "No se pudo crear la cuenta. Intente de nuevo; si continúa, comparta el código de soporte.",
   },
   account: {
+    apps: {
+      title: "Mis aplicaciones",
+      hint: "Active las aplicaciones que quiera usar. Al quitar una, sus datos se conservan.",
+      active: "Activada",
+      inactive: "Sin activar",
+      add: "Activar",
+      remove: "Quitar",
+      addAria: (app: string) => `Activar ${app}`,
+      removeAria: (app: string) => `Quitar ${app}`,
+    },
     title: "Mi cuenta",
     subtitle: "Revise su perfil y mantenga su acceso bajo control.",
     active: "Cuenta activa",

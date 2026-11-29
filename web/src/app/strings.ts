@@ -19,6 +19,11 @@ export const strings = {
     message:
       "Ocurrió un error inesperado. Intente de nuevo; si continúa, comuníquese con administración e indique el código de soporte.",
   },
+  activate: {
+    title: (app: string) => `Sume ${app} a su cuenta`,
+    message: "Esta aplicación se activa por cuenta propia. Podrá quitarla cuando quiera desde «Mi cuenta».",
+    button: (app: string) => `Activar ${app}`,
+  },
   sessionError: {
     title: "No pudimos verificar su sesión",
     message:
@@ -34,6 +39,25 @@ export const shellStrings = {
   chooseApp: "Elegir aplicación",
   /** Prefijo oculto del control de app: el nombre accesible sale del contenido visible (WCAG 2.5.3). */
   switchAppPrefix: "Cambiar de aplicación. Actual: ",
+  activateApps: "Activar aplicaciones",
+  activateAppsHint: "Ver las que puede sumar a su cuenta",
+  appAccess: {
+    nav: "Accesos",
+    title: (app: string) => `Accesos de ${app}`,
+    description: "Quién tiene cada rol en esta aplicación. Los cambios se guardan al marcar cada casilla.",
+    limited: "Solo puede dar o quitar los roles cuyos permisos usted tiene. Los demás se muestran sin poder cambiarlos.",
+    search: "Buscar por nombre o correo",
+    rolesOf: (name: string) => `Roles de ${name}`,
+    saved: (name: string) => `Accesos de ${name} actualizados.`,
+    blocked: "Cuenta bloqueada",
+    empty: "No encontramos cuentas con esa búsqueda.",
+    loading: "Cargando…",
+    loadFailed: "No pudimos cargar los accesos.",
+    retry: "Reintentar",
+    previous: "Anterior",
+    next: "Siguiente",
+    page: (page: number, pages: number) => `Página ${page} de ${pages}`,
+  },
   sidebar: "Menú de Pastel",
   accountPrefix: "Cuenta: ",
   brandHome: "Pastel, ir al inicio de la aplicación",

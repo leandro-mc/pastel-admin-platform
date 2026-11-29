@@ -3,7 +3,7 @@
 Pastel es un monolito modular (.NET 10 + React 19) con un módulo por aplicación. Lea este archivo completo y, del resto, **solo lo que indica §2**. Es la única guía para agentes: no cree `CLAUDE.md` (Claude Code dejaría de cargar este archivo).
 
 ## 0. Etapa actual
-**Etapa 1: construir las cinco aplicaciones (Ágora, Brisa, Balance, Cosecha y Huella) funcionales.** Huella y Ágora ya son estables. QA profundo y revisiones visuales son de la Etapa 2 (la declara el propietario) y no bloquean entregas. No se negocian: seguridad del backend, autorización real, aislamiento entre usuarios y módulos, integridad de datos, protección de secretos y las reglas duras de diseño (§7).
+**Etapa 1: construir las cinco aplicaciones (Ágora, Brisa, Balance, Cosecha y Huella) funcionales.** Huella, Ágora y Balance ya son estables. QA profundo y revisiones visuales son de la Etapa 2 (la declara el propietario) y no bloquean entregas. No se negocian: seguridad del backend, autorización real, aislamiento entre usuarios y módulos, integridad de datos, protección de secretos y las reglas duras de diseño (§7).
 
 ## 1. Cómo cargar contexto
 - Lea solo la fila de su tarea en §2; nada «por si acaso» ni de otra aplicación.

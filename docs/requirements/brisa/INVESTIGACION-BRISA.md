@@ -1,6 +1,6 @@
 # Brisa · investigación (v3): llevar pendientes sin culpa
 
-> **Honestidad metodológica:** las «entrevistas» de §4 son **simuladas** (hipótesis [H] para validar con personas reales; guía en §8). La evidencia externa está en [`../research/NOTAS-BRISA-BALANCE-V3.md`](../research/NOTAS-BRISA-BALANCE-V3.md) y [`../research/FUENTES.md`](../research/FUENTES.md) con confianza A/B/C. Esta investigación **respalda y matiza** las decisiones del propietario ([`INVENTARIO-BRISA.md`](INVENTARIO-BRISA.md) §13); no las reabre.
+> **Honestidad metodológica:** las «entrevistas» de §4 son **simuladas** (hipótesis [H] para validar con personas reales; guía en §8). La evidencia externa está en [`../research/NOTAS-BRISA-V3.md`](../research/NOTAS-BRISA-V3.md) y [`../research/FUENTES.md`](../research/FUENTES.md) con confianza A/B/C. Esta investigación **respalda y matiza** las decisiones del propietario ([`INVENTARIO-BRISA.md`](INVENTARIO-BRISA.md) §13); no las reabre.
 
 ## 1. Qué resuelve (de verdad) Brisa
 

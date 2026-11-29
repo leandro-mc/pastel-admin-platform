@@ -1,6 +1,7 @@
 import { Activity, KeyRound, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { useMyApps, useSetMyApp } from "@/core/apps";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
 import { routes } from "@/core/routes";
@@ -52,6 +53,47 @@ function SecurityRow({
       </div>
       {action}
     </li>
+  );
+}
+
+/** Aplicaciones que la persona activa o quita por su cuenta. */
+function MyApps({ cardClass }: { cardClass: string }) {
+  const apps = useMyApps();
+  const setApp = useSetMyApp();
+  const notify = useNotify();
+  if (!apps.data || apps.data.length === 0) return null;
+  const texts = identityStrings.account.apps;
+
+  return (
+    <section aria-labelledby="apps-title" className={cardClass}>
+      <h2 id="apps-title" className="text-lg font-bold tracking-tight text-fg">
+        {texts.title}
+      </h2>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{texts.hint}</p>
+      <ul className="mt-2">
+        {apps.data.map((app) => (
+          <li key={app.code} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-t-0">
+            <span className="font-medium text-fg">
+              {app.name} <span className="text-sm font-normal text-muted">· {app.active ? texts.active : texts.inactive}</span>
+            </span>
+            <button
+              type="button"
+              className={secondaryButton}
+              disabled={setApp.isPending}
+              aria-label={app.active ? texts.removeAria(app.name) : texts.addAria(app.name)}
+              onClick={() =>
+                setApp.mutate(
+                  { code: app.code, active: !app.active },
+                  { onError: (error) => notify(error.message, "error") },
+                )
+              }
+            >
+              {app.active ? texts.remove : texts.add}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -188,6 +230,7 @@ export function Component() {
             />
           </ul>
         </section>
+        <MyApps cardClass={maxCard} />
       </div>
     </section>
   );
