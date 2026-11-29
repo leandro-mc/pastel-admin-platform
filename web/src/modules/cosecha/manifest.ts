@@ -33,12 +33,6 @@ export default {
       requiredPermission: p.shipmentsRead,
     },
     {
-      label: strings.orders.mine.title,
-      to: "mis-pedidos",
-      icon: Package,
-      requiredPermission: p.ordersReadOwn,
-    },
-    {
       label: strings.shipments.title,
       to: "envios",
       icon: Truck,
@@ -86,6 +80,12 @@ export default {
       icon: Settings,
       requiredPermission: p.catalogRead,
       group: strings.nav.admin,
+    },
+    {
+      label: strings.orders.mine.title,
+      to: "mis-pedidos",
+      icon: Package,
+      requiredPermission: p.ordersReadOwn,
     },
   ],
   routes: [

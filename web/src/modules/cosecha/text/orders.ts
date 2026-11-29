@@ -29,7 +29,7 @@ export const orders = {
     seasonPlaceholder: "Elija una temporada",
     requiredOn: "Fecha requerida",
     notes: "Notas",
-    lines: "Producto",
+    lines: "Qué pide",
     product: "Producto",
     productPlaceholder: "Elija un producto",
     kilograms: "Kilos",

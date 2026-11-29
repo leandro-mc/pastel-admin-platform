@@ -5,7 +5,7 @@ import { useBuyers, useProducts, useSeasons } from "../../api/queries";
 import type { OrderDetail } from "../../api/schemas";
 import { FormAlert } from "../../components/FormAlert";
 import { fieldMessage } from "../../errors";
-import { parseDecimal, toFieldText, todayIso } from "../../format";
+import { parseDecimal, toFieldText, nextThursdayIso } from "../../format";
 import { strings } from "../../strings";
 
 const t = strings.orders.form;
@@ -30,7 +30,7 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
   const activeSeason = seasons.data?.find((season) => season.status === "Active");
   const [buyerId, setBuyerId] = useState(order?.summary.buyerId ?? "");
   const [seasonId, setSeasonId] = useState(order?.summary.seasonId ?? "");
-  const [requiredOn, setRequiredOn] = useState(order?.summary.requiredOn ?? todayIso());
+  const [requiredOn, setRequiredOn] = useState(order?.summary.requiredOn ?? nextThursdayIso());
   const [notes, setNotes] = useState(order?.notes ?? "");
   const [note, setNote] = useState("");
   const [confirm, setConfirm] = useState(false);
