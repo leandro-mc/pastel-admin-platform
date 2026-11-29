@@ -34,25 +34,12 @@ export const strings = {
   home: {
     eyebrow: "Hoy en 5 minutos",
     title: "Lo esencial de hoy, sin prisa",
-    description:
-      "Las piezas que el equipo editorial eligió para hoy. Cada una dice qué se sabe, qué no se sabe y por qué importa.",
     totalTime: (minutes: number) =>
       `Lectura total aproximada: ${minutes} min.`,
-    noPicksTitle: "Todavía no hay piezas elegidas para hoy",
-    noPicksDescription:
-      "El equipo editorial aún no eligió las piezas de hoy. Mientras tanto, puede ver lo más reciente.",
-    forYouTitle: "De los temas que usted sigue",
-    recentTitle: "Más recientes",
     emptyTitle: "Ágora todavía no tiene piezas publicadas",
     emptyDescription: "Cuando se publique la primera, aparecerá aquí.",
     endTitle: "Está al día",
-    endDescription:
-      "Eso es todo por ahora. Aquí no hay nada más que desplazar: vuelva mañana o explore por tema.",
     exploreCta: "Explorar por tema",
-    topicsTitle: "Temas",
-    seriesTitle: "Series",
-    newsTitle: "Actualidad",
-    newsAll: "Ver toda la actualidad",
   },
 
   calm: {
