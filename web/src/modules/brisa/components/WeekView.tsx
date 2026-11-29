@@ -12,7 +12,10 @@ import { focusRing, iconButtonClass, kickerClass, panelClass } from "./styles";
 import { TaskCard } from "./TaskCard";
 
 const RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 } as const;
-const byPriority = (a: Task, b: Task) => RANK[b.priority] - RANK[a.priority] || a.createdAt.localeCompare(b.createdAt);
+/** Orden de un día: prioridad y, en empate, las abiertas de la más antigua a la más nueva y las hechas al revés. */
+const byPriority = (a: Task, b: Task) => RANK[b.priority] - RANK[a.priority];
+const openOrder = (a: Task, b: Task) => byPriority(a, b) || a.createdAt.localeCompare(b.createdAt);
+const doneOrder = (a: Task, b: Task) => byPriority(a, b) || b.createdAt.localeCompare(a.createdAt);
 
 const chipClass = "inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-fg-secondary";
 
@@ -35,8 +38,8 @@ export function WeekView() {
       if (bucket) (task.completed ? bucket.done : bucket.open).push(task);
     }
     for (const bucket of map.values()) {
-      bucket.open.sort(byPriority);
-      bucket.done.sort(byPriority);
+      bucket.open.sort(openOrder);
+      bucket.done.sort(doneOrder);
     }
     return map;
   }, [tasks, today, zone, dates]);
