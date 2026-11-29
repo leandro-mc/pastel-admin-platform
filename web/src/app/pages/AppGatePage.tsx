@@ -15,18 +15,21 @@ export default function AppGatePage({ code }: { code: string }) {
   if (!app) return <ForbiddenPage />;
 
   return (
-    <StatusPage
-      icon={CirclePlus}
-      title={strings.activate.title(app.name)}
-      message={strings.activate.message}
-      action={
-        <div className="flex flex-col items-center gap-2">
-          {setApp.isError ? <Alert variant="error" message={setApp.error.message} /> : null}
-          <Button loading={setApp.isPending} onClick={() => setApp.mutate({ code, active: true })}>
-            {strings.activate.button(app.name)}
-          </Button>
-        </div>
-      }
-    />
+    // El botón toma el color de la aplicación que se va a activar.
+    <div data-module={code}>
+      <StatusPage
+        icon={CirclePlus}
+        title={strings.activate.title(app.name)}
+        message={strings.activate.message}
+        action={
+          <div className="flex flex-col items-center gap-2">
+            {setApp.isError ? <Alert variant="error" message={setApp.error.message} /> : null}
+            <Button loading={setApp.isPending} onClick={() => setApp.mutate({ code, active: true })}>
+              {strings.activate.button(app.name)}
+            </Button>
+          </div>
+        }
+      />
+    </div>
   );
 }
