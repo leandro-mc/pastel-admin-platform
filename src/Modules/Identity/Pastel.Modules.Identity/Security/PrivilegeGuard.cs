@@ -31,6 +31,12 @@ internal interface IPrivilegeGuard
 
     /// <summary>Evitar editar roles de sistema y roles propios.</summary>
     Task<Error?> AuthorizeRoleEditAsync(AppRole role, string action, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Dar o quitar roles de una aplicación exige poseer todos sus permisos (y ser Owner si el módulo se los reserva).
+    /// Los roles deben venir con <c>RolePermissions.Permission</c> cargados.
+    /// </summary>
+    Task<Error?> AuthorizeAppRoleChangeAsync(AppUser target, IReadOnlyCollection<AppRole> changedRoles, string action, CancellationToken cancellationToken);
 }
 
 internal sealed class PrivilegeGuard(
@@ -239,6 +245,22 @@ internal sealed class PrivilegeGuard(
         }
 
         return await DenyAsync(IdentityErrors.PrivilegePermissionNotHeld, action, targetUserId, null, new { permissions = missing }, cancellationToken);
+    }
+
+    public async Task<Error?> AuthorizeAppRoleChangeAsync(
+        AppUser target, IReadOnlyCollection<AppRole> changedRoles, string action, CancellationToken cancellationToken)
+    {
+        var codes = changedRoles.SelectMany(role => role.RolePermissions).Select(link => link.Permission.Code)
+            .Distinct(StringComparer.Ordinal).ToArray();
+        var ownerGrantsOnly = CodesWithPolicy(codes, PermissionGrantPolicy.OwnerGrantsOnly);
+        if (ownerGrantsOnly.Length > 0 && !ActorIsOwner)
+        {
+            return await DenyAsync(
+                IdentityErrors.PrivilegeOwnerPermissionRequired, action, target.Id, target.Email,
+                new { reason = "owner_grants_only", permissions = ownerGrantsOnly }, cancellationToken);
+        }
+
+        return await AuthorizeGrantAsync(codes, action, target.Id, cancellationToken);
     }
 
     public async Task<Error?> AuthorizeRoleEditAsync(AppRole role, string action, CancellationToken cancellationToken)

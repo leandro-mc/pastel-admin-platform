@@ -13,6 +13,7 @@ Estado: **implementación completa y validada en lo esencial** (backend 51/51, P
 - `/api/auth/options`, `/api/auth/csrf`, login, registro si está habilitado, refresh, logout, cuenta actual y cambio de contraseña.
 - Google opcional: `/api/auth/google/start` y `/api/auth/google/complete`, con callback según `App:PublicBaseUrl`.
 - Administración: usuarios, roles, permisos, módulos y auditoría en `/api/admin/*`.
+- Accesos por aplicación: `GET /api/auth/apps` y `PUT`/`DELETE /api/auth/apps/{code}` (propia cuenta); `GET /api/admin/apps`, `GET /api/admin/apps/{code}/access` y `PUT …/access/{userId}`. Códigos: `identity.app.not_found` (404), `identity.app.activation_unavailable` (409), `identity.app.role_not_in_app` (400). Reglas en `docs/SECURITY.md`.
 - Modo desarrollador: `GET /api/admin/developer/roles?app=<código>` (permiso `platform.developer.mode`) con las definiciones de rol de una app para la vista previa de la interfaz; no concede nada. Códigos propios: `identity.developer.app_not_found` (404) e `identity.privilege.developer_mode_individual_only` (403, no se concede a roles). Ver `docs/SECURITY.md`.
 - Permisos funcionales: `dashboard.view`, `settings.*` y permisos reservados `platform.*`.
 - La autorización se aplica en servidor con `RequirePermission`, `RequireSession` o `AllowAnonymousExplicit`; denegación por defecto.
