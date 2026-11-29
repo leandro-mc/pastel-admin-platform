@@ -263,9 +263,13 @@
   --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
 }
 
-/* Cosecha, modo campo: texto y bordes casi negros sobre blanco (o casi blancos sobre negro) y letra un 12 % mayor. */
-html[data-campo="on"] {
-  font-size: 112.5%;
+/*
+ * Cosecha, modo campo: texto y bordes casi negros sobre blanco (o casi blancos sobre negro) y contenido un 12 % mayor
+ * (con zoom, para sumarse al tamaño de texto que la persona haya elegido).
+ */
+html[data-campo="on"] .module-route,
+html[data-campo="on"] [role="dialog"] {
+  zoom: 1.12;
 }
 
 html[data-campo="on"] [data-module="cosecha"],
