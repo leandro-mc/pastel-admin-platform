@@ -1,49 +1,69 @@
-# Ágora — ficha técnica (backend)
+# Ágora — backend
 
-Estado: **marcador** (esqueleto generado por `tools/new-module`; sin funcionalidad de producto todavía).
+Código `agora` · esquema `agora` · API `/api/agora` · proyecto `Pastel.Modules.Agora`. Producto: `docs/modules/AGORA.md`. Frontend: `web/src/modules/agora/MODULE.md`.
 
-- Código: `agora` · esquema de base de datos `agora` · API `/api/agora` · proyecto `Pastel.Modules.Agora`.
-- Producto: `docs/modules/AGORA.md` (fuente de verdad funcional). Frontend: `web/src/modules/agora/MODULE.md`.
-
-## Permisos
-
-| Código | Qué permite |
+## Mapa
+| Carpeta | Qué hay |
 |---|---|
-| `agora.access` | Entrar al panel editorial (lo público no requiere permiso) |
-| `agora.content.manage` | Autor: crear, editar, publicar y despublicar piezas; categorías, series, fuentes, videos y noticias enlazadas |
-| `agora.content.review` | Revisor: verificar una pieza o retirar la verificación, con nota |
-| `agora.saved.manage` | Persona registrada: guardar piezas y seguir categorías |
+| `Features/` | `Public`, `Share`, `Interaction`, `Editorial`, `Review`; rutas en `AgoraEndpoints.cs`, límites en `AgoraRateLimits.cs` |
+| `Domain/` | Entidades y reglas: `Seal` (`SealCalculator`, `VerificationPolicy`), `ArticleRules` (huella del contenido, tiempo de lectura, slugs), `MarkdownSanitizer`, `VideoLink` (+ `YouTubeVideoId`) |
+| `Common/` | DTO, proyección de piezas, opciones, enums como texto camelCase (`Wire`), escape de búsquedas (`LikePattern`) |
+| `Persistence/` | `AgoraDbContext` y migraciones |
 
-Roles sugeridos (se crean una sola vez si no existen; nunca se sobrescriben):
+Tablas: `articles` (con `article_tags`, `article_contributors`, `sources`, `video_embeds`, `corrections`, `verifications`), `categories`, `series`, `tags`, `news_links` y, por persona, `saved_articles`, `followed_categories`, `reactions`, `error_reports`.
 
-- `Ágora — Autor`: `agora.access`, `agora.content.manage`
-- `Ágora — Revisor`: `agora.access`, `agora.content.review`
+## Permisos y aislamiento
+`agora.access` (panel), `agora.content.manage` (autor), `agora.content.review` (revisor) y `agora.saved.manage` (persona registrada). Roles sugeridos: `Ágora — Autor` y `Ágora — Revisor`; se crean si no existen y no se sobrescriben. `Administrator` no recibe permisos de la app (`docs/SECURITY.md`) y **`Member` tampoco recibe hoy `agora.saved.manage`**. Lo personal siempre es de la persona de la sesión.
 
-El rol `Administrator` no recibe los permisos de esta app al sincronizar el catálogo (solo `Owner/Superuser`); ver `docs/SECURITY.md`.
+## Endpoints (`/api/agora`)
+**Públicos** (anónimos con `AllowAnonymousExplicit`, solo publicadas, 120 por minuto e IP):
 
-## Reglas de servidor (de la ficha)
+| Ruta | Para qué |
+|---|---|
+| `GET /home` | Inicio finito: hasta 5 elegidas, 12 recientes, series, categorías y 5 noticias |
+| `GET /taxonomy` · `GET /news` | Temas, series y etiquetas · actualidad (destacadas primero, `topic`) |
+| `GET /articles` · `/articles/{slug}` | Listado (`category`, `series`, `tag`, `q`; paginado) · pieza con fuentes, video, correcciones y sello (borrador o archivada: 404) |
+| `GET /share/{slug}` · `/share/{slug}/card.png` | HTML con `og:*` que lleva a la pieza · tarjeta aún no disponible (404) |
 
-- Las rutas públicas se marcan con `AllowAnonymousExplicit()` y llevan límite de tasa.
-- Quien edita una pieza no puede otorgarse su propia verificación (regla del servidor).
-- No hay moderación, comentarios, foros ni aprobación previa en el MVP: el autor publica directo; el sello «Verificado» lo da un revisor.
+**Persona registrada** (`agora.saved.manage`, 60 por minuto e IP, idempotentes):
 
-## Endpoints
+| Ruta | Para qué |
+|---|---|
+| `GET /me/saved` · `/me/saved/slugs` · `/me/followed` | Guardadas, sus slugs (marcan las tarjetas) y temas seguidos |
+| `PUT/DELETE /articles/{slug}/saved` · `/categories/{slug}/follow` | Guardar y seguir |
+| `GET /articles/{slug}/viewer` | Estado de la persona ante la pieza |
+| `PUT/DELETE /articles/{slug}/reactions/{kind}` | `helped` o `moreSources` |
+| `POST /articles/{slug}/error-reports` | Aviso de 10 a 500 caracteres; máximo 3 pendientes por pieza |
 
-| Método y ruta | Permiso | Nota |
-|---|---|---|
-| `GET /api/agora/ping` | `agora.access` | Comprobación del esqueleto; se retira con la primera funcionalidad real |
+**Panel** (`/editorial`, `agora.content.manage`):
 
-## Datos
+| Ruta | Para qué |
+|---|---|
+| `GET/POST /articles` · `GET/PUT /articles/{id}` | Piezas; editar exige `version` (concurrencia `xmin`) |
+| `POST /articles/{id}/publish\|unpublish\|archive\|corrections` | Estado y correcciones visibles |
+| `GET/PUT /daily-picks` | «Hoy en 5 minutos»: reemplaza el conjunto ordenado |
+| `GET /taxonomy` · `POST/PUT /categories`, `/series` | El `slug` sale del nombre al crear y no cambia |
+| `POST /news` · `PUT/DELETE /news/{id}` | Actualidad enlazada |
+| `GET /error-reports` · `POST /error-reports/{id}/resolve` | Bandeja de errores señalados |
 
-Esquema `agora` sin tablas. `AgoraDbContext` usa `HasDefaultSchema("agora")` y su historial de migraciones vive en `agora.__EFMigrationsHistory`.
-**La migración inicial la genera Build** con `dotnet ef` (ver `Persistence/AgoraDbContextFactory.cs`); mientras no exista, el host no arranca con este módulo incluido.
+**Revisión** (`/editorial`, `agora.content.review`): `GET /review` (cola sin lo propio ni lo ya verificado), `GET /review/verifications`, `POST /articles/{id}/verify` (alcance obligatorio), `POST /verifications/{id}/withdraw` (nota obligatoria).
 
-## Códigos de error
+## Reglas que no se rompen
+- **Sello:** verificaciones vigentes de `Agora:Verification:RequiredReviewers` personas distintas (variable `Agora__Verification__RequiredReviewers`; 1 por defecto, entre 1 y 10) para la `SubstantiveVersion` actual.
+- **Contenido sustantivo** (sube la versión): titular, resumen, tipo, «se sabe / no se sabe / por qué importa», cuerpo y fuentes. No cuentan etiquetas, categoría, serie ni video.
+- **Separación de funciones:** quien está en `article_contributors` no verifica esa pieza; solo se verifican publicadas y una vez por versión.
+- Publicar exige dos fuentes, cuerpo, tipo y resumen. Despublicar o archivar saca la pieza de «Hoy en 5 minutos».
+- El cuerpo se **guarda sanitizado** (sin HTML, scripts ni imágenes remotas; enlaces `http`, `https`, `mailto` o ancla).
+- Del video solo se guardan proveedor (YouTube, Vimeo, TikTok) e identificador validado.
+- Sin claves foráneas hacia otros esquemas. Auditoría: `agora.article.{published,unpublished,archived,corrected}`, `agora.daily_picks.updated`, `agora.verification.{verified,withdrawn}`.
 
-| Código | Estado | Cuándo |
-|---|---|---|
-| `agora.resource.not_found` | 404 | El recurso pedido no existe |
+## Códigos de error (`Errors.cs` y validación)
+| Estado | Códigos |
+|---|---|
+| 400 | `agora.{article,news,taxonomy,correction,verification,error_report,reaction}.invalid`, `agora.article.not_ready` |
+| 401 / 403 | `agora.session.required` / `agora.verification.self` |
+| 404 | `agora.{resource,article,category,series,news,error_report,verification}.not_found`, `agora.share_card.unavailable` |
+| 409 | `agora.article.{invalid_state,concurrency}`, `agora.verification.{not_published,duplicate,already_withdrawn}`, `agora.daily_pick.{limit,not_published}`, `agora.taxonomy.name_taken`, `agora.error_report.{limit,already_closed}` |
 
-## Pendiente
-
-Todo lo funcional de la ficha de producto, empezando por el inventario de migración si aplica.
+## Pendiente (requiere zona compartida o trabajo aparte)
+Tarjeta PNG (`IShareCardRenderer`, hoy `UnavailableShareCardRenderer`; `Pastel.Documents` ya existe) · metadatos en `/agora/p/{slug}` vía nginx (hoy se comparte `/api/agora/share/{slug}`) · caché pública (la plataforma fuerza `no-store`).

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Ágora">
+  <rect width="32" height="32" rx="8" fill="#1a5fb4"/>
+  <!-- Una «Á» que es también el arco de un pórtico: la plaza donde se conversa. -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 26V18a7 7 0 0 1 14 0v8" stroke-width="3.5"/>
+    <path d="M9.5 21h13" stroke-width="2.75"/>
+    <path d="M14.75 7.25 19 4.5" stroke-width="2.75"/>
+  </g>
+</svg>

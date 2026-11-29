@@ -16,16 +16,6 @@ def ratio(a, b):
 # (app/tema, descripción, primer plano, fondo, mínimo)
 T, UI = 4.5, 3.0
 PAIRS = [
-    # Ágora
-    ("Ágora claro", "texto sobre fondo", "#18202b", "#edf0f4", T), ("Ágora claro", "texto sobre tarjeta", "#18202b", "#ffffff", T),
-    ("Ágora claro", "texto secundario sobre tarjeta", "#586374", "#ffffff", T), ("Ágora claro", "texto secundario sobre fondo", "#586374", "#edf0f4", T),
-    ("Ágora claro", "enlace/marca sobre tarjeta", "#1a5fb4", "#ffffff", T), ("Ágora claro", "botón (texto sobre marca)", "#ffffff", "#1a5fb4", T),
-    ("Ágora claro", "marca sobre bloque suave", "#1a5fb4", "#e3edf9", T),
-    ("Ágora claro", "sello verificado", "#0b6b52", "#dcf1ea", T), ("Ágora claro", "sello pendiente", "#7d4a00", "#fdf0d6", T), ("Ágora claro", "sello modificada", "#005f73", "#d9eef2", T),
-    ("Ágora claro", "chip hechos sobre tarjeta", "#0b6b52", "#ffffff", T), ("Ágora claro", "chip análisis sobre tarjeta", "#005f73", "#ffffff", T), ("Ágora claro", "chip opinión sobre tarjeta", "#7d4a00", "#ffffff", T),
-    ("Ágora oscuro", "texto sobre fondo", "#e8edf3", "#0f141b", T), ("Ágora oscuro", "texto sobre tarjeta", "#e8edf3", "#19202a", T), ("Ágora oscuro", "texto secundario sobre tarjeta", "#9aa7b8", "#19202a", T),
-    ("Ágora oscuro", "enlace/marca sobre tarjeta", "#78b0f5", "#19202a", T), ("Ágora oscuro", "botón (texto sobre marca)", "#08131f", "#78b0f5", T),
-    ("Ágora oscuro", "sello verificado", "#6fd1b2", "#12372f", T), ("Ágora oscuro", "sello pendiente", "#f0c070", "#3a2d12", T), ("Ágora oscuro", "sello modificada", "#6fd0e3", "#10333b", T),
     # Cosecha
     ("Cosecha claro", "texto sobre fondo", "#17201b", "#f3f5f1", T), ("Cosecha claro", "texto secundario sobre tarjeta", "#55625a", "#ffffff", T), ("Cosecha claro", "botón (texto sobre verde)", "#ffffff", "#1d6a43", T),
     ("Cosecha claro", "chip ok", "#1d6a43", "#dff0e6", T), ("Cosecha claro", "chip atención", "#8a5200", "#fdf0d6", T), ("Cosecha claro", "chip error", "#9b1c1c", "#fbe3e1", T), ("Cosecha claro", "acción sobre tarjeta", "#1d6a43", "#ffffff", T),
@@ -34,9 +24,7 @@ PAIRS = [
     ("Cosecha oscuro", "chip ok", "#5fc08a", "#183a28", T), ("Cosecha oscuro", "chip atención", "#f1bf6a", "#3a2e13", T), ("Cosecha oscuro", "chip error", "#ff9a94", "#3d1c1b", T),
     ("Cosecha campo", "texto en modo campo (negro sobre blanco)", "#000000", "#ffffff", T),
     # Pares añadidos tras revisar el CSS (tres defectos reales corregidos: aviso de Cosecha y error de Ágora en oscuro)
-    ("Ágora claro", "error (contador, lista)", "#b3261e", "#ffffff", T), ("Ágora oscuro", "error (contador, lista)", "#ff9a94", "#19202a", T),
-    ("Ágora oscuro", "marca sobre bloque suave", "#78b0f5", "#1b2a3f", T), ("Ágora oscuro", "texto secundario sobre fondo", "#9aa7b8", "#0f141b", T),
-    ("Ágora", "vista previa de WhatsApp (nota)", "#406050", "#e7f6ec", T), ("Ágora", "vista previa de WhatsApp (texto)", "#12351f", "#e7f6ec", T),
+
     # ── v2: paletas nuevas ──
     ("Cosecha claro", "texto sobre superficie suave", "#17201b", "#e8efe9", T), ("Cosecha claro", "encabezado de tabla (mut sobre soft)", "#55625a", "#e8efe9", T), ("Cosecha oscuro", "texto sobre superficie suave", "#eaf0ec", "#222d26", T), ("Cosecha oscuro", "encabezado de tabla (mut sobre soft)", "#a9b6ae", "#222d26", T),
     ("Cosecha claro", "texto secundario sobre fondo", "#55625a", "#f3f5f1", T), ("Cosecha oscuro", "texto secundario sobre fondo", "#a9b6ae", "#121714", T),

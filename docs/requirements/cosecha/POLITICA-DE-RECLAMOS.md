@@ -1,7 +1,7 @@
 # Política de reclamos de calidad · decisión
 
 > **Estado:** **decisión inicial** (confirmada como tal por el propietario el 2026-11-13), **con valores iniciales pendientes de validación** con un técnico poscosecha y con los primeros compradores (§10) y de **ratificación en asamblea según corresponda**. **Fecha:** 2026-10-24 (actualizado 2026-11-13).
-> **No es asesoría legal:** las condiciones se incluyen en cotizaciones y pedidos; su validez debe **verificarse con un abogado**. Prototipo: `prototype/` → módulo **Reclamos** (`ops.js`) y **portal del comprador** (`people.js`). Evidencia: [`../research/NOTAS-COSECHA-AGORA-V2.md`](../research/NOTAS-COSECHA-AGORA-V2.md).
+> **No es asesoría legal:** las condiciones se incluyen en cotizaciones y pedidos; su validez debe **verificarse con un abogado**. Prototipo: `prototype/` → módulo **Reclamos** (`ops.js`) y **portal del comprador** (`people.js`). Evidencia: [`../research/NOTAS-COSECHA-V2.md`](../research/NOTAS-COSECHA-V2.md).
 
 ## 1. El problema
 La fruta es perecedera (sin frío se oscurece en 3–4 días). Cuando un comprador dice «llegó mala», hay **cuatro partes con incentivos distintos**: el comprador (quiere crédito), la asociación (quiere reputación y caja), el productor (teme que le descuenten) y el transportista (teme que le echen la culpa). Sin reglas **claras, medibles y anteriores al conflicto**, cada reclamo se vuelve una pelea y se pierde la confianza.
