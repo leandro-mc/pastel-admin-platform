@@ -63,6 +63,9 @@ internal sealed class GroupsHandler(BalanceDbContext db, GroupAccess access, Led
         return new CreatedGroupDto(group.Id);
     }
 
+    /// <summary>Cuántos nombres acompañan a cada grupo en la lista (el resto se resume como «+N»).</summary>
+    private const int MemberPreview = 4;
+
     public async Task<Result<GroupListDto>> ListAsync(int page, int pageSize, CancellationToken cancellationToken)
     {
         page = Math.Max(1, page);
@@ -78,21 +81,26 @@ internal sealed class GroupsHandler(BalanceDbContext db, GroupAccess access, Led
 
         var ids = rows.Select(r => r.Group.Id).ToList();
         var members = await db.Participants.AsNoTracking().Where(p => ids.Contains(p.GroupId))
-            .OrderBy(p => p.JoinOrder).ThenBy(p => p.Id).Select(p => new { p.GroupId, p.Id }).ToListAsync(cancellationToken);
+            .OrderBy(p => p.JoinOrder).ThenBy(p => p.Id).Select(p => new { p.GroupId, p.Id, p.DisplayName }).ToListAsync(cancellationToken);
         var expenses = await db.Expenses.AsNoTracking().Where(e => ids.Contains(e.GroupId))
             .Select(e => new { e.GroupId, e.PayerParticipantId, e.Amount }).ToListAsync(cancellationToken);
 
         var items = rows.Select(r =>
         {
             var currency = CurrencyCatalog.Get(r.Group.CurrencyCode);
-            var memberIds = members.Where(m => m.GroupId == r.Group.Id).Select(m => m.Id).ToList();
+            var groupMembers = members.Where(m => m.GroupId == r.Group.Id).ToList();
+            var groupExpenses = expenses.Where(e => e.GroupId == r.Group.Id).ToList();
+            var memberIds = groupMembers.Select(m => m.Id).ToList();
             var sheet = ShareCalculator.Compute(
                 memberIds,
-                expenses.Where(e => e.GroupId == r.Group.Id).Select(e => new PayerExpense(e.PayerParticipantId, Money.FromDecimal(e.Amount, currency))));
+                groupExpenses.Select(e => new PayerExpense(e.PayerParticipantId, Money.FromDecimal(e.Amount, currency))));
             var mineRow = sheet.Rows.First(x => x.ParticipantId == r.Id);
             return new GroupSummaryDto(
                 r.Group.Id, r.Group.Name, r.Group.CurrencyCode, r.Group.ClosedAt is not null, memberIds.Count, r.Role,
-                Money.Format(sheet.Total, currency), Money.Format(mineRow.Balance, currency));
+                Money.Format(sheet.Total, currency), Money.Format(mineRow.Balance, currency),
+                r.Group.Description, Parsing.DateText(r.Group.StartDate),
+                r.Group.ClosedAt is { } closed ? Parsing.DateText(GroupTimeZone.LocalDate(r.Group.TimeZone, closed)) : null,
+                groupExpenses.Count, groupMembers.Take(MemberPreview).Select(m => m.DisplayName).ToList());
         }).ToList();
         return new GroupListDto(items, page, pageSize, total);
     }

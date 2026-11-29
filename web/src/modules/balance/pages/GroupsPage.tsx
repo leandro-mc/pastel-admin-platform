@@ -1,62 +1,72 @@
+import { CircleHelp, Link2, Lock, LockOpen, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { Plus, UserPlus } from "lucide-react";
-import { Badge, Button, PageHeader, SelectField, StateView, TextField } from "@/core/ui";
-import { primaryButton, secondaryButton } from "@/core/ui/styles";
-import { BalanceText, Amount } from "../components/Amount";
+import { Button, StateView } from "@/core/ui";
+import { inputClass, primaryButton, secondaryButton } from "@/core/ui/styles";
 import { useGroups } from "../api/queries";
+import type { GroupSummary } from "../api/schemas";
+import { Amount, BalanceText } from "../components/Amount";
+import { Avatar } from "../components/Avatar";
+import { cardClass, closedChipClass, openChipClass, pageClass, titleClass } from "../components/styles";
 import { messageFor } from "../lib/errors";
+import { formatDay } from "../lib/format";
+import { usePageIdentity } from "../lib/usePageIdentity";
 import { strings } from "../strings";
 
-/** Mis grupos: lista con búsqueda y filtro por estado, y mi situación en cada uno. */
+type Status = "all" | "open" | "closed";
+
+const filterChip =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-fg aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong";
+
+/** Búsqueda sin distinguir mayúsculas ni tildes. */
+const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+
+/** Sus grupos: tarjetas con el total, quiénes están y cuánto le deben o debe en cada uno. */
 export function Component() {
+  usePageIdentity(strings.nav.groups);
   const groups = useGroups();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState<Status>("all");
 
-  const items = (groups.data?.items ?? []).filter(
+  const all = groups.data?.items ?? [];
+  const open = all.filter((g) => !g.isClosed).length;
+  const query = plain(search);
+  const items = all.filter(
     (g) =>
-      g.name.toLowerCase().includes(search.trim().toLowerCase()) &&
-      (status === "all" || (status === "closed") === g.isClosed),
+      (status === "all" || (status === "closed") === g.isClosed) &&
+      (!query || plain(`${g.name} ${g.description ?? ""}`).includes(query)),
+  );
+  const filters: { value: Status; label: string; count: number }[] = [
+    { value: "all", label: strings.groups.statusAll, count: all.length },
+    { value: "open", label: strings.groups.statusOpen, count: open },
+    { value: "closed", label: strings.groups.statusClosed, count: all.length - open },
+  ];
+  const create = (
+    <Link to="/balance/grupos/nuevo" className={primaryButton}>
+      <Plus aria-hidden="true" className="size-4" />
+      {strings.groups.create}
+    </Link>
   );
 
   return (
-    <div data-module="balance" className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 sm:p-6">
-      <PageHeader
-        title={strings.groups.title}
-        description={strings.tagline}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Link to="/balance/unirse" className={secondaryButton}>
-              <UserPlus aria-hidden="true" className="size-4" />
-              {strings.groups.join}
-            </Link>
-            <Link to="/balance/grupos/nuevo" className={primaryButton}>
-              <Plus aria-hidden="true" className="size-4" />
-              {strings.groups.create}
-            </Link>
-          </div>
-        }
-      />
-
-      <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
-        <TextField
-          label={strings.groups.search}
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <SelectField
-          label={strings.groups.status}
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-          options={[
-            { value: "all", label: strings.groups.statusAll },
-            { value: "open", label: strings.groups.statusOpen },
-            { value: "closed", label: strings.groups.statusClosed },
-          ]}
-        />
-      </div>
+    <div className={pageClass}>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className={titleClass}>{strings.groups.title}</h1>
+          <p className="mt-1 text-muted">{strings.groups.subtitle}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/balance/ayuda" className={secondaryButton}>
+            <CircleHelp aria-hidden="true" className="size-4" />
+            {strings.groups.help}
+          </Link>
+          <Link to="/balance/unirse" className={secondaryButton}>
+            <Link2 aria-hidden="true" className="size-4" />
+            {strings.groups.join}
+          </Link>
+          {create}
+        </div>
+      </header>
 
       {groups.isPending ? (
         <StateView status="loading" title={strings.common.loading} />
@@ -67,48 +77,100 @@ export function Component() {
           description={messageFor(groups.error)}
           action={<Button onClick={() => void groups.refetch()}>{strings.common.retry}</Button>}
         />
-      ) : groups.data.items.length === 0 ? (
-        <StateView
-          status="empty"
-          title={strings.groups.emptyTitle}
-          description={strings.groups.emptyHint}
-          action={
-            <Link to="/balance/grupos/nuevo" className={primaryButton}>
-              {strings.groups.create}
-            </Link>
-          }
-        />
-      ) : items.length === 0 ? (
-        <StateView status="empty" title={strings.groups.noMatches} />
+      ) : all.length === 0 ? (
+        <StateView status="empty" title={strings.groups.emptyTitle} description={strings.groups.emptyHint} action={create} />
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {items.map((g) => (
-            <li key={g.id}>
-              <Link
-                to={`/balance/grupos/${g.id}`}
-                className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-line-strong hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-fg">{g.name}</h2>
-                  <div className="flex gap-1.5">
-                    {g.isClosed ? <Badge variant="neutral">{strings.group.closedBadge}</Badge> : null}
-                    <Badge variant={g.myRole === "admin" ? "accent" : "neutral"}>
-                      {g.myRole === "admin" ? strings.people.admin : strings.people.member}
-                    </Badge>
-                  </div>
-                </div>
-                <p className="text-sm text-muted">
-                  {strings.groups.people(g.participantCount)} · {strings.groups.total}{" "}
-                  <Amount value={g.total} code={g.currencyCode} withCode />
-                </p>
-                <p className="text-base">
-                  <BalanceText value={g.myBalance} code={g.currencyCode} />
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <p aria-live="polite" className="text-sm font-semibold text-fg">
+              {status === "all" && !query ? strings.groups.summary(all.length, open) : strings.groups.filtered(items.length)}
+            </p>
+            <div role="group" aria-label={strings.groups.filter} className="flex flex-wrap gap-2 sm:ml-auto">
+              {filters.map((f) => (
+                <button key={f.value} type="button" aria-pressed={status === f.value} className={filterChip} onClick={() => setStatus(f.value)}>
+                  {f.label} <span className="tabular-nums">{f.count}</span>
+                </button>
+              ))}
+            </div>
+            <input
+              type="search"
+              aria-label={strings.groups.search}
+              placeholder={strings.groups.search}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className={`${inputClass} sm:max-w-52`}
+            />
+          </div>
+
+          {items.length === 0 ? (
+            <StateView
+              status="empty"
+              title={strings.groups.noMatches}
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSearch("");
+                    setStatus("all");
+                  }}
+                >
+                  {strings.groups.showAll}
+                </Button>
+              }
+            />
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((g) => (
+                <li key={g.id}>
+                  <GroupCard group={g} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
+  );
+}
+
+function GroupCard({ group: g }: { group: GroupSummary }) {
+  const State = g.isClosed ? Lock : LockOpen;
+  const more = g.participantCount - g.memberNames.length;
+  return (
+    <Link
+      to={`/balance/grupos/${g.id}`}
+      className={`${cardClass} flex h-full flex-col gap-2 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-lg font-bold break-words text-fg">{g.name}</h2>
+        <span className={g.isClosed ? closedChipClass : openChipClass}>
+          <State aria-hidden="true" className="size-3.5" />
+          {g.isClosed ? strings.group.closedBadge : strings.group.openBadge}
+        </span>
+      </div>
+      {g.description ? <p className="line-clamp-2 text-sm text-muted">{g.description}</p> : null}
+      <p className="text-sm text-muted">
+        {strings.group.starts(formatDay(g.startDate))}
+        {g.closedDate ? ` · ${strings.group.ends(formatDay(g.closedDate))}` : ""}
+      </p>
+      <div className="mt-auto pt-2">
+        <p className="text-sm text-muted">{strings.groups.total}</p>
+        <p className="text-2xl font-bold tracking-tight text-fg">
+          <Amount value={g.total} code={g.currencyCode} />
+        </p>
+        <p className="text-sm text-muted">{strings.groups.expenses(g.expenseCount, g.currencyCode)}</p>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="img" aria-label={strings.groups.members(g.memberNames.join(", "))} className="flex gap-1">
+          {g.memberNames.map((name, index) => (
+            <Avatar key={`${name}-${index}`} name={name} small />
+          ))}
+          {more > 0 ? (
+            <span className="grid size-7 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-strong">+{more}</span>
+          ) : null}
+        </div>
+        <BalanceText value={g.myBalance} code={g.currencyCode} self />
+      </div>
+    </Link>
   );
 }

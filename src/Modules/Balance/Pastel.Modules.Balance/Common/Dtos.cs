@@ -5,7 +5,8 @@ namespace Pastel.Modules.Balance.Common;
 // Los montos se devuelven como cadena decimal con punto («12.50»): nunca como número JSON, para no perder exactitud en JavaScript.
 
 internal sealed record GroupSummaryDto(
-    Guid Id, string Name, string CurrencyCode, bool IsClosed, int ParticipantCount, string MyRole, string Total, string MyBalance);
+    Guid Id, string Name, string CurrencyCode, bool IsClosed, int ParticipantCount, string MyRole, string Total, string MyBalance,
+    string? Description, string StartDate, string? ClosedDate, int ExpenseCount, IReadOnlyList<string> MemberNames);
 
 internal sealed record GroupListDto(IReadOnlyList<GroupSummaryDto> Items, int Page, int PageSize, int Total);
 

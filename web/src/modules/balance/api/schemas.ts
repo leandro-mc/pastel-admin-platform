@@ -20,6 +20,11 @@ export const groupSummarySchema = z.object({
   myRole: z.string(),
   total: z.string(),
   myBalance: z.string(),
+  description: z.string().nullable(),
+  startDate: z.string(),
+  closedDate: z.string().nullable(),
+  expenseCount: z.number(),
+  memberNames: z.array(z.string()),
 });
 export type GroupSummary = z.infer<typeof groupSummarySchema>;
 
