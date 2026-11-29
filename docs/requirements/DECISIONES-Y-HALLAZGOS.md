@@ -1,6 +1,6 @@
 # Decisiones importantes, hallazgos y funcionalidades nuevas
 
-> Huella, Ágora y Balance ya son estables: su investigación y decisiones propias están en la rama `archive/modulos`.
+> Huella, Ágora, Balance y Brisa ya son estables: su investigación y decisiones propias están en la rama `archive/modulos`.
 
 > Complementa los tres documentos de requerimientos. Aquí está **lo que se decidió y por qué**, **lo que usted no había pedido pero la investigación y la empatía con cada actor hicieron necesario**, y **lo que no se pudo verificar**.
 > Método: para cada app se asumió sucesivamente el rol de *product owner*, de *persona usuaria experta* en cada actor (productor, gestor, comprador, reclutador, candidata, lectora…) y de *revisor adversarial* ("¿cómo falla esto en la vida real?"). Cada decisión cita su evidencia (ver [`research/FUENTES.md`](research/FUENTES.md)).
@@ -25,22 +25,11 @@ Tras revisar sus capturas del navegador (ver `REVISION-UX-V1.md`, archivada) y s
 | D-70 | **Estudio en una sola pantalla** con vista previa; se elimina el «Resultado» vacío | Callejón sin salida en las capturas |
 | D-73 | **Revisión visual del propietario** como verificación obligatoria; las pruebas automáticas no ven el aspecto | Lección L6 del método |
 
-## 0b. Cambios de la v3 (2026-11-09): Brisa
-
-Se sumó Brisa, que ya existe y se migra a Pastel, partiendo de la rama `docs/brisa-inventory` (desactualizada respecto del formato actual). Su inventario se conserva **intacto**; las decisiones que el propietario ya tomó (Brisa §13) **prevalecen** y no se reabren.
+## 0b. Cambios de la v3 (2026-11-09)
 
 | ID | Decisión | Por qué |
 |---|---|---|
-| D-80 | **Brisa no se rediseña:** se conserva el prototipo del carrusel que el propietario aprobó y se le agrega barra de desarrollo con 5 situaciones, tema Auto/Claro/Oscuro, reloj simulado y estados | «Me gusta mucho» → no se cambia lo aprobado; solo lo que el método exige |
-| D-81 | **La regla de reprogramación diaria de Brisa vive en un módulo puro y probado** (`brisa/prototype/logic.js`): V1–V10 y AC1–AC7 del inventario como pruebas | Es el requisito obligatorio de Brisa; ahora es verificable (46 pruebas, con las del «Deshacer» de D-106) |
-| D-82 | **Brisa oscuro: el texto dentro de las tarjetas pastel se aclara** (`#f7f8f5`, secundario `#eceff1`) conservando la mezcla al 36 % | 7 de 10 tarjetas quedaban entre 4,34 y 4,49:1; el secundario bajaba de 4,5:1. **Superado el 2026-11-13 por D-105:** se resuelve con la mezcla al 28 % y los tokens existentes, sin token ni CCR |
-| D-89 | **Los inventarios se movieron a `docs/requirements/<app>/INVENTARIO-*.md`**; las ramas `docs/*-inventory` quedan **sustituidas** (no se borraron) | Una sola ubicación y un solo formato; evita duplicados al fusionar |
 | D-90 | **`check-hard-rules.js`** (sin morado ni símbolos de IA) forma parte de las pruebas | Las reglas duras de `AGENTS.md` §7 se vigilan también en los prototipos |
-
-**Hallazgos de la v3**
-- **Defecto de arranque (Brisa):** si «hoy» no existe al cargar los datos de ejemplo, las fechas salen inválidas y se guardan. Cubierto por prueba.
-- **Singular:** el contador de Brisa decía «1 hechas».
-- **Fusión a `dev`:** ver `PLAN-DE-FUSION-A-DEV.md`, archivado. *(Actualizado el 2026-11-13: `refactor/modular-foundation` ya se integró en esta rama —merge `a619019`—; el **CCR-1** se reaplicará adaptado durante la integración a `dev`, que sigue sin autorizarse.)*
 
 ---
 
@@ -59,11 +48,6 @@ Estados usados en todo el registro (y en los requerimientos de cada app):
 
 | ID | Decisión | Estado | Dónde |
 |---|---|---|---|
-| D-103 | **Brisa:** se conserva la tipografía actual | Decidido | `brisa/REQUERIMIENTOS-BRISA.md` §14 |
-| D-104 | **Brisa:** no se agrega el indicador de días acumulados | Decidido | §10 de los requerimientos |
-| D-105 | **Brisa:** el contraste oscuro de las tarjetas se resuelve con la mezcla al 28 % y los tokens existentes, sin token nuevo ni CCR. Medido: el texto secundario general solo llega a 3,85:1 a esa mezcla, así que la fecha límite usa el texto general | Decidido (en el prototipo); su apariencia queda **pendiente de revisión visual** | §0 y §11 de los requerimientos; `prototype-tests/contrast.py` |
-| D-106 | **Brisa:** «Deshacer» tras marcar/reabrir o eliminar, con reversión segura (estado exacto, solo los campos de la acción, rechazo si la tarea cambió, un solo uso) | Decidido (en el prototipo; la producción se implementa con el módulo) | BR-19 |
-| D-107 | **Brisa:** se mantiene el banner único de bienvenida; no se agrega el tour de tres pasos | Decidido | BR-15 |
 | D-112 | **Ágora:** se mantiene la dirección de paleta propuesta | Decidido (la dirección); la **revisión visual final** del propietario sigue **pendiente de revisión visual** | §11 de los requerimientos |
 | D-113 | **Cosecha:** el modelo de pago y la política de reclamos se mantienen como decisiones iniciales (confirman D-63 y D-64) | Decidido; sus parámetros siguen **pendientes de validación externa** y de ratificación en asamblea según corresponda | `cosecha/MODELO-DE-PAGO.md`, `cosecha/POLITICA-DE-RECLAMOS.md` |
 | D-114 | **Cosecha:** se mantiene `Campaign → Season` (confirma D-05) | Aprobado, pendiente de ejecución (el código y la ficha aún dicen `Campaign`) | `cosecha/REQUERIMIENTOS-COSECHA.md` §21 |
@@ -169,14 +153,10 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 | Tema | Nota |
 |---|---|
 | **Revisión visual del propietario de los cinco prototipos** (D-73) | Es la verificación que las pruebas automáticas no sustituyen; incluye los cambios del 2026-11-13 |
-| **Brisa:** tarjetas oscuras al 28 % y aviso con «Deshacer» | Aplicados en el prototipo; falta verlos |
-| **Brisa: acento claro** | Los documentos aprobados citan `#315B4A` (inventario §13.7) y el prototipo y los tokens provisionales usan `#48775b`/`#416b52`. No se cambió: se resuelve con la revisión visual y la reaplicación de CCR-1 |
 
 ### Preguntas abiertas para el propietario (ninguna respuesta se asumió)
 | # | Tema | Pregunta |
 |---|---|---|
-| 5 | Brisa | ¿La reversión segura del «Deshacer» pasa a prueba esencial de la Etapa 1? ¿Basta la ventana de 8 s? |
-| 6 | Brisa | La prueba esencial 3 de `docs/modules/BRISA.md` (idempotencia con `Guid` de cliente) contradice el §3 de la misma ficha, que deja ese mecanismo para la sincronización. ¿Se ajusta la prueba? |
 | 9 | Cosecha | Capital para el tope de caja o financiamiento puente; SINPE como medio único y productores sin cuenta |
 
 ## 8. Limitaciones y cosas no verificadas (honestidad)
@@ -190,7 +170,6 @@ Actualizado el 2026-11-13. Las decisiones tomadas están en §0c (y D-01 a D-93)
 - **Admisibilidad, factura electrónica, datos personales, marco editorial** y **validez de cláusulas**: **verificar** con SFE/PROCOMER, contador y abogado.
 - **ATS comerciales** no probados; solo la capa de texto del PDF y la lectura del Word.
 - **Cifras de IA** (cuotas, modelos) cambian a diario: tabla editable.
-- **v3 · revisión visual:** esta vez **sí** se abrieron Brisa y Balance en un navegador sin cabeza (escritorio y móvil, claro y oscuro) y se corrigieron un desborde móvil y un botón duplicado; **no** sustituye su revisión. La tipografía de Balance viene de Google Fonts: sin Internet se vio la del sistema, así que **su efecto real queda por revisar** (incluida la función de cifras tabulares).
 - **v3 · fuentes sin verificar:** Masicampo y Baumeister (2011) y el artículo de Verhoeff (2004) **no se leyeron completos**; la URL que devolvió el buscador para Gollwitzer y Sheeran (2006) no coincidía con el título; la **Ley 8968** no se evaluó. Las comparativas de apps son comerciales (C) y sus cifras cambian.
 - **v3 · pruebas de CV:** en el entorno de esta iteración no estaban `typst` ni `python-docx`, por lo que **no se volvieron a correr** las 4 suites de CV de Huella (ajenas a esta iteración). Las demás, sí. *(Cifras vigentes tras el 2026-11-13: 428 comprobaciones y 217/217 pares de contraste; las suites de CV siguen sin ejecutarse en este entorno.)*
 - **v3 · una sola rama:** todo (Brisa, Balance, la política de pruebas por etapas y la investigación) vive en `research/requirements-and-prototypes`. La rama intermedia `research/brisa-balance-prototypes` se reunió aquí (9 commits, sin conflictos); su retiro está aprobado pero **solo después de una integración exitosa y verificada** (ver §7). `dev`, `main`, `refactor/*` y `docs/*` no se tocaron.

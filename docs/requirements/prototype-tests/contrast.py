@@ -33,36 +33,7 @@ PAIRS = [
     ("Cosecha claro", "enlace sobre fondo", "#1d6a43", "#f3f5f1", T), ("Cosecha oscuro", "enlace sobre fondo", "#5fc08a", "#121714", T),
     ("Cosecha oscuro", "aviso (pill) sobre warn-bg", "#f1bf6a", "#3a2e13", T),
     ("Barra de desarrollo", "claro: texto sobre franja 1", "#4a3b00", "#fff3bf", T), ("Barra de desarrollo", "claro: texto sobre franja 2", "#4a3b00", "#fff9db", T), ("Barra de desarrollo", "oscuro: texto sobre franja 1", "#f6e7a0", "#3b3410", T), ("Barra de desarrollo", "oscuro: texto sobre franja 2", "#f6e7a0", "#2f2a0d", T),
-
-    # ── Brisa (v3). Las pares se generan abajo a partir de los tokens de cada paleta. ──
 ]
-def mix(fg, bg, p):
-    f = fg.lstrip("#"); b = bg.lstrip("#")
-    return "#" + "".join("%02x" % round(int(f[i:i+2], 16) * p + int(b[i:i+2], 16) * (1 - p)) for i in (0, 2, 4))
-
-def brisa_pairs():
-    out = []
-    CARDS = ["#DDE8D5", "#DCEAF4", "#F5E9B9", "#F6DDCE", "#D4E9E1", "#E9E2D2", "#D1E7E5", "#F3D5C8", "#E5EDC8", "#D7E4F0"]
-    # Brisa claro (tokens de prototype/styles.css)
-    L = dict(bg="#f7f6f0", s="#fffefa", ink="#26313a", ink2="#445059", mut="#5b6670", acc="#416b52", on_acc="#ffffff", danger="#904b3c", danger_soft="#f8e8e3", warn="#7a5200", warn_soft="#f7efd9", ok="#2f6b3f", ok_soft="#e5f1e7", info="#2f5f86", info_soft="#e5eff7", soft="#e3f0e7", subtle="#eef4ee")
-    D = dict(bg="#191b20", s="#22262d", raised="#2b313a", ink="#e9eae7", ink2="#c0c6cc", mut="#a2a9b1", acc="#8daa98", on_acc="#14181c", danger="#e8a08f", danger_soft="#422c2a", warn="#e3c47d", warn_soft="#3b3427", ok="#91c99a", ok_soft="#283b2d", info="#9ac2e0", info_soft="#293744", soft="#2a3636", subtle="#2b3632")
-    for nm, k, v, bgs in (("Brisa claro", L, L, ("bg", "s", "soft", "subtle")), ("Brisa oscuro", D, D, ("bg", "s", "raised", "soft", "subtle"))):
-        for b in bgs:
-            out.append((nm, "texto sobre " + b, k["ink"], k[b], T)); out.append((nm, "texto secundario sobre " + b, k["ink2"], k[b], T)); out.append((nm, "texto tenue sobre " + b, k["mut"], k[b], T))
-        out += [(nm, "acento sobre superficie", k["acc"], k["s"], T), (nm, "botón principal (texto sobre acento)", k["on_acc"], k["acc"], T),
-                (nm, "error sobre superficie", k["danger"], k["s"], T), (nm, "error sobre fondo suave", k["danger"], k["danger_soft"], T), (nm, "aviso sobre fondo suave", k["warn"], k["warn_soft"], T),
-                (nm, "éxito sobre fondo suave", k["ok"], k["ok_soft"], T), (nm, "información sobre fondo suave", k["info"], k["info_soft"], T)]
-    for c in CARDS:
-        out.append(("Brisa claro", "texto sobre tarjeta " + c, "#26342e", c, T))
-        # Decisión del propietario (2026-11-13): tarjetas oscuras con la mezcla al 28 % y los tokens existentes, sin token nuevo.
-        # Con el texto general (#e9eae7) el peor caso es 5,49:1; el secundario (#c0c6cc) solo llega a 3,85:1, por eso la fecha límite («.task-due») usa el texto general en la tarjeta oscura.
-        out.append(("Brisa oscuro", "texto sobre tarjeta " + c + " (mezcla 28 %)", D["ink"], mix(c, D["s"], .28), T))
-        out.append(("Brisa oscuro", "fecha límite («Límite…») sobre tarjeta " + c + " (usa el texto general)", D["ink"], mix(c, D["s"], .28), T))
-    out.append(("Brisa claro", "acción «Deshacer» del aviso (acento sobre superficie elevada)", L["acc"], L["s"], T))
-    out.append(("Brisa oscuro", "acción «Deshacer» del aviso (acento sobre superficie elevada)", D["acc"], D["raised"], T))
-    return out
-
-PAIRS += brisa_pairs()
 
 def main():
     bad = 0

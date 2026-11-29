@@ -1,15 +1,20 @@
 # Progreso — Brisa
 
-Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualización: 2026-11-15.
+Estado actual (no es un diario). Última actualización: 2026-11-29.
 
 ## Estado
-- **Código:** esqueleto (permisos, roles, manifiesto y fichas); sin lógica de negocio ni rama de implementación abierta.
-- **Especificación:** ficha de migración `docs/modules/BRISA.md`; requisitos, investigación, inventario de la app Android (su §13 prevalece) y prototipo aprobado en `docs/requirements/brisa/`.
+- **Estable** (MVP de Etapa 1), aprobada por el propietario e integrada en `dev`.
+- Material inicial (investigación, requisitos, inventario de la app Android, prototipo) en `archive/modulos`.
+
+## Verificado (2026-11-29)
+- Compilan el módulo, sus pruebas y las de integración; la migración coincide con el modelo y se aplicó en local; `tsc --noEmit`.
+- A mano en Chrome (escritorio y teléfono emulado, claro y oscuro): alta, marcar y «Deshacer», validación de fechas, eliminar, descartar, carrusel, búsqueda, Mes, listas e importación inválida. En Firefox: Semana, editor e importación completa con reversión.
+
+## Por verificar
+- **Pruebas escritas y no ejecutadas:** `TaskRulesTests`, `ImportParserTests`, `BrisaApiTests.cs` y `brisa-dates.test.ts`.
+- ESLint, Prettier, `check-design` y CI.
+- Un teléfono real, lector de pantalla y texto «Muy grande».
 
 ## Pendiente
-- Implementar la migración según la ficha.
-- Revisión visual: tarjetas oscuras al 28 %, aviso con «Deshacer» y acento claro (`#315B4A` en los documentos aprobados frente a `#48775b`/`#416b52` en el prototipo y los tokens).
-
-## Decisiones del propietario pendientes
-- ¿La reversión segura del «Deshacer» pasa a prueba esencial? ¿Bastan 8 s?
-- La prueba esencial 3 de la ficha (idempotencia con `Guid` de cliente) contradice su §3, que deja ese mecanismo para la sincronización: ¿se ajusta la prueba?
+- Tema «Del sistema» (exige `web/src/core/preferences`) y contador de Vencidas en el menú (el manifiesto no admite contadores).
+- Sincronización con Android (ficha §7).

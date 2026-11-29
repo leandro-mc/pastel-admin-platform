@@ -1,6 +1,6 @@
 # Estado del proyecto (global)
 
-Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-11-28.
+Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-11-29.
 
 ## 1. Etapa
 **Etapa 1: construir las cinco aplicaciones funcionales.** La Fase 0 (base modular, Identity, infraestructura y validación) está cerrada e integrada en `dev` desde el 2026-11-15; `main` no cambia. Cada app se desarrolla en su rama `feat/<modulo>-<tema>` desde `dev`.
@@ -11,7 +11,7 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 | Plataforma (Identity, shell, infraestructura) | Completa y validada en lo esencial | `dev` | `docs/progress/PLATAFORMA.md` |
 | Huella | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-28 | `dev` | `docs/progress/HUELLA.md` |
 | Ágora | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/AGORA.md` |
-| Brisa | Implementada en su rama; por probar | `feat/brisa-mvp` · PR #45 | `docs/progress/BRISA.md` |
+| Brisa | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/BRISA.md` |
 | Balance | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/BALANCE.md` |
 | Cosecha | Implementada en su rama; por probar | `feat/cosecha-mvp` · PR #46 | `docs/progress/COSECHA.md` |
 

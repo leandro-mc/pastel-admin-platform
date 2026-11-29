@@ -10,9 +10,9 @@ npm install
 npm test            # o: bash run-all.sh   (requiere además: pip install typst python-docx; poppler-utils)
 ```
 
-**Qué cubren:** por rol, **qué ve y qué NO debe ver** (p. ej., Acopio nunca ve montos; Comercial nunca ve pagos; el productor no tiene navegación; la matriz de permisos respeta el mínimo privilegio); reparto proporcional con topes, equidad y plan B; recepción, entregas con prueba y espera pagable, reclamos con la política, modelo de pago (anticipo, saldo, adelanto acotado), caja y costos; puntuación de encaje y guardas de contacto; banco narrativo y derivación de logros, filtros duros, escalera de ajuste y guardián de verdad; resaltador sin inyección de HTML; que **cada captura de las guías abra en su rol y estado**; **Brisa** (reprogramación diaria derivada con los vectores V1–V10 y AC1–AC7 del inventario, reloj simulado, estados sin acceso/sin sesión/error).
+**Qué cubren:** por rol, **qué ve y qué NO debe ver** (p. ej., Acopio nunca ve montos; Comercial nunca ve pagos; el productor no tiene navegación; la matriz de permisos respeta el mínimo privilegio); reparto proporcional con topes, equidad y plan B; recepción, entregas con prueba y espera pagable, reclamos con la política, modelo de pago (anticipo, saldo, adelanto acotado), caja y costos; puntuación de encaje y guardas de contacto; banco narrativo y derivación de logros, filtros duros, escalera de ajuste y guardián de verdad; resaltador sin inyección de HTML; que **cada captura de las guías abra en su rol y estado**.
 
-**Contraste:** `contrast.py` mide los pares texto/fondo de las paletas (claro y oscuro) contra WCAG 2.x (≥ 4,5:1); al ampliarlo encontró defectos reales que se corrigieron (la última vez, el texto de las tarjetas pastel del tema oscuro de Brisa, entre 4,34 y 4,49:1).
+**Contraste:** `contrast.py` mide los pares texto/fondo de las paletas (claro y oscuro) contra WCAG 2.x (≥ 4,5:1); al ampliarlo encontró defectos reales que se corrigieron.
 
 **Reglas duras:** `check-hard-rules.js` revisa que ningún prototipo use morado ni símbolos de IA (AGENTS.md §7).
 

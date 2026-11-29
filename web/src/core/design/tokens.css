@@ -44,6 +44,8 @@
   --warning-soft: #f6ebc8;
   --info: #2e5b7a;
   --info-soft: #e4edf4;
+  /* Velo detrás de los diálogos: siempre oscurece, en ambos temas. */
+  --scrim: color-mix(in srgb, var(--text) 40%, transparent);
 }
 
 :root[data-theme="dark"] {
@@ -82,6 +84,7 @@
   --warning-soft: #433a2a;
   --info: #a9c8e0;
   --info-soft: #2a3644;
+  --scrim: rgba(0, 0, 0, 0.62);
 }
 
 @theme inline {
@@ -106,4 +109,5 @@
   --color-warning-soft: var(--warning-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-scrim: var(--scrim);
 }

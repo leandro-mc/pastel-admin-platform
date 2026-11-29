@@ -1,69 +1,91 @@
-# Brisa — ficha de migración
+# Brisa — ficha de producto
 
-Identidad visual por definir (investigación en curso); icono `ListChecks` provisional · esquema `brisa` · ruta `/brisa` · API `/api/brisa`.
+Pendientes del día a día, con calma. Icono `ListChecks` y logo propio · esquema `brisa` · ruta `/brisa` · API `/api/brisa`. Lleva a la web el comportamiento de una app Android de Brisa, que **sigue sin conectarse** a Pastel.
 
-## 1. Situación
-Brisa organiza los pendientes del día a día. **Existe como aplicación Android** (con su propio almacenamiento local). Se migra a Pastel como módulo web **conservando su comportamiento**. Más adelante la aplicación Android se conectará al backend para funcionar con y sin internet con sincronización: **no se implementa ahora**, pero el diseño debe dejarlo preparado.
+Los códigos `V…`, `AC…`, `C…` y `N…` de las pruebas remiten al inventario archivado; las reglas vigentes son las de esta ficha.
 
-Este documento no redefine sus funcionalidades: el **inventario del proyecto actual** (`docs/requirements/brisa/INVENTARIO-BRISA.md`; su §13, con las decisiones del propietario, prevalece) es la fuente de verdad funcional. Requerimientos y prototipo: `docs/requirements/brisa/`.
+## 1. Roles y permisos
+La app pide `brisa.access`; toda escritura, además, `brisa.items.manage` (rol `Brisa — Usuario`, que cada cuenta activa por sí misma). **Cada persona ve y cambia solo sus pendientes**; uno ajeno es **404**. No hay nada compartido.
 
-## 2. Roles y permisos
-Inicial: `brisa.access` (usar el módulo) y `brisa.items.manage` (sobre **sus propios** datos). Cada persona ve solo sus pendientes. Rol sugerido `Brisa — Usuario`. Cualquier concepto de compartir o grupos que exista en la app actual se anota en el inventario; **no se agrega nada nuevo** sin decisión del propietario.
+## 2. Alcance
+Semana · Mes · Vencidas · Fechas límite · editor · búsqueda · «Deshacer» · Importar · Configuración (zona horaria, tamaño de texto y tema).
 
-## 3. Principios de la migración
-1. **Paridad primero:** misma funcionalidad y reglas; cualquier cambio de comportamiento se registra aparte y se decide con el propietario.
-2. **Preparado para sincronización (sin implementarla):**
-   - Identificadores `Guid` (hoy los asigna el servidor en v7; ver `docs/ARCHITECTURE.md` §5). El diseño no debe impedir que el cliente aporte el identificador al crear, con creación idempotente; eso se decide e implementa junto con la sincronización, porque hoy no existe ni endpoint ni generador en el cliente.
-   - `UpdatedAt`, borrado lógico (`DeletedAt`) y token de concurrencia en cada entidad.
-   - Endpoints de lectura incremental (`?updatedSince=`) y escritura por lotes diseñables después; documentar el modelo de conflicto propuesto (último cambio gana por campo, o por entidad) en `docs/DECISIONS.md`, sin construir el motor.
-3. **Datos del usuario:** estrategia de importación desde la base o exportación de la app Android (formato a definir en el inventario), con respaldo, validación de integridad y reversión.
-4. **Interfaz:** adopta el sistema de diseño de Pastel (color Brisa, componentes del kit); respeta los patrones de uso rápido que la app actual ya ofrece (alta veloz de pendientes, marcar como hecho, filtros del día).
-5. **Pruebas de regresión** sobre los flujos esenciales antes de dar la migración por terminada.
-6. **Cambios aprobados por el propietario (2026-11-13):** **deshacer** tras marcar/reabrir o eliminar, con reversión segura (restaura el estado exacto, toca solo los campos de la acción, se rechaza con 409 si el pendiente cambió después y es de un solo uso; detalle en `docs/requirements/brisa/REQUERIMIENTOS-BRISA.md` BR-19); **tipografía actual** sin cambios; **sin indicador de días acumulados**; **banner único de primera vez**, sin tour; tarjetas oscuras con la mezcla al 28 % y los tokens existentes (sin token nuevo).
+## 3. Fechas (la regla crítica)
+Una tarea tiene **día asignado** (desde cuándo aparece) y **fecha límite** opcional. «Hoy» y la medianoche son los de la **zona IANA de la persona** (`America/Costa_Rica` por defecto; cambiarla solo cambia «hoy»). Fechas sin hora; los instantes (`CompletedAt`, `UpdatedAt`) en UTC. No hay horas del día ni repetición.
 
-## 4. Pasos de la migración
-1. Leer el inventario (pantallas, flujos, entidades, reglas, recordatorios/notificaciones, almacenamiento, permisos).
-2. Diseñar el esquema `brisa` y el contrato de API (documentar en `MODULE.md`).
-3. Implementar backend por slices y el frontend por pantallas, en ese orden de uso (lista del día primero).
-4. Herramienta de importación y pruebas con datos de ejemplo.
-5. Validación con el propietario contra la app actual (lista de comprobación de paridad).
+**Día efectivo** (derivado; el día asignado **nunca se reescribe**):
 
-## 5. Fuera de este alcance
-Conexión de la app Android, sincronización sin conexión, notificaciones push, recordatorios por WhatsApp o correo, compartir pendientes entre personas (salvo que ya exista).
+```
+ref = hoy                                   si está abierta
+ref = día local de CompletedAt              si está hecha y existe
+hecha sin CompletedAt, o sin fecha límite,
+  o día asignado >= ref                     → día asignado
+fecha límite >= ref                         → ref
+en otro caso                                → max(día asignado, fecha límite)
+```
 
-## 6. Criterios de aceptación
+Resultado: abierta con límite vigente avanza cada medianoche hasta su límite y allí queda; sin límite no se mueve; hecha no se mueve; tras días sin abrir la app aparece en hoy; con la pantalla abierta se actualiza sola a medianoche.
 
-### Etapa 1 — app funcional (obligatorio ahora)
-- Todas las funciones del inventario marcadas "se conserva" funcionan en la web.
-- Datos de prueba importados sin pérdida.
-- Las **pruebas esenciales** de abajo en verde; `MODULE.md` (backend y frontend) actualizados; el módulo compila y respeta las fronteras entre módulos (pruebas de arquitectura).
+**Vencida:** abierta y, con límite, `límite < hoy`; sin límite, `día efectivo < hoy`. Sin límite se resuelve cambiando el día; con límite, **cambiando el límite** (cambiar solo el día no basta).
 
-### Pruebas esenciales — Etapa 1 (las únicas obligatorias ahora)
+**Validación bloqueante** al crear, modificar e importar: `día ≤ fecha límite`, comparando el día elegido o el guardado, **no** el efectivo que muestra el editor. Ejemplo (hoy 18, guardada día 15 y límite 25): límite 17 es válido y queda vencida en el 17; día 26 se rechaza. Un día pasado con límite vigente se permite. Mensaje: «El día de la tarea no puede ser después de su fecha límite. Cambia la fecha límite si necesitas más tiempo.»
 
-Política: `docs/TESTING.md` §1; **no se amplía sin decisión del propietario**. Los resultados esperados se calculan desde esta ficha, no desde el código.
+**Límites y estado:** título obligatorio ≤ 150 y notas ≤ 2000 tras recortar, sin truncar; color `#RRGGBB`. `CompletedAt` lo fija el servidor al marcar hecha y vuelve a nulo al reabrir.
 
-1. **Reglas de fechas y reprogramación** (la regla crítica del módulo): los vectores del inventario como pruebas unitarias de la función pura, y los casos de paridad que las cubren.
-2. Aislamiento: la persona A nunca ve, edita ni borra pendientes de la persona B (IDs ajenos → 404).
-3. Idempotencia: crear el mismo pendiente dos veces con el mismo `Guid` de cliente no genera duplicados.
-4. Borrado lógico y `UpdatedAt`: borrar y volver a listar; `?updatedSince=` devuelve solo cambios; la concurrencia devuelve 409 con mensaje claro.
-5. Fechas: con «hoy» en la zona configurada de la persona (por defecto `America/Costa_Rica`, UTC-6, sin horario de verano), un pendiente del día 18 sigue en «Hoy» a las 23:30 hora local aunque en UTC ya sea el 19, y deja de serlo solo a las 00:00 local. Brisa no maneja hora del día ni repetición de tareas (inventario §13.1–§13.3).
-6. Importación: archivo de ejemplo del inventario → totales y campos íntegros; reimportar no duplica; archivo corrupto → error claro sin importar nada a medias.
-7. Permisos: anónimo 401; sin `brisa.access` 403.
+Casos base (hoy = 18; solo el día del mes):
 
-### Diferido a QA — Etapa 2 (no bloquea la entrega de la primera versión)
+| Caso | Estado | Día | Límite | `CompletedAt` | Efectivo | Vencida |
+|---|---|---|---|---|---|---|
+| V1 | abierta | 15 | — | — | 15 | Sí |
+| V2 / V3 | abierta | 15 | 20 / 18 | — | 18 | No |
+| V4 | abierta | 15 | 17 | — | 17 | Sí |
+| V5 | abierta | 20 | 25 | — | 20 | No |
+| V6 (dato imposible de crear) | abierta | 20 | 17 | — | 20, sin error | Sí |
+| V7 / V8 | hecha | 15 | 20 | 18 / 16 | 18 / 16 | No |
+| V9 | hecha | 15 | 20 | nulo | 15 | No |
+| V10 | hecha | 15 | — | 18 | 15 | No |
 
-Se planifican cuando las cinco aplicaciones estén funcionales (`docs/TESTING.md`, `docs/PROGRESS.md` §5):
+## 4. Pantallas
+- **Semana:** siete días, del enfocado −2 al +4; flechas de ±1 día, «Ir a hoy» y «+» por día. Abiertas y, aparte, HECHAS, por prioridad; en empate las abiertas de la más antigua a la más nueva y las hechas al revés. Contadores de la ventana.
+- **Mes:** lunes a domingo con conteo (incluye hechas); elegir un día lo abre en Semana.
+- **Vencidas:** por (límite o día efectivo) ascendente y prioridad. **Fechas límite:** abiertas antes que hechas, límite ascendente y prioridad; las hechas ya vencidas no aparecen.
+- **Editor:** foco en el título y «Enter» guarda; al cerrar confirma **solo si hay texto sin guardar**. «Nueva tarea» abre con **hoy**; el «+», con ese día. Alta rápida: basta el título (prioridad Media, color al azar, sin límite).
+- **Siempre:** marcar con un toque; búsqueda en título y notas, sin tildes ni mayúsculas; al recargar se conservan vista y día enfocado (en un día nuevo, hoy).
+- **«Deshacer»** (8 s) tras marcar, reabrir o eliminar: restaura el estado exacto tocando solo hecha, `CompletedAt` y eliminación; solo su dueño, una vez, y nunca sobre cambios posteriores (409). Eliminar confirma con «Podrás deshacerlo durante unos segundos.»
 
-- Paridad completa: los ≥ 20 casos del inventario (`docs/requirements/brisa/INVENTARIO-BRISA.md` §11) contra el comportamiento de la app Android; toda diferencia es un defecto o un cambio aprobado por escrito.
-- Flujo de uso rápido (alta veloz, marcar como hecho, filtros del día) en 360 px, teclado y texto "Muy grande".
-- Accesibilidad y recorrido a 320 px y claro/oscuro de los flujos principales.
-- Compilación y pruebas del módulo **aislado** (`PASTEL_MODULES=<módulo>`), con `ci:completo` o antes de desplegar.
-- **Deshacer seguro** (BR-19): deshacer «marcar» restaura `CompletedAt` exacto; deshacer «eliminar» restaura el pendiente; si el pendiente cambió después → 409 y no se revierte; no pisa ediciones ni se puede repetir. Hoy lo cubren las 7 pruebas de lógica y 3 de interfaz del prototipo; **pendiente de decisión del propietario** si pasa a prueba esencial de la Etapa 1.
+## 5. Importación
+Acepta la lista JSON de la app o `{"format":"brisa-export","version":1,"tasks":[…]}`, con los campos `id`, `title`, `details`, `scheduledDate`, `dueDate`, `priority`, `colorHex`, `completed`, `createdAt` (ms UTC).
 
-## 7. Reglas propias de diseño del frontend de Brisa
-Prevalecen sobre las guías generales de diseño del frontend (`docs/DESIGN_SYSTEM.md`, «Jerarquía de reglas»); lo demás sigue las reglas generales.
+- **Vista previa** con totales, sin escribir. **Todo o nada:** un registro inválido rechaza el lote e informa fila, campo y motivo.
+- Tolerancias: prioridad desconocida → Media con aviso; ausente → Media; sin color → `#DDE8D5`; sin `createdAt` → momento de importar, con aviso.
+- Se conservan los `id`; **nunca sobrescribe**: igual → «ya existente»; distinto o eliminada → se omite y se informa.
+- Los datos entran tal cual (`CompletedAt` nulo). Un lote se **revierte** una vez y solo quita lo no editado después.
 
-1. **Tono y textos:** tuteo, cálido, calmado y sin culpa, igual que la app original; se conservan los textos originales (inventario §13.8) y los nuevos usan el mismo tono. Sin voseo.
-2. **Tema claro propio**, tomado de la app Android, con los dos valores ajustados a contraste (texto secundario y error). **Los valores definitivos del acento quedan pendientes de la revisión visual:** el inventario §13.7 cita `#315B4A`, mientras el prototipo y los tokens provisionales usan `#48775b`/`#416b52`.
-3. **Tema oscuro:** el de la plataforma, sin el fondo verdoso de Android. Las tarjetas de tarea mezclan su color pastel al **28 %** con `--surface`, con los tokens existentes y sin token nuevo; la fecha límite usa el texto general (`--text`) en esa tarjeta.
-4. **Patrón de interfaz:** «Deshacer» tras marcar/reabrir o eliminar, con reversión segura (BR-19 en `docs/requirements/brisa/REQUERIMIENTOS-BRISA.md`). Los recordatorios siguen aplazados.
+## 6. Identidad y diseño (prevalece sobre las guías generales)
+- **Tuteo**, cálido y sin culpa, sin voseo; los textos originales de la app se conservan (`strings.ts`).
+- **Color:** verde (`#48775b` / `#416b52`) sobre **neutros fríos** en ambos temas; ningún fondo cálido (propietario, 2026-11-29). Diez colores de tarjeta; en oscuro se mezclan al **28 %** con la superficie y su texto usa `--text`. Prioridad y estado nunca solo con color.
+- **Escritorio compacto:** lo importante visible sin desplazarse y controles proporcionados.
+- **Teléfono, como la app Android:** cabecera con rango, contadores, «Ir a hoy» y flechas (más la búsqueda); días en columnas angostas con los vecinos a la vista y una sola columna de tarjetas. Tocar una tarjeta la abre; el círculo con check tenue la marca y, hecha, se rellena.
+
+## 7. Fuera de alcance
+App Android y sincronización sin conexión, recordatorios y notificaciones, compartir pendientes, repetición y horas, indicador de días acumulados, tour de bienvenida (basta el aviso de primera vez). Tema «Del sistema» y contador de Vencidas en el menú: exigen cambiar la plataforma.
+
+**Preparado para sincronizar:** id `Guid` (hoy v7 del servidor), `UpdatedAt`, borrado lógico, versión de concurrencia y lectura incremental `?updatedSince=`. El id propuesto por el cliente, la creación idempotente y el modelo de conflicto se deciden con la sincronización.
+
+## 8. Criterios de aceptación
+
+### Etapa 1 — app funcional
+Las reglas de esta ficha funcionan en la web, se importa sin pérdida, el módulo compila, respeta las fronteras y mantiene sus `MODULE.md`.
+
+### Pruebas esenciales — Etapa 1 (política: `docs/TESTING.md` §1; no se amplían sin decisión del propietario)
+Los resultados esperados salen de esta ficha, no del código.
+1. Fechas de §3: la tabla de casos y sus consecuencias, como función pura.
+2. La persona A nunca ve, edita ni borra pendientes de la B (404).
+3. «Deshacer» seguro (§4), incluida una eliminación.
+4. Borrado lógico, `?updatedSince=` solo con cambios y 409 claro por concurrencia.
+5. A las 23:30 locales del 18 (19 en UTC) «hoy» sigue siendo el 18; cambia a las 00:00 locales.
+6. Importación: el ejemplo de `ImportParserTests` (5 registros: 4 abiertas, 1 hecha, 3 con fecha límite) entra con totales y campos íntegros; reimportar no duplica; un archivo corrupto no importa nada a medias.
+7. Anónimo 401; sin `brisa.access` 403.
+
+### Diferido a QA — Etapa 2
+Paridad completa contra la app Android (casos del inventario archivado); alta rápida en 360 px, teclado y texto «Muy grande»; accesibilidad a 320 px en ambos temas; módulo aislado (`PASTEL_MODULES=brisa`); idempotencia con id de cliente, junto con la sincronización.
