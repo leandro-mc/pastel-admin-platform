@@ -13,9 +13,9 @@ export default {
   access: "permission",
   requiredPermission: "balance.access",
   nav: [
-    { label: strings.nav.groups, to: "/balance", icon: Users, alsoActiveOn: ["/balance/grupos"] },
-    { label: strings.nav.join, to: "/balance/unirse", icon: UserPlus },
-    { label: strings.nav.help, to: "/balance/ayuda", icon: CircleHelp },
+    { label: strings.nav.groups, to: "", icon: Users, alsoActiveOn: ["grupos"] },
+    { label: strings.nav.join, to: "unirse", icon: UserPlus },
+    { label: strings.nav.help, to: "ayuda", icon: CircleHelp },
   ],
   routes: [
     { index: true, lazy: () => import("./pages/GroupsPage") },
