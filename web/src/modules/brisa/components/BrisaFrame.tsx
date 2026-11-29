@@ -20,20 +20,22 @@ type BrisaFrameProps = {
   section: string;
   title: string;
   description: string;
+  /** La pantalla dibuja su propia cabecera en teléfono; la común se oculta ahí. */
+  ownPhoneHeader?: boolean;
   children: ReactNode;
 };
 
 const pageClass = `mx-auto flex w-full max-w-7xl flex-col gap-3 p-3 pb-28 sm:px-5 sm:py-4 md:pb-4 ${densityClass}`;
 
-type HeaderProps = { eyebrow: string; title: string; description: string; actions?: ReactNode };
+type HeaderProps = { eyebrow: string; title: string; description: string; hiddenOnPhone: boolean; actions?: ReactNode };
 
 /** Cabecera compacta de las pantallas: rótulo, título, explicación y, a la derecha, las acciones. */
-function Header({ eyebrow, title, description, actions }: HeaderProps) {
+function Header({ eyebrow, title, description, hiddenOnPhone, actions }: HeaderProps) {
   return (
-    <header className="flex items-start justify-between gap-3 sm:items-end">
+    <header className={`flex items-start justify-between gap-3 md:items-end ${hiddenOnPhone ? "max-md:hidden" : ""}`}>
       <div className="min-w-0">
-        <p className={eyebrowClass}>{eyebrow}</p>
-        <h1 className="text-xl font-bold tracking-tight text-fg">{title}</h1>
+        <p className={`max-md:hidden ${eyebrowClass}`}>{eyebrow}</p>
+        <h1 className="text-2xl font-bold tracking-tight text-fg md:text-xl">{title}</h1>
         <p className="text-xs text-fg-secondary">{description}</p>
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -46,7 +48,7 @@ function Header({ eyebrow, title, description, actions }: HeaderProps) {
  * búsqueda y «Nueva tarea» (flotante en pantallas estrechas), el editor y el aviso «Deshacer». Las pantallas leen todo
  * con `useBrisa()`.
  */
-export function BrisaFrame({ section, title, description, children }: BrisaFrameProps) {
+export function BrisaFrame({ section, title, description, ownPhoneHeader = false, children }: BrisaFrameProps) {
   usePageIdentity(section);
   const settings = useSettings();
   const tasks = useTasks();
@@ -70,7 +72,14 @@ export function BrisaFrame({ section, title, description, children }: BrisaFrame
     body = <StateView status="loading" title={strings.states.loading} />;
   } else {
     return (
-      <Ready settings={settings.data} tasks={tasks.data} section={section} title={title} description={description}>
+      <Ready
+        settings={settings.data}
+        tasks={tasks.data}
+        section={section}
+        title={title}
+        description={description}
+        ownPhoneHeader={ownPhoneHeader}
+      >
         {children}
       </Ready>
     );
@@ -78,7 +87,7 @@ export function BrisaFrame({ section, title, description, children }: BrisaFrame
 
   return (
     <section data-module="brisa" className={pageClass}>
-      <Header eyebrow={strings.name} title={title} description={description} />
+      <Header eyebrow={strings.name} title={title} description={description} hiddenOnPhone={false} />
       {body}
     </section>
   );
@@ -86,7 +95,7 @@ export function BrisaFrame({ section, title, description, children }: BrisaFrame
 
 type ReadyProps = BrisaFrameProps & { settings: Settings; tasks: Task[] };
 
-function Ready({ settings, tasks, title, description, children }: ReadyProps) {
+function Ready({ settings, tasks, title, description, ownPhoneHeader = false, children }: ReadyProps) {
   const zone = settings.timeZoneId;
   const today = useToday(zone, settings.today);
   const [focusDate, setFocusDate] = useFocusDate(today);
@@ -179,6 +188,7 @@ function Ready({ settings, tasks, title, description, children }: ReadyProps) {
           eyebrow={`${strings.name} · ${strings.pending(openCount)}`}
           title={title}
           description={description}
+          hiddenOnPhone={ownPhoneHeader}
           actions={
             <>
               <SearchPanel />
@@ -196,7 +206,7 @@ function Ready({ settings, tasks, title, description, children }: ReadyProps) {
         type="button"
         data-module="brisa"
         onClick={() => setEditor({ kind: "create", date: today })}
-        className="fixed right-4 bottom-[calc(var(--shell-bottomnav-height)+1rem)] z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent shadow-lg hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+        className="fixed right-4 bottom-[calc(var(--shell-bottomnav-height)+1rem)] z-30 inline-flex min-h-14 items-center gap-2 rounded-2xl bg-accent-strong px-5 text-base font-semibold text-on-accent shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
       >
         <Plus aria-hidden="true" className="size-5" />
         {strings.newTask}

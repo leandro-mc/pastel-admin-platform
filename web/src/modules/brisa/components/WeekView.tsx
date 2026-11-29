@@ -7,6 +7,7 @@ import { addDays, effectiveDate } from "../domain/dates";
 import { useBrisa } from "../state/BrisaContext";
 import { useDragScroll } from "../state/useDragScroll";
 import { strings } from "../strings";
+import { SearchPanel } from "./SearchPanel";
 import { focusRing, iconButtonClass, kickerClass, panelClass } from "./styles";
 import { TaskCard } from "./TaskCard";
 
@@ -66,6 +67,8 @@ export function WeekView() {
 
   return (
     <div className="flex flex-col gap-2.5">
+      <PhoneHeader range={formatRange(dates[0]!, dates[6]!)} open={open} done={done} />
+
       {tasks.length === 0 ? (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line-strong bg-accent-soft/50 px-4 py-3">
           <div>
@@ -79,7 +82,7 @@ export function WeekView() {
         </section>
       ) : null}
 
-      <section className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 ${panelClass}`}>
+      <section className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 max-md:hidden ${panelClass}`}>
         <h2 className="flex items-center gap-2 text-sm font-bold text-fg">
           <CalendarDays aria-hidden="true" className="size-4 text-accent-strong" />
           {formatRange(dates[0]!, dates[6]!)}
@@ -131,18 +134,69 @@ export function WeekView() {
         {...drag}
         role="region"
         aria-label={strings.week.carousel}
-        className="relative -mx-3 flex cursor-grab snap-x snap-mandatory items-stretch gap-2.5 overflow-x-auto px-3 pt-1 pb-2.5 data-dragging:cursor-grabbing data-dragging:snap-none data-dragging:select-none sm:mx-0 sm:px-1"
+        className="relative -mx-3 flex cursor-grab snap-x snap-mandatory items-stretch gap-2.5 overflow-x-auto px-3 pt-1 pb-2.5 data-dragging:cursor-grabbing data-dragging:snap-none data-dragging:select-none md:mx-0 md:px-1"
       >
         {dates.map((date) => (
           <DayColumn key={date} date={date} bucket={byDay.get(date)!} onMove={move} />
         ))}
       </div>
 
-      <p className="flex items-start gap-2 text-xs text-muted">
+      <p className="flex items-start gap-2 text-xs text-muted max-md:hidden">
         <Info aria-hidden="true" className="mt-px size-3.5 shrink-0 text-accent" />
         {strings.week.hint}
       </p>
     </div>
+  );
+}
+
+/**
+ * Cabecera de la Semana en teléfono, como en la app Android: título, rango y contadores a la izquierda; «Ir a hoy» y las
+ * flechas a la derecha. Suma la búsqueda, que es propia de la web.
+ */
+function PhoneHeader({ range, open, done }: { range: string; open: number; done: number }) {
+  const { today, focusDate, setFocusDate } = useBrisa();
+  const arrowClass = `inline-grid size-11 place-items-center text-accent-strong hover:bg-accent-soft ${focusRing}`;
+
+  return (
+    <header className="flex flex-col gap-1 md:hidden">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold tracking-tight text-fg">{strings.week.title}</h1>
+        <SearchPanel />
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-sm text-muted">{range}</p>
+          <p className="text-[0.82rem] font-bold text-accent-strong">{strings.week.summary(open, done)}</p>
+        </div>
+        <div className="-mr-2 flex shrink-0 items-center">
+          <button
+            type="button"
+            onClick={() => setFocusDate(today)}
+            className={`inline-flex items-center gap-1.5 border border-line bg-accent-soft px-2.5 text-sm font-semibold text-accent-strong ${focusRing}`}
+          >
+            <CalendarDays aria-hidden="true" className="size-4" />
+            {strings.week.goToday}
+          </button>
+          <button
+            type="button"
+            className={arrowClass}
+            onClick={() => setFocusDate(addDays(focusDate, -1))}
+            aria-label={strings.week.dayBack}
+          >
+            <ChevronLeft aria-hidden="true" className="size-5" />
+          </button>
+          <button
+            type="button"
+            className={arrowClass}
+            onClick={() => setFocusDate(addDays(focusDate, 1))}
+            aria-label={strings.week.dayForward}
+          >
+            <ChevronRight aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+      </div>
+      <p className="mt-1 text-xs text-muted">{strings.week.swipe}</p>
+    </header>
   );
 }
 
@@ -165,11 +219,11 @@ function DayColumn({ date, bucket, onMove }: DayColumnProps) {
     <section
       data-day={date}
       aria-label={formatLongInline(date)}
-      className={`flex min-h-72 shrink-0 basis-[82vw] snap-center flex-col overflow-hidden rounded-2xl border bg-surface sm:basis-[clamp(13rem,17vw,16.5rem)] ${
-        isFocus ? "border-accent-strong ring-2 ring-accent/20" : isToday ? "border-accent/50" : "border-line"
+      className={`flex min-h-72 shrink-0 basis-[clamp(9rem,37vw,13rem)] snap-center flex-col overflow-hidden rounded-3xl border bg-surface max-md:min-h-[max(18rem,calc(100dvh-19rem))] md:basis-[clamp(13rem,17vw,16.5rem)] md:rounded-2xl ${
+        isFocus ? "border-accent-strong ring-2 ring-accent/20 max-md:border-2 max-md:ring-0" : isToday ? "border-accent/50" : "border-line"
       }`}
     >
-      <header className="relative border-b border-line bg-accent-soft/40 px-2 py-1.5">
+      <header className="relative border-b border-line px-2 py-1.5 max-md:mx-2 max-md:px-0 max-md:pb-2.5 md:bg-accent-soft/40">
         <button
           type="button"
           data-day-button={date}
@@ -182,15 +236,27 @@ function DayColumn({ date, bucket, onMove }: DayColumnProps) {
           aria-current={isToday ? "date" : undefined}
           className={`flex w-full flex-col items-center leading-tight ${focusRing}`}
         >
-          <span className="text-[0.7rem] font-bold tracking-wider text-muted">{formatWeekdayShort(date)}</span>
-          <span className="text-xl font-bold tracking-tight text-fg">{Number(date.slice(8))}</span>
-          <span className="flex items-center gap-1.5 text-[0.68rem] text-muted">
+          <span
+            className={`text-[0.7rem] font-bold tracking-wider max-md:flex max-md:h-10 max-md:items-center max-md:self-start max-md:pl-1 ${
+              isToday ? "text-muted max-md:text-accent-strong" : "text-muted"
+            }`}
+          >
+            {formatWeekdayShort(date)}
+          </span>
+          <span
+            className={`text-xl font-bold tracking-tight max-md:my-1 max-md:grid max-md:size-11 max-md:place-items-center ${
+              isToday ? "text-fg max-md:rounded-full max-md:bg-accent-strong max-md:text-on-accent" : "text-fg"
+            }`}
+          >
+            {Number(date.slice(8))}
+          </span>
+          <span className="flex items-center gap-1.5 text-[0.68rem] text-muted max-md:min-h-5">
             {isToday ? (
-              <span className="rounded bg-accent-strong px-1.5 text-[0.62rem] font-extrabold tracking-wider text-on-accent">
+              <span className="rounded bg-accent-strong px-1.5 text-[0.62rem] font-extrabold tracking-wider text-on-accent max-md:bg-transparent max-md:text-[0.7rem] max-md:text-accent-strong">
                 {strings.week.today}
               </span>
             ) : null}
-            {count === 0 ? strings.week.none : strings.week.tasks(count)}
+            <span className={isToday ? "max-md:hidden" : undefined}>{strings.week.tasks(count)}</span>
           </span>
         </button>
         <button
@@ -201,20 +267,23 @@ function DayColumn({ date, bucket, onMove }: DayColumnProps) {
           }}
           aria-label={strings.week.createFor(formatLongInline(date))}
           title={strings.week.createFor(formatLongInline(date))}
-          className={`absolute top-1.5 right-1.5 inline-grid size-9 place-items-center border border-line bg-surface text-accent-strong hover:border-accent hover:bg-accent-soft pointer-coarse:size-11 ${focusRing}`}
+          className={`absolute top-1.5 right-1.5 inline-grid size-9 place-items-center border border-line bg-surface text-accent-strong hover:border-accent hover:bg-accent-soft max-md:right-[-0.375rem] max-md:border-0 max-md:bg-transparent max-md:text-muted pointer-coarse:size-11 ${focusRing}`}
         >
-          <Plus aria-hidden="true" className="size-4" />
+          <Plus aria-hidden="true" className="size-4 max-md:size-5" />
         </button>
       </header>
 
-      <div className="grid flex-1 grid-cols-2 content-start gap-2 p-2 sm:grid-cols-1">
+      <div className={`grid flex-1 grid-cols-1 content-start gap-2 p-2 ${count === 0 ? "max-md:content-center" : ""}`}>
         {bucket.open.map(card)}
         {bucket.open.length === 0 ? (
-          <p className="col-span-full py-2 text-center text-xs text-muted">{strings.week.none}</p>
+          <p className="flex flex-col items-center gap-2 py-2 text-center text-xs text-muted">
+            {count === 0 ? <CalendarDays aria-hidden="true" className="size-8 opacity-60 md:hidden" /> : null}
+            {strings.week.none}
+          </p>
         ) : null}
         {bucket.done.length > 0 ? (
           <>
-            <h3 className={`col-span-full border-t border-line pt-2 ${kickerClass}`}>{strings.week.done}</h3>
+            <h3 className={`border-t border-line pt-2 ${kickerClass}`}>{strings.week.done}</h3>
             {bucket.done.map(card)}
           </>
         ) : null}

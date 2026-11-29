@@ -1,4 +1,4 @@
-import { Check, CheckCheck, CircleCheck, Flag, Pencil } from "lucide-react";
+import { Check, CheckCheck, Circle, CircleCheck, Flag, Pencil } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Task } from "../api/schemas";
 import { formatShort } from "../domain/calendar";
@@ -16,49 +16,72 @@ type TaskCardProps = {
   onOpen: (task: Task) => void;
 };
 
-/** Tarjeta de un día en la Semana: título (abre el editor), prioridad, fecha límite y marcar con un toque. */
+/**
+ * Tarjeta de un día en la Semana: título (abre el editor), prioridad, fecha límite y marcar con un toque. En teléfono se ve
+ * como en la app Android (prioridad arriba, toda la tarjeta abre el editor) con un círculo para marcar.
+ */
 export function TaskCard({ task, today, zone, busy, onToggle, onOpen }: TaskCardProps) {
   const overdue = isOverdue(task, today, zone);
+  const toggleProps = {
+    onClick: () => onToggle(task),
+    disabled: busy,
+    "aria-pressed": task.completed,
+    "aria-label": task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title),
+    title: task.completed ? strings.editor.markOpen : strings.editor.markDone,
+  };
 
   return (
     <article
       style={{ "--task-color": task.colorHex } as CSSProperties}
-      className={`flex flex-col gap-1 rounded-xl border border-line px-2.5 py-2 text-fg ${taskSurfaceClass} ${task.completed ? "opacity-80" : ""}`}
+      className={`relative flex flex-col gap-1 rounded-xl border border-line px-2.5 py-2 text-fg max-md:gap-1.5 max-md:rounded-2xl max-md:px-3 max-md:pt-0.5 max-md:pb-3 ${taskSurfaceClass} ${task.completed ? "opacity-80" : ""}`}
     >
       <button
         type="button"
         onClick={() => onOpen(task)}
         aria-label={strings.task.edit(task.title)}
-        className={`min-h-0! w-full text-left text-[0.82rem] leading-snug font-bold wrap-anywhere pointer-coarse:min-h-11! ${focusRing} ${task.completed ? "line-through" : ""}`}
+        className={`min-h-0! w-full text-left text-[0.82rem] leading-snug font-bold wrap-anywhere max-md:text-[0.95rem] max-md:font-semibold max-md:after:absolute max-md:after:inset-0 md:pointer-coarse:min-h-11! ${focusRing} ${task.completed ? "line-through" : ""}`}
       >
         {task.title}
       </button>
 
-      <p className="flex flex-wrap items-center gap-x-1.5 text-[0.66rem] font-bold uppercase">
-        <PriorityDot priority={task.priority} />
-        <span>
-          <span className="sr-only">{strings.task.priorityPrefix} </span>
-          {priorityNames[task.priority]}
-        </span>
-        {task.completed ? <span>· {strings.task.done}</span> : null}
-        {overdue ? <span className="text-danger dark:text-fg">· {strings.task.overdue}</span> : null}
-      </p>
+      <div className="flex items-center justify-between gap-1 max-md:order-first max-md:min-h-11">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[0.66rem] font-bold uppercase">
+          <PriorityDot priority={task.priority} />
+          <span>
+            <span className="sr-only">{strings.task.priorityPrefix} </span>
+            {priorityNames[task.priority]}
+          </span>
+          {/* En teléfono lo hecho ya se ve en el círculo, el tachado y el grupo HECHAS. */}
+          {task.completed ? <span className="max-md:sr-only">· {strings.task.done}</span> : null}
+          {overdue ? (
+            <span className="text-danger max-md:basis-full dark:text-fg">
+              <span aria-hidden="true" className="max-md:hidden">
+                ·{" "}
+              </span>
+              {strings.task.overdue}
+            </span>
+          ) : null}
+        </p>
+        <button
+          type="button"
+          {...toggleProps}
+          className={`relative z-10 -mr-2.5 inline-grid size-11 shrink-0 place-items-center text-fg-secondary disabled:opacity-60 md:hidden dark:text-fg ${focusRing}`}
+        >
+          {task.completed ? <CircleCheck aria-hidden="true" className="size-5" /> : <Circle aria-hidden="true" className="size-5" />}
+        </button>
+      </div>
 
       {task.dueDate ? (
         <p className="flex items-center gap-1 text-[0.68rem] text-fg-secondary dark:text-fg">
-          <Flag aria-hidden="true" className="size-3 shrink-0" />
+          <Flag aria-hidden="true" className="size-3 shrink-0 max-md:hidden" />
           {strings.task.deadline(formatShort(task.dueDate))}
         </p>
       ) : null}
 
-      <div className="flex items-center justify-between gap-1">
+      <div className="flex items-center justify-between gap-1 max-md:hidden">
         <button
           type="button"
-          onClick={() => onToggle(task)}
-          disabled={busy}
-          aria-pressed={task.completed}
-          aria-label={task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title)}
-          title={task.completed ? strings.editor.markOpen : strings.editor.markDone}
+          {...toggleProps}
           className={`inline-flex min-h-8! items-center gap-1 border border-fg/20 bg-surface/60 px-2 text-[0.7rem] font-bold hover:bg-surface disabled:opacity-60 pointer-coarse:min-h-11! ${focusRing}`}
         >
           {task.completed ? (

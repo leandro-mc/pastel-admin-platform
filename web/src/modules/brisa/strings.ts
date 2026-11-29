@@ -37,6 +37,8 @@ export const strings = {
     dayBack: "Un día atrás",
     dayForward: "Un día adelante",
     carousel: "Carrusel de días",
+    summary: (open: number, done: number) => `${open} por hacer · ${plural(done, "hecha", "hechas")}`,
+    swipe: "Desliza para explorar cada día",
     hint: "Arrastra, usa el trackpad o Shift + rueda para recorrer los días. También puedes usar las flechas o tocar «+» para crear una tarea en esa fecha.",
     today: "HOY",
     tasks: (n: number) => plural(n, "tarea", "tareas"),

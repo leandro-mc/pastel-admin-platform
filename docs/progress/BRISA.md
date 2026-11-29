@@ -3,8 +3,8 @@
 Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualización: 2026-11-29.
 
 ## Estado
-- **Código:** MVP completo en la rama `feat/brisa-mvp` (PR a `dev` abierto, sin integrar), al día con `dev`. Interfaz rehecha según el prototipo aprobado, en versión compacta, con logo y títulos de pestaña.
-- **Comprobado en local (2026-11-29):** compilan el módulo, sus pruebas y las de integración; la migración se aplica y coincide con el modelo; `tsc --noEmit`; y a mano en Chrome (claro, oscuro y móvil): alta con «Enter», marcar y «Deshacer», validación `día ≤ fecha límite`, eliminar y deshacer, descartar, carrusel (flechas y arrastre), búsqueda, Mes → Semana y rechazo de un archivo inválido.
+- **Código:** MVP completo en la rama `feat/brisa-mvp` (PR a `dev` abierto, sin integrar), al día con `dev`. Interfaz rehecha según el prototipo aprobado, en versión compacta, con logo y títulos de pestaña; en teléfono, la Semana sigue el aspecto de la app Android.
+- **Comprobado en local (2026-11-29):** compilan el módulo, sus pruebas y las de integración; la migración se aplica y coincide con el modelo; `tsc --noEmit`; y a mano en Chrome (claro, oscuro y móvil): alta con «Enter», marcar y «Deshacer», validación `día ≤ fecha límite`, eliminar y deshacer, descartar, carrusel (flechas y arrastre), búsqueda, Mes → Semana y rechazo de un archivo inválido; en teléfono táctil emulado (360, 390 y 412 px), la Semana, tocar y marcar tarjetas.
 - **Especificación:** ficha `docs/modules/BRISA.md`; requisitos, investigación, inventario de la app Android (su §13 prevalece) y prototipo en `docs/requirements/brisa/`.
 
 ## Por verificar
