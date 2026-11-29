@@ -47,7 +47,7 @@ Nunca por commit, push ni PR abierto: solo al aprobar un PR hacia `dev` (o etiqu
 **Dev** implementa en su módulo y compila; **Build/QA** compila, corrige, escribe las pruebas esenciales y reporta con evidencia (si no puede ejecutar algo, el propietario corre el comando y devuelve la salida); **Investigación** produce documentos o prototipos sin tocar código de producto.
 
 ## 7. Diseño
-Reglas duras: **sin morado ni sus derivados** y **sin lo típico del diseño generado por IA** (destellos, robots, varitas, emojis como adorno); las verifica `scripts/check-design.mjs`. No invente paletas. Las reglas de diseño de un módulo prevalecen sobre las generales, sin relajar las duras ni el shell (`docs/DESIGN_SYSTEM.md` §9).
+Reglas duras: **sin morado ni sus derivados** y **sin lo típico del diseño generado por IA** (destellos, robots, varitas, emojis como adorno); las verifica `scripts/check-design.mjs`. **El prototipo aprobado de la app (`docs/requirements/<app>/prototype`) es la referencia visual obligatoria** de su cuerpo (paleta, jerarquía y composición) y prevalece sobre lo ya implementado: léalo al hacer su frontend. Sin prototipo, no invente paletas. Las reglas de diseño de un módulo prevalecen sobre las generales, sin relajar las duras ni el shell (`docs/DESIGN_SYSTEM.md` §9).
 
 ## 8. Arquitectura, seguridad y zonas compartidas
 - Módulo = un proyecto .NET con su esquema y migraciones; sin claves foráneas ni joins entre esquemas; `web/src/modules/<m>` solo importa de `@/core/*` (`docs/ARCHITECTURE.md` §2).
