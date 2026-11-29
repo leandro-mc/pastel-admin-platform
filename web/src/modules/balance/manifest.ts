@@ -1,12 +1,13 @@
-import { CircleHelp, Scale, UserPlus, Users } from "lucide-react";
+import { CircleHelp, UserPlus, Users } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
+import { BalanceIcon } from "./components/BalanceIcon";
 import { strings } from "./strings";
 
 export default {
   code: "balance",
   name: strings.name,
   tagline: strings.tagline,
-  icon: Scale,
+  icon: BalanceIcon,
   order: 20,
   basePath: "/balance",
   access: "permission",

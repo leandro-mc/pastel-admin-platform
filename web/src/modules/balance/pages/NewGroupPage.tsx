@@ -7,9 +7,11 @@ import { useCreateGroup } from "../api/mutations";
 import { useCurrencies } from "../api/queries";
 import { fieldError, messageFor } from "../lib/errors";
 import { DEFAULT_ZONE, timeZones, todayLocal } from "../lib/timeZones";
+import { usePageIdentity } from "../lib/usePageIdentity";
 import { strings } from "../strings";
 
 export function Component() {
+  usePageIdentity(strings.newGroup.title);
   const navigate = useNavigate();
   const currencies = useCurrencies();
   const create = useCreateGroup();

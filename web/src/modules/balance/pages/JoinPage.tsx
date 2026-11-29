@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { Alert, Button, PageHeader, TextField } from "@/core/ui";
 import { useJoinGroup } from "../api/mutations";
 import { messageFor } from "../lib/errors";
+import { usePageIdentity } from "../lib/usePageIdentity";
 import { strings } from "../strings";
 
 /** Del texto pegado (enlace completo o solo el token) saca el token: lo que sigue al último «#». */
@@ -17,6 +18,7 @@ function extractToken(text: string): string {
  * cuerpo. Si el fragmento se perdió (p. ej. tras iniciar sesión), se puede pegar el enlace.
  */
 export function Component() {
+  usePageIdentity(strings.join.title);
   const { hash } = useLocation();
   const navigate = useNavigate();
   const join = useJoinGroup();

@@ -25,7 +25,7 @@ export const strings = {
     notFound: "No encontramos lo que busca. Si esperaba verlo, pida a quien administra el grupo el enlace y el código.",
   },
 
-  balance: { even: "Está al día", credit: "Le deben", debit: "Debe" },
+  balance: { even: "Está al día", credit: "Le deben", debit: "Debe", youOwe: "Usted debe" },
 
   /** Errores de monto al escribir; cada función recibe los decimales de la moneda. */
   amount: {
@@ -58,13 +58,18 @@ export const strings = {
     eyebrow: "Grupo",
     loadFailed: "No pudimos abrir este grupo",
     backToGroups: "Volver a mis grupos",
+    openBadge: "Abierto",
     closedBadge: "Cerrado",
-    closedNotice: (date: string) =>
-      `Este grupo se cerró${date ? ` el ${date}` : ""}. Solo se puede consultar; quien lo administra puede reabrirlo.`,
-    situation: "Su situación en el grupo",
+    closedNotice: "El grupo está cerrado: solo se puede leer.",
+    reopenInSettings: "Reabrir en Ajustes",
+    askAdmin: "Pida a quien lo administra que lo reabra.",
+    starts: (date: string) => `Inicio ${date}`,
+    ends: (date: string) => `Cierre ${date}`,
+    youAdmin: "Usted administra",
+    youMember: "Usted es miembro",
+    situation: "Su situación en este grupo",
     paid: "Usted pagó",
-    share: "Le corresponde",
-    balance: "Su saldo",
+    share: "Su parte",
     total: "Total del grupo",
     navLabel: "Secciones del grupo",
   },
@@ -117,7 +122,7 @@ export const strings = {
   },
 
   expense: {
-    newTitle: "Agregar gasto",
+    newTitle: "Registrar gasto",
     editTitle: "Editar gasto",
     currencyNote: (code: string) => `El monto se anota en ${code}, la moneda del grupo.`,
     payer: "Quién pagó",
@@ -133,7 +138,7 @@ export const strings = {
 
   expenses: {
     title: "Gastos del grupo",
-    add: "Agregar gasto",
+    add: "Registrar gasto",
     search: "Buscar",
     payer: "Pagó",
     anyone: "Cualquiera",
@@ -169,7 +174,7 @@ export const strings = {
     balance: "Saldo",
     total: "Total",
     extraNote: (n: number) =>
-      `El total no se divide exacto: quedaron ${n} ${n === 1 ? "unidad mínima" : "unidades mínimas"} por repartir. Se asignan de una en una a las primeras personas, según el orden en que entraron al grupo.`,
+      `El total no se divide exacto: ${n === 1 ? "quedó 1 unidad mínima" : `quedaron ${n} unidades mínimas`} por repartir. Se asignan de una en una a las primeras personas, según el orden en que entraron al grupo.`,
   },
 
   settle: {

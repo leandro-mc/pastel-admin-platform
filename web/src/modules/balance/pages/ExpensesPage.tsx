@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Alert, Button, ConfirmDialog, Panel, SelectField, StateView, TextField } from "@/core/ui";
 import { Amount } from "../components/Amount";
 import { ExpenseDialog } from "../components/ExpenseDialog";
@@ -30,7 +30,7 @@ function Content({ groupId }: { groupId: string }) {
   const [filters, setFilters] = useState(emptyFilters);
   const expenses = useExpenses(groupId, filters);
   const remove = useDeleteExpense(groupId);
-  const [editing, setEditing] = useState<Expense | "new" | null>(null);
+  const [editing, setEditing] = useState<Expense | null>(null);
   const [deleting, setDeleting] = useState<Expense | null>(null);
   if (!group.data) return null;
   const g = group.data;
@@ -41,14 +41,6 @@ function Content({ groupId }: { groupId: string }) {
     <div className="flex flex-col gap-4">
       <Panel
         title={strings.expenses.title}
-        actions={
-          canWrite ? (
-            <Button onClick={() => setEditing("new")}>
-              <Plus aria-hidden="true" className="size-4" />
-              {strings.expenses.add}
-            </Button>
-          ) : undefined
-        }
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <TextField label={strings.expenses.search} type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} />
@@ -145,7 +137,7 @@ function Content({ groupId }: { groupId: string }) {
           groupId={groupId}
           group={g}
           participants={participants.data}
-          expense={editing === "new" ? undefined : editing}
+          expense={editing}
           onClose={() => setEditing(null)}
         />
       ) : null}

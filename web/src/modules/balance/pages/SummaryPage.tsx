@@ -1,12 +1,8 @@
-import { useState } from "react";
 import { Link } from "react-router";
-import { Plus } from "lucide-react";
-import { Button, Panel, StateView } from "@/core/ui";
+import { Panel, StateView } from "@/core/ui";
 import { Amount, BalanceText } from "../components/Amount";
-import { ExpenseDialog } from "../components/ExpenseDialog";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
-import { useCanWrite } from "../components/useCanWrite";
-import { useBalances, useGroup, useParticipants, useSettlement } from "../api/queries";
+import { useBalances, useGroup, useSettlement } from "../api/queries";
 import { messageFor } from "../lib/errors";
 import { strings } from "../strings";
 
@@ -23,26 +19,13 @@ function Content({ groupId }: { groupId: string }) {
   const group = useGroup(groupId);
   const settlement = useSettlement(groupId);
   const balances = useBalances(groupId);
-  const participants = useParticipants(groupId);
-  const canWrite = useCanWrite(group.data);
-  const [adding, setAdding] = useState(false);
   if (!group.data) return null;
   const g = group.data;
   const base = `/balance/grupos/${groupId}`;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel
-        title={strings.summary.whoOwes}
-        actions={
-          canWrite ? (
-            <Button onClick={() => setAdding(true)}>
-              <Plus aria-hidden="true" className="size-4" />
-              {strings.expenses.add}
-            </Button>
-          ) : undefined
-        }
-      >
+      <Panel title={strings.summary.whoOwes}>
         {settlement.isPending ? (
           <StateView status="loading" title={strings.common.loading} />
         ) : settlement.isError ? (
@@ -82,10 +65,6 @@ function Content({ groupId }: { groupId: string }) {
           </ul>
         )}
       </Panel>
-
-      {adding && participants.data ? (
-        <ExpenseDialog groupId={groupId} group={g} participants={participants.data} onClose={() => setAdding(false)} />
-      ) : null}
     </div>
   );
 }
