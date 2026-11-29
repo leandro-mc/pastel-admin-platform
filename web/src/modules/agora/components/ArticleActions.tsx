@@ -1,6 +1,6 @@
 import {
   Bookmark,
-  BookmarkCheck,
+  Check,
   Copy,
   Flag,
   ListChecks,
@@ -68,9 +68,15 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
 
   const toggleReaction = (kind: ReactionKind, action: string) => {
     if (!requireSession(action) || !canInteract) return;
+    const on = !reactions.includes(kind);
     setReaction.mutate(
-      { slug: card.slug, kind, on: !reactions.includes(kind) },
-      { onError: onFail },
+      { slug: card.slug, kind, on },
+      {
+        onSuccess: () => {
+          if (on) notify(strings.article.reactionThanks, "success");
+        },
+        onError: onFail,
+      },
     );
   };
 
@@ -112,8 +118,15 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
     label: string,
     busy = false,
   ) => (
-    <Button variant="secondary" aria-pressed={pressed} onClick={onClick} disabled={busy}>
-      {icon}
+    // Lo marcado se distingue por relleno, borde, peso y un icono de verificación (nunca solo por color).
+    <Button
+      variant="secondary"
+      aria-pressed={pressed}
+      onClick={onClick}
+      disabled={busy}
+      className="aria-pressed:border-accent-strong aria-pressed:bg-accent-soft aria-pressed:font-bold aria-pressed:text-accent-strong"
+    >
+      {pressed ? <Check aria-hidden="true" size={18} /> : icon}
       {label}
     </Button>
   );
@@ -126,11 +139,7 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
             {toggle(
               saved,
               toggleSaved,
-              saved ? (
-                <BookmarkCheck aria-hidden="true" size={18} />
-              ) : (
-                <Bookmark aria-hidden="true" size={18} />
-              ),
+              <Bookmark aria-hidden="true" size={18} />,
               saved ? strings.article.saved : strings.article.save,
               setSaved.isPending,
             )}
@@ -138,14 +147,14 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
               reactions.includes("helped"),
               () => toggleReaction("helped", "ayudo"),
               <ThumbsUp aria-hidden="true" size={18} />,
-              strings.article.helped,
+              reactions.includes("helped") ? strings.article.helpedOn : strings.article.helped,
               setReaction.isPending,
             )}
             {toggle(
               reactions.includes("moreSources"),
               () => toggleReaction("moreSources", "fuentes"),
               <ListChecks aria-hidden="true" size={18} />,
-              strings.article.moreSources,
+              reactions.includes("moreSources") ? strings.article.moreSourcesOn : strings.article.moreSources,
               setReaction.isPending,
             )}
           </>

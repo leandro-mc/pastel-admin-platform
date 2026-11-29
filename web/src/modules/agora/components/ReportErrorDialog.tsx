@@ -21,10 +21,12 @@ export function ReportErrorDialog({
   const notify = useNotify();
   const report = useReportError();
   const [text, setText] = useState("");
-  const fieldError =
+  const [tooShort, setTooShort] = useState(false);
+  const serverError =
     isApiError(report.error) && report.error.errors.text?.[0]
       ? report.error.errors.text[0]
       : undefined;
+  const fieldError = tooShort ? strings.article.reportTooShort(MIN) : serverError;
 
   return (
     <Dialog
@@ -32,10 +34,17 @@ export function ReportErrorDialog({
       description={strings.article.reportHint}
       onClose={onClose}
     >
+      {/* El diálogo sale fuera de la página: `data-module` le devuelve la paleta de Ágora. */}
       <form
+        data-module="agora"
+        noValidate
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
+          if (text.trim().length < MIN) {
+            setTooShort(true);
+            return;
+          }
           report.mutate(
             { slug, text },
             {
@@ -54,8 +63,11 @@ export function ReportErrorDialog({
           required
           rows={5}
           error={fieldError}
-          hint={`${text.trim().length}/${MAX}`}
-          onChange={(event) => setText(event.target.value)}
+          hint={strings.article.reportCounter(text.trim().length, MIN, MAX)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setTooShort(false);
+          }}
         />
         {report.isError && !fieldError ? (
           <Alert variant="error" message={describeError(report.error)} />
@@ -68,7 +80,6 @@ export function ReportErrorDialog({
             type="submit"
             loading={report.isPending}
             loadingLabel={strings.article.reportSending}
-            disabled={text.trim().length < MIN}
           >
             {strings.article.reportSend}
           </Button>
