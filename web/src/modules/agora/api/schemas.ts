@@ -27,6 +27,9 @@ export type ArticleStatus = z.infer<typeof articleStatusSchema>;
 export const reactionKindSchema = z.enum(["helped", "moreSources"]);
 export type ReactionKind = z.infer<typeof reactionKindSchema>;
 
+export const videoProviderSchema = z.enum(["youTube", "vimeo", "tikTok"]);
+export type VideoProvider = z.infer<typeof videoProviderSchema>;
+
 export function pageSchema<S extends z.ZodType>(item: S) {
   return z.object({
     items: z.array(item),
@@ -68,7 +71,7 @@ export const articleCardSchema = z.object({
   readingMinutes: z.number(),
   sourceCount: z.number(),
   seal: sealSchema,
-  video: z.object({ youTubeId: z.string(), title: z.string() }).nullable().optional(),
+  video: z.object({ provider: videoProviderSchema, videoId: z.string(), title: z.string() }).nullable().optional(),
 });
 export type ArticleCard = z.infer<typeof articleCardSchema>;
 
@@ -130,7 +133,8 @@ export const sourceSchema = z.object({
 export type Source = z.infer<typeof sourceSchema>;
 
 export const videoSchema = z.object({
-  youTubeId: z.string(),
+  provider: videoProviderSchema,
+  videoId: z.string(),
   title: z.string(),
   note: z.string().nullable(),
 });

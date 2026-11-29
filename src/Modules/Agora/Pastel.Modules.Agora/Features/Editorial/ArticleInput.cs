@@ -8,7 +8,7 @@ namespace Pastel.Modules.Agora.Features.Editorial;
 
 internal sealed record SourceInput(string? Title, string? Author, DateOnly? PublishedOn, string? Url, string? Kind, string? ContextNote);
 
-/// <summary><c>Url</c> acepta el identificador de YouTube o una dirección de YouTube; solo se guarda el identificador.</summary>
+/// <summary><c>Url</c> acepta una dirección de YouTube, Vimeo o TikTok (o el identificador de YouTube); solo se guarda proveedor e identificador.</summary>
 internal sealed record VideoInput(string? Url, string? Title, string? Note);
 
 /// <summary>Cuerpo de <c>POST</c> y <c>PUT /api/agora/editorial/articles</c>. <c>Version</c> es obligatoria al actualizar (concurrencia).</summary>
@@ -31,7 +31,7 @@ internal sealed record ArticleInput(
 
 internal sealed record TagValue(string Slug, string Name);
 
-internal sealed record VideoValue(string YouTubeId, string Title, string? Note);
+internal sealed record VideoValue(VideoProvider Provider, string VideoId, string Title, string? Note);
 
 /// <summary>Pieza ya validada y normalizada (texto recortado, Markdown sanitizado, identificadores comprobados).</summary>
 internal sealed record ValidArticle(
@@ -211,9 +211,9 @@ internal static class ArticleInputValidator
             return null;
         }
 
-        if (!YouTubeVideoId.TryNormalize(raw.Url, out var youTubeId))
+        if (!VideoLink.TryParse(raw.Url, out var provider, out var videoId))
         {
-            errors.Add("video.url", "Use el identificador o la dirección de un video de YouTube.");
+            errors.Add("video.url", "Use la dirección completa de un video de YouTube, Vimeo o TikTok.");
         }
 
         var title = Clean(raw.Title);
@@ -223,6 +223,6 @@ internal static class ArticleInputValidator
         }
 
         var note = Optional(raw.Note, "video.note", 300, "La nota del video", errors);
-        return new VideoValue(youTubeId, title, note);
+        return new VideoValue(provider, videoId, title, note);
     }
 }

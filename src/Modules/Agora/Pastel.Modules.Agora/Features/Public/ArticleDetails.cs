@@ -44,7 +44,7 @@ internal static class ArticleDetails
             article.UpdatedAt,
             tags,
             sources.Select(s => new SourceDto(s.Title, s.Author, s.PublishedOn, s.Url, Wire.Of(s.Kind), s.ContextNote)).ToList(),
-            video is null ? null : new VideoDto(video.YouTubeId, video.Title, video.Note),
+            video is null ? null : new VideoDto(Wire.Of(video.Provider), video.VideoId, video.Title, video.Note),
             corrections.Select(c => new CorrectionDto(c.Id, c.CorrectedAt, c.Text)).ToList(),
             verifications
                 .Select(v => new VerificationDto(

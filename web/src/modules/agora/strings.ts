@@ -181,11 +181,15 @@ export const strings = {
     shareTitle: "Compartir con contexto",
   },
   video: {
-    playButton: "Reproducir (YouTube sin cookies)",
+    providers: { youTube: "YouTube", vimeo: "Vimeo", tikTok: "TikTok" },
+    playButton: {
+      youTube: "Reproducir (YouTube sin cookies)",
+      vimeo: "Reproducir (Vimeo)",
+      tikTok: "Reproducir (TikTok)",
+    },
     play: (title: string) => `Reproducir video: ${title}`,
-    privacy:
-      "Al reproducirlo se carga YouTube en modo de privacidad mejorada.",
-    openOnYouTube: "Ver en YouTube",
+    privacy: (name: string) => `Al reproducirlo se carga ${name}.`,
+    openOn: (name: string) => `Ver en ${name}`,
   },
 
   explore: {
@@ -344,7 +348,7 @@ export const strings = {
       sourceDate: "Fecha de la fuente",
       sourceNote: "Nota de contexto",
       noSources: "Todavía no hay fuentes. Para publicar se necesitan al menos 2.",
-      videoUrl: "Identificador o dirección del video de YouTube",
+      videoUrl: "Dirección del video (YouTube, Vimeo o TikTok)",
       videoTitle: "Título del video",
       videoNote: "Nota del video",
       saveDraft: "Guardar pieza",

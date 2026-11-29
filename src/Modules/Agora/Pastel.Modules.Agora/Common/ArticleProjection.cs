@@ -40,7 +40,7 @@ internal static class ArticleProjection
 
         var videos = (await db.VideoEmbeds.AsNoTracking().Where(v => ids.Contains(v.ArticleId)).ToListAsync(cancellationToken))
             .GroupBy(v => v.ArticleId)
-            .ToDictionary(g => g.Key, g => new CardVideoDto(g.First().YouTubeId, g.First().Title));
+            .ToDictionary(g => g.Key, g => new CardVideoDto(Wire.Of(g.First().Provider), g.First().VideoId, g.First().Title));
 
         var required = options.Verification.EffectiveRequiredReviewers;
         var cards = new List<ArticleCardDto>(articles.Count);

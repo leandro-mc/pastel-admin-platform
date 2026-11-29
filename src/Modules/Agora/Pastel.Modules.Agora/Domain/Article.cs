@@ -77,8 +77,10 @@ internal sealed class VideoEmbed
     public Guid Id { get; set; } = Guid.CreateVersion7();
     public Guid ArticleId { get; set; }
 
-    /// <summary>Identificador de YouTube validado (11 caracteres). Nunca una URL.</summary>
-    public required string YouTubeId { get; set; }
+    public VideoProvider Provider { get; set; }
+
+    /// <summary>Identificador validado del video en su proveedor (ver <see cref="VideoLink"/>). Nunca una URL.</summary>
+    public required string VideoId { get; set; }
 
     public required string Title { get; set; }
     public string? Note { get; set; }

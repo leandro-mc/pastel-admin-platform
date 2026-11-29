@@ -130,11 +130,12 @@ internal static class EditorialSupport
         }
         else if (video is null)
         {
-            db.VideoEmbeds.Add(new VideoEmbed { ArticleId = articleId, YouTubeId = valid.Video.YouTubeId, Title = valid.Video.Title, Note = valid.Video.Note });
+            db.VideoEmbeds.Add(new VideoEmbed { ArticleId = articleId, Provider = valid.Video.Provider, VideoId = valid.Video.VideoId, Title = valid.Video.Title, Note = valid.Video.Note });
         }
         else
         {
-            video.YouTubeId = valid.Video.YouTubeId;
+            video.Provider = valid.Video.Provider;
+            video.VideoId = valid.Video.VideoId;
             video.Title = valid.Video.Title;
             video.Note = valid.Video.Note;
         }

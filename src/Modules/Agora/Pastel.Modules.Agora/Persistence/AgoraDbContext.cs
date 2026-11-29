@@ -111,7 +111,8 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
         {
             e.ToTable("video_embeds");
             e.HasKey(x => x.Id);
-            e.Property(x => x.YouTubeId).HasMaxLength(11).IsRequired();
+            e.Property(x => x.Provider).HasConversion<string>().HasMaxLength(16).IsRequired();
+            e.Property(x => x.VideoId).HasMaxLength(32).IsRequired();
             e.Property(x => x.Title).HasMaxLength(120).IsRequired();
             e.Property(x => x.Note).HasMaxLength(300);
             e.HasIndex(x => x.ArticleId).IsUnique();

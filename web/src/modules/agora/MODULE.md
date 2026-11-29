@@ -2,7 +2,7 @@
 
 Estado: **F1 implementada** (sin ejecutar pruebas ni recorrer en navegador; ver «Por verificar»).
 
-- Código `agora` · ruta `/agora` · icono `Landmark` (Lucide) · identidad del prototipo (`docs/requirements/agora/prototype`): paleta en `module-themes.css`, estilos comunes en `components/styles.ts`, columna lateral en `components/Rail.tsx`. Los videos se incrustan desde `youtube-nocookie.com` solo al pulsar.
+- Código `agora` · ruta `/agora` · icono `Landmark` (Lucide) · identidad del prototipo (`docs/requirements/agora/prototype`): paleta en `module-themes.css`, estilos comunes en `components/styles.ts`, columna lateral en `components/Rail.tsx`. Los videos (YouTube sin cookies, Vimeo, TikTok) se incrustan solo al pulsar y suena uno a la vez (`lib/videoPlayers.ts`); los orígenes están en `frame-src` de nginx.
 - Acceso en el manifiesto: `public`; permiso `agora.access`.
 - Backend: `src/Modules/Agora/MODULE.md`. Producto: `docs/modules/AGORA.md`.
 

@@ -88,7 +88,7 @@ describe("agora · sello de verificación", () => {
 });
 
 describe("agora · video con fachada", () => {
-  const video = { youTubeId: "dQw4w9WgXcQ", title: "Entrevista", note: null };
+  const video = { provider: "youTube" as const, videoId: "dQw4w9WgXcQ", title: "Entrevista", note: null };
 
   it("no carga YouTube hasta que la persona lo pide y siempre ofrece el enlace directo", async () => {
     const { container } = render(<VideoFacade video={video} />);
@@ -109,7 +109,7 @@ describe("agora · video con fachada", () => {
 
   it("rechaza un identificador manipulado", () => {
     const { container } = render(
-      <VideoFacade video={{ ...video, youTubeId: 'x"><script>alert(1)</script>' }} />,
+      <VideoFacade video={{ ...video, videoId: 'x"><script>alert(1)</script>' }} />,
     );
 
     expect(container).toBeEmptyDOMElement();

@@ -33,6 +33,7 @@ import { SealExplanation } from "../../components/SealBadge";
 import { TextAreaField } from "../../components/TextAreaField";
 import { describeError } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
+import { watchUrl } from "../../lib/video";
 import { agoraPaths } from "../../paths";
 import { agoraPermissions } from "../../permissions";
 import { strings } from "../../strings";
@@ -90,7 +91,7 @@ function toInput(article: EditorialArticle): ArticleInput {
     })),
     video: detail.video
       ? {
-          url: detail.video.youTubeId,
+          url: watchUrl(detail.video.provider, detail.video.videoId) ?? "",
           title: detail.video.title,
           note: detail.video.note ?? "",
         }

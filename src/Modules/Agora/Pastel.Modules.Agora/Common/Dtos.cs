@@ -23,8 +23,8 @@ internal sealed record ArticleCardDto(
     SealDto Seal,
     CardVideoDto? Video = null);
 
-/// <summary>Video de una pieza en su tarjeta: solo el id de YouTube y el título.</summary>
-internal sealed record CardVideoDto(string YouTubeId, string Title);
+/// <summary>Video de una pieza en su tarjeta. <c>Provider</c>: <c>youTube</c>, <c>vimeo</c> o <c>tikTok</c>.</summary>
+internal sealed record CardVideoDto(string Provider, string VideoId, string Title);
 
 internal sealed record CategoryDto(string Slug, string Name, string? Description, int ArticleCount);
 
@@ -34,7 +34,7 @@ internal sealed record TagDto(string Slug, string Name, int ArticleCount);
 
 internal sealed record SourceDto(string Title, string? Author, DateOnly? PublishedOn, string Url, string Kind, string? ContextNote);
 
-internal sealed record VideoDto(string YouTubeId, string Title, string? Note);
+internal sealed record VideoDto(string Provider, string VideoId, string Title, string? Note);
 
 internal sealed record CorrectionDto(Guid Id, DateTimeOffset CorrectedAt, string Text);
 

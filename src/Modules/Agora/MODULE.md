@@ -28,7 +28,7 @@ El rol `Administrator` no recibe los permisos de esta app al sincronizar el cat�
 - **Contenido sustantivo** (`SubstantiveContent.Fingerprint()`): titular, resumen, tipo, «Se sabe / No se sabe / Por qué importa», cuerpo y fuentes. Si cambia, `Article.SubstantiveVersion` sube. Etiquetas, categoría, serie y video no cuentan.
 - **Separación de funciones** (`VerificationPolicy`): quien escribió o editó una pieza (`article_contributors`) no puede verificarla (403 `agora.verification.self`), con cualquier cantidad de revisores. Solo se verifican piezas publicadas y una persona verifica una versión una sola vez.
 - **Markdown** (`MarkdownSanitizer`): sin HTML crudo, sin scripts ni imágenes remotas, solo enlaces `http`, `https`, `mailto` o ancla. El cliente además renderiza sin HTML.
-- **Video** (`YouTubeVideoId`): solo se guarda el id de 11 caracteres; una URL de otro sitio o un id manipulado se rechaza.
+- **Video** (`VideoLink`): YouTube, Vimeo o TikTok; solo se guarda proveedor e identificador; otra dirección o un id manipulado se rechaza.
 - No hay moderación, comentarios, foros ni aprobación previa en el MVP: el autor publica directo; el sello «Verificado» lo da un revisor.
 
 ## Configuración

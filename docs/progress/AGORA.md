@@ -12,7 +12,10 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 
 - **Ajustes del propietario (2026-11-28):** sin títulos en el cuerpo, botón Volver, filtros de Explorar en el panel lateral, inicio como flujo con «Hoy en 5 minutos» plegado, guardar/quitar desde la tarjeta y un solo video a la vez (verificado en Chrome).
 
+- **Videos y marca (2026-11-29):** YouTube, Vimeo y TikTok con un solo video a la vez (probado en Chrome; migración `AddAgoraVideoProvider` aplicada en la base local), logo propio y título de pestaña corto. Facebook e Instagram no se admiten.
+
 ## Por verificar
+- Guardar un video desde el editor; `VideoLinkTests` escritas y no ejecutadas.
 - Guardar y quitar con sesión en el navegador; prueba HTTP de guardados escrita y no ejecutada.
 - Tras el rediseño no se ejecutaron pruebas ni guardas (solo `tsc`, compilación y revisión a la vista).
 - Del prototipo faltan, por no tener backend: Escucha ciudadana, Pregunte al especialista, glosario, «¿Qué entendí?», perspectivas y secciones Videos y Guías.
