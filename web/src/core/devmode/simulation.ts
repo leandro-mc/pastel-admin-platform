@@ -2,7 +2,7 @@
  * Vista previa por rol (modo desarrollador): lógica pura, sin React ni red.
  *
  * Todo lo de este archivo es presentación. Nada de lo que calcula sale hacia el servidor: la autorización real
- * se decide siempre con la sesión real. Ver `docs/design/SHELL_RESEARCH.md` §6 y `docs/SECURITY.md`.
+ * se decide siempre con la sesión real. Ver `docs/SECURITY.md` (modo desarrollador).
  */
 
 /** Permiso que habilita el modo (el servidor lo valida en cada petición al endpoint de roles). */

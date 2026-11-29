@@ -22,7 +22,7 @@ El rol `Administrator` es un rol de sistema: no puede editarse ni eliminarse med
 
 ## Modo desarrollador (vista previa por rol)
 
-Permiso de plataforma `platform.developer.mode`. Permite elegir, en la barra superior, un rol de la aplicación activa y ver la interfaz como la vería una persona con ese rol (navegación, secciones, acciones y rutas permitidas por la interfaz). Detalle de diseño en `docs/design/SHELL_RESEARCH.md` §6.
+Permiso de plataforma `platform.developer.mode`. Permite elegir, en la barra superior, un rol de la aplicación activa y ver la interfaz como la vería una persona con ese rol (navegación, secciones, acciones y rutas permitidas por la interfaz).
 
 - **Quién lo tiene:** todo `Administrator` y `Owner/Superuser`, de forma automática (`CatalogSyncTask`, en cada arranque). Además, se concede a cuentas concretas como excepción individual desde Configuración › Usuarios › Accesos; solo puede concederlo quien lo posee (Owner siempre) y la acción se audita como cualquier otro cambio de excepciones.
 - **Nunca por rol personalizado:** `create_role` y `set_role_permissions` lo rechazan con `identity.privilege.developer_mode_individual_only`, y la sincronización lo retira de cualquier rol distinto de los dos de sistema. Las cuentas `Administrator` no admiten excepciones (regla vigente), así que no se les puede quitar.

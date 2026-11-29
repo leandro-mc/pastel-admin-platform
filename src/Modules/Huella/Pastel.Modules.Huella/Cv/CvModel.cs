@@ -186,7 +186,7 @@ internal static class HuellaJson
 }
 
 /// <summary>
-/// Límites verificados por <c>docs/requirements/huella/cv-spec</c> (<c>build_limits.py</c> y la prueba de estrés): presupuesto
+/// Límites medidos con la plantilla vigente (la especificación original está en la rama <c>archive/modulos</c>): presupuesto
 /// de líneas (LU) por nivel y papel, topes por elemento y cupos por sección.
 /// </summary>
 internal sealed record CvLimits(
