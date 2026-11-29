@@ -1,7 +1,7 @@
 # Cosecha · investigación por actor (v2)
 
 > **Cómo leer este documento.** Las «entrevistas» son **simuladas**: las construí a partir de la investigación citada y del razonamiento sobre el contexto. Sirven para **generar hipótesis y requisitos**, no para reemplazar el trabajo de campo. Cada afirmación está etiquetada **[E]** *evidencia citada* o **[H]** *hipótesis por validar*. La §5 es la **guía para entrevistar de verdad** a cada persona.
-> Evidencia: [`../research/NOTAS-COSECHA-AGORA-V2.md`](../research/NOTAS-COSECHA-AGORA-V2.md). Método: [`../METODO-DE-TRABAJO.md`](../METODO-DE-TRABAJO.md).
+> Evidencia: [`../research/NOTAS-COSECHA-V2.md`](../research/NOTAS-COSECHA-V2.md). Método: [`../METODO-DE-TRABAJO.md`](../METODO-DE-TRABAJO.md).
 
 ## 1. Qué problema resuelve (de verdad) esta app
 No es «una app de agricultura». Es **un sistema de confianza y de caja** para un grupo de personas que, **sin experiencia de mercado**, quiere vender una fruta perecedera a compradores lejanos. Si falla la confianza entre productores y asociación, se venden por fuera; si falla la caja, se quiebra; si falla la calidad, se pierde al comprador. Por eso la app gira en torno a **cuatro promesas**: *prometer solo lo que se puede cumplir*, *pagar en fecha y explicar cómo se calculó*, *repartir de forma que se vea justa* y *resolver reclamos con reglas claras*.

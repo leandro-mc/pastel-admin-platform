@@ -9,49 +9,191 @@
  * --focus y --accent-subtle. Un módulo nuevo se agrega aquí (CCR).
  */
 
+/*
+ * Brisa: el verde del prototipo aprobado (archivado en la rama archive/modulos) sobre neutros fríos, como los demás
+ * módulos (decisión del propietario, 2026-11-29: ni el fondo claro ni el oscuro deben verse cálidos). Los colores de las
+ * tarjetas no cambian.
+ */
 [data-module="brisa"] {
+  --app-bg: #edf1f3;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f6f7;
+  --sidebar-bg: #ffffff;
+  --text: #182228;
+  --text-secondary: #33414a;
+  --muted: #55646e;
+  --border: #d6dee2;
+  --border-strong: #7d8b93;
+  --input: #ffffff;
   --accent: #48775b;
   --accent-strong: #416b52;
-  --accent-soft: #e3f0e7;
+  --accent-soft: #e2efe8;
+  --accent-subtle: #f0f7f3;
   --on-accent: #ffffff;
+  --focus: rgba(65, 107, 82, 0.45);
+  --shadow: 0 16px 40px rgba(24, 34, 40, 0.08);
+  --shadow-soft: 0 1px 2px rgba(24, 34, 40, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(24, 34, 40, 0.06);
 }
 
 [data-theme="dark"] [data-module="brisa"],
 [data-theme="dark"][data-module="brisa"] {
+  --app-bg: #0f141a;
+  --surface: #171e26;
+  --surface-raised: #1d2630;
+  --surface-sunken: #12181f;
+  --sidebar-bg: #171e26;
+  --text: #e8edf2;
+  --text-secondary: #c6d0da;
+  --muted: #9ca9b6;
+  --border: #2b3541;
+  --border-strong: #677685;
+  --input: #0f141a;
   --accent: #8daa98;
   --accent-strong: #8daa98;
-  --accent-soft: #2a3636;
-  --on-accent: #14181c;
+  --accent-soft: #20322e;
+  --accent-subtle: #192725;
+  --on-accent: #0f141a;
+  --focus: rgba(141, 170, 152, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
 }
 
+/*
+ * Balance: paleta del prototipo aprobado (archivado en la rama archive/modulos). Papel frío y tinta; verde azulado para lo que
+ * le deben y ámbar para lo que debe (la deuda no es un error: sin rojo). Todo saldo lleva palabras, nunca solo color.
+ */
 [data-module="balance"] {
-  --accent: #367c78;
-  --accent-strong: #2e6966;
-  --accent-soft: #e3f1ef;
+  --app-bg: #eef1f3;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f6f7;
+  --sidebar-bg: #ffffff;
+  --text: #14212b;
+  --text-secondary: #2b3b47;
+  --muted: #4a5b69;
+  --border: #d3dbe1;
+  --border-strong: #76858f;
+  --input: #ffffff;
+  --accent: #0b6a6f;
+  --accent-strong: #0b6a6f;
+  --accent-soft: #dcf0ef;
+  --accent-subtle: #eef8f7;
   --on-accent: #ffffff;
+  --danger: #a32d1f;
+  --danger-soft: #fbe3df;
+  --success: #0b6a6f;
+  --success-soft: #dcf0ef;
+  --warning: #8a4a00;
+  --warning-soft: #fdebd0;
+  --info: #0b6a6f;
+  --info-soft: #dcf0ef;
+  --focus: rgba(11, 106, 111, 0.45);
+  --shadow: 0 16px 40px rgba(20, 33, 43, 0.08);
+  --shadow-soft: 0 1px 2px rgba(20, 33, 43, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(20, 33, 43, 0.06);
 }
 
 [data-theme="dark"] [data-module="balance"],
 [data-theme="dark"][data-module="balance"] {
-  --accent: #81adab;
-  --accent-strong: #81adab;
-  --accent-soft: #26373c;
-  --on-accent: #14181c;
+  --app-bg: #0e151a;
+  --surface: #16202a;
+  --surface-raised: #1c2933;
+  --surface-sunken: #1c2933;
+  --sidebar-bg: #16202a;
+  --text: #e7eef3;
+  --text-secondary: #c8d5de;
+  --muted: #a9b8c4;
+  --border: #2b3a46;
+  --border-strong: #677b8a;
+  --input: #0e151a;
+  --accent: #5cc3c6;
+  --accent-strong: #5cc3c6;
+  --accent-soft: #12383b;
+  --accent-subtle: #102a2e;
+  --on-accent: #05191b;
+  --danger: #ff9d90;
+  --danger-soft: #43201b;
+  --success: #5cc3c6;
+  --success-soft: #12383b;
+  --warning: #f2b866;
+  --warning-soft: #3a2a11;
+  --info: #5cc3c6;
+  --info-soft: #12383b;
+  --focus: rgba(92, 195, 198, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
 }
 
+/*
+ * Ágora: paleta del prototipo aprobado (archivado en la rama archive/modulos), prioritaria por decisión del propietario
+ * (2026-11-28). Papel gris azulado, tarjetas blancas y azul de enlace; el sello usa verde, ámbar y azul petróleo, siempre
+ * con icono y texto.
+ */
 [data-module="agora"] {
-  --accent: #4d7898;
-  --accent-strong: #416681;
-  --accent-soft: #e2eef7;
+  --app-bg: #edf0f4;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #edf0f4;
+  --sidebar-bg: #ffffff;
+  --text: #18202b;
+  --text-secondary: #2f3947;
+  --muted: #586374;
+  --border: #d5dbe3;
+  --border-strong: #7f8a9b;
+  --input: #ffffff;
+  --accent: #1a5fb4;
+  --accent-strong: #1a5fb4;
+  --accent-soft: #e3edf9;
+  --accent-subtle: #f1f6fc;
   --on-accent: #ffffff;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --success: #0b6b52;
+  --success-soft: #dcf1ea;
+  --warning: #7d4a00;
+  --warning-soft: #fdf0d6;
+  --info: #005f73;
+  --info-soft: #d9eef2;
+  --focus: rgba(26, 95, 180, 0.45);
+  --shadow: 0 16px 40px rgba(24, 32, 43, 0.08);
+  --shadow-soft: 0 1px 2px rgba(24, 32, 43, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(24, 32, 43, 0.06);
 }
 
 [data-theme="dark"] [data-module="agora"],
 [data-theme="dark"][data-module="agora"] {
-  --accent: #8ba7bc;
-  --accent-strong: #8ba7bc;
-  --accent-soft: #2b3642;
-  --on-accent: #14181c;
+  --app-bg: #0f141b;
+  --surface: #19202a;
+  --surface-raised: #19202a;
+  --surface-sunken: #0f141b;
+  --sidebar-bg: #19202a;
+  --text: #e8edf3;
+  --text-secondary: #c6d0dc;
+  --muted: #9aa7b8;
+  --border: #2c3644;
+  --border-strong: #6c7a8e;
+  --input: #0f141b;
+  --accent: #78b0f5;
+  --accent-strong: #78b0f5;
+  --accent-soft: #1b2a3f;
+  --accent-subtle: #162131;
+  --on-accent: #08131f;
+  --danger: #ff9a94;
+  --danger-soft: #3a1d1d;
+  --success: #6fd1b2;
+  --success-soft: #12372f;
+  --warning: #f0c070;
+  --warning-soft: #3a2d12;
+  --info: #6fd0e3;
+  --info-soft: #10333b;
+  --focus: rgba(120, 176, 245, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
 }
 
 [data-module="cosecha"] {

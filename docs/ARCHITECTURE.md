@@ -84,7 +84,8 @@ public interface IPastelModule
     string Name { get; }
     int Order { get; }                                // orden de arranque y migración (Identity = 0)
     IReadOnlyList<PermissionGroup> Permissions { get; }   // grupos de permisos y permisos
-    IReadOnlyList<SuggestedRole> SuggestedRoles { get; }  // roles iniciales con sus permisos
+    IReadOnlyList<SuggestedRole> SuggestedRoles { get; }  // roles iniciales; SelfService = la persona lo activa
+    IReadOnlyList<string> EveryAccountPermissions => [];  // permisos que tiene toda cuenta
     void ConfigureServices(IServiceCollection services, IConfiguration configuration);
     void MapEndpoints(IEndpointRouteBuilder api);     // recibe el grupo /api/<code>
     Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken);
@@ -92,7 +93,7 @@ public interface IPastelModule
 ```
 
 - **Descubrimiento:** `Pastel.Host` referencia por *glob* de MSBuild los proyectos `src/Modules/*/Pastel.Modules.*.csproj` (excluyendo `.Tests` y `.Contracts`), filtrados por `PastelModules` (por defecto todos; `Identity` siempre). Al arrancar carga los ensamblados `Pastel.Modules.*.dll` y lee `[assembly: PastelModule(...)]`. Agregar un módulo no edita `Program.cs`.
-- **Permisos y roles:** al arrancar, el catálogo declarado por cada módulo se sincroniza de forma idempotente en las tablas de Identity (`Modules`, `Permissions`). Los `SuggestedRoles` se crean solo si no existen; **nunca** se sobrescribe lo que un administrador haya editado. El rol `Administrator` recibe solo los permisos generales (panel, `settings.*`, Workspace y modo desarrollador); `Owner/Superuser` recibe todos. Si el producto reserva los permisos de un módulo al propietario, el módulo lo declara con `PermissionGroup.GrantPolicy` (`OwnerGrantsOnly` u `OwnerAccountOnly`) y Identity lo aplica sin nombrar módulos (`SECURITY.md`).
+- **Permisos y roles:** al arrancar, el catálogo declarado por cada módulo se sincroniza de forma idempotente en las tablas de Identity (`Modules`, `Permissions`). Los `SuggestedRoles` se crean solo si no existen; **nunca** se sobrescribe lo que un administrador haya editado. El rol `Administrator` recibe solo los permisos generales (panel, `settings.*`, Workspace y modo desarrollador); `Owner/Superuser` recibe todos. Si el producto reserva los permisos de un módulo al propietario, el módulo lo declara con `PermissionGroup.GrantPolicy` (`OwnerGrantsOnly` u `OwnerAccountOnly`) y Identity lo aplica sin nombrar módulos. El acceso llega a toda cuenta, por activación propia o por asignación en los «Accesos» de la app (`SECURITY.md`).
 - **Acceso al módulo:** cada módulo privado declara `<code>.access`; el hub y el router lo usan para mostrar u ocultar el módulo. Los módulos con partes públicas marcan esos endpoints con `.AllowAnonymous()` de forma explícita.
 - **Abstracciones transversales (en `Pastel.Platform`, implementadas por Identity):** `ICurrentUser` (id, nombre, `HasPermission`), `IPermissionEvaluator` (permisos efectivos con caché por petición), `IAuditTrail` (escritura de auditoría con el módulo de origen).
 
@@ -150,6 +151,8 @@ Bibliotecas aprobadas (instaladas por Fase 0; cualquier otra requiere autorizaci
 Los segmentos raíz de plataforma y de módulos son **palabras reservadas** (no pueden usarse como `slug` públicos).
 
 ### 9.3 Manifiesto y descubrimiento
+
+La plataforma agrega a cada módulo la ruta reservada `accesos` y su ítem de menú, y ofrece activar la app a quien no tiene permiso si es de activación propia: el módulo no escribe nada de eso.
 
 ```ts
 // web/src/modules/cosecha/manifest.ts

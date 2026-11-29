@@ -67,8 +67,7 @@ El permiso para gestionar miembros o roles no puede conceder privilegios que el 
   - **Brisa y Balance:** opciones que la persona puede activar.
   - **Cosecha:** no es autoseleccionable; la concede el Owner/Superuser a las cuentas que registre o autorice.
   - **Huella:** nunca aparece; es exclusiva del Owner/Superuser.
-  La selección debe persistirse mediante la API de membresías; no simular persistencia antes de que exista.
-  **Estado real (2026-10-23):** el formulario actual (nombre, correo y contraseña) y `POST /api/auth/register` no contemplan selección de apps, no existen entidades ni API de membresías y el registro asigna solo el rol Member. La exclusividad de Huella ya se impone por permisos (solo el rol Owner/Superuser recibe `huella.access`). Queda como trabajo posterior a Fase 0 por decisión del propietario.
+  **Estado real (2026-11-29):** el registro con contraseña pregunta las apps (Ágora incluida; Brisa y Balance opcionales). La membresía es el rol de la app (`docs/SECURITY.md`). Ingresar con Google no pregunta: se activan después.
 
 ### Shell y app
 
@@ -120,7 +119,7 @@ Estas decisiones sustituyen las preguntas provisionales anteriores. Aplicarlas e
 ### 6.4 Catálogo de apps
 
 - Ágora está siempre activa y no se puede quitar.
-- Brisa y Balance se ofrecen como opt-in cuando la cuenta cumple los requisitos, y se podrán añadir/desactivar desde Configuración cuando exista la persistencia de membresías.
+- Brisa y Balance se ofrecen como opt-in cuando la cuenta cumple los requisitos, y se añaden o quitan desde «Mi cuenta» o al entrar en la app.
 - Huella no se ofrece a usuarios regulares. Cosecha se concede exclusivamente por Owner. Workspace se muestra solo a roles con platform.workspace.access.
 - El catálogo/autogestión de apps aún necesita contratos de persistencia y UI; no simular la activación con controles que no guarden cambios.
 
@@ -128,4 +127,4 @@ Estas decisiones sustituyen las preguntas provisionales anteriores. Aplicarlas e
 
 Cerrado: separación Owner/Administrator general; Huella solo del propietario; returnUrl válido prioritario y última app posterior; enlace Huella aleatorio, revocable/regenerable, solo por enlace y excluido de indexación.
 
-Pendiente de implementación funcional: entidades/tablas/API de Huella, emisión segura y almacenamiento hash del token, regeneración/revocación, página pública por token y respuesta con noindex; selección y membresías persistentes por app; endpoints y UI de configuración de cada app (incluida la concesión de Cosecha por Owner); preferencia de última app sincronizada entre dispositivos (no requerida por decisión actual). Hasta que existan dichos endpoints, Workspace rechaza gestionar permisos funcionales de apps. La sincronización del catálogo puede retirar overrides de app concedidos por cuentas que no son Owner; los concedidos por Owner se conservan temporalmente para no perder configuración autorizada. **La tabla de membresías `UserRoles` no guarda quién asignó cada rol**, por lo que no se puede certificar autoría de las membresías históricas de Cosecha; requieren revisión/auditoría antes de una migración destructiva. Todo ello requiere Build/QA y pruebas de seguridad antes de considerarse terminado.
+Pendiente de implementación funcional: entidades/tablas/API de Huella, emisión segura y almacenamiento hash del token, regeneración/revocación, página pública por token y respuesta con noindex; el resto de la configuración de cada app; preferencia de última app sincronizada entre dispositivos (no requerida por decisión actual). El acceso lo tiene toda cuenta (Ágora), se activa por cuenta propia (Brisa, Balance) o se asigna en los «Accesos» de cada app; Workspace sigue sin gestionar permisos de apps. La sincronización del catálogo puede retirar overrides de app concedidos por cuentas que no son Owner; los concedidos por Owner se conservan temporalmente para no perder configuración autorizada. **La tabla de membresías `UserRoles` no guarda quién asignó cada rol**, por lo que no se puede certificar autoría de las membresías históricas de Cosecha; requieren revisión/auditoría antes de una migración destructiva. Todo ello requiere Build/QA y pruebas de seguridad antes de considerarse terminado.

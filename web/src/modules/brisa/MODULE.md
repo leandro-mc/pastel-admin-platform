@@ -1,22 +1,26 @@
-# Brisa — ficha técnica (frontend)
+# Brisa — frontend
 
-Estado: **marcador** (esqueleto generado por `tools/new-module`).
+Código `brisa` · ruta `/brisa` · acceso `brisa.access` (escribir pide además `brisa.items.manage`). Backend: `src/Modules/Brisa/MODULE.md`. Producto: `docs/modules/BRISA.md`.
 
-- Código `brisa` · ruta `/brisa` · icono `ListChecks` (Lucide) · identidad visual por definir (tokens provisionales en `web/src/core/design/module-themes.css`).
-- Acceso en el manifiesto: `permission`; permiso `brisa.access`.
-- Backend: `src/Modules/Brisa/MODULE.md`. Producto: `docs/modules/BRISA.md`.
-
-## Estructura
-
-`manifest.ts` (descubierto por `virtual:pastel-modules`, WP7) · `strings.ts` (todos los textos) · `pages/` (una página por ruta; exportan `Component`).
-Reglas: no importar de otro módulo, solo de `@/core/*`; utilidades de Tailwind en el JSX; sin CSS propio.
+## Mapa
+`manifest.ts` · `strings.ts` (todos los textos y la paleta de tarjetas) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `domain/` (puro: `dates.ts`, `calendar.ts`) · `state/` (hoy, día enfocado, arrastre, identidad, errores, contexto) · `components/` · `pages/` (una por ruta; solo componen `BrisaFrame` y su vista). Pruebas: `web/tests/components/brisa-dates.test.ts`.
 
 ## Rutas
-
-| Ruta | Página |
+| Ruta | Vista |
 |---|---|
-| `/brisa` | `pages/HomePage.tsx` (marcador) |
+| `/brisa` | `WeekView`: carrusel de `DayColumn` y `TaskCard` |
+| `/brisa/mes` | `MonthView` |
+| `/brisa/vencidas` · `fechas-limite` | `OverdueView` · `DeadlinesView` sobre `TaskList` |
+| `/brisa/importar` | `ImportView`: archivo, arrastrado o pegado; vista previa, confirmar y revertir |
+| `/brisa/configuracion` | `SettingsView` |
 
-## Pendiente
-
-Todo lo funcional de la ficha de producto. Las clases `bg-accent-soft`, `text-accent-strong`, `text-fg` y `text-muted` las define el sistema de diseño (WP8).
+## Reglas
+- Solo se importa de `@/core/*`; Tailwind en el JSX, sin CSS propio. El servidor autoriza.
+- **Fechas:** `domain/dates.ts` es el espejo de `TaskRules`; con él la medianoche (`useToday`) reubica todo sin recargar. El editor muestra el día efectivo pero envía el `scheduledDate` guardado salvo que la persona lo cambie.
+- **`BrisaFrame`** carga datos y estados, y aloja cabecera, editor, búsqueda, «Nueva tarea» (flotante bajo 768 px) y `UndoBar`; las vistas leen `useBrisa()`.
+- **Densidad** (`components/styles.ts`): controles de 36 px con ratón y 44 px táctiles; los diálogos reciben `densityClass`.
+- **Teléfono (`max-md:`):** la Semana dibuja su cabecera (`ownPhoneHeader`); tarjetas y filas se abren tocándolas (enlace estirado) y marcan con `DoneMark`; sin lápiz ni botones con texto.
+- **Semana:** centrar el día enfocado mueve solo el carrusel. El contenedor es `relative`: sin eso los textos ocultos ensanchan la página.
+- **Identidad:** `usePageIdentity` pone título («<sección> · Brisa», nunca el texto de una tarea), logo y `data-module="brisa"` en `body` para que la paleta (`module-themes.css`, zona compartida) llegue a los diálogos.
+- **Navegador:** solo se guarda el día enfocado (`localStorage`). El menú usa rutas relativas.
+- **Errores:** los códigos `brisa.*` traen su mensaje en tuteo; red e inesperados usan `strings.errors`.

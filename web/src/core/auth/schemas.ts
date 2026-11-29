@@ -33,6 +33,9 @@ export const authOptionsSchema = z.object({
     maxLength: z.number(),
     description: z.string(),
   }),
+  apps: z
+    .array(z.object({ code: z.string(), name: z.string(), included: z.boolean() }))
+    .default([]),
 });
 
 export type User = z.infer<typeof userSchema>;

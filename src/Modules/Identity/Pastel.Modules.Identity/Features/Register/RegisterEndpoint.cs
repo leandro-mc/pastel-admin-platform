@@ -8,7 +8,8 @@ using Pastel.Platform.Security;
 
 namespace Pastel.Modules.Identity.Features.Register;
 
-internal sealed record RegisterRequest(string? Email, string? DisplayName, string? Password);
+/// <summary><c>Apps</c>: códigos de las aplicaciones de activación propia que la persona eligió; puede omitirse.</summary>
+internal sealed record RegisterRequest(string? Email, string? DisplayName, string? Password, string[]? Apps = null);
 
 /// <summary><c>POST /api/auth/register</c>: autorregistro con contraseña. Desactivado por defecto (<c>Auth:Local:SelfRegistrationEnabled</c>).</summary>
 internal static class RegisterEndpoint

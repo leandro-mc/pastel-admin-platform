@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pastel.Modules.Identity.Common;
 using Pastel.Modules.Identity.Domain;
+using Pastel.Modules.Identity.Features.MyApps;
 using Pastel.Modules.Identity.Persistence;
 using Pastel.Modules.Identity.Security;
 using Pastel.Platform.Auditing;
@@ -11,7 +12,7 @@ using Pastel.SharedKernel;
 namespace Pastel.Modules.Identity.Features.Register;
 
 internal sealed class RegisterHandler(
-    IdentityDbContext db, IPasswordHasher<AppUser> hasher, SessionIssuer issuer, IAuditTrail audit, IOptions<AuthOptions> auth)
+    IdentityDbContext db, IPasswordHasher<AppUser> hasher, SessionIssuer issuer, IAuditTrail audit, IOptions<AuthOptions> auth, SelfServiceApps selfService)
 {
     public async Task<Result<IssuedSession>> HandleAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -29,6 +30,19 @@ internal sealed class RegisterHandler(
             return invalid;
         }
 
+        var requested = (request.Apps ?? []).Distinct(StringComparer.Ordinal).ToArray();
+        var chosen = requested.Length == 0
+            ? []
+            : (await selfService.AvailableAsync(cancellationToken))
+                .Where(app => app.CanBeGranted && requested.Contains(app.Module.Code))
+                .ToList();
+        if (chosen.Count != requested.Length)
+        {
+            var errors = new FieldErrors();
+            errors.Add("apps", "Elija solo aplicaciones que se puedan activar por cuenta propia.");
+            return errors.ToError("identity.register.invalid");
+        }
+
         if (await db.Users.AnyAsync(x => x.NormalizedEmail == email, cancellationToken))
         {
             return IdentityErrors.RegistrationRejected;
@@ -44,9 +58,21 @@ internal sealed class RegisterHandler(
             db.UserRoles.Add(new UserRole { User = user, Role = member });
         }
 
+        // Se cargan los roles antes de emitir la sesión, que escribe sus nombres en el token.
+        var chosenRoleIds = chosen.Select(app => app.Role.Id).ToArray();
+        foreach (var role in await db.Roles.Where(x => chosenRoleIds.Contains(x.Id)).ToListAsync(cancellationToken))
+        {
+            db.UserRoles.Add(new UserRole { User = user, Role = role });
+        }
+
         audit.Add(new AuditRecord(
             "auth.register", "identity", null, user.Id, user.Email,
-            After: new { email = user.Email, roles = member is null ? Array.Empty<string>() : [member.Name] }));
+            After: new
+            {
+                email = user.Email,
+                roles = member is null ? Array.Empty<string>() : [member.Name],
+                apps = chosen.Select(app => app.Module.Code).ToArray(),
+            }));
         var session = issuer.Issue(user);
         await db.SaveChangesAsync(cancellationToken);
 

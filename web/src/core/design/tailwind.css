@@ -9,7 +9,6 @@
 @import "./components/shell.css";
 @import "./components/shell-nav.css";
 @import "./components/shell-menus.css";
-@import "./components/agora.css";
 @import "./base.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

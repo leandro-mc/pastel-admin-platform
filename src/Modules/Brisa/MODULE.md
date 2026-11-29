@@ -1,46 +1,49 @@
-# Brisa — ficha técnica (backend)
+# Brisa — backend
 
-Estado: **marcador** (esqueleto generado por `tools/new-module`; sin funcionalidad de producto todavía).
+Código `brisa` · esquema `brisa` · API `/api/brisa` · proyecto `Pastel.Modules.Brisa`. Producto y reglas: `docs/modules/BRISA.md`. Frontend: `web/src/modules/brisa/MODULE.md`.
 
-- Código: `brisa` · esquema de base de datos `brisa` · API `/api/brisa` · proyecto `Pastel.Modules.Brisa`.
-- Producto: `docs/modules/BRISA.md` (fuente de verdad funcional). Frontend: `web/src/modules/brisa/MODULE.md`.
-
-## Permisos
-
-| Código | Qué permite |
+## Mapa
+| Carpeta | Qué hay |
 |---|---|
-| `brisa.access` | Entrar al módulo (hub y router) |
-| `brisa.items.manage` | Crear y editar **sus propios** pendientes |
+| `Features/` | Una carpeta por caso: `ListTasks`, `CreateTask`, `UpdateTask`, `SetCompleted`, `DeleteTask`, `UndoChange`, `Import`, `Settings` |
+| `Domain/` | Puro: `TaskRules` (fechas y validación, ficha §3), `ImportParser` (§5), `TaskPalette`, entidades |
+| `Common/` | `PersonContext` («hoy» según la zona de la persona), DTO |
+| `Persistence/` | `BrisaDbContext`, fábrica de diseño y migraciones |
 
-Roles sugeridos (se crean una sola vez si no existen; nunca se sobrescriben):
+## Permisos y aislamiento
+`brisa.access` (entrar y leer) y `brisa.items.manage` (toda escritura). El rol `Brisa — Usuario` es de activación propia (`SelfService`) o se asigna en los «Accesos»; `Administrator` no recibe permisos de la app (`docs/SECURITY.md`). Toda consulta filtra por dueño: un id ajeno es **404**.
 
-- `Brisa — Usuario`: `brisa.access`, `brisa.items.manage`
+## Endpoints (`/api/brisa`)
+| Ruta | Permiso · nota |
+|---|---|
+| `GET /tasks` (`page`, `pageSize` ≤ 100, `updatedSince`) | `access` · por `UpdatedAt`; con `updatedSince` incluye eliminadas (`deletedAt`) |
+| `POST /tasks` | escritura · 201 |
+| `PUT /tasks/{id}` | escritura · reemplazo completo, `version` obligatoria |
+| `PUT /tasks/{id}/completed` (`completed`) | escritura · estado pedido, no alternancia → `{ task, undoId }` |
+| `POST /tasks/{id}/delete` | escritura · borrado lógico → `{ taskId, undoId }`; es `POST` porque responde con cuerpo |
+| `POST /undo/{undoId}` | escritura · un solo uso |
+| `GET` / `PUT /settings` | `access` / escritura · `{ timeZoneId, today }`, zona IANA |
+| `POST /import` (`content`, `dryRun`) · `GET /import` | escritura · `access` (10 lotes recientes) |
+| `POST /import/{batchId}/revert` | escritura → `{ reverted, kept }` |
 
-El rol `Administrator` no recibe los permisos de esta app al sincronizar el catálogo (solo `Owner/Superuser`); ver `docs/SECURITY.md`.
+Cada tarea sale con `effectiveDate`, `isOverdue`, `version`, `updatedAt` y `deletedAt`. No hay búsqueda en el servidor: el cliente busca sobre lo que ya cargó.
 
-## Reglas de servidor (de la ficha)
-
-- Cada persona ve y modifica solo sus pendientes (filtro por usuario en el servidor).
-- Diseño preparado para sincronización móvil futura (no se implementa ahora): `UpdatedAt`, borrado lógico (`DeletedAt`), token de concurrencia y escrituras idempotentes con identificador de cliente (`docs/ARCHITECTURE.md` §5 y §7).
-- No se agrega compartir ni grupos sin decisión del propietario; el inventario funcional es `docs/requirements/brisa/INVENTARIO-BRISA.md`.
-
-## Endpoints
-
-| Método y ruta | Permiso | Nota |
-|---|---|---|
-| `GET /api/brisa/ping` | `brisa.access` | Comprobación del esqueleto; se retira con la primera funcionalidad real |
+## Reglas que no se rompen
+- `TaskRules` recibe «hoy» y la zona: nunca usa el reloj ni la zona del servidor. Su espejo es `web/src/modules/brisa/domain/dates.ts`; cambie ambos.
+- Nada reescribe `ScheduledDate` por el paso de los días.
+- `CompletedAt`, `CreatedAt` y `UpdatedAt` los pone el servidor (importar conserva `createdAt`).
+- **Deshacer:** `task_undos` guarda hecha, `CompletedAt` y `DeletedAt` previos y el `UpdatedAt` posterior; la restauración es serializable, solo toca esos campos y rechaza si `UpdatedAt` cambió. Las de más de un día se podan.
+- **Importación:** el lote marca sus tareas (`ImportBatchId`); revertir borra de forma lógica solo las que conservan el `UpdatedAt` del lote.
 
 ## Datos
+`tasks` (clave `(OwnerId, Id)`; `ScheduledDate`/`DueDate` `date`; instantes `timestamptz`; `Version` = `xmin`), `settings` (zona por persona), `task_undos`, `import_batches`. Sin claves foráneas.
 
-Esquema `brisa` sin tablas. `BrisaDbContext` usa `HasDefaultSchema("brisa")` y su historial de migraciones vive en `brisa.__EFMigrationsHistory`.
-**La migración inicial la genera Build** con `dotnet ef` (ver `Persistence/BrisaDbContextFactory.cs`); mientras no exista, el host no arranca con este módulo incluido.
+## Códigos de error (`Errors.cs`; mensajes en tuteo)
+| Estado | Códigos |
+|---|---|
+| 400 | `brisa.task.{title_required,title_too_long,notes_too_long,date_invalid,due_invalid,color_invalid,priority_invalid,day_after_deadline,version_required}`, `brisa.settings.timezone_invalid` |
+| 404 | `brisa.{resource,task,undo,import}.not_found` |
+| 409 | `brisa.task.changed`, `brisa.undo.{used,stale}`, `brisa.import.already_reverted` |
 
-## Códigos de error
-
-| Código | Estado | Cuándo |
-|---|---|---|
-| `brisa.resource.not_found` | 404 | El recurso pedido no existe |
-
-## Pendiente
-
-Todo lo funcional de la ficha de producto, empezando por el inventario de migración si aplica.
+## Pruebas
+`Pastel.Modules.Brisa.Tests` (`TaskRulesTests`, `ImportParserTests`) y `tests/Pastel.IntegrationTests/QA/BrisaApiTests.cs` (PostgreSQL aislado).
