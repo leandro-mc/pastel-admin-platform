@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace Pastel.IntegrationTests.QA;
@@ -90,7 +92,10 @@ public sealed class AppAccessTests : IClassFixture<IdentityApiFactory>
     [RequiresPostgresFact]
     public async Task Registration_activates_only_the_chosen_self_service_apps()
     {
-        using var client = QaSupport.NewClient(_factory);
+        // El entorno de pruebas trae el registro cerrado: se abre solo para este caso.
+        using var open = _factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:Local:SelfRegistrationEnabled"] = "true" })));
+        using var client = QaSupport.NewClient(open);
         var email = $"registro-{Guid.NewGuid():N}@pastel.local";
         const string password = "Local-Only-Test-Register-2026!";
 

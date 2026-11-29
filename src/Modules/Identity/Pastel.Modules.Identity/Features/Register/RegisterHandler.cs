@@ -58,9 +58,11 @@ internal sealed class RegisterHandler(
             db.UserRoles.Add(new UserRole { User = user, Role = member });
         }
 
-        foreach (var app in chosen)
+        // Se cargan los roles antes de emitir la sesión, que escribe sus nombres en el token.
+        var chosenRoleIds = chosen.Select(app => app.Role.Id).ToArray();
+        foreach (var role in await db.Roles.Where(x => chosenRoleIds.Contains(x.Id)).ToListAsync(cancellationToken))
         {
-            db.UserRoles.Add(new UserRole { User = user, RoleId = app.Role.Id });
+            db.UserRoles.Add(new UserRole { User = user, Role = role });
         }
 
         audit.Add(new AuditRecord(
