@@ -174,6 +174,7 @@ export default function Shell() {
           >
             <Sidebar
               module={currentModule}
+              items={items}
               collapsed={collapsed}
               onToggleCollapsed={() => setCollapsed((current) => !current)}
             />
@@ -185,7 +186,7 @@ export default function Shell() {
             </main>
             <Footer />
           </div>
-          <BottomNav module={currentModule} />
+          <BottomNav module={currentModule} items={items} />
         </div>
       </ShellContext.Provider>
     </RouterProvider>

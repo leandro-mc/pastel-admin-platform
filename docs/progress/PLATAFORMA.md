@@ -9,7 +9,7 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 - **Accesos por aplicación** (2026-11-29): permisos de toda cuenta, activación propia (también al registrarse) y «Accesos» de cada app; el fragmento de una invitación sobrevive al ingreso. Compila y se probó a mano.
 
 ## Última validación
-- 2026-11-29, `feat/accesos-por-app`: HTTP con PostgreSQL (`test-database`) 73/73; unitarias de Identity, Ágora, Huella y documentos, y arquitectura, en verde. Sin frontend (Vitest, ESLint, Prettier).
+- 2026-11-29, `feat/accesos-por-app`: HTTP con PostgreSQL (`test-database`) 73/73; unitarias de Identity, Ágora, Huella y documentos, y arquitectura, en verde. Frontend: Vitest 82/82 y `tsc`; sin ESLint, Prettier ni guardas.
 - 2026-11-15, sobre `feat/huella-mvp` (contiene `dev` sin cambios en Identity): `test-backend.ps1` completo (Identity 51/51, arquitectura 6/6), `test-database.ps1` 58/58 (incluye `DeveloperModeTests` y la regresión de `CatalogSyncTask`), `test-frontend.ps1` completo y `docker compose up --build` sano sobre una base ya existente. Esto cierra lo que había quedado «sin validar» del rediseño del shell y de la revisión de identificadores.
 - Google real se verificó a mano en la Fase 0.
 
