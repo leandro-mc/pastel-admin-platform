@@ -14,7 +14,6 @@ export const priorityNames: Record<Priority, string> = {
 export const strings = {
   name: "Brisa",
   tagline: "Pendientes del día a día",
-  subtitle: "Tus días, con calma.",
   pending: (n: number) => plural(n, "pendiente", "pendientes"),
 
   nav: {
