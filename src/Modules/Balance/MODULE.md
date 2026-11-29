@@ -12,7 +12,7 @@ Estado: **en construcción** (rama `feat/balance-mvp`). Hecho: dominio puro, esq
 | `balance.access` | Entrar al módulo (hub y router) |
 | `balance.groups.manage` | Gestionar los grupos de los que la persona forma parte |
 
-Roles sugeridos (se crean una sola vez si no existen; nunca se sobrescriben):
+Balance se **activa por cuenta propia** (`SelfService`) o se asigna en `/balance/accesos` (`docs/SECURITY.md`). Roles sugeridos (se crean una sola vez si no existen; nunca se sobrescriben):
 
 - `Balance — Usuario`: `balance.access`, `balance.groups.manage`
 

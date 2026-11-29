@@ -10,15 +10,15 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 ## Verificado (2026-11-29)
 - Módulo y pruebas unitarias compilan sin advertencias; `tsc --noEmit` limpio; `has-pending-model-changes` sin diferencias; las migraciones se aplican al arrancar.
 - En Chrome, con la cuenta de prueba: crear grupos y gastos, editar y borrar, hoja de gestión (guardar y aviso al salir), grupo cerrado (409), ingreso por enlace y código (correcto e incorrecto), restricciones del rol miembro (403) y de quien no es miembro (404); escritorio y 390 px en claro.
+- Menú lateral corregido. Una segunda cuenta de prueba activó Balance, ingresó a un grupo con enlace y código y salió.
 
 ## Por verificar
 - Pruebas escritas y no ejecutadas: xUnit (G01–G41, política de roles, limitador) y `balance-money.test.ts`.
 - Sin ejecutar: ESLint, Prettier, guardas de diseño y de fronteras, pruebas de integración.
 - Tema oscuro, 320 px, texto «Muy grande», teclado, Firefox y teléfono real.
-- Ajustes (moneda, cierre, borrado), salida y retiro de personas desde la pantalla; ingreso con una **segunda cuenta real**.
+- Ajustes (moneda, cierre, borrado), salida y retiro de personas desde la pantalla; ingreso desde dos dispositivos de personas reales.
 
 ## Pendiente
-- **Nadie más que Owner/Superuser puede usar Balance:** Workspace rechaza asignar permisos de una app (`identity.privilege.app_scope_required`) y no existe la administración por app. Identity es zona compartida: necesita decisión.
 - Página para quien no tiene cuenta (BL-13): `RequireAuth` descarta el fragmento `#` y las rutas de módulo no son públicas (zona compartida).
 - Del prototipo: lista de grupos en la barra lateral y pestañas inferiores del grupo (shell); atajos de teclado y selección múltiple de la hoja.
 - Registrar en `docs/DECISIONS.md` el modelo de participantes, roles de grupo y el ingreso por enlace y código.
