@@ -139,6 +139,7 @@ describe("RegisterForm password policy (F0-S211, client side)", () => {
       "ana@example.test",
       "Ana Prueba",
       "a".repeat(12),
+      [], // sin aplicaciones elegidas
     );
   });
 

@@ -36,12 +36,12 @@ function buildSchema(policy: AuthOptions["passwordPolicy"]) {
 /** Autorregistro con contraseña (solo si `localRegistration`). La política de contraseña viene del servidor. */
 export function RegisterForm({
   policy,
-  apps,
+  apps = [],
   suggested,
   onSuccess,
 }: {
   policy: AuthOptions["passwordPolicy"];
-  apps: AuthOptions["apps"];
+  apps?: AuthOptions["apps"];
   suggested?: string;
   onSuccess: () => void;
 }) {
