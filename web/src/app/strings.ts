@@ -20,7 +20,7 @@ export const strings = {
       "Ocurrió un error inesperado. Intente de nuevo; si continúa, comuníquese con administración e indique el código de soporte.",
   },
   activate: {
-    title: (app: string) => `Active ${app}`,
+    title: (app: string) => `Sume ${app} a su cuenta`,
     message: "Esta aplicación se activa por cuenta propia. Podrá quitarla cuando quiera desde «Mi cuenta».",
     button: (app: string) => `Activar ${app}`,
   },
