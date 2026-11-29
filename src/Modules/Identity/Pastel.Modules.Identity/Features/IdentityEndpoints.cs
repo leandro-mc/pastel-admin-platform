@@ -17,9 +17,11 @@ using Pastel.Modules.Identity.Features.ListAudit;
 using Pastel.Modules.Identity.Features.ListModules;
 using Pastel.Modules.Identity.Features.ListPermissions;
 using Pastel.Modules.Identity.Features.ListRoles;
+using Pastel.Modules.Identity.Features.AppAccess;
 using Pastel.Modules.Identity.Features.ListUsers;
 using Pastel.Modules.Identity.Features.Login;
 using Pastel.Modules.Identity.Features.Logout;
+using Pastel.Modules.Identity.Features.MyApps;
 using Pastel.Modules.Identity.Features.Refresh;
 using Pastel.Modules.Identity.Features.Register;
 using Pastel.Modules.Identity.Features.ResetUserPassword;
@@ -59,6 +61,9 @@ internal static class IdentityEndpoints
         services.AddScoped<CreateRoleHandler>();
         services.AddScoped<SetRolePermissionsHandler>();
         services.AddScoped<ListAuditHandler>();
+        services.AddScoped<SelfServiceApps>();
+        services.AddScoped<MyAppsHandler>();
+        services.AddScoped<AppAccessHandler>();
         return services;
     }
 
@@ -72,6 +77,7 @@ internal static class IdentityEndpoints
         RefreshEndpoint.Map(auth);
         LogoutEndpoint.Map(auth);
         GetCurrentUserEndpoint.Map(auth);
+        MyAppsEndpoint.Map(auth);
         ChangePasswordEndpoint.Map(auth);
         GoogleStartEndpoint.Map(auth);
         GoogleCompleteEndpoint.Map(auth);
@@ -94,6 +100,7 @@ internal static class IdentityEndpoints
 
         ListPermissionsEndpoint.Map(apiRoot.MapGroup("/admin/permissions"));
 
+        AppAccessEndpoint.Map(apiRoot.MapGroup("/admin/apps"));
         var modules = apiRoot.MapGroup("/admin/modules");
         ListModulesEndpoint.Map(modules);
         SetModuleEnabledEndpoint.Map(modules);

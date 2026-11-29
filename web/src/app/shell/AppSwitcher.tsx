@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown, LayoutGrid } from "lucide-react";
+import { Check, ChevronsUpDown, CirclePlus, LayoutGrid } from "lucide-react";
 import {
   Button,
   Menu,
@@ -8,8 +8,10 @@ import {
   Popover,
   Separator,
 } from "react-aria-components";
+import { useMyApps } from "@/core/apps";
 import type { ModuleManifest } from "@/core/modules/types";
 import { useAccessibleModules } from "../modules";
+import { routes } from "../routes";
 import { shellStrings } from "../strings";
 import { appName } from "./navigation";
 import { useShell } from "./ShellContext";
@@ -33,6 +35,7 @@ export default function AppSwitcher({
 }: Props) {
   const available = useAccessibleModules();
   const { moduleCode } = useShell();
+  const canActivate = useMyApps().data?.some((app) => !app.active) ?? false;
   const Icon = current?.icon ?? LayoutGrid;
   const name = current ? appName(current) : shellStrings.chooseApp;
   const showCopy = !collapsed;
@@ -53,7 +56,7 @@ export default function AppSwitcher({
   );
   const classes = `shell-app shell-app-${variant}`;
 
-  if (available.length < 2) {
+  if (available.length < 2 && !canActivate) {
     if (!current) return null;
     return <div className={classes}>{identity}</div>;
   }
@@ -117,6 +120,22 @@ export default function AppSwitcher({
           ) : null}
           {platform.length > 0 ? (
             <MenuSection>{platform.map(renderItem)}</MenuSection>
+          ) : null}
+          {canActivate ? (
+            <MenuItem
+              id="activar-aplicaciones"
+              href={routes.account}
+              textValue={shellStrings.activateApps}
+              className={menuItem}
+            >
+              <span className="shell-app-tile" aria-hidden="true">
+                <CirclePlus />
+              </span>
+              <span className="shell-app-copy">
+                <span className="shell-app-name">{shellStrings.activateApps}</span>
+                <span className="shell-app-tagline">{shellStrings.activateAppsHint}</span>
+              </span>
+            </MenuItem>
           ) : null}
         </Menu>
       </Popover>

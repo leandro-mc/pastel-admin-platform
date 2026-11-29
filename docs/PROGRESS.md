@@ -9,16 +9,15 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 | App | Estado | Rama / PR | Progreso |
 |---|---|---|---|
 | Plataforma (Identity, shell, infraestructura) | Completa y validada en lo esencial | `dev` | `docs/progress/PLATAFORMA.md` |
-| Huella | **Estable** (MVP de Etapa 1); falta llevarla a `dev` | `feat/huella-mvp` · PR #43 | `docs/progress/HUELLA.md` |
-| Ágora | Esqueleto; requisitos y prototipo listos | — | `docs/progress/AGORA.md` |
-| Brisa | Esqueleto; requisitos y prototipo aprobado | — | `docs/progress/BRISA.md` |
-| Balance | Esqueleto; requisitos y prototipo nuevos | — | `docs/progress/BALANCE.md` |
-| Cosecha | Esqueleto; requisitos, prototipo y guías por rol | — | `docs/progress/COSECHA.md` |
+| Huella | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-28 | `dev` | `docs/progress/HUELLA.md` |
+| Ágora | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/AGORA.md` |
+| Brisa | Implementada en su rama; por probar | `feat/brisa-mvp` · PR #45 | `docs/progress/BRISA.md` |
+| Balance | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/BALANCE.md` |
+| Cosecha | Implementada en su rama; por probar | `feat/cosecha-mvp` · PR #46 | `docs/progress/COSECHA.md` |
 
 ## 3. Pendientes transversales
-- **Motor documental** (Typst, `Pastel.Documents`, CCR-2): llega a `dev` con el PR #43; quedan las fuentes autoalojadas de la interfaz. Cosecha y Ágora lo reutilizan.
-- **Identidad visual por app**: pendiente de la revisión visual del propietario de los prototipos; hasta entonces los tokens de `module-themes.css` son provisionales.
-- **Selección de apps en el registro y membresías**: hoy el registro asigna solo `Member`; reglas en `docs/product/PASTEL-PRODUCT-AND-UX.md`.
+- **Motor documental** (Typst, `Pastel.Documents`, CCR-2): está en `dev`; quedan las fuentes autoalojadas de la interfaz. Cosecha lo reutilizará; en Ágora falta la tarjeta para compartir.
+- **Identidad visual por app**: pendiente de la revisión visual del propietario de los prototipos; hasta entonces los tokens de `module-themes.css` de las apps sin estabilizar son provisionales.
 - **Catálogo persistente de aplicaciones.**
 - Decisiones abiertas por app: en el progreso de cada una. Registro completo de la investigación: `docs/requirements/DECISIONES-Y-HALLAZGOS.md` §7.
 

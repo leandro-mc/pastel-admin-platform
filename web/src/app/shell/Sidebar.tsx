@@ -1,6 +1,6 @@
 import { Flower2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button, Link, Tooltip, TooltipTrigger } from "react-aria-components";
-import type { ModuleManifest } from "@/core/modules/types";
+import type { ModuleManifest, ModuleNavItem } from "@/core/modules/types";
 import { routes } from "../routes";
 import { shellStrings } from "../strings";
 import AppSwitcher from "./AppSwitcher";
@@ -10,6 +10,8 @@ import { barButton } from "./styles";
 
 type Props = {
   module: ModuleManifest | null;
+  /** Menú ya completo (con lo que agrega la plataforma). Sin él, el que declara la app. */
+  items?: readonly ModuleNavItem[];
   collapsed: boolean;
   onToggleCollapsed: () => void;
 };
@@ -21,6 +23,7 @@ type Props = {
  */
 export default function Sidebar({
   module,
+  items,
   collapsed,
   onToggleCollapsed,
 }: Props) {
@@ -69,7 +72,7 @@ export default function Sidebar({
         <AppSwitcher variant="sidebar" current={module} collapsed={collapsed} />
       </div>
       {module ? (
-        <NavList module={module} collapsed={collapsed} />
+        <NavList module={module} items={items} collapsed={collapsed} />
       ) : (
         <div className="flex-1" />
       )}

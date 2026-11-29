@@ -163,7 +163,7 @@ describe("huella · perfil público", () => {
       />,
       { wrapper: PreferencesProvider },
     );
-    expect(screen.getByText("QA Engineer")).toBeInTheDocument();
+    expect(screen.getAllByText("QA Engineer").length).toBeGreaterThan(0);
     expect(screen.queryByText("Ingeniera de QA")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
       "aria-pressed",

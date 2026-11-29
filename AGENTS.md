@@ -3,7 +3,7 @@
 Pastel es un monolito modular (.NET 10 + React 19) con un módulo por aplicación. Lea este archivo completo y, del resto, **solo lo que indica §2**. Es la única guía para agentes: no cree `CLAUDE.md` (Claude Code dejaría de cargar este archivo).
 
 ## 0. Etapa actual
-**Etapa 1: construir las cinco aplicaciones (Ágora, Brisa, Balance, Cosecha y Huella) funcionales.** Huella ya es estable. QA profundo y revisiones visuales son de la Etapa 2 (la declara el propietario) y no bloquean entregas. No se negocian: seguridad del backend, autorización real, aislamiento entre usuarios y módulos, integridad de datos, protección de secretos y las reglas duras de diseño (§7).
+**Etapa 1: construir las cinco aplicaciones (Ágora, Brisa, Balance, Cosecha y Huella) funcionales.** Huella, Ágora y Balance ya son estables. QA profundo y revisiones visuales son de la Etapa 2 (la declara el propietario) y no bloquean entregas. No se negocian: seguridad del backend, autorización real, aislamiento entre usuarios y módulos, integridad de datos, protección de secretos y las reglas duras de diseño (§7).
 
 ## 1. Cómo cargar contexto
 - Lea solo la fila de su tarea en §2; nada «por si acaso» ni de otra aplicación.
@@ -47,7 +47,7 @@ Nunca por commit, push ni PR abierto: solo al aprobar un PR hacia `dev` (o etiqu
 **Dev** implementa en su módulo y compila; **Build/QA** compila, corrige, escribe las pruebas esenciales y reporta con evidencia (si no puede ejecutar algo, el propietario corre el comando y devuelve la salida); **Investigación** produce documentos o prototipos sin tocar código de producto.
 
 ## 7. Diseño
-Reglas duras: **sin morado ni sus derivados** y **sin lo típico del diseño generado por IA** (destellos, robots, varitas, emojis como adorno); las verifica `scripts/check-design.mjs`. No invente paletas. Las reglas de diseño de un módulo prevalecen sobre las generales, sin relajar las duras ni el shell (`docs/DESIGN_SYSTEM.md` §9).
+Reglas duras: **sin morado ni sus derivados** y **sin lo típico del diseño generado por IA** (destellos, robots, varitas, emojis como adorno); las verifica `scripts/check-design.mjs`. **El prototipo aprobado de la app (`docs/requirements/<app>/prototype`) es la referencia visual obligatoria** de su cuerpo (paleta, jerarquía y composición) y prevalece sobre lo ya implementado: léalo al hacer su frontend. En una app estable está archivado y manda lo implementado (identidad en su ficha). Sin prototipo, no invente paletas. Las reglas de diseño de un módulo prevalecen sobre las generales, sin relajar las duras ni el shell (`docs/DESIGN_SYSTEM.md` §9).
 
 ## 8. Arquitectura, seguridad y zonas compartidas
 - Módulo = un proyecto .NET con su esquema y migraciones; sin claves foráneas ni joins entre esquemas; `web/src/modules/<m>` solo importa de `@/core/*` (`docs/ARCHITECTURE.md` §2).

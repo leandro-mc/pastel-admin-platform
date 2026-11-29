@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Balance">
+  <rect width="32" height="32" rx="8" fill="#0b6a6f"/>
+  <rect x="8" y="15" width="6" height="10" rx="1.5" fill="#ffffff"/>
+  <rect x="18" y="7" width="6" height="18" rx="1.5" fill="#ffffff"/>
+</svg>

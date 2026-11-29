@@ -9,7 +9,7 @@ import {
 } from "react-aria-components";
 import { useLocation } from "react-router";
 import { useAuth } from "@/core/auth";
-import type { ModuleManifest } from "@/core/modules/types";
+import type { ModuleManifest, ModuleNavItem } from "@/core/modules/types";
 import { shellStrings } from "../strings";
 import {
   BOTTOM_NAV_MAX,
@@ -27,14 +27,17 @@ import { menuItem, popover } from "./styles";
  */
 export default function BottomNav({
   module,
+  items: given,
 }: {
   module: ModuleManifest | null;
+  /** Menú ya completo (con lo que agrega la plataforma). Sin él, el que declara la app. */
+  items?: readonly ModuleNavItem[];
 }) {
   const { hasPermission } = useAuth();
   const { pathname } = useLocation();
   const { moduleCode } = useShell();
   if (!module) return null;
-  const items = visibleNavItems(module, hasPermission);
+  const items = given ?? visibleNavItems(module, hasPermission);
   if (items.length < 2) return null;
 
   const overflow = items.length > BOTTOM_NAV_MAX;

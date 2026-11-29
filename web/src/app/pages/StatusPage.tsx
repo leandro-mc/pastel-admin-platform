@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { LucideIcon } from "lucide-react";
 import { routes } from "../routes";
@@ -12,6 +13,8 @@ type Props = {
   onRetry?: () => void;
   /** Oculta la salida al inicio (por ejemplo, cuando ya se está en él). */
   hideHome?: boolean;
+  /** Acción principal propia de la pantalla. */
+  action?: ReactNode;
 };
 
 /** Base de las pantallas 403, 404 y de error: título enfocable, mensaje claro y una salida visible. */
@@ -22,6 +25,7 @@ export default function StatusPage({
   supportCode,
   onRetry,
   hideHome,
+  action,
 }: Props) {
   return (
     <section className="mx-auto flex max-w-xl flex-col items-center gap-4 px-6 py-16 text-center">
@@ -40,6 +44,7 @@ export default function StatusPage({
           </code>
         </p>
       ) : null}
+      {action}
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         {onRetry ? (
           <button
