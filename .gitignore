@@ -19,3 +19,8 @@ TestResults/
 
 # Salida local de scripts/shell-visual.mjs
 web/test-results/
+
+__pycache__/
+
+# Ajustes personales de Claude Code (los del proyecto sí se versionan)
+.claude/settings.local.json

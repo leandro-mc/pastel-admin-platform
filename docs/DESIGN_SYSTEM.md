@@ -29,7 +29,9 @@ Reglas vigentes de diseño de Pastel. La identidad visual de cada aplicación **
 
 | Patrón | Guía |
 |---|---|
-| Botones | Una acción primaria por vista; etiquetas con verbo («Guardar pedido»); área táctil ≥ 44×44 px; estado «cargando» sin cambiar el tamaño. |
+| Botones | Una acción primaria por vista; etiquetas con verbo («Guardar pedido»); área táctil ≥ 44×44 px; estado «cargando» sin cambiar el tamaño. Jerarquía (Material 3): `primary` (relleno, una por vista) → `tonal` (la principal de una tarjeta o fila) → `secondary` (contorno) → `ghost`/`link` (opcionales); `quietDanger` inicia una eliminación desde una tarjeta y `danger` la confirma en el diálogo. |
+| Estados y avisos | Cada tipo tiene su color, siempre con texto o icono (WCAG 1.4.1): `success` verde, `warning` ámbar, `danger` rojo, `info` azul o el tono de la app en tinte; un dato informativo es `neutral` (contorno, sin color). Tokens `--success*`, `--warning*`, `--info*` (texto ≥ 4,5:1 sobre su fondo suave). Los avisos (`Alert`) llevan un borde izquierdo grueso del color de su tipo. |
+| Superficies | Tres niveles (contenedores de Material 3): fondo de la página → panel (`--surface`) → tarjeta dentro del panel (`--surface-sunken`). Una tarjeta que va directo sobre el fondo usa `--surface`. Los bordes de los controles conservan ≥ 3:1 sobre los tres niveles (WCAG 1.4.11). |
 | Fechas | Selector que acepte escritura (`dd/mm/aaaa`) y teclado; mostrar el día de la semana. |
 | Diálogos | Solo tareas breves; `Escape` cierra, el foco queda atrapado y vuelve a quien abrió; título accesible. |
 | Notificaciones | `aria-live="polite"`, mínimo 6 s y descartables; los errores permanecen hasta cerrarlos. |
@@ -60,11 +62,11 @@ Reglas vigentes de diseño de Pastel. La identidad visual de cada aplicación **
 ## 8. Verificación
 - **Etapa 1 (ahora):** `check-design` (reglas duras) y lo que ya existe (axe en las pruebas de componentes, Prettier/ESLint). **No** se exige un recorrido manual por cada pantalla nueva.
 - **Etapa 2:** revisión visual y de accesibilidad sistemática (solo teclado, 320 px, zoom 200 %, modo oscuro, lector de pantalla en los flujos principales) y pruebas visuales automatizadas si el propietario las pide.
-- Shell (solo si se toca; manual y opcional en la Etapa 1): `node scripts/shell-visual.mjs audit` (axe del shell, contraste por app y tema, desbordes) y `gallery` (capturas); resultados y límites en `docs/design/SHELL_VALIDATION.md`.
+- Shell (solo si se toca; manual y opcional en la Etapa 1): `node scripts/shell-visual.mjs audit` (axe del shell, contraste por app y tema, desbordes) y `gallery` (capturas).
 
 ## 9. Shell compartido (sidebar, barra superior y navegación móvil)
 
-Código: `web/src/app/shell` y `web/src/core/design/components/shell*.css`. Justificación y fuentes: `docs/design/SHELL_RESEARCH.md`. Verificación: `docs/design/SHELL_VALIDATION.md`. Es una zona compartida: cambiarla exige autorización expresa del propietario (`AGENTS.md` §8). **El shell es un marco, no una función: el contenido es el producto.**
+Código: `web/src/app/shell` y `web/src/core/design/components/shell*.css`. Decisiones: `docs/DECISIONS.md` (investigación y validación en la rama `archive/modulos`). Es una zona compartida: cambiarla exige autorización expresa del propietario (`AGENTS.md` §8). **El shell es un marco, no una función: el contenido es el producto.**
 
 ### 9.1 Estructura
 | Región | Escritorio (≥ 64 rem) | Pantallas estrechas (< 64 rem) |

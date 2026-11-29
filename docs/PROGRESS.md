@@ -1,6 +1,6 @@
 # Estado del proyecto (global)
 
-Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; la historia cerrada, en `docs/HISTORY.md`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-11-15.
+Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-11-28.
 
 ## 1. Etapa
 **Etapa 1: construir las cinco aplicaciones funcionales.** La Fase 0 (base modular, Identity, infraestructura y validación) está cerrada e integrada en `dev` desde el 2026-11-15; `main` no cambia. Cada app se desarrolla en su rama `feat/<modulo>-<tema>` desde `dev`.
@@ -9,14 +9,14 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 | App | Estado | Rama / PR | Progreso |
 |---|---|---|---|
 | Plataforma (Identity, shell, infraestructura) | Completa y validada en lo esencial | `dev` | `docs/progress/PLATAFORMA.md` |
-| Huella | MVP funcional con PDF e IA; pendiente de aprobación | `feat/huella-mvp` · PR #43 | `docs/progress/HUELLA.md` |
+| Huella | **Estable** (MVP de Etapa 1); falta llevarla a `dev` | `feat/huella-mvp` · PR #43 | `docs/progress/HUELLA.md` |
 | Ágora | Esqueleto; requisitos y prototipo listos | — | `docs/progress/AGORA.md` |
 | Brisa | Esqueleto; requisitos y prototipo aprobado | — | `docs/progress/BRISA.md` |
 | Balance | Esqueleto; requisitos y prototipo nuevos | — | `docs/progress/BALANCE.md` |
 | Cosecha | Esqueleto; requisitos, prototipo y guías por rol | — | `docs/progress/COSECHA.md` |
 
 ## 3. Pendientes transversales
-- **CCR-2** (Typst, `Pastel.Documents`, fuentes autoalojadas): aplicado en `feat/huella-mvp` salvo las fuentes de la interfaz (punto 4); entra en `dev` con el PR #43. Cosecha y Ágora lo reutilizan.
+- **Motor documental** (Typst, `Pastel.Documents`, CCR-2): llega a `dev` con el PR #43; quedan las fuentes autoalojadas de la interfaz. Cosecha y Ágora lo reutilizan.
 - **Identidad visual por app**: pendiente de la revisión visual del propietario de los prototipos; hasta entonces los tokens de `module-themes.css` son provisionales.
 - **Selección de apps en el registro y membresías**: hoy el registro asigna solo `Member`; reglas en `docs/product/PASTEL-PRODUCT-AND-UX.md`.
 - **Catálogo persistente de aplicaciones.**

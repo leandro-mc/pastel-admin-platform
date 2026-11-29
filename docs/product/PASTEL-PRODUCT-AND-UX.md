@@ -72,7 +72,7 @@ El permiso para gestionar miembros o roles no puede conceder privilegios que el 
 
 ### Shell y app
 
-- Mantener la presencia de marca, control de app con selector desplegable, sidebar con iconos y etiquetas, estado activo claro, barra superior, menú de cuenta (con tema y tamaño de texto) y ayuda, espaciado, jerarquía y footer. Detalle y fuentes en `docs/DESIGN_SYSTEM.md` §9 y `docs/design/SHELL_RESEARCH.md`.
+- Mantener la presencia de marca, control de app con selector desplegable, sidebar con iconos y etiquetas, estado activo claro, barra superior, menú de cuenta (con tema y tamaño de texto) y ayuda, espaciado, jerarquía y footer. Detalle y fuentes en `docs/DESIGN_SYSTEM.md` §9 y `SHELL_RESEARCH.md` (rama `archive/modulos`).
 - Al cambiar de app, el sidebar y el tema cambian según el manifiesto de la app. No reutilizar a la fuerza elementos de navegación propios de otra app.
 - No mostrar la cuadrícula de apps como página inicial. La lista de apps pertenece al selector y al flujo de gestión de apps.
 

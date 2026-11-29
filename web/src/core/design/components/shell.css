@@ -1,5 +1,5 @@
 /*
- * Shell compartido (docs/DESIGN_SYSTEM.md §9, justificación en docs/design/SHELL_RESEARCH.md).
+ * Shell compartido (docs/DESIGN_SYSTEM.md §9).
  *
  * Contrato:
  *  - Solo lee tokens semánticos que define cada app: --app-bg, --surface, --surface-raised, --sidebar-bg, --text,
