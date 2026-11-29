@@ -2,56 +2,6 @@
 
 > Todo se parafraseó. **Confianza:** A = fuente primaria/oficial o estudio; B = guía especializada reciente; C = blog comercial/secundaria (usar como orientación, contrastar). Las cifras que cambian rápido (cuotas, precios, nombres de modelos) deben revisarse antes de implementar.
 
-## Huella
-
-### Formato ATS
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://simplify.jobs/blog/how-to-write-ats-resume-2026 | Una columna y encabezados estándar como requisito de lectura | B |
-| https://www.froghire.ai/blog/ats-resume-formatting-how-to-format-a-resume-for-applicant-tracking-systems | Evitar tablas/cajas/imágenes; contacto en cuerpo; cita a CareerOneStop (US DOL) | B |
-| https://recruitbpm.com/?p=20244 | Columnas: mayor precisión de parseo en una sola | C |
-| https://atsverification.com/blog/ats-friendly-resume-format-guide-2026/ | Fuentes habituales 10–12 pt; PDF de texto vs. DOCX | C |
-| https://jobshinobi.com/blog/ats-optimized-resume-formatting-rules-2026 | Prueba "pegar como texto plano" | C |
-
-### Longitud y viñetas
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://www.rezi.ai/posts/how-many-pages-should-a-resume-be | Junior 1 pág.; mid 1–2; senior 2 | C |
-| https://zety.com/blog/how-long-should-a-resume-be/t3a | 1–2 págs.; priorizar lo reciente y relevante | C |
-| https://enhancv.com/blog/how-many-bullet-points-should-i-have-per-job-title-on-resume/ | Viñetas por nivel y 1–2 líneas por viñeta | C |
-| https://www.techinterview.org/post/3233474607/engineering-resume-one-page-vs-two/?format=md | Reglas por nivel en ingeniería | C |
-| https://typecount.com/blog/resume-word-count-length | Rangos orientativos de palabras | C |
-
-### LaTeX, Typst y extracción de texto
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://atsverification.com/blog/latex-resume-ats-friendly/ | Trampas de ligaduras e iconos; verificación con `pdftotext` | B |
-| https://ctan.org/tex-archive/macros/luatex/latex/lucidcv | Pruebas de extracción con varios motores; PDF etiquetado; iconos y fechas | A |
-| https://forum.typst.app/t/is-there-an-equivalent-to-latexs-pdfgentounicode-1-in-typst/7533 | Mapa ToUnicode en Typst | B |
-| https://www.typst.app/docs/changelog/0.14.0 | PDF etiquetado por defecto y PDF/UA-1 | A |
-| https://typst.app/blog/2025/typst-0.14 | Accesibilidad por defecto | A |
-| https://github.com/oscargicast/resume | Ejemplo de comprobación con `pdffonts`/`pdftotext` | C |
-
-### Proveedores de IA
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://tinkerllm.com/blog/gemini-api-free-tier-limits-rate-quotas/ | Plan gratuito = Flash/Flash-Lite; Pro salió en abril 2026; ~15 RPM (aprox.) | C |
-| https://geotoolbox.ai/blog/gemini-api-pricing.md | Uso de datos en plan gratuito; niveles de servicio | C |
-| https://www.developersdigest.tech/models/provider/openai | Soporte de salidas estructuradas; cambios de catálogo | C |
-| https://www.secondtalent.com/resources/every-openai-model-explained-compared/ | Familias de modelos y precios aprox. | C |
-| https://morphllm.com/openai-api-pricing | Retiros de modelos y equivalentes | C |
-
-### Reclutadores y diseño
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://csuglobal.edu/sites/default/files/blog-files/theladders-eyetracking-studyc2.pdf | Estudio de seguimiento visual (2018): 7,4 s; segunda página | A (muestra pequeña) |
-| https://www.careerflow.ai/blog/6-second-rule-resume · https://simplify.jobs/blog/6-second-resume-rule | Matiz: es triaje, no lectura | B |
-| https://www.fueler.io/blog/your-portfolio-has-7-seconds-what-recruiters-look-at-first | Qué mirar primero en un portafolio | C |
-| https://prg.sh/ramblings/Why-Your-AI-Keeps-Building-the-Same-Purple-Gradient-Website | Rasgos del diseño "de IA" | B |
-| https://www.superdesign.dev/blog/why-ai-design-looks-generic | Causa: el promedio estadístico | C |
-| https://capitalandcompute.net/blog/fix-ai-slop-design/ | Los "antídotos" también convergen (crema + terracota) | C |
-| https://www.skills.sh/discountry/ritmex-skills/anti-ui-slop | "El reflejo donde debería haber una decisión" | C |
-
 ## Ágora
 | Fuente | Se tomó | Conf. |
 |---|---|---|
@@ -103,17 +53,7 @@
 
 ---
 # Fuentes añadidas en la v2 (2026-10-24)
-Detalle de hallazgos y decisiones en [`NOTAS-HUELLA-V2.md`](NOTAS-HUELLA-V2.md) y [`NOTAS-COSECHA-AGORA-V2.md`](NOTAS-COSECHA-AGORA-V2.md).
-
-## Huella
-| Fuente | Se tomó | Conf. |
-|---|---|---|
-| https://investincr.com/wp-content/uploads/2026/04/Guia-Practica-para-Crear-un-CV.docx | Guía local (Costa Rica Inversión/PROCOMER/Falent, abr. 2026): sin foto, fuentes 10–12 pt, perfil 3–4 líneas, .docx o .pdf de texto | A |
-| https://huntr.co/blog/what-recruiters-actually-do-with-your-resume · https://huntr.co/blog/how-applicant-tracking-systems-work · https://airesume.guru/blog/how-does-an-ats-work · https://enhancv.com/blog/does-ats-reject-resumes | El ATS como base de datos buscable; filtros duros; rechazo autónomo poco habitual | B/C |
-| https://blog.theinterviewguys.com · https://tietalent.com/en/blog/249 | Ranking semántico, *stuffing* penalizado, «puntajes ATS» sin respaldo | C |
-| https://airesume.guru/blog/star-method-resume-bullets · https://stylingcv.com · https://freeacademy.ai (Tailoring with AI) | XYZ/CAR/STAR; currículum maestro | B/C |
-| https://madegooddesigns.com/resume-design-guide · https://resumegeni.com · https://lilachbullock.com | Principios de diseño de CV legible por máquina | B/C |
-| https://fonts.google.com · https://github.com/adobe-fonts/source-sans | Source Sans 3 (SIL OFL 1.1), incluida en `cv-spec/fonts/` con su licencia | A |
+Detalle de hallazgos y decisiones en [`NOTAS-COSECHA-AGORA-V2.md`](NOTAS-COSECHA-AGORA-V2.md).
 
 ## Cosecha
 | Fuente | Se tomó | Conf. |

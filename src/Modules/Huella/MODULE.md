@@ -1,44 +1,76 @@
-# Huella — ficha técnica (backend)
+# Huella — backend
 
-Estado: **marcador** (esqueleto generado por `tools/new-module`; sin funcionalidad de producto todavía).
+Código `huella` · esquema `huella` · API `/api/huella` · proyecto `Pastel.Modules.Huella`. Producto: `docs/modules/HUELLA.md`. Frontend: `web/src/modules/huella/MODULE.md`.
 
-- Código: `huella` · esquema de base de datos `huella` · API `/api/huella` · proyecto `Pastel.Modules.Huella`.
-- Producto: `docs/modules/HUELLA.md` (fuente de verdad funcional). Frontend: `web/src/modules/huella/MODULE.md`.
-
-## Permisos
-
-| Código | Qué permite |
+## Mapa
+| Carpeta | Qué hay |
 |---|---|
-| `huella.access` | Entrar al panel de edición (las rutas públicas no requieren permiso) |
-| `huella.profile.manage` | Editar, previsualizar y publicar su propio perfil |
+| `Features/` | Un caso por carpeta (`Bank`, `MyProfile`, `Studio`, `Letters`, `Emails`, `AiTasks`, `AiSettings`, `PublicContent`, `Publication`, `PublicProfile`); rutas en `HuellaEndpoints.cs` |
+| `Cv/` | CV: `CvModel` (documento, formatos, límites), `CvAiCompose` (prompt y lectura), `CvGuardian` (verdad y texto ATS), `CvComposer` (ajuste a página), `CvFreeEdit`, `CvPairSync`, `CvRenderer` (`Templates/*.typ`), `CvDocx`; carta (`Letter*`) y correo (`EmailAi`) |
+| `Ai/` | Proveedores, ejecución y cifrado (`AiKeyProtector`) |
+| `Domain/`, `Persistence/` | Entidades, reglas de entrada, `HuellaDbContext`, `OwnerProfiles`, migraciones |
 
-No hay rol sugerido `Huella — Propietario`. Los permisos `huella.access` y `huella.profile.manage` se conceden únicamente al rol de sistema `Owner/Superuser` desde `CatalogSyncTask`; no se conceden por rol personalizado ni excepción individual (`HuellaPermissions` declara `PermissionGrantPolicy.OwnerAccountOnly`). `Administrator` general no recibe permisos `huella.*` ni permisos de negocio de las apps.
+Entidades: `Profile`, `ProfileLink`, `PrivateNote`, el banco (`Experience`, `Project`, `Skill`, `Competency`, `Education`, `Certification`, `LanguageSkill`, `Achievement` + `AchievementSkill`), `JobOffer`, `CvVersion`, `CoverLetter`, `ApplicationEmail`, `PublishedSnapshot`, `AiCredential`.
 
-## Reglas de servidor (de la ficha)
+## Permisos y aislamiento
+`huella.access` y `huella.profile.manage`, solo para el rol de sistema `Owner/Superuser` (`OwnerAccountOnly`). Todo acceso privado pasa por el perfil de la sesión (`ProfileId`); un id de otro perfil responde **404**, nunca 403.
 
-- La única ruta pública será `/huella/p/:token`; es anónima, requiere un token aleatorio de alta entropía y tiene límite de tasa.
-- El modelo almacena únicamente el hash del token. Regenerar el enlace rota el token y revoca el anterior.
-- Perfil público: `noindex,nofollow,noarchive` en meta robots y `X-Robots-Tag`; no confiar únicamente en `robots.txt`.
-- Un propietario solo accede a su perfil (filtro por `OwnerUserId` en el servidor).
-- La administración de Pastel da soporte técnico pero no edita el contenido ordinario; sus acciones privilegiadas se auditan.
+## Endpoints (`/api/huella`)
+| Ruta | Para qué |
+|---|---|
+| `GET/PUT /profile` | Datos y enlaces (máx. 8, solo `https`, icono de `LinkIcons.Keys`); contacto y ubicación ocultos por defecto |
+| `GET /profile/content` · `PUT …/{section}` | Contenido público (`es` editable, `en` sincronizado; estado `empty`/`ready`/`stale`) |
+| `GET /bank` · `PUT /bank/{sección}` · `PUT /bank/{experiences\|projects}/{id}/achievements` | Banco; cada `PUT` reemplaza la sección completa |
+| `POST /bank/{kind}/{id}/derive` · `ai-package` · `ai-run` · `ai-result` | Logros por reglas o por IA |
+| `GET /bank/export` · `POST /bank/import` | Respaldo JSON: importar reemplaza todo en una transacción (todo o nada), con las mismas validaciones; no toca ids de otro perfil; sin claves, enlace, ofertas ni documentos; ≤ 1 MB |
+| `/studio/offers` · `PUT …/{id}/tracking` | Ofertas (máx. 50; el texto es dato no confiable), evidencia, filtros duros y seguimiento |
+| `/studio/versions` (máx. 300) · `PUT …/{id}/name` · `line` · `public` · `sent` · `GET …/pdf` · `docx` | Versiones de CV |
+| `PUT …/{id}/document` | Edición libre: reemplaza el documento, sin guardián ni topes de página (solo limpieza y topes técnicos) |
+| `POST …/{id}/section/ai-package` · `ai-run` · `ai-result` | Redactar una sección contra la oferta o enfoque; **no guarda** |
+| `POST …/{id}/sync/ai-run` | Poner al día la versión emparejada (español/inglés) |
+| `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (máx. 150 cada uno) |
+| `POST /tasks/{cv\|letter\|email\|profile\|profile-translate}/ai-package` · `ai-run` · `ai-result` | `AiTaskHandler`: prompt externo, proveedor configurado o importar respuesta |
+| `/ai/settings…` | Proveedor, modelo y clave (solo escritura) |
+| `/publication…` | Estado, vista previa, publicar, retirar, regenerar enlace |
+| `GET /public/profile` · `/public/cv` | **Anónimas**; token en la cabecera `X-Huella-Token` |
 
-## Endpoints
+Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar un CV, carta o correo pasa su oferta «sin postular» a «postulada» con seguimiento a 7 días (`OfferTracking`).
 
-| Método y ruta | Permiso | Nota |
-|---|---|---|
-| `GET /api/huella/ping` | `huella.access` | Comprobación del esqueleto; se retira con la primera funcionalidad real |
+## Reglas que no se rompen
+**Enlace público**
+- Token de 32 bytes (Base64URL). En BD solo SHA-256 y el valor cifrado con AES-GCM; nunca en claro en BD, rutas, logs ni auditoría. Regenerar invalida el anterior.
+- 404 uniforme (`huella.public.not_found`) con `noindex` y `Referrer-Policy: no-referrer`; límite de 30/min por IP.
+- La publicación es una instantánea congelada (se conservan 5), armada por lista blanca (`PublicProfileBuilder`) desde `ProfileContent`, en ambos idiomas.
 
-## Datos
+**IA**
+- La IA solo devuelve JSON; nunca Typst. El prompt externo es idéntico al del proveedor configurado.
+- No recibe nombre, correo, teléfono ni enlaces (los pone el servidor); lo marcado «nunca» o de otro uso va como `doNotUse`.
+- Clave cifrada, nunca devuelta ni registrada; el cuerpo de error del proveedor no se reenvía.
 
-Esquema `huella` sin tablas. `HuellaDbContext` usa `HasDefaultSchema("huella")` y su historial de migraciones vive en `huella.__EFMigrationsHistory`.
-**La migración inicial la genera Build** con `dotnet ef` (ver `Persistence/HuellaDbContextFactory.cs`); mientras no exista, el host no arranca con este módulo incluido.
+**Verdad (CV, carta, correo, sección)**
+- Empresa, fechas, ubicación y contacto salen del banco. Cifras solo de la experiencia o proyecto citado (en carta y correo, del banco o la oferta); habilidades visibles del banco; competencias del catálogo por id; sin frases prohibidas ni conteos de commits.
+- La asistencia de IA solo se destaca si la oferta o el enfoque la mencionan (`CvPolish.MentionsAi`).
+- La edición libre es la excepción: la persona decide. La edición por línea, la carta y los párrafos del correo sí pasan por el guardián.
 
-## Códigos de error
+**CV**
+- El cargo vigente siempre aparece; solo se unen experiencias de la misma organización y continuas (≤ 3 meses).
+- `CvLayout.Fit` ajusta a la página sin volver a llamar a la IA; la fuente no se reduce.
+- Formatos `standard`, `competencies` (sin proyectos ni habilidades) y `combined` (un apartado «Habilidades»: competencias personales como primera categoría, `CvSkillGroup.Soft`, y luego las técnicas; sin proyectos). Los topes están en `CvLimits.For`.
+- Leer documentos guardados con `CvDocument.FromJson` (funde los combinados antiguos). PDF, Word y texto ATS imprimen toda sección con contenido en el mismo orden.
+- Pareja es/en (`PairId`): la sincronización solo pide las secciones cambiadas, exige la misma estructura y ninguna cifra nueva; lo rechazado queda pendiente.
 
-| Código | Estado | Cuándo |
-|---|---|---|
-| `huella.resource.not_found` | 404 | El recurso pedido no existe |
+**Carta y correo**
+- La carta cabe siempre en **una página** (`LetterLayout`): lo que no cabe se omite o se rechaza. PDF, Word y texto comparten `LetterFormat`.
+- Correo: corto (2 a 4 párrafos), siempre menciona el CV adjunto; el destinatario es una dirección simple, sin caracteres que inyecten campos en un `mailto:`.
 
-## Pendiente
+Auditoría: `huella.profile.published`, `huella.profile.unpublished`, `huella.link.regenerated`, `huella.bank.exported`.
 
-El módulo sigue siendo un esqueleto sin tablas de dominio ni funcionalidad de perfil. Faltan la entidad Profile ligada al OwnerUserId, snapshot de publicación, token/hash, flujo de regeneración/revocación, ruta HTML pública, cabeceras/meta noindex y pruebas de seguridad según `docs/modules/HUELLA.md`.
+## Códigos de error (`Errors.cs`)
+| Estado | Códigos |
+|---|---|
+| 400 | `huella.input.invalid` (`errors` por campo) · `huella.publication.empty` · `huella.{cv,letter,email,profile}.empty_bank` · `huella.cv.no_achievements` · `huella.cv.line_rejected` · `huella.cv.section_not_generated` · `huella.cv.pair_nothing_pending` · `huella.bank.backup_not_recognized` / `backup_too_new` / `backup_invalid` · `huella.ai.invalid_json` · `huella.ai.provider_invalid_json` · `huella.ai.key_rejected` / `key_or_model_rejected` / `model_not_found` / `request_rejected` |
+| 401 | `huella.session.required` |
+| 404 | `huella.resource.not_found` (incluye recursos de otro perfil) · `huella.public.not_found` · `huella.cv.not_public` · `huella.cv.pair_missing` |
+| 409 | `huella.ai.not_configured` · `huella.ai.key_unreadable` |
+| 429 | `huella.ai.quota` |
+| 503 | `huella.cv.renderer_unavailable` (sin Typst; quedan Word y texto ATS) · `huella.ai.unreachable` / `timeout` / `bad_response` / `empty_response` |
