@@ -116,7 +116,7 @@ Decisiones de diseño:
 
 ## Pendiente (decisiones y dependencias)
 
-- **Página para quien no tiene cuenta (BL-13)**: `RequireAuth` descarta el fragmento `#` al redirigir a `/ingresar` y las rutas de módulo no son públicas; hace falta un cambio en zona compartida (ruta pública y conservar el fragmento). Mientras tanto la persona con sesión entra por `/balance/unirse#token` o pegando el enlace.
+- **BL-13:** el ingreso conserva el fragmento `#` y permite registrarse sin perder la invitación; no hay página pública propia.
 - Nombre visible: se guarda como instantánea al ingresar (no se refresca si la cuenta cambia de nombre).
 - Al reabrir se borra la fecha de cierre (el historial conserva ambos hechos); unirse a un grupo cerrado se rechaza; el historial lo ve solo la administración. Pendientes de confirmar con el propietario.
 - Pruebas de integración y de borde (Etapa 2 de la ficha) a cargo de QA.

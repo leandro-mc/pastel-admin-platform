@@ -38,5 +38,5 @@ Reglas: solo se importa de `@/core/*`; utilidades de Tailwind en el JSX; sin CSS
 
 ## Pendiente
 
-- **Página para quien no tiene cuenta (BL-13):** necesita una ruta pública y conservar el fragmento `#` al redirigir al inicio de sesión (zona compartida; ver `src/Modules/Balance/MODULE.md`).
+- **BL-13:** sin sesión se llega al ingreso conservando el `#` de la invitación (`core/routes`); no hay página pública propia.
 - Del prototipo faltan la lista de grupos lateral y las pestañas inferiores (shell, zona compartida) y los atajos y la selección múltiple de la hoja. La hoja en móvil sigue sin revisar.

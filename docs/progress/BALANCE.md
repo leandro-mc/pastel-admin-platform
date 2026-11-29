@@ -10,19 +10,18 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 ## Verificado (2026-11-29)
 - Módulo y pruebas unitarias compilan sin advertencias; `tsc --noEmit` limpio; `has-pending-model-changes` sin diferencias; las migraciones se aplican al arrancar.
 - En Chrome, con la cuenta de prueba: crear grupos y gastos, editar y borrar, hoja de gestión (guardar y aviso al salir), grupo cerrado (409), ingreso por enlace y código (correcto e incorrecto), restricciones del rol miembro (403) y de quien no es miembro (404); escritorio y 390 px en claro.
+- Pruebas: xUnit del módulo 54/54 (incluye G01–G41) y Vitest 103/103.
 - Menú lateral corregido. Una segunda cuenta de prueba activó Balance, ingresó a un grupo con enlace y código y salió.
 
 ## Por verificar
-- Pruebas escritas y no ejecutadas: xUnit (G01–G41, política de roles, limitador) y `balance-money.test.ts`.
-- Sin ejecutar: ESLint, Prettier, guardas de diseño y de fronteras, pruebas de integración.
+- Sin ejecutar: ESLint, Prettier y guardas de diseño y de fronteras. Balance no tiene pruebas HTTP (Etapa 2).
 - Tema oscuro, 320 px, texto «Muy grande», teclado, Firefox y teléfono real.
 - Ajustes (moneda, cierre, borrado), salida y retiro de personas desde la pantalla; ingreso desde dos dispositivos de personas reales.
 
 ## Pendiente
-- Página para quien no tiene cuenta (BL-13): `RequireAuth` descarta el fragmento `#` y las rutas de módulo no son públicas (zona compartida).
+- BL-13: quien no tiene sesión llega al ingreso, puede registrarse (Balance marcada) y sigue en la invitación; no hay una página explicativa pública.
 - Del prototipo: lista de grupos en la barra lateral y pestañas inferiores del grupo (shell); atajos de teclado y selección múltiple de la hoja.
 - Registrar en `docs/DECISIONS.md` el modelo de participantes, roles de grupo y el ingreso por enlace y código.
-- Preselección de Balance al registrarse (inventario §12.11, P23): depende de Identity.
 - La consola muestra un aviso de CSP por estilos en línea fuera del código de Balance; sin diagnosticar.
 
 ## Decisiones del propietario pendientes
