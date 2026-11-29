@@ -138,7 +138,6 @@ export const strings = {
     allExpenses: "Ver todos los gastos",
     allBalances: "Ver la tabla de saldos",
     transfers: (n: number) => (n === 1 ? "1 transferencia" : `${n} transferencias`),
-    transfersHint: "Transferencias para equilibrar los saldos.",
     more: (n: number) => `y ${n} más.`,
     noExpenses: "Todavía no hay gastos registrados.",
     settled: "Las cuentas están claras: nadie debe nada.",
