@@ -6,7 +6,7 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 - **Identity:** completo — correo y contraseña, Google, sesión con refresh rotado y ventana de gracia, limitación de intentos, roles y permisos con jerarquía de privilegios, bloqueo y restablecimiento, auditoría, catálogo de módulos, cuenta de arranque, sembrador de QA y validación de configuración en producción. Detalle: `src/Modules/Identity/MODULE.md`.
 - **Shell y frontend base:** router por módulo, cliente API (un solo refresco ante varios 401), páginas de cuenta y Configuración, sistema de componentes, modo desarrollador («Ver como») y guardas de diseño.
 - **Infraestructura:** Docker Compose, nginx con cabeceras de seguridad sin duplicados, compilación por subconjunto (`PASTEL_MODULES`), CI por aprobación o etiqueta, scripts de validación en Docker y hook de pre-commit.
-- **Accesos por aplicación** (2026-11-29): permisos de toda cuenta, activación propia y «Accesos» de cada app. Compila y se probó a mano.
+- **Accesos por aplicación** (2026-11-29): permisos de toda cuenta, activación propia (también al registrarse) y «Accesos» de cada app; el fragmento de una invitación sobrevive al ingreso. Compila y se probó a mano.
 
 ## Última validación
 - 2026-11-15, sobre `feat/huella-mvp` (contiene `dev` sin cambios en Identity): `test-backend.ps1` completo (Identity 51/51, arquitectura 6/6), `test-database.ps1` 58/58 (incluye `DeveloperModeTests` y la regresión de `CatalogSyncTask`), `test-frontend.ps1` completo y `docker compose up --build` sano sobre una base ya existente. Esto cierra lo que había quedado «sin validar» del rediseño del shell y de la revisión de identificadores.

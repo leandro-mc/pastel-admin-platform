@@ -45,6 +45,11 @@ export const identityStrings = {
     name: "Nombre completo",
     namePlaceholder: "Su nombre",
     submit: "Crear cuenta",
+    apps: {
+      title: "Aplicaciones que quiere usar",
+      hint: "Podrá cambiarlas luego en «Mi cuenta».",
+      included: "Incluida en toda cuenta",
+    },
     submitting: "Creando cuenta…",
     toLoginPrompt: "¿Ya tiene cuenta?",
     toLogin: "Iniciar sesión",

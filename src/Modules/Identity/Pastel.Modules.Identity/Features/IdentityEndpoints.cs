@@ -61,6 +61,7 @@ internal static class IdentityEndpoints
         services.AddScoped<CreateRoleHandler>();
         services.AddScoped<SetRolePermissionsHandler>();
         services.AddScoped<ListAuditHandler>();
+        services.AddScoped<SelfServiceApps>();
         services.AddScoped<MyAppsHandler>();
         services.AddScoped<AppAccessHandler>();
         return services;

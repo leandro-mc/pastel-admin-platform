@@ -87,6 +87,29 @@ public sealed class AppAccessTests : IClassFixture<IdentityApiFactory>
         Assert.DoesNotContain("agora.content.manage", await PermissionsAsync(member));
     }
 
+    [RequiresPostgresFact]
+    public async Task Registration_activates_only_the_chosen_self_service_apps()
+    {
+        using var client = QaSupport.NewClient(_factory);
+        var email = $"registro-{Guid.NewGuid():N}@pastel.local";
+        const string password = "Local-Only-Test-Register-2026!";
+
+        using (var reserved = await QaSupport.SendAsync(
+            client, HttpMethod.Post, "/api/auth/register", new { email, displayName = "Registro QA", password, apps = new[] { "cosecha" } }))
+        {
+            var problem = await QaSupport.AssertProblemAsync(reserved, HttpStatusCode.BadRequest);
+            Assert.Equal("identity.register.invalid", problem.GetProperty("code").GetString());
+        }
+
+        Assert.Equal(HttpStatusCode.Created, await QaSupport.StatusOfAsync(
+            client, HttpMethod.Post, "/api/auth/register", new { email, displayName = "Registro QA", password, apps = new[] { "balance" } }));
+
+        var permissions = await PermissionsAsync(client);
+        Assert.Contains("balance.access", permissions);
+        Assert.DoesNotContain("brisa.access", permissions);
+        Assert.DoesNotContain(permissions, code => code.StartsWith("cosecha.", StringComparison.Ordinal));
+    }
+
     private async Task<HttpClient> ClientAsync(string email, string password)
     {
         var client = QaSupport.NewClient(_factory);

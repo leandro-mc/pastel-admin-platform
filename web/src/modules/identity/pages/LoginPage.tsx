@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Sun,
 } from "lucide-react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAuth, useAuthOptions } from "@/core/auth";
 import { usePreferences } from "@/core/preferences";
 import { routes } from "@/core/routes";
@@ -46,8 +46,10 @@ const benefits = [
 
 /** `/ingresar`: Google como método principal; contraseña y registro solo si el servidor los habilita. */
 export function Component() {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
+  // Fragmento que acompaña al retorno (p. ej. una invitación).
+  const { hash } = useLocation();
   const auth = useAuth();
   const options = useAuthOptions();
   const accessibleModules = useAccessibleModules();
@@ -72,20 +74,20 @@ export function Component() {
   const [showPassword, setShowPassword] = useState(false);
 
   if (auth.status === "authenticated") {
-    return <Navigate to={returnUrl} replace />;
+    return <Navigate to={explicitReturnUrl ? returnUrl + hash : returnUrl} replace />;
   }
 
   const done = () => {
     // Con returnUrl explícito podemos navegar inmediatamente. Sin él, dejar que la
     // sesión autenticada resuelva la app recordada por usuario en el siguiente render.
-    if (explicitReturnUrl) void navigate(explicitReturnUrl, { replace: true });
+    if (explicitReturnUrl) void navigate(explicitReturnUrl + hash, { replace: true });
   };
   const setMode = (mode: "ingreso" | "registro") => {
     const next = new URLSearchParams(params);
     next.delete("error");
     if (mode === "registro") next.set("modo", "registro");
     else next.delete("modo");
-    setParams(next, { replace: true });
+    void navigate({ search: next.toString(), hash }, { replace: true });
   };
 
   return (
@@ -236,6 +238,9 @@ export function Component() {
               <>
                 <RegisterForm
                   policy={options.data.passwordPolicy}
+                  apps={options.data.apps}
+                  // Quien llega desde un enlace de una app la ve ya marcada.
+                  suggested={explicitReturnUrl?.split(/[/?#]/)[1]}
                   onSuccess={done}
                 />
                 <div className="auth-registration-line">
@@ -252,7 +257,7 @@ export function Component() {
             ) : (
               <>
                 {options.data.google ? (
-                  <GoogleButton returnUrl={explicitReturnUrl ?? undefined} />
+                  <GoogleButton returnUrl={explicitReturnUrl ?? undefined} fragment={hash || undefined} />
                 ) : null}
                 {options.data.localLogin ? (
                   options.data.google && !showPassword ? (

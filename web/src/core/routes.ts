@@ -14,3 +14,40 @@ export function loginPath(returnUrl: string): string {
     ? routes.login
     : `${routes.login}?returnUrl=${encodeURIComponent(returnUrl)}`;
 }
+
+const PENDING_FRAGMENT = "pastel.fragmento-pendiente";
+const PENDING_FOR_MS = 10 * 60_000;
+
+/**
+ * Entrar con Google sale de la página y perdería el fragmento de la dirección (p. ej. una invitación). Se guarda en esta
+ * pestaña hasta volver. El fragmento nunca se pone en la consulta: así no llega al servidor ni a sus registros.
+ */
+export function keepFragment(path: string, hash: string): void {
+  try {
+    window.sessionStorage.setItem(PENDING_FRAGMENT, JSON.stringify({ path, hash, at: Date.now() }));
+  } catch {
+    // Sin almacenamiento, la persona vuelve a abrir su enlace.
+  }
+}
+
+/** El fragmento guardado para esa ruta, si sigue vigente. */
+export function pendingFragment(path: string): string | null {
+  try {
+    const saved: unknown = JSON.parse(window.sessionStorage.getItem(PENDING_FRAGMENT) ?? "null");
+    if (typeof saved !== "object" || saved === null) return null;
+    const { path: wanted, hash, at } = saved as { path?: unknown; hash?: unknown; at?: unknown };
+    return wanted === path && typeof hash === "string" && hash.startsWith("#") && typeof at === "number" && Date.now() - at < PENDING_FOR_MS
+      ? hash
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forgetFragment(): void {
+  try {
+    window.sessionStorage.removeItem(PENDING_FRAGMENT);
+  } catch {
+    // Nada que borrar.
+  }
+}

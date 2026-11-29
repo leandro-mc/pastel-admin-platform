@@ -23,6 +23,8 @@ El rol `Administrator` es un rol de sistema: no puede editarse ni eliminarse med
   - **Activación propia** (rol sugerido con `SelfService`; hoy Brisa y Balance): `PUT`/`DELETE /api/auth/apps/{code}`, solo sobre la propia cuenta. Si alguien amplió ese rol, activarlo responde 409. Auditoría `auth.app.activated` y `auth.app.deactivated`.
   - **Accesos de la app** (`/api/admin/apps/{code}/access`, con `settings.users.read` o `.update`): solo roles cuyos permisos son todos de esa app; dar o quitar exige poseerlos (y ser Owner si son `OwnerGrantsOnly`), además de la jerarquía anterior. Identity y Huella no tienen. Auditoría `admin.user.app-roles-updated`.
   - El arranque falla si un módulo intenta conceder sin asignación un permiso ajeno o reservado.
+  - **Registro:** `GET /api/auth/options` ofrece lo incluido y lo activable; `POST /api/auth/register` solo acepta en `apps` las de activación propia. Ingresar con Google no pregunta.
+- **Fragmento al iniciar sesión:** el `#…` de la dirección (p. ej. una invitación) sigue como fragmento hasta el destino y nunca entra en `returnUrl` ni llega al servidor; con Google se guarda en `sessionStorage` de esa pestaña, 10 minutos como máximo.
 - Las denegaciones de privilegios responden con HTTP 403 y un código `identity.privilege.*`; se registran como advertencia y generan un evento de auditoría `identity.privilege.denied`. Los registros no deben incluir contraseñas, tokens ni secretos.
 
 ## Modo desarrollador (vista previa por rol)
