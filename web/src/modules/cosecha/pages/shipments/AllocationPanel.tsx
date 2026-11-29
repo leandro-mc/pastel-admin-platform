@@ -11,6 +11,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { fieldMessage } from "../../errors";
 import { formatDate, formatKg, formatPhone, parseDecimal, toFieldText, whatsAppLink } from "../../format";
 import { strings } from "../../strings";
+import { CallQueue } from "./CallQueue";
 import { checkboxClass, inputClass, secondaryButton, td, tdNumber, th, thNumber } from "../../styles";
 import { Panel } from "../../components/Panel";
 import { DataTable } from "../../components/DataTable";
@@ -50,6 +51,17 @@ function AllocationEditor({ detail, candidates }: { detail: ShipmentDetail; cand
     0,
   );
   const difference = requestedTotal - candidates.targetKg;
+  const includedCapacity = candidates.producers.reduce(
+    (sum, producer) => sum + (rows[producer.producerId]?.included ? producer.capacityKg : 0),
+    0,
+  );
+  const why = (producerId: string, capacity: number) => {
+    const row = rows[producerId];
+    if (!row?.included || includedCapacity <= 0) return null;
+    const cap = parseDecimal(row.cap);
+    const capped = cap !== null && (parseDecimal(row.requested) ?? 0) >= cap;
+    return [t.share(Math.round((capacity / includedCapacity) * 100)), capped ? t.capped : ""].filter(Boolean).join(" · ");
+  };
 
   const calculate = () => {
     const participants = candidates.producers
@@ -138,7 +150,10 @@ function AllocationEditor({ detail, candidates }: { detail: ShipmentDetail; cand
                       onChange={(event) => patch(producer.producerId, { included: event.target.checked })}
                     />
                   </td>
-                  <td className={td}>{producer.name}</td>
+                  <td className={td}>
+                    <span className="block font-medium">{producer.name}</span>
+                    <span className="block text-xs font-normal text-muted">{why(producer.producerId, producer.capacityKg)}</span>
+                  </td>
                   <td className={tdNumber}>{formatKg(producer.capacityKg)}</td>
                   <td className={tdNumber}>
                     <input
@@ -301,19 +316,23 @@ function DeliveriesTable({ detail, canManage }: { detail: ShipmentDetail; canMan
   );
 }
 
-/** Reparto entre productores (sugerir, ajustar y guardar) y seguimiento de lo solicitado a cada uno. */
+/** Reparto entre productores (sugerir, ajustar y guardar), convocatoria y seguimiento de lo solicitado a cada uno. */
 export function AllocationPanel({ detail, canManage }: { detail: ShipmentDetail; canManage: boolean }) {
   const candidates = useCandidates(detail.summary.id, { enabled: canManage });
+  const seasons = useSeasons();
+  const product = seasons.data?.find((season) => season.id === detail.summary.seasonId)?.productName ?? "fruta";
+  const asked = detail.deliveries.length > 0;
+  const editor = canManage ? (
+    <Panel title={t.title} description={t.description}>
+      <QueryState query={candidates}>{(data) => <AllocationEditor detail={detail} candidates={data} />}</QueryState>
+    </Panel>
+  ) : null;
   return (
-    <div className="flex flex-col gap-6">
-      {canManage ? (
-        <Panel title={t.title} description={t.description}>
-          <QueryState query={candidates}>
-            {(data) => <AllocationEditor detail={detail} candidates={data} />}
-          </QueryState>
-        </Panel>
-      ) : null}
+    <div className="flex flex-col gap-3">
+      {canManage && detail.summary.status !== "Closed" ? <CallQueue detail={detail} product={product} /> : null}
+      {asked ? null : editor}
       <DeliveriesTable detail={detail} canManage={canManage} />
+      {asked ? editor : null}
     </div>
   );
 }

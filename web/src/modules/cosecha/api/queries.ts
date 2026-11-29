@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/core/api";
 import { API } from "../paths";
@@ -102,6 +102,17 @@ export function useBuyer(id: string | undefined) {
     queryFn: ({ signal }) =>
       api.get(`${API}/buyers/${id}`, buyerDetailSchema, { signal }),
     enabled: Boolean(id),
+  });
+}
+
+/** Las fichas de varios compradores a la vez (hoja de ruta de un envío). */
+export function useBuyerDetails(ids: string[], { enabled = true }: Gate = {}) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: cosechaKeys.buyer(id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => api.get(`${API}/buyers/${id}`, buyerDetailSchema, { signal }),
+      enabled,
+    })),
   });
 }
 

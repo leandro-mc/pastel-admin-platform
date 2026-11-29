@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import { Button, Dialog, SelectField, StateView, TextField } from "@/core/ui";
+import { Button, Dialog, StateView, TextField } from "@/core/ui";
 import { useRecordReception } from "../../api/mutations";
 import type { Delivery, ShipmentDetail } from "../../api/schemas";
 import { FormAlert } from "../../components/FormAlert";
@@ -9,7 +9,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { fieldMessage } from "../../errors";
 import { formatCrc, formatDate, formatKg, parseDecimal, toFieldText, whatsAppLink } from "../../format";
 import { strings } from "../../strings";
-import { secondaryButton, td, tdNumber, th, thNumber, densityClass } from "../../styles";
+import { linkButton, td, tdNumber, th, thNumber, densityClass, inputClass, labelClass } from "../../styles";
 import { Panel } from "../../components/Panel";
 import { DataTable } from "../../components/DataTable";
 
@@ -19,13 +19,18 @@ function ReceptionDialog({
   shipmentId,
   delivery,
   closed,
+  next,
   onClose,
+  onNext,
 }: {
   shipmentId: string;
   delivery: Delivery;
   closed: boolean;
+  next: Delivery | undefined;
   onClose: () => void;
+  onNext: (delivery: Delivery) => void;
 }) {
+  const goOn = useRef(false);
   const notify = useNotify();
   const record = useRecordReception();
   const registered = delivery.receivedKg !== null;
@@ -68,7 +73,8 @@ function ReceptionDialog({
       {
         onSuccess: () => {
           notify(t.saved);
-          onClose();
+          if (goOn.current && next) onNext(next);
+          else onClose();
         },
       },
     );
@@ -77,35 +83,51 @@ function ReceptionDialog({
   return (
     <Dialog className={densityClass} title={t.dialogTitle(delivery.producerName)} onClose={onClose} maxWidthClassName="max-w-2xl">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
+        <div className="grid grid-cols-2 gap-3">
+          <BigNumber
             label={t.receivedKg}
-            inputMode="decimal"
             value={received}
-            onChange={(event) => setReceived(event.target.value)}
+            onChange={setReceived}
             error={invalid.receivedKg ?? fieldMessage(record.error, "receivedKg")}
-            required
           />
-          <TextField
+          <BigNumber
             label={t.rejectedKg}
-            hint={t.rejectedHint}
-            inputMode="decimal"
             value={rejected}
-            onChange={(event) => setRejected(event.target.value)}
+            onChange={setRejected}
             error={invalid.rejectedKg ?? fieldMessage(record.error, "rejectedKg")}
           />
         </div>
-        <p className="text-sm text-fg" aria-live="polite">
-          {t.preview(formatKg(accepted), formatKg(gap))}
-        </p>
+        <div className="rounded-xl bg-accent-soft px-3 py-2 text-fg" aria-live="polite">
+          <p className="font-bold">{t.preview(formatKg(accepted), formatKg(gap))}</p>
+          <p className="text-xs">{t.amountPreview(formatCrc(accepted === null ? null : Math.round(accepted * (parseDecimal(price) ?? 0) * 100) / 100))}</p>
+        </div>
+        <fieldset>
+          <legend className={`mb-1 ${labelClass}`}>{t.reasonsLabel}</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {t.reasons.map((reason) => (
+              <button
+                key={reason}
+                type="button"
+                aria-pressed={hasReason(notes, reason)}
+                onClick={() => setNotes((value) => toggleReason(value, reason))}
+                className={choiceClass(hasReason(notes, reason))}
+              >
+                {reason}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className={`mb-1 ${labelClass}`}>{t.qualityLabel}</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {Object.entries(strings.status.quality).map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={quality === value} onClick={() => setQuality(value)} className={choiceClass(quality === value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            label={t.qualityLabel}
-            value={quality}
-            onChange={(event) => setQuality(event.target.value)}
-            options={Object.entries(strings.status.quality).map(([value, label]) => ({ value, label }))}
-            error={fieldMessage(record.error, "quality")}
-          />
           <TextField
             label={t.priceLabel}
             hint={t.priceHint}
@@ -137,12 +159,59 @@ function ReceptionDialog({
           <Button variant="secondary" type="button" onClick={onClose}>
             {strings.common.cancel}
           </Button>
-          <Button type="submit" loading={record.isPending} loadingLabel={strings.common.saving}>
+          <Button
+            type="submit"
+            variant={next ? "secondary" : "primary"}
+            onClick={() => (goOn.current = false)}
+            loading={record.isPending && !goOn.current}
+            loadingLabel={strings.common.saving}
+          >
             {strings.common.save}
           </Button>
+          {next ? (
+            <Button type="submit" onClick={() => (goOn.current = true)} loading={record.isPending && goOn.current} loadingLabel={strings.common.saving}>
+              {t.saveNext}
+            </Button>
+          ) : null}
         </div>
       </form>
     </Dialog>
+  );
+}
+
+const hasReason = (notes: string, reason: string) => notes.split(", ").includes(reason);
+const toggleReason = (notes: string, reason: string) =>
+  hasReason(notes, reason)
+    ? notes.split(", ").filter((part) => part !== reason).join(", ")
+    : [notes.trim(), reason].filter(Boolean).join(", ");
+
+const choiceClass = (selected: boolean) =>
+  `border px-3 text-sm font-semibold ${
+    selected ? "border-accent-strong bg-accent-soft text-accent-strong" : "border-line-strong bg-surface text-fg-secondary hover:bg-accent-soft"
+  }`;
+
+function BigNumber({ label, value, onChange, error }: { label: string; value: string; onChange: (value: string) => void; error: string | undefined }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <input
+        id={id}
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={`${inputClass} h-14! text-center text-2xl! font-bold tabular-nums`}
+      />
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -151,9 +220,16 @@ export function ReceptionPanel({ detail, canManage }: { detail: ShipmentDetail; 
   const [editing, setEditing] = useState<Delivery | null>(null);
   const closed = detail.summary.status === "Closed";
   const deliveries = detail.deliveries.filter((delivery) => delivery.status !== "NoDelivery");
+  const pending = deliveries.filter((delivery) => delivery.receivedKg === null);
 
   return (
-    <Panel title={t.title} description={t.description}>
+    <Panel
+      title={t.title}
+      description={t.description}
+      actions={
+        canManage && !closed && pending[0] ? <Button onClick={() => setEditing(pending[0] ?? null)}>{t.registerNext}</Button> : undefined
+      }
+    >
       {deliveries.length === 0 ? (
         <StateView status="empty" title={t.empty} />
       ) : (
@@ -194,7 +270,7 @@ export function ReceptionPanel({ detail, canManage }: { detail: ShipmentDetail; 
                         </Button>
                         {delivery.status === "Received" && delivery.primaryPhone ? (
                           <a
-                            className={secondaryButton}
+                            className={`${linkButton} gap-1`}
                             href={whatsAppLink(
                               delivery.primaryPhone,
                               strings.shipments.deliveries.thanks(
@@ -207,7 +283,7 @@ export function ReceptionPanel({ detail, canManage }: { detail: ShipmentDetail; 
                             rel="noopener noreferrer"
                             aria-label={strings.shipments.deliveries.thankLabel(delivery.producerName)}
                           >
-                            <MessageCircle aria-hidden="true" className="mr-1 size-4" />
+                            <MessageCircle aria-hidden="true" className="size-4" />
                             {strings.shipments.deliveries.thank}
                           </a>
                         ) : null}
@@ -225,6 +301,8 @@ export function ReceptionPanel({ detail, canManage }: { detail: ShipmentDetail; 
           shipmentId={detail.summary.id}
           delivery={editing}
           closed={closed}
+          next={pending.find((delivery) => delivery.id !== editing.id)}
+          onNext={setEditing}
           onClose={() => setEditing(null)}
         />
       ) : null}

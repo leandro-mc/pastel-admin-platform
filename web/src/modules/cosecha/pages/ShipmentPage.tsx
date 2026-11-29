@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { Alert, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
 import { useShipment } from "../api/queries";
@@ -25,6 +25,10 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
   const { hasPermission } = useAuth();
   const canManage = hasPermission(cosechaPermissions.shipmentsManage);
   const { summary, totals } = detail;
+  const [params] = useSearchParams();
+  const requested = params.get("pestana");
+  const initialTab = ["orders", "producers", "reception", "delivery", "changes"].find((tab) => tab === requested)
+    ?? (detail.deliveries.length === 0 && canManage ? "producers" : "orders");
 
   return (
     <section data-module="cosecha" className={pageClass}>
@@ -69,7 +73,7 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
         <Stat label={t.stats.revenue} value={formatCrc(totals.buyerRevenueCrc)} />
         <Stat label={t.stats.margin} value={formatCrc(totals.marginCrc)} hint={t.stats.marginHint} />
       </div>
-      <Tabs defaultSelectedKey={detail.deliveries.length === 0 && canManage ? "producers" : "orders"}>
+      <Tabs defaultSelectedKey={initialTab}>
         <TabList aria-label={t.tabsLabel}>
           <Tab id="orders">{t.tabs.orders}</Tab>
           <Tab id="producers">{t.tabs.producers}</Tab>

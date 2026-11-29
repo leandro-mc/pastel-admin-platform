@@ -1,6 +1,6 @@
 # Cosecha — ficha de producto y MVP
 
-Identidad visual por definir (investigación en curso); icono `Sprout` provisional · esquema `cosecha` · ruta `/cosecha` · API `/api/cosecha`.
+Identidad visual: la paleta del prototipo (`module-themes.css`); icono `Sprout` · esquema `cosecha` · ruta `/cosecha` · API `/api/cosecha`.
 
 ## 1. Propósito y usuario real
 
@@ -92,6 +92,8 @@ Estados:
 | `/cosecha/reportes` | Reportes | Selector de período y exportación |
 | `/cosecha/configuracion` | Temporadas, productos y parámetros de pago y reclamos | Solo gestor |
 | `/cosecha/mis-pedidos` | Comprador | Solo lectura, texto grande, estado claro por pedido |
+
+Ajustes del propietario (2026-11-29): se conservan las tablas y componentes compactos de la web y se toman del prototipo el fondo, los temas y las ayudas de operación, sin su sobrecarga: **Hoy** con cifras, siguiente acción y atención; **convocatoria** de un productor a la vez con su respuesta (nada se envía solo); porqué de cada cantidad del reparto; **recepción** con cifras grandes, motivos a un toque y paso al siguiente; **hoja de ruta** para quien entrega; **modo campo** (alto contraste y letra mayor).
 
 Requisitos de UX específicos:
 - Botones y campos grandes, números con teclado numérico (`inputmode="decimal"`), valores por defecto inteligentes (fecha del próximo jueves, precio base, último comprador).

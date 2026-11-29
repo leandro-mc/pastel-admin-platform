@@ -1,3 +1,4 @@
+import { plural } from "./plural";
 export const shipments = {
   title: "Envíos",
   description: "Planifique qué se envía, repártalo entre productores y registre lo recibido y entregado.",
@@ -16,7 +17,7 @@ export const shipments = {
   pendingBadge: (receptions: number, deliveries: number) =>
     receptions === 0 && deliveries === 0
       ? "Al día"
-      : `${receptions} recepción(es) · ${deliveries} entrega(s)`,
+      : `${plural(receptions, "recepción", "recepciones")} · ${plural(deliveries, "entrega", "entregas")}`,
   empty: "No hay envíos que coincidan.",
   emptyFirst: "Todavía no hay envíos. Planifique el primero.",
   plan: {
@@ -82,7 +83,7 @@ export const shipments = {
       closeMessage: (receptions: number, deliveries: number) =>
         receptions === 0 && deliveries === 0
           ? "Todo está registrado. Una vez cerrado, editarlo exigirá una nota."
-          : `Faltan ${receptions} recepción(es) y ${deliveries} entrega(s) por registrar. Indique el motivo para cerrar de todos modos.`,
+          : `Falta registrar: ${plural(receptions, "recepción", "recepciones")} y ${plural(deliveries, "entrega", "entregas")}. Indique el motivo para cerrar de todos modos.`,
       closeReason: "Motivo del cierre",
       delete: "Eliminar envío",
       deleteTitle: "¿Eliminar el envío?",
@@ -131,6 +132,18 @@ export const shipments = {
     empty: "No hay productores con capacidad registrada para esta temporada. Regístrela en la ficha de cada productor.",
     suggested: "Reparto calculado. Revise y guarde.",
     changeNote: "Nota del cambio",
+    share: (percent: number) => `${percent} % de la capacidad incluida`,
+    capped: "llega a su tope",
+  },
+  queue: {
+    title: "Convocatoria",
+    progress: (done: number, total: number) => `${done} de ${total} confirmados`,
+    answer: "¿Qué respondió?",
+    yes: "Confirmó",
+    no: "No puede",
+    later: "No contestó",
+    confirmed: "Anotado: confirmó.",
+    declined: (kg: string) => `Anotado: no puede. Quedan ${kg} sin cubrir; revise el reparto.`,
   },
   deliveries: {
     title: "Entregas solicitadas",
@@ -188,6 +201,11 @@ export const shipments = {
     preview: (accepted: string, difference: string) =>
       `Aceptado: ${accepted} · Diferencia con lo solicitado: ${difference}`,
     saved: "Recepción registrada.",
+    registerNext: "Registrar siguiente",
+    saveNext: "Guardar y seguir",
+    reasonsLabel: "Toque un motivo para anotarlo",
+    reasons: ["Golpeado", "Inmaduro", "Plaga u hongo", "Calibre", "Sucio"],
+    amountPreview: (amount: string) => `Monto estimado: ${amount}`,
   },
   delivery: {
     title: "Entrega a compradores",
@@ -205,5 +223,9 @@ export const shipments = {
     deliveryNote: "Nota de entrega",
     changeNote: "Nota del cambio",
     saved: "Entrega registrada.",
+    where: "Dónde y con quién",
+    share: "Enviar hoja de ruta",
+    sheetTitle: (date: string) => `Hoja de ruta del ${date}`,
+    sheetKg: (kg: string) => `Entregar: ${kg}`,
   },
 } as const;
