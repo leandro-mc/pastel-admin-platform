@@ -69,3 +69,17 @@ export function balanceSign(value: string): "credit" | "debit" | "zero" {
   if (/^-?[0.]*$/.test(value)) return "zero";
   return value.startsWith("-") ? "debit" : "credit";
 }
+
+/** Monto «-12.50» en unidades mínimas enteras (sin coma flotante). */
+export function toUnits(value: string, decimals: number): bigint {
+  const [integer = "0", fraction = ""] = value.replace("-", "").split(".");
+  const units = BigInt(integer + fraction.padEnd(decimals, "0").slice(0, decimals));
+  return value.startsWith("-") ? -units : units;
+}
+
+/** Unidades mínimas como cadena decimal con punto, igual que las devuelve el servidor. */
+export function fromUnits(units: bigint, decimals: number): string {
+  const digits = (units < 0n ? -units : units).toString().padStart(decimals + 1, "0");
+  const integer = digits.slice(0, digits.length - decimals);
+  return `${units < 0n ? "-" : ""}${integer}${decimals > 0 ? `.${digits.slice(-decimals)}` : ""}`;
+}

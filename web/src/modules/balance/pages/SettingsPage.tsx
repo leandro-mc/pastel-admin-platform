@@ -9,6 +9,7 @@ import { useCurrencies, useGroup, useHistory } from "../api/queries";
 import type { Group, GroupEvent } from "../api/schemas";
 import { fieldError, messageFor } from "../lib/errors";
 import { timeZones } from "../lib/timeZones";
+import { formatDay } from "../lib/format";
 import { strings } from "../strings";
 
 export function Component() {
@@ -74,7 +75,7 @@ function AdminSettings({ groupId, group }: { groupId: string; group: Group }) {
             error={fieldError(update.error, "timeZone")}
             options={timeZones(group.timeZone).map((zone) => ({ value: zone, label: zone.replace(/_/g, " ") }))}
           />
-          <p className="text-sm text-muted">{strings.settings.startDate(group.startDate)}</p>
+          <p className="text-sm text-muted">{strings.settings.startDate(formatDay(group.startDate))}</p>
           {canWrite ? (
             <div className="flex justify-end">
               <Button type="submit" loading={update.isPending} loadingLabel={strings.common.saving}>

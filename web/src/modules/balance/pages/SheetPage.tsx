@@ -1,16 +1,17 @@
+import { useBlocker } from "react-router";
 import { useEffect, useState } from "react";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
-import { Alert, Button, Panel, StateView } from "@/core/ui";
+import { Alert, Button, Panel, StateView, ConfirmDialog } from "@/core/ui";
 import { inputClass, selectClass } from "@/core/ui/styles";
 import { isApiError } from "@/core/api";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
-import { useCurrencyInfo } from "../components/Amount";
+import { Amount, useCurrencyInfo } from "../components/Amount";
 import { useCanWrite } from "../components/useCanWrite";
 import { useSaveSheet, type SheetRowInput } from "../api/mutations";
 import { useGroup, useParticipants, useSheet } from "../api/queries";
 import type { Expense } from "../api/schemas";
 import { messageFor } from "../lib/errors";
-import { parseAmount } from "../lib/money";
+import { parseAmount, fromUnits, toUnits } from "../lib/money";
 import { strings } from "../strings";
 
 type Field = "payerId" | "description" | "amount" | "date";
@@ -66,6 +67,16 @@ function Content({ groupId }: { groupId: string }) {
   const [paste, setPaste] = useState("");
   const [errors, setErrors] = useState<Record<string, Partial<Record<Field, string>>>>({});
   const [saved, setSaved] = useState<string | null>(null);
+  const dirty = draft.some((r) => (r.deleted && r.id !== null) || (!r.deleted && isChanged(r)));
+  const leaving = useBlocker(dirty);
+
+  // Cerrar o recargar la pestaña con cambios sin guardar también avisa.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   // El borrador se reinicia con lo que hay guardado (al cargar, tras guardar o al descartar).
   useEffect(() => {
@@ -78,7 +89,11 @@ function Content({ groupId }: { groupId: string }) {
   }
 
   const g = group.data;
-  const dirty = draft.some((r) => (r.deleted && r.id !== null) || (!r.deleted && isChanged(r)));
+  const live = draft.filter((r) => !r.deleted);
+  const tableUnits = live.reduce((sum, r) => {
+    const parsed = parseAmount(r.amount, currency.decimals);
+    return parsed.ok ? sum + toUnits(parsed.value, currency.decimals) : sum;
+  }, 0n);
   const update = (key: string, patch: Partial<Row>) => setDraft((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const blank = (): Row => ({ key: nextKey(), id: null, version: 0, payerId: g.myParticipantId, description: "", amount: "", date: g.today, deleted: false, original: null });
 
@@ -216,6 +231,17 @@ function Content({ groupId }: { groupId: string }) {
             </table>
           </div>
         )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
+          <p className="text-fg">
+            <strong>
+              {strings.sheet.tableTotal}: <Amount value={fromUnits(tableUnits, currency.decimals)} code={g.currencyCode} />
+            </strong>{" "}
+            · {strings.sheet.counts(live.filter((r) => r.id === null).length, live.filter((r) => r.id !== null).length)}
+          </p>
+          <p aria-live="polite" className={dirty ? "font-semibold text-warning" : "text-muted"}>
+            {dirty ? strings.sheet.dirty : strings.sheet.clean}
+          </p>
+        </div>
       </Panel>
 
       {canWrite ? (
@@ -226,6 +252,16 @@ function Content({ groupId }: { groupId: string }) {
             {strings.sheet.pasteAdd}
           </Button>
         </Panel>
+      ) : null}
+      {leaving.state === "blocked" ? (
+        <ConfirmDialog
+          title={strings.sheet.leaveTitle}
+          message={strings.sheet.leaveMessage}
+          confirmLabel={strings.sheet.leaveConfirm}
+          cancelLabel={strings.sheet.keepEditing}
+          onClose={() => leaving.reset()}
+          onConfirm={() => leaving.proceed()}
+        />
       ) : null}
     </div>
   );

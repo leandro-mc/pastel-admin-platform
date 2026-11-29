@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceSign, formatAmount, parseAmount } from "../../src/modules/balance/lib/money";
+import { balanceSign, formatAmount, fromUnits, parseAmount, toUnits } from "../../src/modules/balance/lib/money";
 
 const crc = { code: "CRC", symbol: "₡", decimals: 2 };
 const jpy = { code: "JPY", symbol: "¥", decimals: 0 };
@@ -51,5 +51,16 @@ describe("Balance: formato de montos", () => {
     expect(balanceSign("66.66")).toBe("credit");
     expect(balanceSign("-0.01")).toBe("debit");
     expect(balanceSign("0.00")).toBe("zero");
+  });
+});
+
+describe("Balance: sumas en pantalla sin coma flotante", () => {
+  it.each([
+    ["-0.05", 2, -5n],
+    ["9999999999999999.99", 2, 999999999999999999n],
+    ["-15220", 0, -15220n],
+  ] as const)("convierte %s a unidades mínimas y de vuelta", (value, decimals, units) => {
+    expect(toUnits(value, decimals)).toBe(units);
+    expect(fromUnits(units, decimals)).toBe(value);
   });
 });

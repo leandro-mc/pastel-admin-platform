@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { Pencil, Trash2 } from "lucide-react";
-import { Alert, Button, ConfirmDialog, Panel, SelectField, StateView, TextField } from "@/core/ui";
+import { Alert, Button, ConfirmDialog, SelectField, StateView, TextField } from "@/core/ui";
 import { Amount } from "../components/Amount";
 import { ExpenseDialog } from "../components/ExpenseDialog";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
@@ -10,6 +11,8 @@ import { useExpenses, useGroup, useParticipants } from "../api/queries";
 import type { ExpenseFilters } from "../api/keys";
 import type { Expense } from "../api/schemas";
 import { messageFor } from "../lib/errors";
+import { cardClass } from "../components/styles";
+import { formatDay } from "../lib/format";
 import { strings } from "../strings";
 
 const emptyFilters: ExpenseFilters = { page: 1, q: "", payerId: "", from: "", to: "", order: "date_desc" };
@@ -27,7 +30,9 @@ function Content({ groupId }: { groupId: string }) {
   const group = useGroup(groupId);
   const participants = useParticipants(groupId);
   const canWrite = useCanWrite(group.data);
-  const [filters, setFilters] = useState(emptyFilters);
+  // «Ver sus gastos» llega con la persona en la dirección.
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState({ ...emptyFilters, payerId: params.get("pago") ?? "" });
   const expenses = useExpenses(groupId, filters);
   const remove = useDeleteExpense(groupId);
   const [editing, setEditing] = useState<Expense | null>(null);
@@ -39,9 +44,16 @@ function Content({ groupId }: { groupId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Panel
-        title={strings.expenses.title}
-      >
+      {canWrite ? (
+        <p className="text-sm text-muted">
+          {strings.expenses.sheetHint}{" "}
+          <Link to={`/balance/grupos/${groupId}/gestion`} className="font-semibold text-accent-strong underline underline-offset-4">
+            {strings.expenses.sheetLink}
+          </Link>
+          {strings.expenses.sheetHintEnd}
+        </p>
+      ) : null}
+      <section aria-label={strings.expenses.title}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <TextField label={strings.expenses.search} type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} />
           <SelectField
@@ -70,7 +82,7 @@ function Content({ groupId }: { groupId: string }) {
             {strings.expenses.clearFilters}
           </Button>
         ) : null}
-      </Panel>
+      </section>
 
       {remove.error ? <Alert variant="error" message={messageFor(remove.error)} /> : null}
 
@@ -87,31 +99,33 @@ function Content({ groupId }: { groupId: string }) {
         <StateView status="empty" title={filtered ? strings.expenses.noMatches : strings.expenses.empty} description={filtered ? undefined : strings.expenses.emptyHint} />
       ) : (
         <>
-          <p className="text-sm text-muted">
-            {strings.expenses.count(expenses.data.total)} · {strings.expenses.sum}{" "}
+          <p aria-live="polite" className="text-sm text-muted">
+            {strings.expenses.showing(expenses.data.items.length, expenses.data.total)} · {strings.expenses.sum}{" "}
             <strong className="text-fg">
               <Amount value={expenses.data.totalAmount} code={g.currencyCode} withCode />
             </strong>
           </p>
-          <ul className="flex flex-col gap-2">
+          <ul className={`${cardClass} divide-y divide-line py-1`}>
             {expenses.data.items.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
-                <div className="min-w-0">
-                  <p className="font-medium break-words text-fg">{e.description}</p>
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-40 flex-1">
+                  <p className="font-bold break-words text-fg">{e.description}</p>
                   <p className="text-sm text-muted">
-                    {strings.expenses.paidBy(e.payerName)} · {e.date}
+                    {strings.expenses.paidBy(e.payerName)}
+                    {e.payerId === g.myParticipantId ? ` ${strings.people.you}` : ""} · {formatDay(e.date)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-base font-semibold text-fg">
+                  <span className="text-base font-bold text-fg">
                     <Amount value={e.amount} code={g.currencyCode} />
                   </span>
                   {e.canEdit && canWrite ? (
                     <>
-                      <Button variant="ghost" aria-label={strings.expenses.editAria(e.description)} onClick={() => setEditing(e)}>
+                      <Button variant="secondary" aria-label={strings.expenses.editAria(e.description)} onClick={() => setEditing(e)}>
                         <Pencil aria-hidden="true" className="size-4" />
+                        {strings.expenses.edit}
                       </Button>
-                      <Button variant="ghost" aria-label={strings.expenses.deleteAria(e.description)} onClick={() => setDeleting(e)}>
+                      <Button variant="danger" aria-label={strings.expenses.deleteAria(e.description)} onClick={() => setDeleting(e)}>
                         <Trash2 aria-hidden="true" className="size-4" />
                       </Button>
                     </>
