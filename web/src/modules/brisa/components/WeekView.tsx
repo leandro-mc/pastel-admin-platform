@@ -155,7 +155,7 @@ export function WeekView() {
  */
 function PhoneHeader({ range, open, done }: { range: string; open: number; done: number }) {
   const { today, focusDate, setFocusDate } = useBrisa();
-  const arrowClass = `inline-grid size-11 place-items-center text-accent-strong hover:bg-accent-soft ${focusRing}`;
+  const arrowClass = `inline-grid h-11 w-9 place-items-center text-accent-strong hover:bg-accent-soft ${focusRing}`;
 
   return (
     <header className="flex flex-col gap-1 md:hidden">
@@ -166,7 +166,7 @@ function PhoneHeader({ range, open, done }: { range: string; open: number; done:
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm text-muted">{range}</p>
-          <p className="text-[0.82rem] font-bold text-accent-strong">{strings.week.summary(open, done)}</p>
+          <p className="text-xs font-bold text-accent-strong">{strings.week.summary(open, done)}</p>
         </div>
         <div className="-mr-2 flex shrink-0 items-center">
           <button

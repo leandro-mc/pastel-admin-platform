@@ -1,4 +1,4 @@
-import { Check, CheckCheck, Circle, CircleCheck, Flag, Pencil } from "lucide-react";
+import { Check, CheckCheck, CircleCheck, Flag, Pencil } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Task } from "../api/schemas";
 import { formatShort } from "../domain/calendar";
@@ -67,7 +67,7 @@ export function TaskCard({ task, today, zone, busy, onToggle, onOpen }: TaskCard
           {...toggleProps}
           className={`relative z-10 -mr-2.5 inline-grid size-11 shrink-0 place-items-center text-fg-secondary disabled:opacity-60 md:hidden dark:text-fg ${focusRing}`}
         >
-          {task.completed ? <CircleCheck aria-hidden="true" className="size-5" /> : <Circle aria-hidden="true" className="size-5" />}
+          <DoneMark done={task.completed} />
         </button>
       </div>
 
@@ -102,6 +102,19 @@ export function TaskCard({ task, today, zone, busy, onToggle, onOpen }: TaskCard
         </button>
       </div>
     </article>
+  );
+}
+
+/**
+ * Marca para marcar en teléfono: si falta por hacer, un check tenue dentro del círculo (invita a tocarlo); si ya está
+ * hecha, el círculo relleno.
+ */
+export function DoneMark({ done }: { done: boolean }) {
+  if (!done) return <CircleCheck aria-hidden="true" className="size-6 opacity-55 md:hidden" />;
+  return (
+    <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-accent-strong text-on-accent md:hidden">
+      <Check className="size-3.5" strokeWidth={3} />
+    </span>
   );
 }
 

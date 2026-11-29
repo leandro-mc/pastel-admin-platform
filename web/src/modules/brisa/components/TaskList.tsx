@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, Pencil, RotateCcw, type LucideIcon } from "lucide-react";
+import { CircleCheck, Pencil, RotateCcw, type LucideIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Task } from "../api/schemas";
 import { formatShort } from "../domain/calendar";
@@ -7,7 +7,7 @@ import { useBrisa } from "../state/BrisaContext";
 import { strings } from "../strings";
 import { PriorityDot } from "./PriorityDot";
 import { focusRing, iconButtonClass, kickerClass, panelClass } from "./styles";
-import { StateBadge } from "./TaskCard";
+import { DoneMark, StateBadge } from "./TaskCard";
 
 export type TaskRow = { task: Task; kicker: string; date: string };
 
@@ -100,11 +100,7 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
                     <CircleCheck aria-hidden="true" className="size-3.5 max-md:hidden" />
                   )}
                   <span className="max-md:hidden">{task.completed ? strings.task.reopen : strings.task.complete}</span>
-                  {task.completed ? (
-                    <CircleCheck aria-hidden="true" className="size-5 md:hidden" />
-                  ) : (
-                    <Circle aria-hidden="true" className="size-5 md:hidden" />
-                  )}
+                  <DoneMark done={task.completed} />
                 </button>
                 <button
                   type="button"
