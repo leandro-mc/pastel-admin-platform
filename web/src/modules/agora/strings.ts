@@ -180,6 +180,8 @@ export const strings = {
   },
 
   explore: {
+    filters: "Filtros",
+    removeFilter: (name: string) => `Quitar el filtro ${name}`,
     title: "Explorar",
     description: "Encuentre piezas por tema, serie o etiqueta.",
     search: "Buscar por título o etiqueta",
