@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button, CheckboxField, StateView } from "@/core/ui";
 import { describeError } from "../lib/format";
 import { useCalmMode } from "../lib/preferences";
+import { useAgoraFavicon } from "../lib/useDocumentTitle";
 import { strings } from "../strings";
 
 export function LoadingState() {
@@ -92,6 +93,7 @@ export function Pager({
  * debajo en pantallas angostas). Sin `rail` (panel editorial), una sola columna ancha.
  */
 export function AgoraPage({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
+  useAgoraFavicon();
   if (!rail) {
     return (
       <div data-module="agora" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6">

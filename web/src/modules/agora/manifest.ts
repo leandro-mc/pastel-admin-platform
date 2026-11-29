@@ -2,12 +2,12 @@ import {
   Bookmark,
   BookOpenText,
   Compass,
-  Landmark,
   Newspaper,
   ScrollText,
   SquarePen,
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
+import { AgoraIcon } from "./components/AgoraIcon";
 import { agoraPermissions } from "./permissions";
 import { strings } from "./strings";
 
@@ -15,7 +15,7 @@ export default {
   code: "agora",
   name: strings.name,
   tagline: strings.tagline,
-  icon: Landmark,
+  icon: AgoraIcon,
   order: 30,
   basePath: "/agora",
   access: "public",
