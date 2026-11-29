@@ -7,7 +7,7 @@ export function isValidVideoId(value: string): boolean {
 /** Incrustación en modo de privacidad mejorada. Solo se arma con un identificador válido, nunca con una URL recibida. */
 export function embedUrl(videoId: string): string | null {
   return isValidVideoId(videoId)
-    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`
     : null;
 }
 

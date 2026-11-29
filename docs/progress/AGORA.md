@@ -10,7 +10,10 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 
 - **Rediseño según el prototipo (2026-11-28):** paleta, inicio (buscador, series, «Hoy en 5 minutos», tarjetas con video y sello, columna lateral) y pieza; videos reproducidos en Chrome. Datos de demostración cargados en la base local.
 
+- **Ajustes del propietario (2026-11-28):** sin títulos en el cuerpo, botón Volver, filtros de Explorar en el panel lateral, inicio como flujo con «Hoy en 5 minutos» plegado, guardar/quitar desde la tarjeta y un solo video a la vez (verificado en Chrome).
+
 ## Por verificar
+- Guardar y quitar con sesión en el navegador; prueba HTTP de guardados escrita y no ejecutada.
 - Tras el rediseño no se ejecutaron pruebas ni guardas (solo `tsc`, compilación y revisión a la vista).
 - Del prototipo faltan, por no tener backend: Escucha ciudadana, Pregunte al especialista, glosario, «¿Qué entendí?», perspectivas y secciones Videos y Guías.
 - Panel editorial y flujo completo (escribir, publicar, verificar con otra persona) en el navegador.

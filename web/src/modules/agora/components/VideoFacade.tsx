@@ -1,7 +1,8 @@
 import { ExternalLink, Play } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Video } from "../api/schemas";
 import { embedUrl, watchUrl } from "../lib/video";
+import { listenToPlayer, pauseOtherPlayers, registerPlayer } from "../lib/videoPlayers";
 import { strings } from "../strings";
 
 /**
@@ -10,6 +11,8 @@ import { strings } from "../strings";
  */
 export function VideoFacade({ video, compact = false }: { video: Video; compact?: boolean }) {
   const [playing, setPlaying] = useState(false);
+  // Mientras el reproductor está en pantalla participa de «un solo video a la vez».
+  const track = useCallback((frame: HTMLIFrameElement | null) => (frame ? registerPlayer(frame) : undefined), []);
   const src = embedUrl(video.youTubeId);
   const link = watchUrl(video.youTubeId);
   if (src === null || link === null) return null;
@@ -19,7 +22,9 @@ export function VideoFacade({ video, compact = false }: { video: Video; compact?
       <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
         {playing ? (
           <iframe
-            src={src}
+            ref={track}
+            src={`${src}&origin=${encodeURIComponent(window.location.origin)}`}
+            onLoad={(event) => listenToPlayer(event.currentTarget)}
             title={video.title}
             className="size-full"
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
@@ -29,7 +34,10 @@ export function VideoFacade({ video, compact = false }: { video: Video; compact?
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            onClick={() => {
+              pauseOtherPlayers();
+              setPlaying(true);
+            }}
             aria-label={strings.video.play(video.title)}
             className="group flex size-full flex-col items-center justify-center gap-3 p-4 text-center text-white focus-visible:ring-3 focus-visible:ring-accent-strong focus-visible:outline-none focus-visible:ring-inset"
           >
