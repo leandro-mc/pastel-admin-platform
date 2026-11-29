@@ -21,12 +21,13 @@ export function VideoFacade({ video, compact = false }: { video: Video; compact?
   const link = watchUrl(provider, video.videoId);
   if (src === null || link === null) return null;
   const name = strings.video.providers[provider];
-  // TikTok es vertical: marco angosto y alto, centrado.
-  const shape = provider === "tikTok" ? "mx-auto aspect-[9/16] max-w-xs" : "aspect-video";
+  // TikTok es vertical: marco angosto y alto, centrado; en el teléfono usa todo el ancho sin pasar del alto de la pantalla.
+  const shape = provider === "tikTok" ? "mx-auto aspect-[9/16] sm:max-w-xs max-sm:max-h-[78dvh]" : "aspect-video";
 
   return (
-    <figure className="flex flex-col gap-2">
-      <div className={`${shape} w-full overflow-hidden rounded-lg bg-black`}>
+    // En el teléfono el video anula el margen de la tarjeta (`p-4`) y ocupa todo el ancho.
+    <figure className="flex flex-col gap-2 max-sm:-mx-4">
+      <div className={`${shape} w-full overflow-hidden bg-black sm:rounded-lg`}>
         {playing ? (
           <iframe
             ref={track}
@@ -57,7 +58,7 @@ export function VideoFacade({ video, compact = false }: { video: Video; compact?
         )}
       </div>
       {compact ? null : (
-        <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-secondary">
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-secondary max-sm:px-4">
           <span>{video.note ?? strings.video.privacy(name)}</span>
           <a
             href={link}

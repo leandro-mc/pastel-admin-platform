@@ -3,6 +3,9 @@
 /** Tarjeta blanca del flujo y de la columna lateral. */
 export const cardClass = "rounded-xl border border-line bg-surface p-4";
 
+/** Publicaciones en el teléfono: de borde a borde (anula el margen `px-3` de la página) para no perder ancho. */
+export const flushClass = "max-sm:-mx-3 max-sm:rounded-none max-sm:border-x-0";
+
 /** Titulares en serifa (Source Serif 4 si está instalada; si no, Georgia). */
 export const serifClass = "font-['Source_Serif_4',Georgia,serif] font-bold leading-tight";
 

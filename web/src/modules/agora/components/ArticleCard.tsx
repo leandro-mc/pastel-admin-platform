@@ -10,7 +10,7 @@ import { ContentTypeBadge, VideoChip } from "./ContentTypeBadge";
 import { SaveButton } from "./SaveButton";
 import { SealBar } from "./SealBadge";
 import { VideoFacade } from "./VideoFacade";
-import { cardClass, linkClass, serifClass } from "./styles";
+import { cardClass, flushClass, linkClass, serifClass } from "./styles";
 
 const t = strings.card;
 const action =
@@ -29,7 +29,7 @@ export function ArticleCard({
   const href = agoraPaths.article(article.slug);
   const canSave = auth.status === "authenticated" && auth.hasPermission(agoraPermissions.saved);
   return (
-    <article className={`${cardClass} flex flex-col gap-2.5`}>
+    <article className={`${cardClass} ${flushClass} flex flex-col gap-2.5`}>
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"

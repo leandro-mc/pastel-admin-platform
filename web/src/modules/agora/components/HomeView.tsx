@@ -10,7 +10,7 @@ import { ArticleCard } from "./ArticleCard";
 import { ContentTypeBadge } from "./ContentTypeBadge";
 import { sealLabel } from "./SealBadge";
 import { SearchBox } from "./SearchBox";
-import { cardClass, serifClass } from "./styles";
+import { cardClass, flushClass, serifClass } from "./styles";
 
 /** Posición del flujo en la que aparece «Hoy en 5 minutos»: no es lo primero que se ve. */
 const PICKS_AFTER = 2;
@@ -19,7 +19,7 @@ const PICKS_AFTER = 2;
 function DailyPicks({ data }: { data: Home }) {
   const [open, setOpen] = useState(false);
   return (
-    <section aria-label={strings.home.eyebrow} className={`${cardClass} border-l-5 border-l-accent`}>
+    <section aria-label={strings.home.eyebrow} className={`${cardClass} ${flushClass} border-l-5 border-l-accent`}>
       <button
         type="button"
         aria-expanded={open}

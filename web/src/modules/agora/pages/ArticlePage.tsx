@@ -10,7 +10,7 @@ import { BackButton } from "../components/BackButton";
 import { ContentTypeBadge, VideoChip } from "../components/ContentTypeBadge";
 import { AgoraPage, LoadError, LoadingState } from "../components/Feedback";
 import { SealBar, SealExplanation } from "../components/SealBadge";
-import { cardClass, linkClass, serifClass } from "../components/styles";
+import { cardClass, flushClass, linkClass, serifClass } from "../components/styles";
 import { VideoFacade } from "../components/VideoFacade";
 import { Rail } from "../components/Rail";
 import { MarkdownView } from "../lib/MarkdownView";
@@ -61,7 +61,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
   ].filter((block) => block.text);
 
   return (
-    <article className={`${cardClass} flex flex-col gap-5 sm:p-5`}>
+    <article className={`${cardClass} ${flushClass} flex flex-col gap-5 sm:p-5`}>
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <ContentTypeBadge type={card.contentType} />
