@@ -1,0 +1,16 @@
+# Archivo de módulos de Pastel
+
+Rama huérfana: **no se fusiona** con ninguna otra. Guarda la investigación, los prototipos y la documentación inicial de lo ya
+estable, con sus rutas originales. Los agentes no la leen salvo pedido expreso del propietario.
+
+Consultar un archivo sin cambiar de rama: `git show archive/modulos:docs/HISTORY.md`.
+Recuperarlo en una rama de trabajo: `git checkout archive/modulos -- <ruta>`.
+
+| Bloque | Archivado | Origen | Contenido |
+|---|---|---|---|
+| Huella | 2026-11-28 | `9dd9db4` | Investigación, requisitos, `cv-spec` y prototipos; ficha, progreso y `MODULE.md` extensos previos a condensarlos |
+| Plataforma | 2026-11-28 | `9dd9db4` | Historia (`HISTORY.md`), rediseño del shell (`docs/design`), CCR-1 y CCR-2, plan de fusión a `dev`, revisión de la v1 y el registro de investigación completo |
+
+## Archivar otro módulo (cuando sea estable)
+Agregue a esta rama un commit con `docs/requirements/<app>`, sus notas y pruebas de prototipo y una copia de su ficha, progreso
+y `MODULE.md` antes de condensarlos; sume su fila en la tabla y después quítelos de la rama de trabajo.
