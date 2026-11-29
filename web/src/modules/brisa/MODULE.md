@@ -3,7 +3,7 @@
 Estado: **en construcción** (MVP en `feat/brisa-mvp`). Hecho: reglas de fechas, capa de datos, Semana, Mes, Vencidas, Fechas límite, editor, búsqueda, «Deshacer», Importar y Configuración. Lo no verificado: `docs/progress/BRISA.md`.
 
 - Código `brisa` · ruta `/brisa` · icono `ListChecks` (Lucide) · logo `assets/brisa-logo.svg` y título de pestaña «<sección> · Brisa» (`state/usePageIdentity.ts`) · paleta en `web/src/core/design/module-themes.css`.
-- **Diseño:** el prototipo aprobado (`docs/requirements/brisa/prototype`) en versión compacta (`components/styles.ts`: controles de 36 px con ratón, 44 px en táctil). Los diálogos se montan fuera de la pantalla: aplican `densityClass` y `data-module="brisa"` a su contenido.
+- **Diseño:** el prototipo aprobado (`docs/requirements/brisa/prototype`) en versión compacta (`components/styles.ts`: controles de 36 px con ratón, 44 px en táctil). Los diálogos se montan fuera de la pantalla: aplican `densityClass` a su contenido; la paleta les llega porque `usePageIdentity` marca `body` con `data-module="brisa"`.
 - Acceso en el manifiesto: `permission`; permiso `brisa.access`. Escrituras: el servidor exige además `brisa.items.manage`.
 - Backend: `src/Modules/Brisa/MODULE.md`. Producto: `docs/modules/BRISA.md` (§7: tuteo, tarjetas oscuras al 28 %, «Deshacer»).
 

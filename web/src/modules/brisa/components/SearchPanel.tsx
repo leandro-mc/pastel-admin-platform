@@ -52,7 +52,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
       maxWidthClassName="max-w-2xl"
       className={`${densityClass} gap-3! p-4!`}
     >
-      <div data-module="brisa" className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         <input
           ref={input}
           type="search"

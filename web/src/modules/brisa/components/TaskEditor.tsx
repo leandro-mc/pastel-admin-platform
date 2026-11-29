@@ -139,7 +139,7 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
         maxWidthClassName="max-w-2xl"
         className={`${densityClass} gap-2! p-4!`}
       >
-        <form data-module="brisa" onSubmit={submit} noValidate className="flex flex-col gap-2.5">
+        <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
           {general ? <Alert variant="error" message={general} /> : null}
 
           <Field id={titleId} label={strings.editor.titleLabel} count={title.trim().length} max={TITLE_MAX} help={strings.editor.titleHint} error={errors.title}>

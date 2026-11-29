@@ -9,19 +9,55 @@
  * --focus y --accent-subtle. Un módulo nuevo se agrega aquí (CCR).
  */
 
+/*
+ * Brisa: el verde del prototipo aprobado sobre neutros fríos, como los demás módulos (decisión del propietario,
+ * 2026-11-29: ni el fondo claro ni el oscuro deben verse cálidos). Los colores de las tarjetas no cambian.
+ */
 [data-module="brisa"] {
+  --app-bg: #edf1f3;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f6f7;
+  --sidebar-bg: #ffffff;
+  --text: #182228;
+  --text-secondary: #33414a;
+  --muted: #55646e;
+  --border: #d6dee2;
+  --border-strong: #7d8b93;
+  --input: #ffffff;
   --accent: #48775b;
   --accent-strong: #416b52;
-  --accent-soft: #e3f0e7;
+  --accent-soft: #e2efe8;
+  --accent-subtle: #f0f7f3;
   --on-accent: #ffffff;
+  --focus: rgba(65, 107, 82, 0.45);
+  --shadow: 0 16px 40px rgba(24, 34, 40, 0.08);
+  --shadow-soft: 0 1px 2px rgba(24, 34, 40, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(24, 34, 40, 0.06);
 }
 
 [data-theme="dark"] [data-module="brisa"],
 [data-theme="dark"][data-module="brisa"] {
+  --app-bg: #0f141a;
+  --surface: #171e26;
+  --surface-raised: #1d2630;
+  --surface-sunken: #12181f;
+  --sidebar-bg: #171e26;
+  --text: #e8edf2;
+  --text-secondary: #c6d0da;
+  --muted: #9ca9b6;
+  --border: #2b3541;
+  --border-strong: #677685;
+  --input: #0f141a;
   --accent: #8daa98;
   --accent-strong: #8daa98;
-  --accent-soft: #2a3636;
-  --on-accent: #14181c;
+  --accent-soft: #20322e;
+  --accent-subtle: #192725;
+  --on-accent: #0f141a;
+  --focus: rgba(141, 170, 152, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
 }
 
 /*

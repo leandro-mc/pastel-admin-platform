@@ -64,6 +64,6 @@ Se planifican cuando las cinco aplicaciones estén funcionales (`docs/TESTING.md
 Prevalecen sobre las guías generales de diseño del frontend (`docs/DESIGN_SYSTEM.md`, «Jerarquía de reglas»); lo demás sigue las reglas generales.
 
 1. **Tono y textos:** tuteo, cálido, calmado y sin culpa, igual que la app original; se conservan los textos originales (inventario §13.8) y los nuevos usan el mismo tono. Sin voseo.
-2. **Tema claro propio**, tomado de la app Android, con los dos valores ajustados a contraste (texto secundario y error). El acento es el del prototipo aprobado (`#48775b`/`#416b52`), que prevalece sobre el `#315B4A` del inventario §13.7 (`AGENTS.md` §7).
-3. **Tema oscuro:** el de la plataforma, sin el fondo verdoso de Android. Las tarjetas de tarea mezclan su color pastel al **28 %** con `--surface`, con los tokens existentes y sin token nuevo; la fecha límite usa el texto general (`--text`) en esa tarjeta.
+2. **Paleta:** el verde del prototipo aprobado (`#48775b`/`#416b52`, que prevalece sobre el `#315B4A` del inventario §13.7) sobre **neutros fríos** en claro y oscuro, como los demás módulos (decisión del propietario, 2026-11-29: ningún fondo cálido; reemplaza los neutros del prototipo y de la app Android). Valores en `web/src/core/design/module-themes.css`.
+3. **Tarjetas en oscuro:** mezclan su color pastel al **28 %** con `--surface`, sin token nuevo; la fecha límite usa el texto general (`--text`).
 4. **Patrón de interfaz:** «Deshacer» tras marcar/reabrir o eliminar (8 s), con reversión segura (BR-19 en `docs/requirements/brisa/REQUERIMIENTOS-BRISA.md`). La confirmación de eliminar dice «Podrás deshacerlo durante unos segundos.» (reemplaza el texto original del inventario §13.8). Los recordatorios siguen aplazados.
