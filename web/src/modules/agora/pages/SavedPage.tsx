@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Alert, PageHeader, StateView } from "@/core/ui";
+import { Alert, StateView } from "@/core/ui";
 import { primaryButton } from "@/core/ui/styles";
 import { useAuth } from "@/core/auth";
 import { loginPath } from "@/core/routes";
@@ -24,7 +24,7 @@ export function Component() {
 
   return (
     <AgoraPage rail={<Rail />}>
-      <PageHeader title={strings.saved.title} description={strings.saved.description} />
+      <h1 className="sr-only">{strings.saved.title}</h1>
 
       {auth.status === "loading" ? <LoadingState /> : null}
 

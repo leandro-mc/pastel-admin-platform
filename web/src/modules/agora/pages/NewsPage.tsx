@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
-import { Badge, PageHeader, StateView, TextField } from "@/core/ui";
+import { Badge, StateView, TextField } from "@/core/ui";
 import { useNews } from "../api/queries";
 import { AgoraPage, CalmToggle, LoadError, LoadingState, Pager } from "../components/Feedback";
 import { Rail } from "../components/Rail";
@@ -19,7 +19,7 @@ export function Component() {
 
   return (
     <AgoraPage rail={<Rail />}>
-      <PageHeader title={strings.news.title} description={strings.news.description} />
+      <h1 className="sr-only">{strings.news.title}</h1>
 
       {calm ? (
         <>

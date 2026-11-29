@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "@/core/auth";
 import { loginPath } from "@/core/routes";
-import { Alert, PageHeader, StateView } from "@/core/ui";
+import { Alert, StateView } from "@/core/ui";
 import { primaryButton } from "@/core/ui/styles";
 import { agoraPaths } from "../paths";
 import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
+import { BackButton } from "./BackButton";
 import { AgoraPage, LoadingState } from "./Feedback";
 
 const navItems = [
@@ -27,12 +28,15 @@ export function EditorialShell({
   title,
   description,
   actions,
+  back,
   children,
 }: {
   permission: string;
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  /** Pantallas de detalle: a dónde volver si se entró directo. */
+  back?: string;
   children: ReactNode;
 }) {
   const auth = useAuth();
@@ -76,12 +80,14 @@ export function EditorialShell({
 
   return (
     <AgoraPage>
-      <PageHeader
-        eyebrow={strings.editorial.title}
-        title={title}
-        description={description}
-        actions={actions}
-      />
+      {back ? <BackButton fallback={back} /> : null}
+      <h1 className="sr-only">{title}</h1>
+      {description || actions ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted">{description}</p>
+          {actions}
+        </div>
+      ) : null}
       <nav aria-label={strings.editorial.navLabel}>
         <ul className="flex flex-wrap gap-2">
           {navItems

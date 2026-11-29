@@ -6,6 +6,7 @@ import { secondaryButton } from "@/core/ui/styles";
 import { useArticle } from "../api/queries";
 import type { ArticleDetail } from "../api/schemas";
 import { ArticleActions } from "../components/ArticleActions";
+import { BackButton } from "../components/BackButton";
 import { ContentTypeBadge, VideoChip } from "../components/ContentTypeBadge";
 import { AgoraPage, LoadError, LoadingState } from "../components/Feedback";
 import { SealBar, SealExplanation } from "../components/SealBadge";
@@ -28,6 +29,7 @@ export function Component() {
 
   return (
     <AgoraPage rail={<Rail />}>
+      <BackButton fallback={agoraPaths.home} />
       {query.isPending ? <LoadingState /> : null}
       {query.isError ? (
         isApiError(query.error) && query.error.isNotFound ? (

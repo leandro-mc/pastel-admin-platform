@@ -1,4 +1,4 @@
-import { Alert, PageHeader } from "@/core/ui";
+import { Alert } from "@/core/ui";
 import { ContentTypeBadge, contentTypeHints } from "../components/ContentTypeBadge";
 import { AgoraPage } from "../components/Feedback";
 import { SealBadge } from "../components/SealBadge";
@@ -29,10 +29,7 @@ export function Component() {
 
   return (
     <AgoraPage rail={<Rail />}>
-      <PageHeader
-        title={strings.standards.title}
-        description={strings.standards.description}
-      />
+      <h1 className="sr-only">{strings.standards.title}</h1>
       <Alert variant="info" message={strings.standards.provisional} />
 
       <section aria-labelledby="std-seal" className="flex flex-col gap-3">

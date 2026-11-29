@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router";
-import { Button, PageHeader, StateView, TextField } from "@/core/ui";
+import { Button, StateView, TextField } from "@/core/ui";
 import { useArticles, useTaxonomy } from "../api/queries";
 import { ArticleCard } from "../components/ArticleCard";
 import { AgoraPage, LoadError, LoadingState, Pager } from "../components/Feedback";
@@ -60,10 +60,7 @@ export function Component() {
 
   return (
     <AgoraPage rail={<Rail />}>
-      <PageHeader
-        title={strings.explore.title}
-        description={strings.explore.description}
-      />
+      <h1 className="sr-only">{strings.explore.title}</h1>
 
       <SearchForm key={filters.q ?? ""} filters={filters} />
 
