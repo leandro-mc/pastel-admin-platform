@@ -20,7 +20,11 @@ internal sealed record ArticleCardDto(
     string AuthorName,
     int ReadingMinutes,
     int SourceCount,
-    SealDto Seal);
+    SealDto Seal,
+    CardVideoDto? Video = null);
+
+/// <summary>Video de una pieza en su tarjeta: solo el id de YouTube y el título.</summary>
+internal sealed record CardVideoDto(string YouTubeId, string Title);
 
 internal sealed record CategoryDto(string Slug, string Name, string? Description, int ArticleCount);
 

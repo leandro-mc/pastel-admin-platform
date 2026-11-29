@@ -68,6 +68,7 @@ export const articleCardSchema = z.object({
   readingMinutes: z.number(),
   sourceCount: z.number(),
   seal: sealSchema,
+  video: z.object({ youTubeId: z.string(), title: z.string() }).nullable().optional(),
 });
 export type ArticleCard = z.infer<typeof articleCardSchema>;
 

@@ -38,6 +38,10 @@ internal static class ArticleProjection
             .GroupBy(v => v.ArticleId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
+        var videos = (await db.VideoEmbeds.AsNoTracking().Where(v => ids.Contains(v.ArticleId)).ToListAsync(cancellationToken))
+            .GroupBy(v => v.ArticleId)
+            .ToDictionary(g => g.Key, g => new CardVideoDto(g.First().YouTubeId, g.First().Title));
+
         var required = options.Verification.EffectiveRequiredReviewers;
         var cards = new List<ArticleCardDto>(articles.Count);
         foreach (var article in articles)
@@ -68,7 +72,8 @@ internal static class ArticleProjection
                 article.AuthorName,
                 article.ReadingMinutes,
                 sourceCounts.GetValueOrDefault(article.Id),
-                ToDto(seal)));
+                ToDto(seal),
+                videos.GetValueOrDefault(article.Id)));
         }
 
         return cards;
