@@ -3,15 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
-import {
-  Alert,
-  Button,
-  CheckboxField,
-  ConfirmDialog,
-  PageHeader,
-  Panel,
-  TextField,
-} from "@/core/ui";
+import { Alert, Button, CheckboxField, ConfirmDialog, TextField } from "@/core/ui";
 import { useArchiveBuyer, useCreateBuyer, useUpdateBuyer } from "../api/mutations";
 import { useBuyer } from "../api/queries";
 import type { BuyerDetail } from "../api/schemas";
@@ -23,6 +15,8 @@ import { formatPhone, parseDecimal, toFieldText } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
 import { linkButton, pageClass, secondaryButton } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
 
 const t = strings.people.buyers;
 const GUID = /^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/;

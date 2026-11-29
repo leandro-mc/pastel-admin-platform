@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import { Button, Panel, StateView, TextField } from "@/core/ui";
+import { Button, StateView, TextField } from "@/core/ui";
 import { useSetCapacity } from "../../api/mutations";
 import { useSeasons } from "../../api/queries";
 import type { ProducerDetail, Season } from "../../api/schemas";
@@ -9,6 +9,7 @@ import { QueryState } from "../../components/QueryState";
 import { fieldMessage } from "../../errors";
 import { parseDecimal, toFieldText } from "../../format";
 import { strings } from "../../strings";
+import { Panel } from "../../components/Panel";
 
 const t = strings.people.producers;
 

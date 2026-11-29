@@ -1,7 +1,7 @@
 import { MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button, Panel, StateView, TextField } from "@/core/ui";
+import { Alert, Button, StateView, TextField } from "@/core/ui";
 import { useApplyAllocation, useSetDeliveryStatus, useSuggestAllocation } from "../../api/mutations";
 import { useCandidates, useSeasons } from "../../api/queries";
 import type { Candidates, ShipmentDetail } from "../../api/schemas";
@@ -11,7 +11,9 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { fieldMessage } from "../../errors";
 import { formatDate, formatKg, formatPhone, parseDecimal, toFieldText, whatsAppLink } from "../../format";
 import { strings } from "../../strings";
-import { checkboxClass, inputClass, secondaryButton, table, tableScroll, td, tdNumber, th, thNumber } from "../../styles";
+import { checkboxClass, inputClass, secondaryButton, td, tdNumber, th, thNumber } from "../../styles";
+import { Panel } from "../../components/Panel";
+import { DataTable } from "../../components/DataTable";
 
 const t = strings.shipments.allocation;
 const d = strings.shipments.deliveries;
@@ -112,8 +114,7 @@ function AllocationEditor({ detail, candidates }: { detail: ShipmentDetail; cand
       {shortfall > 0 ? (
         <Alert variant="warning" message={`${t.shortfallTitle}. ${t.shortfallBody(formatKg(shortfall))}`} />
       ) : null}
-      <div className={tableScroll}>
-        <table className={table}>
+      <DataTable>
           <thead>
             <tr>
               <th className={th}>{t.include}</th>
@@ -161,8 +162,7 @@ function AllocationEditor({ detail, candidates }: { detail: ShipmentDetail; cand
               );
             })}
           </tbody>
-        </table>
-      </div>
+        </DataTable>
       <p className="text-sm text-fg">
         {t.totalRequested}: <strong className="tabular-nums">{formatKg(requestedTotal)}</strong> · {t.difference}:{" "}
         <strong className="tabular-nums">{formatKg(difference)}</strong>
@@ -218,8 +218,7 @@ function DeliveriesTable({ detail, canManage }: { detail: ShipmentDetail; canMan
       {detail.deliveries.length === 0 ? (
         <StateView status="empty" title={d.empty} />
       ) : (
-        <div className={tableScroll}>
-          <table className={table}>
+        <DataTable>
             <thead>
               <tr>
                 <th className={th}>{d.producer}</th>
@@ -295,8 +294,7 @@ function DeliveriesTable({ detail, canManage }: { detail: ShipmentDetail; canMan
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
       )}
       <FormAlert error={setStatus.error} />
     </Panel>

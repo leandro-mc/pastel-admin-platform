@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import { Button, Dialog, Panel, SelectField, StateView, TextField } from "@/core/ui";
+import { Button, Dialog, SelectField, StateView, TextField } from "@/core/ui";
 import { useRecordReception } from "../../api/mutations";
 import type { Delivery, ShipmentDetail } from "../../api/schemas";
 import { FormAlert } from "../../components/FormAlert";
@@ -9,7 +9,9 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { fieldMessage } from "../../errors";
 import { formatCrc, formatDate, formatKg, parseDecimal, toFieldText, whatsAppLink } from "../../format";
 import { strings } from "../../strings";
-import { secondaryButton, tableScroll, td, tdNumber, th, thNumber } from "../../styles";
+import { secondaryButton, td, tdNumber, th, thNumber, densityClass } from "../../styles";
+import { Panel } from "../../components/Panel";
+import { DataTable } from "../../components/DataTable";
 
 const t = strings.shipments.reception;
 
@@ -73,7 +75,7 @@ function ReceptionDialog({
   };
 
   return (
-    <Dialog title={t.dialogTitle(delivery.producerName)} onClose={onClose} maxWidthClassName="max-w-2xl">
+    <Dialog className={densityClass} title={t.dialogTitle(delivery.producerName)} onClose={onClose} maxWidthClassName="max-w-2xl">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
@@ -155,8 +157,7 @@ export function ReceptionPanel({ detail, canManage }: { detail: ShipmentDetail; 
       {deliveries.length === 0 ? (
         <StateView status="empty" title={t.empty} />
       ) : (
-        <div className={tableScroll}>
-          <table className="w-full min-w-[56rem] border-collapse text-left text-sm">
+        <DataTable className="md:min-w-[56rem]">
             <thead>
               <tr>
                 <th className={th}>{t.producer}</th>
@@ -216,8 +217,7 @@ export function ReceptionPanel({ detail, canManage }: { detail: ShipmentDetail; 
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
       )}
       {editing ? (
         <ReceptionDialog

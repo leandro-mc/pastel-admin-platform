@@ -1,14 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import {
-  Button,
-  ConfirmDialog,
-  Dialog,
-  Panel,
-  SelectField,
-  StateView,
-  TextField,
-} from "@/core/ui";
+import { Button, ConfirmDialog, Dialog, SelectField, StateView, TextField } from "@/core/ui";
 import {
   useCreateSeason,
   useSetSeasonStatus,
@@ -22,7 +14,9 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { fieldMessage } from "../../errors";
 import { formatCrc, formatDate, parseDecimal, toFieldText } from "../../format";
 import { strings } from "../../strings";
-import { table, tableScroll, td, tdNumber, th, thNumber } from "../../styles";
+import { td, tdNumber, th, thNumber, densityClass } from "../../styles";
+import { Panel } from "../../components/Panel";
+import { DataTable } from "../../components/DataTable";
 
 const t = strings.settings.seasons;
 
@@ -74,7 +68,7 @@ function SeasonDialog({
   };
 
   return (
-    <Dialog title={season ? t.editTitle : t.newTitle} onClose={onClose}>
+    <Dialog className={densityClass} title={season ? t.editTitle : t.newTitle} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField
           label={t.name}
@@ -203,8 +197,7 @@ export function SeasonsPanel({ canManage }: { canManage: boolean }) {
           items.length === 0 ? (
             <StateView status="empty" title={t.empty} />
           ) : (
-            <div className={tableScroll}>
-              <table className={table}>
+            <DataTable>
                 <thead>
                   <tr>
                     <th className={th}>{t.name}</th>
@@ -246,8 +239,7 @@ export function SeasonsPanel({ canManage }: { canManage: boolean }) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </DataTable>
           )
         }
       </QueryState>

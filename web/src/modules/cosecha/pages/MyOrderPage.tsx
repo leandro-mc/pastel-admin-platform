@@ -1,6 +1,5 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { PageHeader, Panel } from "@/core/ui";
 import { useMyOrder } from "../api/queries";
 import { QueryState } from "../components/QueryState";
 import { Stat } from "../components/Stat";
@@ -8,7 +7,10 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
 import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
-import { linkButton, pageClass, statGrid, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { linkButton, pageClass, statGrid, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
 
 const t = strings.orders.mine;
 const d = strings.orders.detail;
@@ -35,8 +37,7 @@ export function Component() {
             <Stat label={t.total} value={formatCrc(detail.summary.totalCrc)} />
           </div>
           <Panel title={t.lines}>
-            <div className={tableScroll}>
-              <table className={table}>
+            <DataTable>
                 <thead>
                   <tr>
                     <th className={th}>{d.product}</th>
@@ -55,15 +56,13 @@ export function Component() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </DataTable>
           </Panel>
           <Panel title={t.shipments}>
             {detail.shipments.length === 0 ? (
               <p className="text-sm text-muted">{t.shipmentsEmpty}</p>
             ) : (
-              <div className={tableScroll}>
-                <table className={table}>
+              <DataTable>
                   <thead>
                     <tr>
                       <th className={th}>{d.shipmentDate}</th>
@@ -84,8 +83,7 @@ export function Component() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
+                </DataTable>
             )}
           </Panel>
         </section>

@@ -1,11 +1,12 @@
 import { useAuth } from "@/core/auth";
-import { PageHeader, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
+import { Tab, TabList, TabPanel, Tabs } from "@/core/ui";
 import { cosechaPermissions } from "../paths";
 import { strings } from "../strings";
 import { pageClass } from "../styles";
 import { PolicyPanel } from "./settings/PolicyPanel";
 import { ProductsPanel } from "./settings/ProductsPanel";
 import { SeasonsPanel } from "./settings/SeasonsPanel";
+import { PageHeader } from "../components/PageHeader";
 
 const t = strings.settings;
 

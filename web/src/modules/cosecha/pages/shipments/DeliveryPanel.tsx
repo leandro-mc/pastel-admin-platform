@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import { Button, Dialog, Panel, StateView, TextField } from "@/core/ui";
+import { Button, Dialog, StateView, TextField } from "@/core/ui";
 import { useRecordOrderDelivery } from "../../api/mutations";
 import type { ShipmentDetail, ShipmentOrder } from "../../api/schemas";
 import { FormAlert } from "../../components/FormAlert";
 import { fieldMessage } from "../../errors";
 import { formatDate, formatKg, parseDecimal, toFieldText } from "../../format";
 import { strings } from "../../strings";
-import { table, tableScroll, td, tdNumber, th, thNumber } from "../../styles";
+import { td, tdNumber, th, thNumber, densityClass } from "../../styles";
+import { Panel } from "../../components/Panel";
+import { DataTable } from "../../components/DataTable";
 
 const t = strings.shipments.delivery;
 
@@ -57,7 +59,7 @@ function DeliveryDialog({
   };
 
   return (
-    <Dialog title={t.dialogTitle(order.buyerName)} onClose={onClose}>
+    <Dialog className={densityClass} title={t.dialogTitle(order.buyerName)} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField
           label={t.deliveredKg}
@@ -108,8 +110,7 @@ export function DeliveryPanel({ detail, canManage }: { detail: ShipmentDetail; c
       {detail.orders.length === 0 ? (
         <StateView status="empty" title={t.empty} />
       ) : (
-        <div className={tableScroll}>
-          <table className={table}>
+        <DataTable>
             <thead>
               <tr>
                 <th className={th}>{t.buyer}</th>
@@ -138,8 +139,7 @@ export function DeliveryPanel({ detail, canManage }: { detail: ShipmentDetail; c
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
       )}
       {editing ? (
         <DeliveryDialog

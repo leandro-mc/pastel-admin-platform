@@ -1,6 +1,6 @@
 import { Download, Printer } from "lucide-react";
 import { useState } from "react";
-import { Button, PageHeader, Panel, SelectField, StateView, TextField } from "@/core/ui";
+import { Button, SelectField, StateView, TextField } from "@/core/ui";
 import { toQuery } from "../api/keys";
 import { useReport, useSeasons } from "../api/queries";
 import type { Report } from "../api/schemas";
@@ -9,7 +9,11 @@ import { statusLabel } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatNumber } from "../format";
 import { API } from "../paths";
 import { strings } from "../strings";
-import { pageClass, secondaryButton, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { pageClass, secondaryButton, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
+import { Filters } from "../components/Filters";
 
 const t = strings.reports;
 
@@ -56,24 +60,26 @@ export function Component() {
         }
       />
       <Panel>
-        <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
-          <SelectField
-            label={t.kind}
-            value={kind}
-            onChange={(event) => setKind(event.target.value)}
-            options={Object.entries(t.kinds).map(([value, label]) => ({ value, label }))}
-          />
-          <SelectField
-            label={strings.common.season}
-            value={seasonId}
-            placeholder={t.allSeasons}
-            onChange={(event) => setSeasonId(event.target.value)}
-            options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
-          />
-          <TextField type="date" label={t.from} value={from} onChange={(event) => setFrom(event.target.value)} />
-          <TextField type="date" label={t.to} value={to} onChange={(event) => setTo(event.target.value)} />
-        </div>
-        <p className="text-xs text-muted print:hidden">{t.csvHint}</p>
+        <Filters>
+          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+            <SelectField
+              label={t.kind}
+              value={kind}
+              onChange={(event) => setKind(event.target.value)}
+              options={Object.entries(t.kinds).map(([value, label]) => ({ value, label }))}
+            />
+            <SelectField
+              label={strings.common.season}
+              value={seasonId}
+              placeholder={t.allSeasons}
+              onChange={(event) => setSeasonId(event.target.value)}
+              options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+            />
+            <TextField type="date" label={t.from} value={from} onChange={(event) => setFrom(event.target.value)} />
+            <TextField type="date" label={t.to} value={to} onChange={(event) => setTo(event.target.value)} />
+          </div>
+          <p className="text-xs text-muted print:hidden">{t.csvHint}</p>
+        </Filters>
         <QueryState query={report}>
           {(data) => (
             <>
@@ -84,8 +90,7 @@ export function Component() {
               {data.rows.length === 0 ? (
                 <StateView status="empty" title={t.empty} />
               ) : (
-                <div className={tableScroll}>
-                  <table className={table}>
+                <DataTable>
                     <thead>
                       <tr>
                         {data.columns.map((column) => (
@@ -112,8 +117,7 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
               )}
             </>
           )}

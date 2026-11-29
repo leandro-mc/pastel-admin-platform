@@ -1,8 +1,9 @@
-import { Panel } from "@/core/ui";
 import type { Change } from "../api/schemas";
 import { formatDateTime } from "../format";
 import { strings } from "../strings";
-import { table, tableScroll, td, th } from "../styles";
+import { td, th } from "../styles";
+import { Panel } from "./Panel";
+import { DataTable } from "./DataTable";
 
 const t = strings.common;
 
@@ -13,8 +14,7 @@ export function ChangesList({ changes }: { changes: readonly Change[] }) {
       {changes.length === 0 ? (
         <p className="text-sm text-muted">{t.changesEmpty}</p>
       ) : (
-        <div className={tableScroll}>
-          <table className={table}>
+        <DataTable>
             <thead>
               <tr>
                 <th className={th}>{t.changeWhen}</th>
@@ -35,8 +35,7 @@ export function ChangesList({ changes }: { changes: readonly Change[] }) {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
       )}
     </Panel>
   );

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
-import { Badge, Button, PageHeader, Panel, StateView } from "@/core/ui";
+import { Badge, Button, StateView } from "@/core/ui";
 import { useVoidPayment } from "../api/mutations";
 import { useStatement } from "../api/queries";
 import { QueryState } from "../components/QueryState";
@@ -13,8 +13,11 @@ import { StatusBadge, statusLabel } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg, formatPhone } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { checkboxClass, linkButton, pageClass, statGrid, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { checkboxClass, linkButton, pageClass, statGrid, td, tdNumber, th, thNumber } from "../styles";
 import { PaymentDialog } from "./settlements/PaymentDialog";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
 
 const t = strings.settlements.statement;
 
@@ -62,8 +65,7 @@ export function Component() {
               {data.deliveries.length === 0 ? (
                 <StateView status="empty" title={t.deliveriesEmpty} />
               ) : (
-                <div className={tableScroll}>
-                  <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+                <DataTable className="md:min-w-[52rem]">
                     <thead>
                       <tr>
                         {canManage ? (
@@ -123,16 +125,14 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
               )}
             </Panel>
             <Panel title={t.payments}>
               {data.payments.length === 0 ? (
                 <p className="text-sm text-muted">{t.paymentsEmpty}</p>
               ) : (
-                <div className={tableScroll}>
-                  <table className={table}>
+                <DataTable>
                     <thead>
                       <tr>
                         <th className={th}>{t.paidOn}</th>
@@ -171,8 +171,7 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
               )}
             </Panel>
             {paying && producerId ? (

@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
-import { Alert, PageHeader, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
+import { Alert, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
 import { useShipment } from "../api/queries";
 import type { ShipmentDetail } from "../api/schemas";
 import { ChangesList } from "../components/ChangesList";
@@ -17,6 +17,7 @@ import { DeliveryPanel } from "./shipments/DeliveryPanel";
 import { OrdersPanel } from "./shipments/OrdersPanel";
 import { ReceptionPanel } from "./shipments/ReceptionPanel";
 import { StatusBar } from "./shipments/StatusBar";
+import { PageHeader } from "../components/PageHeader";
 
 const t = strings.shipments.detail;
 

@@ -7,6 +7,7 @@ import { statusLabel } from "../../components/StatusBadge";
 import { fieldMessage } from "../../errors";
 import { formatCrc, formatDate, parseDecimal, toFieldText, todayIso } from "../../format";
 import { strings } from "../../strings";
+import { densityClass } from "../../styles";
 
 const t = strings.settlements.dialog;
 
@@ -69,7 +70,7 @@ export function PaymentDialog({ producerId, producerName, deliveryIds, suggested
 
   if (confirming) {
     return (
-      <Dialog title={t.confirmTitle} description={t.confirmSummary} onClose={onClose}>
+      <Dialog className={densityClass} title={t.confirmTitle} description={t.confirmSummary} onClose={onClose}>
         <dl className="grid gap-2 text-sm">
           {[
             [t.producer, producerName],
@@ -98,7 +99,7 @@ export function PaymentDialog({ producerId, producerName, deliveryIds, suggested
   }
 
   return (
-    <Dialog title={t.title} onClose={onClose}>
+    <Dialog className={densityClass} title={t.title} onClose={onClose}>
       <form onSubmit={review} noValidate className="flex flex-col gap-4">
         <TextField
           type="date"

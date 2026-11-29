@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button, Dialog, PageHeader, Panel } from "@/core/ui";
+import { Alert, Button, Dialog } from "@/core/ui";
 import { useCancelOrder, useConfirmOrder } from "../api/mutations";
 import { useOrder } from "../api/queries";
 import type { OrderDetail } from "../api/schemas";
@@ -16,8 +16,11 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { linkButton, pageClass, statGrid, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { linkButton, pageClass, statGrid, td, tdNumber, th, thNumber, densityClass } from "../styles";
 import { OrderForm } from "./orders/OrderForm";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
 
 const t = strings.orders.detail;
 
@@ -94,8 +97,7 @@ function OrderView({ detail }: { detail: OrderDetail }) {
         </Panel>
       ) : null}
       <Panel title={t.lines}>
-        <div className={tableScroll}>
-          <table className={table}>
+        <DataTable>
             <thead>
               <tr>
                 <th className={th}>{t.product}</th>
@@ -114,15 +116,13 @@ function OrderView({ detail }: { detail: OrderDetail }) {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
       </Panel>
       <Panel title={t.shipments}>
         {detail.shipments.length === 0 ? (
           <p className="text-sm text-muted">{t.shipmentsEmpty}</p>
         ) : (
-          <div className={tableScroll}>
-            <table className={table}>
+          <DataTable>
               <thead>
                 <tr>
                   <th className={th}>{t.shipmentDate}</th>
@@ -150,13 +150,12 @@ function OrderView({ detail }: { detail: OrderDetail }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+            </DataTable>
         )}
       </Panel>
       <ChangesList changes={detail.changes} />
       {editing ? (
-        <Dialog title={strings.orders.editTitle} onClose={() => setEditing(false)} maxWidthClassName="max-w-3xl">
+        <Dialog className={densityClass} title={strings.orders.editTitle} onClose={() => setEditing(false)} maxWidthClassName="max-w-3xl">
           <OrderForm
             order={detail}
             onDone={() => {

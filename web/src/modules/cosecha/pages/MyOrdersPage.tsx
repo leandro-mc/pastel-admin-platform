@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { PageHeader, Panel, StateView } from "@/core/ui";
+import { StateView } from "@/core/ui";
 import { useMyOrders } from "../api/queries";
 import { Pager } from "../components/Pager";
 import { QueryState } from "../components/QueryState";
@@ -8,7 +8,10 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
 import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
-import { pageClass, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { pageClass, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
 
 const t = strings.orders.mine;
 
@@ -26,8 +29,7 @@ export function Component() {
               <StateView status="empty" title={t.empty} />
             ) : (
               <>
-                <div className={tableScroll}>
-                  <table className={table}>
+                <DataTable>
                     <thead>
                       <tr>
                         <th className={th}>{t.requiredOn}</th>
@@ -57,8 +59,7 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
                 <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
               </>
             )

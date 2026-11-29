@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { CheckboxField, PageHeader, Panel, SelectField, StateView } from "@/core/ui";
+import { CheckboxField, SelectField, StateView } from "@/core/ui";
 import { useBalances, useSeasons } from "../api/queries";
 import { QueryState } from "../components/QueryState";
 import { formatCrc, formatDate, formatPhone } from "../format";
 import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
-import { pageClass, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { pageClass, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
+import { Filters } from "../components/Filters";
 
 const t = strings.settlements;
 
@@ -21,20 +25,22 @@ export function Component() {
     <section data-module="cosecha" className={pageClass}>
       <PageHeader title={t.title} description={t.description} />
       <Panel>
-        <div className="grid items-end gap-3 sm:grid-cols-[minmax(12rem,18rem)_auto]">
-          <SelectField
-            label={strings.common.season}
-            value={seasonId}
-            placeholder={strings.common.all}
-            onChange={(event) => setSeasonId(event.target.value)}
-            options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
-          />
-          <CheckboxField
-            label={t.onlyWithBalance}
-            checked={onlyBalance}
-            onChange={(event) => setOnlyBalance(event.target.checked)}
-          />
-        </div>
+        <Filters>
+          <div className="grid items-end gap-3 sm:grid-cols-[minmax(12rem,18rem)_auto]">
+            <SelectField
+              label={strings.common.season}
+              value={seasonId}
+              placeholder={strings.common.all}
+              onChange={(event) => setSeasonId(event.target.value)}
+              options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+            />
+            <CheckboxField
+              label={t.onlyWithBalance}
+              checked={onlyBalance}
+              onChange={(event) => setOnlyBalance(event.target.checked)}
+            />
+          </div>
+        </Filters>
         <QueryState query={balances}>
           {(items) => {
             const shown = onlyBalance ? items.filter((item) => item.balanceCrc > 0) : items;
@@ -42,8 +48,7 @@ export function Component() {
               return <StateView status="empty" title={items.length === 0 ? t.empty : t.emptyBalance} />;
             }
             return (
-              <div className={tableScroll}>
-                <table className={table}>
+              <DataTable>
                   <thead>
                     <tr>
                       <th className={th}>{t.columns.producer}</th>
@@ -76,8 +81,7 @@ export function Component() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
+                </DataTable>
             );
           }}
         </QueryState>

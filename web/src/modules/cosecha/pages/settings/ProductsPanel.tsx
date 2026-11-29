@@ -1,14 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import {
-  Badge,
-  Button,
-  CheckboxField,
-  Dialog,
-  Panel,
-  StateView,
-  TextField,
-} from "@/core/ui";
+import { Badge, Button, CheckboxField, Dialog, StateView, TextField } from "@/core/ui";
 import { useCreateProduct, useUpdateProduct } from "../../api/mutations";
 import { useProducts } from "../../api/queries";
 import type { Product } from "../../api/schemas";
@@ -16,7 +8,9 @@ import { FormAlert } from "../../components/FormAlert";
 import { QueryState } from "../../components/QueryState";
 import { fieldMessage } from "../../errors";
 import { strings } from "../../strings";
-import { table, tableScroll, td, th } from "../../styles";
+import { td, th, densityClass } from "../../styles";
+import { Panel } from "../../components/Panel";
+import { DataTable } from "../../components/DataTable";
 
 const t = strings.settings.products;
 
@@ -46,7 +40,7 @@ function ProductDialog({
   };
 
   return (
-    <Dialog title={product ? t.editTitle : t.newTitle} onClose={onClose}>
+    <Dialog className={densityClass} title={product ? t.editTitle : t.newTitle} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField
           label={t.name}
@@ -107,8 +101,7 @@ export function ProductsPanel({ canManage }: { canManage: boolean }) {
           items.length === 0 ? (
             <StateView status="empty" title={t.empty} />
           ) : (
-            <div className={tableScroll}>
-              <table className={table}>
+            <DataTable>
                 <thead>
                   <tr>
                     <th className={th}>{t.name}</th>
@@ -140,8 +133,7 @@ export function ProductsPanel({ canManage }: { canManage: boolean }) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </DataTable>
           )
         }
       </QueryState>

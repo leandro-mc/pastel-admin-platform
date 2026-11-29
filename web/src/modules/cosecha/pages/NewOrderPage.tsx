@@ -1,11 +1,12 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { useNotify } from "@/core/notifications";
-import { PageHeader, Panel } from "@/core/ui";
 import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
 import { linkButton, pageClass } from "../styles";
 import { OrderForm } from "./orders/OrderForm";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
 
 const t = strings.orders;
 

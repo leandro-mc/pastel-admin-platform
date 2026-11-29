@@ -12,13 +12,11 @@ export function Stat({
   hint?: ReactNode;
   tone?: "default" | "warning" | "danger";
 }) {
-  const toneClass =
-    tone === "danger" ? "text-danger" : tone === "warning" ? "text-fg" : "text-fg";
   return (
-    <div className="rounded-xl border border-line bg-surface-raised px-4 py-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className={`mt-1 text-xl font-bold tabular-nums ${toneClass}`}>{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
+    <div className="min-w-0 rounded-xl border border-line bg-surface px-2.5 py-1.5 sm:px-3 sm:py-2">
+      <p className="text-[0.68rem] font-semibold tracking-wide text-muted uppercase">{label}</p>
+      <p className={`text-base leading-tight font-bold break-words tabular-nums sm:text-lg ${tone === "danger" ? "text-danger" : "text-fg"}`}>{value}</p>
+      {hint ? <p className="text-[0.7rem] leading-snug text-muted max-sm:hidden">{hint}</p> : null}
     </div>
   );
 }

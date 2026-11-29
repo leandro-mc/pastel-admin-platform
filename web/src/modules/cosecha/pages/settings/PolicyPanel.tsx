@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNotify } from "@/core/notifications";
-import { Alert, Badge, Button, Dialog, Panel } from "@/core/ui";
+import { Alert, Badge, Button, Dialog } from "@/core/ui";
 import {
   usePublishClaimsPolicy,
   usePublishPaymentPolicy,
@@ -10,8 +10,10 @@ import type { ClaimsPolicy, PaymentPolicy } from "../../api/schemas";
 import { QueryState } from "../../components/QueryState";
 import { formatCrc, formatDate, formatDateTime, formatNumber } from "../../format";
 import { strings } from "../../strings";
-import { table, tableScroll, td, th } from "../../styles";
+import { td, th, densityClass } from "../../styles";
 import { PolicyForm, type PolicyField } from "./PolicyForm";
+import { Panel } from "../../components/Panel";
+import { DataTable } from "../../components/DataTable";
 
 const t = strings.settings.policy;
 
@@ -107,8 +109,7 @@ function Current({ rows }: { rows: [string, string][] | null }) {
 function History({ versions }: { versions: readonly Version[] }) {
   if (versions.length === 0) return <p className="text-sm text-muted">{t.historyEmpty}</p>;
   return (
-    <div className={tableScroll}>
-      <table className={table}>
+    <DataTable>
         <thead>
           <tr>
             <th className={th}>{t.effectiveFrom}</th>
@@ -133,8 +134,7 @@ function History({ versions }: { versions: readonly Version[] }) {
             </tr>
           ))}
         </tbody>
-      </table>
-    </div>
+      </DataTable>
   );
 }
 
@@ -189,7 +189,7 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
         )}
       </QueryState>
       {publishing === "payment" ? (
-        <Dialog title={t.payment.title} onClose={close}>
+        <Dialog className={densityClass} title={t.payment.title} onClose={close}>
           <PolicyForm
             fields={paymentFields}
             pending={publishPayment.isPending}
@@ -214,7 +214,7 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
         </Dialog>
       ) : null}
       {publishing === "claims" ? (
-        <Dialog title={t.claims.title} onClose={close}>
+        <Dialog className={densityClass} title={t.claims.title} onClose={close}>
           <PolicyForm
             fields={claimsFields}
             pending={publishClaims.isPending}

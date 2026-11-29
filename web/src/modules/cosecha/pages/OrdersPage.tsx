@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useAuth } from "@/core/auth";
-import { Button, PageHeader, Panel, SelectField, StateView, TextField } from "@/core/ui";
+import { Button, SelectField, StateView, TextField } from "@/core/ui";
 import { useBuyers, useOrders, useSeasons } from "../api/queries";
 import { Pager } from "../components/Pager";
 import { QueryState } from "../components/QueryState";
@@ -10,7 +10,11 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { pageClass, primaryButton, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { pageClass, primaryButton, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
+import { Filters } from "../components/Filters";
 
 const t = strings.orders;
 
@@ -75,58 +79,59 @@ export function Component() {
         }
       />
       <Panel>
-        <form onSubmit={submit} className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <SelectField
-            label={strings.common.season}
-            value={season}
-            placeholder={strings.common.noSeason}
-            onChange={(event) => update({ season: event.target.value })}
-            options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
-          />
-          <SelectField
-            label={t.filters.buyer}
-            value={get("buyer")}
-            placeholder={strings.common.all}
-            onChange={(event) => update({ buyer: event.target.value })}
-            options={(buyers.data?.items ?? []).map((item) => ({ value: item.id, label: item.name }))}
-          />
-          <SelectField
-            label={t.filters.status}
-            value={get("status")}
-            placeholder={strings.common.all}
-            onChange={(event) => update({ status: event.target.value })}
-            options={Object.entries(strings.status.progress).map(([value, label]) => ({ value, label }))}
-          />
-          <TextField
-            label={t.filters.search}
-            type="search"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-          <TextField
-            type="date"
-            label={t.filters.from}
-            value={get("from")}
-            onChange={(event) => update({ from: event.target.value })}
-          />
-          <TextField
-            type="date"
-            label={t.filters.to}
-            value={get("to")}
-            onChange={(event) => update({ to: event.target.value })}
-          />
-          <Button type="submit" variant="secondary" className="sm:self-end">
-            {strings.common.search}
-          </Button>
-        </form>
+        <Filters>
+          <form onSubmit={submit} className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[repeat(6,minmax(0,1fr))_auto]">
+            <SelectField
+              label={strings.common.season}
+              value={season}
+              placeholder={strings.common.noSeason}
+              onChange={(event) => update({ season: event.target.value })}
+              options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+            />
+            <SelectField
+              label={t.filters.buyer}
+              value={get("buyer")}
+              placeholder={strings.common.all}
+              onChange={(event) => update({ buyer: event.target.value })}
+              options={(buyers.data?.items ?? []).map((item) => ({ value: item.id, label: item.name }))}
+            />
+            <SelectField
+              label={t.filters.status}
+              value={get("status")}
+              placeholder={strings.common.all}
+              onChange={(event) => update({ status: event.target.value })}
+              options={Object.entries(strings.status.progress).map(([value, label]) => ({ value, label }))}
+            />
+            <TextField
+              label={t.filters.search}
+              type="search"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+            <TextField
+              type="date"
+              label={t.filters.from}
+              value={get("from")}
+              onChange={(event) => update({ from: event.target.value })}
+            />
+            <TextField
+              type="date"
+              label={t.filters.to}
+              value={get("to")}
+              onChange={(event) => update({ to: event.target.value })}
+            />
+            <Button type="submit" variant="secondary" className="sm:self-end">
+              {strings.common.search}
+            </Button>
+          </form>
+        </Filters>
         <QueryState query={orders}>
           {(data) =>
             data.items.length === 0 ? (
               <StateView status="empty" title={filtered ? t.empty : t.emptyFirst} />
             ) : (
               <>
-                <div className={tableScroll}>
-                  <table className={table}>
+                <DataTable>
                     <thead>
                       <tr>
                         <th className={th}>{t.columns.requiredOn}</th>
@@ -160,8 +165,7 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
                 <Pager
                   page={data.page}
                   totalPages={data.totalPages}

@@ -3,15 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
-import {
-  Alert,
-  Button,
-  CheckboxField,
-  ConfirmDialog,
-  PageHeader,
-  Panel,
-  TextField,
-} from "@/core/ui";
+import { Alert, Button, CheckboxField, ConfirmDialog, TextField } from "@/core/ui";
 import {
   useArchiveProducer,
   useCreateProducer,
@@ -28,6 +20,8 @@ import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
 import { linkButton, pageClass, secondaryButton } from "../styles";
 import { CapacityPanel } from "./producers/CapacityPanel";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
 
 const t = strings.people.producers;
 

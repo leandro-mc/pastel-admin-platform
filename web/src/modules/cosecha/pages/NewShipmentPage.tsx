@@ -2,14 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useNotify } from "@/core/notifications";
-import {
-  Button,
-  PageHeader,
-  Panel,
-  SelectField,
-  StateView,
-  TextField,
-} from "@/core/ui";
+import { Button, SelectField, StateView, TextField } from "@/core/ui";
 import { useCreateShipment } from "../api/mutations";
 import { usePendingOrders, useSeasons } from "../api/queries";
 import { FormAlert } from "../components/FormAlert";
@@ -18,18 +11,10 @@ import { fieldMessage } from "../errors";
 import { formatDate, formatKg, nextThursdayIso, parseDecimal, toFieldText } from "../format";
 import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
-import {
-  checkboxClass,
-  inputClass,
-  linkButton,
-  pageClass,
-  table,
-  tableScroll,
-  td,
-  tdNumber,
-  th,
-  thNumber,
-} from "../styles";
+import { checkboxClass, inputClass, linkButton, pageClass, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
 
 const t = strings.shipments.plan;
 
@@ -157,8 +142,7 @@ export function Component() {
                         {t.clear}
                       </Button>
                     </div>
-                    <div className={tableScroll}>
-                      <table className={table}>
+                    <DataTable>
                         <thead>
                           <tr>
                             <th className={th}>
@@ -215,8 +199,7 @@ export function Component() {
                             );
                           })}
                         </tbody>
-                      </table>
-                    </div>
+                      </DataTable>
                     <p className="text-sm font-semibold text-fg">
                       {t.total}: {formatKg(total)}
                     </p>

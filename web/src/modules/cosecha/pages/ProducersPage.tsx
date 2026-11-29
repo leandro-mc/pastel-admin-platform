@@ -2,16 +2,7 @@ import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useAuth } from "@/core/auth";
-import {
-  Badge,
-  Button,
-  CheckboxField,
-  PageHeader,
-  Panel,
-  SelectField,
-  StateView,
-  TextField,
-} from "@/core/ui";
+import { Badge, Button, CheckboxField, SelectField, StateView, TextField } from "@/core/ui";
 import { useProducers, useSeasons } from "../api/queries";
 import { ContactLinks } from "../components/ContactLinks";
 import { Pager } from "../components/Pager";
@@ -19,16 +10,10 @@ import { QueryState } from "../components/QueryState";
 import { formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import {
-  pageClass,
-  primaryButton,
-  table,
-  tableScroll,
-  td,
-  tdNumber,
-  th,
-  thNumber,
-} from "../styles";
+import { pageClass, primaryButton, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
 
 const t = strings.people.producers;
 
@@ -118,8 +103,7 @@ export function Component() {
               />
             ) : (
               <>
-                <div className={tableScroll}>
-                  <table className={table}>
+                <DataTable>
                     <thead>
                       <tr>
                         <th className={th}>{t.name}</th>
@@ -159,8 +143,7 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
                 <Pager
                   page={data.page}
                   totalPages={data.totalPages}

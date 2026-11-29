@@ -2,22 +2,17 @@ import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useAuth } from "@/core/auth";
-import {
-  Badge,
-  Button,
-  CheckboxField,
-  PageHeader,
-  Panel,
-  StateView,
-  TextField,
-} from "@/core/ui";
+import { Badge, Button, CheckboxField, StateView, TextField } from "@/core/ui";
 import { useBuyers } from "../api/queries";
 import { ContactLinks } from "../components/ContactLinks";
 import { Pager } from "../components/Pager";
 import { QueryState } from "../components/QueryState";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { pageClass, primaryButton, table, tableScroll, td, th } from "../styles";
+import { pageClass, primaryButton, td, th } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
 
 const t = strings.people.buyers;
 
@@ -80,8 +75,7 @@ export function Component() {
               />
             ) : (
               <>
-                <div className={tableScroll}>
-                  <table className={table}>
+                <DataTable>
                     <thead>
                       <tr>
                         <th className={th}>{t.name}</th>
@@ -124,8 +118,7 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
                 <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
               </>
             )

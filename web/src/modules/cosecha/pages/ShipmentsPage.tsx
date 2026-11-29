@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "@/core/auth";
-import { PageHeader, Panel, SelectField, StateView, TextField } from "@/core/ui";
+import { SelectField, StateView, TextField } from "@/core/ui";
 import { useSeasons, useShipments } from "../api/queries";
 import { Pager } from "../components/Pager";
 import { QueryState } from "../components/QueryState";
@@ -10,7 +10,11 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatDate, formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { pageClass, primaryButton, table, tableScroll, td, tdNumber, th, thNumber } from "../styles";
+import { pageClass, primaryButton, td, tdNumber, th, thNumber } from "../styles";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { DataTable } from "../components/DataTable";
+import { Filters } from "../components/Filters";
 
 const t = strings.shipments;
 
@@ -43,54 +47,55 @@ export function Component() {
         }
       />
       <Panel>
-        <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <SelectField
-            label={strings.common.season}
-            value={season}
-            placeholder={strings.common.noSeason}
-            onChange={(event) => {
-              setPage(1);
-              setSeasonId(event.target.value);
-            }}
-            options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
-          />
-          <SelectField
-            label={t.filters.status}
-            value={status}
-            placeholder={strings.common.all}
-            onChange={(event) => {
-              setPage(1);
-              setStatus(event.target.value);
-            }}
-            options={Object.entries(strings.status.shipment).map(([value, label]) => ({ value, label }))}
-          />
-          <TextField
-            type="date"
-            label={t.filters.from}
-            value={from}
-            onChange={(event) => {
-              setPage(1);
-              setFrom(event.target.value);
-            }}
-          />
-          <TextField
-            type="date"
-            label={t.filters.to}
-            value={to}
-            onChange={(event) => {
-              setPage(1);
-              setTo(event.target.value);
-            }}
-          />
-        </div>
+        <Filters>
+          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <SelectField
+              label={strings.common.season}
+              value={season}
+              placeholder={strings.common.noSeason}
+              onChange={(event) => {
+                setPage(1);
+                setSeasonId(event.target.value);
+              }}
+              options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+            />
+            <SelectField
+              label={t.filters.status}
+              value={status}
+              placeholder={strings.common.all}
+              onChange={(event) => {
+                setPage(1);
+                setStatus(event.target.value);
+              }}
+              options={Object.entries(strings.status.shipment).map(([value, label]) => ({ value, label }))}
+            />
+            <TextField
+              type="date"
+              label={t.filters.from}
+              value={from}
+              onChange={(event) => {
+                setPage(1);
+                setFrom(event.target.value);
+              }}
+            />
+            <TextField
+              type="date"
+              label={t.filters.to}
+              value={to}
+              onChange={(event) => {
+                setPage(1);
+                setTo(event.target.value);
+              }}
+            />
+          </div>
+        </Filters>
         <QueryState query={shipments}>
           {(data) =>
             data.items.length === 0 ? (
               <StateView status="empty" title={status || from || to ? t.empty : t.emptyFirst} />
             ) : (
               <>
-                <div className={tableScroll}>
-                  <table className={table}>
+                <DataTable>
                     <thead>
                       <tr>
                         <th className={th}>{t.columns.date}</th>
@@ -128,8 +133,7 @@ export function Component() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
                 <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
               </>
             )

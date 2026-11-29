@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNotify } from "@/core/notifications";
-import { Button, Dialog, Panel, StateView, TextField } from "@/core/ui";
+import { Button, Dialog, StateView, TextField } from "@/core/ui";
 import { useSetShipmentOrders } from "../../api/mutations";
 import { usePendingOrders } from "../../api/queries";
 import type { ShipmentDetail } from "../../api/schemas";
@@ -9,7 +9,9 @@ import { QueryState } from "../../components/QueryState";
 import { fieldMessage } from "../../errors";
 import { formatDate, formatKg, parseDecimal, toFieldText } from "../../format";
 import { strings } from "../../strings";
-import { checkboxClass, inputClass, table, tableScroll, td, tdNumber, th, thNumber } from "../../styles";
+import { checkboxClass, inputClass, td, tdNumber, th, thNumber, densityClass } from "../../styles";
+import { Panel } from "../../components/Panel";
+import { DataTable } from "../../components/DataTable";
 
 const t = strings.shipments.orders;
 
@@ -40,7 +42,7 @@ function AddOrdersDialog({
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
 
   return (
-    <Dialog title={t.addTitle} onClose={onClose} maxWidthClassName="max-w-2xl">
+    <Dialog className={densityClass} title={t.addTitle} onClose={onClose} maxWidthClassName="max-w-2xl">
       <QueryState query={pending}>
         {(orders) => {
           const available = orders.filter((order) => !taken.has(order.orderId));
@@ -152,8 +154,7 @@ export function OrdersPanel({ detail, canManage }: { detail: ShipmentDetail; can
         ) : undefined
       }
     >
-      <div className={tableScroll}>
-        <table className={table}>
+      <DataTable>
           <thead>
             <tr>
               <th className={th}>{t.buyer}</th>
@@ -207,8 +208,7 @@ export function OrdersPanel({ detail, canManage }: { detail: ShipmentDetail; can
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </DataTable>
       {canManage ? (
         <>
           {invalid ? (
