@@ -2,7 +2,7 @@
 // Uso: node check-hard-rules.js [carpeta ...]   (por defecto, todas las carpetas de prototipo). Salida != 0 si hay incumplimientos.
 const fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");
-const dirs = process.argv.slice(2).length ? process.argv.slice(2).map((d) => path.resolve(d)) : ["agora/prototype", "cosecha/prototype", "huella/prototype-estudio", "huella/prototype-perfil", "brisa/prototype", "balance/prototype"].map((d) => path.join(root, d));
+const dirs = process.argv.slice(2).length ? process.argv.slice(2).map((d) => path.resolve(d)) : ["agora/prototype", "cosecha/prototype", "brisa/prototype", "balance/prototype"].map((d) => path.join(root, d));
 const HEX = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g, AI = /[✨🤖🪄🔮]/u, MIN_SAT = 12;
 function hsl(hex) { let h = hex.slice(1); if (h.length === 3) h = [...h].map((c) => c + c).join(""); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l * 100]; const s = d / (1 - Math.abs(2 * l - 1)); let hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh = (hh * 60 + 360) % 360; return [hh, s * 100, l * 100]; }
 let bad = 0, files = 0;

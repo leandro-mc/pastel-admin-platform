@@ -1,29 +1,34 @@
-# Huella — ficha técnica (frontend)
+# Huella — frontend
 
-Estado: **marcador** (esqueleto generado por `tools/new-module`).
+Código `huella` · ruta `/huella` · acceso `huella.access` (solo Owner/Superuser). Backend: `src/Modules/Huella/MODULE.md`. Producto: `docs/modules/HUELLA.md`.
 
-- Código `huella` · ruta `/huella` · icono `Footprints` (Lucide) · identidad visual por definir (tokens provisionales en `web/src/core/design/module-themes.css`).
-- Acceso en el manifiesto: `permission`; se exige `huella.access`, asignado únicamente a Owner/Superuser. La ruta de perfil público se implementará aparte mediante token secreto, sin aparecer en el selector ni en una búsqueda.
-- Backend: `src/Modules/Huella/MODULE.md`. Producto: `docs/modules/HUELLA.md`.
+## Mapa
+`manifest.ts` · `strings.ts` (todos los textos; perfil público en `lib/publicText.ts`, en/es) · `api/schemas.ts` (zod) · `api/hooks.ts` (TanStack Query, `huellaKeys`) · `pages/` · `components/` · `lib/` (lógica pura). Pruebas: `web/tests/components/huella*`.
 
-## Estructura
+## Rutas
+| Ruta | Pantalla |
+|---|---|
+| `/huella/banco` (entrada) | Banco de información |
+| `/huella/cv` | Ofertas · Generar · Documentos; el lugar vive en `?oferta=&vista=&doc=&tipo=cv\|carta\|correo` (`lib/studioState.ts`) |
+| `/huella/historial` | Estado y seguimiento por oferta |
+| `/huella/perfil` | Contenido público, datos, publicar y enlace |
+| `/huella/ia` · `respaldo` · `apariencia` | Proveedor de IA · exportar/importar · paletas |
+| `/huella/pronto/:item` | En preparación (entrevistas) |
+| `/huella/p/:token` | **Perfil público** (`platformRoutes`, sin sesión, `bare`) |
+| `/huella/vista-previa` · `/huella/pdf/:tipo/:id` | Vista previa del borrador y PDF a pantalla completa (con sesión, `bare`) |
 
-`manifest.ts` (descubierto por `virtual:pastel-modules`, WP7) · `strings.ts` (todos los textos) · `pages/` (una página por ruta; exportan `Component`).
-Reglas: no importar de otro módulo, solo de `@/core/*`; utilidades de Tailwind en el JSX; sin CSS propio.
-
-## Rutas previstas
-
-| Ruta | Página | Acceso |
-|---|---|---|
-| `/huella` | Panel/entrada privada (marcador actual) | Owner/Superuser con permiso |
-| `/huella/p/:token` | Perfil público de la última versión publicada (pendiente) | Token aleatorio vigente, sin login; meta/cabecera noindex |
-
-## Seguridad de enlace obligatorio
-
-- Perfil único para Owner/Superuser; no existe edición de perfiles de otras cuentas.
-- Token aleatorio de al menos 32 bytes, Base64URL, hash almacenado en el servidor, regenerable y revocable.
-- Perfil público no indexable (`noindex,nofollow,noarchive` y `X-Robots-Tag`). No se añade un `robots.txt` que bloquee la lectura del `noindex`.
-
-## Pendiente
-
-El módulo actual sigue siendo solo un marcador: no se debe afirmar que existe el perfil público, la generación del token, la publicación ni la desindexación hasta implementar el modelo/API/ruta y probarlo. Las clases `bg-accent-soft`, `text-accent-strong`, `text-fg` y `text-muted` las define el sistema de diseño (WP8).
+## Reglas
+- Solo se importa de `@/core/*`. Los datos viven en el servidor; `localStorage` solo guarda idioma del perfil público y paletas.
+- Las guardas son del servidor; la UI solo oculta.
+- **Banco con autoguardado** (`useAutosaveRows`, `useAutosaveValue`): ~0,8 s, borrar al instante, un guardado a la vez; una fila nueva se envía cuando está completa (`isReady`). `SectionEditor`: buscador, elementos colapsados; **todo quitar pasa por `ConfirmDialog`**.
+- **Listas** (ofertas, documentos, historial): buscador, filtros, orden y páginas de 5, en local.
+- **IA, siempre tres vías** (proveedor, prompt externo, importar): `AiTaskPanel` (tareas de `AiTaskHandler`) y `SectionAiDialog` (una sección), ambos sobre `AiWorkbench`; progreso con `useAiJob` (pasos en orden, reintento). `ai-run` usa 150 s. La clave de IA nunca se guarda en el navegador.
+- **Generar** (`GenerateWorkspace`): CV (`standard`, `competencies`, `combined`), carta o correo. Nivel inicial Junior; idioma por generación.
+- **Edición libre** (`CvFreeEditor`, `lib/cvDraft.ts`, `useCvDraft`): documento completo en filas con llave estable; sección en `null` = quitada; sin topes; nada se guarda hasta «Guardar cambios» (también lo generado por IA); avisa al salir con cambios. La categoría `soft` del CV combinado conserva su marca al renombrarla.
+- **Pareja es/en** (`usePairSync`): tras guardar, sincroniza la otra versión; si falla queda «desactualizada» con botón.
+- **Correo** (`EmailEditor`, `lib/email.ts`): `mailto:`, Gmail o copiar; el destinatario solo entra en un enlace si es una dirección simple; el CV lo adjunta la persona.
+- **Archivos** (PDF, Word, respaldo): con `api.blob` (misma sesión), nunca enlace directo. La vista previa usa URL `blob:` (permitida por la CSP). Sin Typst (`pdfAvailable` falso) se ofrece el texto ATS.
+- **Respaldo** (`lib/backup.ts`): valida tamaño (≤ 1 MB), formato y versión, compara y confirma antes de importar; luego invalida `huellaKeys.all`.
+- **CSP `style-src 'self'`:** las paletas (`lib/appearance/`) se aplican por CSSOM, nunca con `<style>` con texto ni atributo `style`. Cuatro colores; el resto se deriva con contraste AA, saturación limitada y sin morado. `boot.ts` aplica la guardada antes de pintar; la base está en `module-themes.css` (zona compartida).
+- **CSS propio:** solo `components/public-profile.css`, limitado a `.hp`.
+- **Perfil público:** `noindex` y `no-referrer`; enlaces externos solo `http(s)` con `rel="noopener noreferrer"`; el token viaja en `X-Huella-Token`, nunca en la ruta de la API.

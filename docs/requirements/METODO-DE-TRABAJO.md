@@ -18,7 +18,7 @@ No soy solo quien dibuja pantallas. En cada app asumo **sucesivamente** estos pa
 > **Política de etapas** (`docs/TESTING.md`): en la **Etapa 1** el objetivo es que las cinco aplicaciones sean funcionales; este método sirve para decidir bien, no para acumular verificaciones. Lo que aquí figura como prueba, contraste, revisión por pantalla o lista de cierre es **recomendado y no bloquea una entrega**; la verificación sistemática es de la **Etapa 2**. Siguen siendo obligatorios en cualquier etapa: sin secretos en el repositorio, ramas existentes intactas, y las reglas duras de diseño (sin morado ni iconografía de IA).
 
 1. **Entender** lo que pidió el propietario y **escribirlo** en el *Registro de comprensión* (§3). Si dudo, lo declaro como supuesto; no lo escondo.
-2. **Mirar la evidencia real**: capturas, código, documentos del repo. (La v1 se corrigió mirando sus capturas: ver `REVISION-UX-V1.md`.)
+2. **Mirar la evidencia real**: capturas, código, documentos del repo.
 3. **Empatizar**: por cada actor, una *ficha de persona* + *entrevista simulada* (§4) + *mapa de empatía*.
 4. **Investigar** (búsqueda + fuentes primarias cuando existan). Cada hallazgo se registra con fuente, confianza (A/B/C) y **decisión que provoca**. Sin decisión, no es hallazgo: es ruido.
 5. **Decidir** con alternativas descartadas y riesgos (ADR corto). Lo no verificable se marca **"verificar"**.
