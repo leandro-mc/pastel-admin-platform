@@ -303,3 +303,19 @@ describe("shell — modo desarrollador", () => {
     expect(hidden.container).toBeEmptyDOMElement();
   });
 });
+
+describe("Menú con lo que agrega la plataforma", () => {
+  it("el lateral y el inferior pintan la lista completa que les pasa el contenedor", () => {
+    const app = moduleWith([item("", "Inicio")]);
+    const items = [item("", "Inicio"), item("accesos", "Accesos")];
+    at(
+      "/brisa",
+      <>
+        <NavList module={app} items={items} collapsed={false} />
+        <BottomNav module={app} items={items} />
+      </>,
+    );
+
+    expect(screen.getAllByRole("link", { name: "Accesos" })).toHaveLength(2);
+  });
+});
