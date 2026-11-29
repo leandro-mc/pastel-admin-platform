@@ -6,6 +6,7 @@ import type { Expense, Group, Participant } from "../api/schemas";
 import { fieldError, messageFor } from "../lib/errors";
 import { parseAmount } from "../lib/money";
 import { strings } from "../strings";
+import { densityClass } from "./styles";
 import { useCurrencyInfo } from "./Amount";
 
 type Props = {
@@ -50,8 +51,9 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
       title={expense ? strings.expense.editTitle : strings.expense.newTitle}
       description={strings.expense.currencyNote(group.currencyCode)}
       onClose={onClose}
+      className={densityClass}
     >
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3">
         {general ? <Alert variant="error" message={messageFor(mutation.error)} /> : null}
         <SelectField
           label={strings.expense.payer}

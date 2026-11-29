@@ -10,12 +10,14 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 ## Verificado (2026-11-29)
 - Módulo y pruebas unitarias compilan sin advertencias; `tsc --noEmit` limpio; `has-pending-model-changes` sin diferencias; las migraciones se aplican al arrancar.
 - En Chrome, con la cuenta de prueba: crear grupos y gastos, editar y borrar, hoja de gestión (guardar y aviso al salir), grupo cerrado (409), ingreso por enlace y código (correcto e incorrecto), restricciones del rol miembro (403) y de quien no es miembro (404); escritorio y 390 px en claro.
+- Interfaz compacta (2026-11-29), con `tsc` y a mano: a 1522×770 Resumen, Saldos y Liquidar caben sin desplazarse; acciones en un grupo desechable (Chrome); claro en Chrome, oscuro en Firefox y 390 px táctil.
 - Pruebas: xUnit del módulo 54/54 (incluye G01–G41) y Vitest 103/103.
 - Menú lateral corregido. Una segunda cuenta de prueba activó Balance, ingresó a un grupo con enlace y código y salió.
 
 ## Por verificar
 - Sin ejecutar: ESLint, Prettier y guardas de diseño y de fronteras. Balance no tiene pruebas HTTP (Etapa 2).
-- Tema oscuro, 320 px, texto «Muy grande», teclado, Firefox y teléfono real.
+- 320 px, texto «Muy grande», teclado y teléfono real.
+- Vitest no se repitió tras la interfaz compacta.
 - Ajustes (moneda, cierre, borrado), salida y retiro de personas desde la pantalla; ingreso desde dos dispositivos de personas reales.
 
 ## Pendiente

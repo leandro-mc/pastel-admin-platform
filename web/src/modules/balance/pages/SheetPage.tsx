@@ -1,7 +1,7 @@
 import { useBlocker } from "react-router";
 import { useEffect, useState } from "react";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
-import { Alert, Button, Panel, StateView, ConfirmDialog } from "@/core/ui";
+import { Alert, Button, StateView, ConfirmDialog } from "@/core/ui";
 import { inputClass, selectClass } from "@/core/ui/styles";
 import { isApiError } from "@/core/api";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
@@ -10,6 +10,8 @@ import { useCanWrite } from "../components/useCanWrite";
 import { useSaveSheet, type SheetRowInput } from "../api/mutations";
 import { useGroup, useParticipants, useSheet } from "../api/queries";
 import type { Expense } from "../api/schemas";
+import { Card } from "../components/Card";
+import { cardClass } from "../components/styles";
 import { messageFor } from "../lib/errors";
 import { parseAmount, fromUnits, toUnits } from "../lib/money";
 import { strings } from "../strings";
@@ -144,18 +146,18 @@ function Content({ groupId }: { groupId: string }) {
     );
   }
 
-  const cell = "p-1 align-top";
+  const cell = "p-0.5 align-top";
 
   return (
-    <div className="flex flex-col gap-4">
-      <Alert variant="info" message={sheet.data.canChoosePayer ? strings.sheet.noticeAdmin : strings.sheet.noticeMember} />
+    <div className="flex flex-col gap-3">
       {!canWrite ? <Alert variant="warning" message={g.isClosed ? strings.sheet.readOnlyClosed : strings.sheet.readOnly} /> : null}
       {save.error && !(isApiError(save.error) && save.error.isValidation) ? <Alert variant="error" message={messageFor(save.error)} /> : null}
       {save.error && isApiError(save.error) && save.error.isValidation ? <Alert variant="error" message={strings.sheet.fixErrors} /> : null}
       {saved ? <Alert variant="success" message={saved} /> : null}
 
-      <Panel
+      <Card
         title={strings.sheet.title}
+        description={sheet.data.canChoosePayer ? strings.sheet.noticeAdmin : strings.sheet.noticeMember}
         actions={
           canWrite ? (
             <div className="flex flex-wrap gap-2">
@@ -242,16 +244,18 @@ function Content({ groupId }: { groupId: string }) {
             {dirty ? strings.sheet.dirty : strings.sheet.clean}
           </p>
         </div>
-      </Panel>
+      </Card>
 
       {canWrite ? (
-        <Panel title={strings.sheet.pasteTitle} description={strings.sheet.pasteHint} headingLevel="h3">
+        <details className={cardClass}>
+          <summary className="cursor-pointer py-1 font-bold text-fg">{strings.sheet.pasteTitle}</summary>
+          <p className="mb-2 text-xs text-muted">{strings.sheet.pasteHint}</p>
           <label htmlFor="sheet-paste" className="sr-only">{strings.sheet.pasteTitle}</label>
           <textarea id="sheet-paste" rows={4} className={`${inputClass} py-2`} value={paste} onChange={(ev) => setPaste(ev.target.value)} />
           <Button variant="secondary" className="mt-2" disabled={paste.trim() === ""} onClick={addPasted}>
             {strings.sheet.pasteAdd}
           </Button>
-        </Panel>
+        </details>
       ) : null}
       {leaving.state === "blocked" ? (
         <ConfirmDialog

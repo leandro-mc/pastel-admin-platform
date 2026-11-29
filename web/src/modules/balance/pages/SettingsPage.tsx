@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { Alert, Button, ConfirmDialog, Panel, SelectField, StateView, TextField } from "@/core/ui";
+import { Alert, Button, ConfirmDialog, SelectField, StateView, TextField } from "@/core/ui";
 import { isApiError } from "@/core/api";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
 import { useCanWrite } from "../components/useCanWrite";
@@ -10,6 +10,7 @@ import type { Group, GroupEvent } from "../api/schemas";
 import { fieldError, messageFor } from "../lib/errors";
 import { timeZones } from "../lib/timeZones";
 import { formatDay } from "../lib/format";
+import { Card } from "../components/Card";
 import { strings } from "../strings";
 
 export function Component() {
@@ -59,9 +60,10 @@ function AdminSettings({ groupId, group }: { groupId: string; group: Group }) {
   const updateGeneral = update.error && !(isApiError(update.error) && update.error.isValidation);
 
   return (
-    <div className="flex flex-col gap-4">
-      <Panel title={strings.settings.dataTitle}>
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+      <Card title={strings.settings.dataTitle}>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-3">
           {updateGeneral ? <Alert variant="error" message={messageFor(update.error)} /> : null}
           {saved ? <Alert variant="success" message={strings.settings.saved} /> : null}
           <TextField label={strings.newGroup.name} value={name} onChange={(e) => setName(e.target.value)} disabled={!canWrite} maxLength={200} error={fieldError(update.error, "name")} />
@@ -84,12 +86,13 @@ function AdminSettings({ groupId, group }: { groupId: string; group: Group }) {
             </div>
           ) : null}
         </form>
-      </Panel>
+      </Card>
 
-      <Panel title={strings.settings.currencyTitle} description={strings.settings.currencyHint}>
+      <div className="flex flex-col gap-3">
+      <Card title={strings.settings.currencyTitle} description={strings.settings.currencyHint}>
         {changeCurrency.error ? <Alert variant="error" message={messageFor(changeCurrency.error)} className="mb-3" /> : null}
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1">
+          <div className="min-w-48 flex-1">
             <SelectField
               label={strings.newGroup.currency}
               value={currencyCode}
@@ -104,25 +107,33 @@ function AdminSettings({ groupId, group }: { groupId: string; group: Group }) {
             </Button>
           ) : null}
         </div>
-      </Panel>
+      </Card>
 
-      <Panel title={strings.settings.stateTitle}>
-        {setClosed.error ? <Alert variant="error" message={messageFor(setClosed.error)} className="mb-3" /> : null}
-        <p className="mb-3 text-sm text-muted">{group.isClosed ? strings.settings.closedText : strings.settings.openText}</p>
-        <Button variant="secondary" onClick={() => setDialog(group.isClosed ? "reopen" : "close")}>
-          {group.isClosed ? strings.settings.reopen : strings.settings.close}
-        </Button>
-      </Panel>
+      <Card title={strings.settings.stateTitle}>
+        {setClosed.error ? <Alert variant="error" message={messageFor(setClosed.error)} className="mb-2" /> : null}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-muted">{group.isClosed ? strings.settings.closedText : strings.settings.openText}</p>
+          <Button variant="secondary" onClick={() => setDialog(group.isClosed ? "reopen" : "close")}>
+            {group.isClosed ? strings.settings.reopen : strings.settings.close}
+          </Button>
+        </div>
+      </Card>
+      </div>
+      </div>
 
-      <Panel title={strings.settings.deleteTitle} description={strings.settings.deleteHint}>
-        {remove.error ? <Alert variant="error" message={messageFor(remove.error)} className="mb-3" /> : null}
-        {group.expenseCount > 0 ? <p className="mb-3 text-sm text-muted">{strings.settings.deleteBlocked}</p> : null}
-        <Button variant="danger" disabled={group.expenseCount > 0 || !writable} onClick={() => setDialog("delete")}>
-          {strings.settings.delete}
-        </Button>
-      </Panel>
+      <Card title={strings.settings.deleteTitle} className="border-danger/40">
+        {remove.error ? <Alert variant="error" message={messageFor(remove.error)} className="mb-2" /> : null}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="min-w-0 flex-1 text-muted">
+            {strings.settings.deleteHint} {group.expenseCount > 0 ? strings.settings.deleteBlocked : ""}
+          </p>
+          <Button variant="danger" disabled={group.expenseCount > 0 || !writable} onClick={() => setDialog("delete")}>
+            {strings.settings.delete}
+          </Button>
+        </div>
+      </Card>
 
-      <Panel title={strings.settings.historyTitle} description={strings.settings.historyHint}>
+      <Card title={strings.settings.historyTitle} description={strings.settings.historyHint}>
         {history.isPending ? (
           <p className="text-sm text-muted">{strings.common.loading}</p>
         ) : history.isError ? (
@@ -133,7 +144,7 @@ function AdminSettings({ groupId, group }: { groupId: string; group: Group }) {
           <>
             <ul className="flex flex-col divide-y divide-line">
               {history.data.items.map((event) => (
-                <li key={event.id} className="py-2 text-sm">
+                <li key={event.id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-1">
                   <p className="text-fg">
                     <strong>{event.actorName}</strong> {describeEvent(event)}
                   </p>
@@ -148,7 +159,7 @@ function AdminSettings({ groupId, group }: { groupId: string; group: Group }) {
             </div>
           </>
         )}
-      </Panel>
+      </Card>
 
       {dialog === "currency" ? (
         <ConfirmDialog

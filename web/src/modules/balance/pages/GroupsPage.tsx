@@ -16,7 +16,7 @@ import { strings } from "../strings";
 type Status = "all" | "open" | "closed";
 
 const filterChip =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-fg aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong";
+  "inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 text-sm font-semibold text-fg aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong";
 
 /** Búsqueda sin distinguir mayúsculas ni tildes. */
 const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
@@ -50,10 +50,10 @@ export function Component() {
 
   return (
     <div className={pageClass}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className={titleClass}>{strings.groups.title}</h1>
-          <p className="mt-1 text-muted">{strings.groups.subtitle}</p>
+          <p className="text-xs text-muted">{strings.groups.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/balance/ayuda" className={secondaryButton}>
@@ -81,11 +81,8 @@ export function Component() {
         <StateView status="empty" title={strings.groups.emptyTitle} description={strings.groups.emptyHint} action={create} />
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-3">
-            <p aria-live="polite" className="text-sm font-semibold text-fg">
-              {status === "all" && !query ? strings.groups.summary(all.length, open) : strings.groups.filtered(items.length)}
-            </p>
-            <div role="group" aria-label={strings.groups.filter} className="flex flex-wrap gap-2 sm:ml-auto">
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label={strings.groups.filter} className="flex flex-wrap gap-1.5">
               {filters.map((f) => (
                 <button key={f.value} type="button" aria-pressed={status === f.value} className={filterChip} onClick={() => setStatus(f.value)}>
                   {f.label} <span className="tabular-nums">{f.count}</span>
@@ -98,8 +95,11 @@ export function Component() {
               placeholder={strings.groups.search}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className={`${inputClass} sm:max-w-52`}
+              className={`${inputClass} sm:ml-auto sm:max-w-56`}
             />
+            <p aria-live="polite" className="sr-only">
+              {status === "all" && !query ? strings.groups.summary(all.length, open) : strings.groups.filtered(items.length)}
+            </p>
           </div>
 
           {items.length === 0 ? (
@@ -119,7 +119,7 @@ export function Component() {
               }
             />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((g) => (
                 <li key={g.id}>
                   <GroupCard group={g} />
@@ -136,40 +136,41 @@ export function Component() {
 function GroupCard({ group: g }: { group: GroupSummary }) {
   const State = g.isClosed ? Lock : LockOpen;
   const more = g.participantCount - g.memberNames.length;
+  const facts = [
+    strings.group.starts(formatDay(g.startDate)),
+    ...(g.closedDate ? [strings.group.ends(formatDay(g.closedDate))] : []),
+    strings.groups.expenses(g.expenseCount, g.currencyCode),
+  ].join(" · ");
   return (
     <Link
       to={`/balance/grupos/${g.id}`}
-      className={`${cardClass} flex h-full flex-col gap-2 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong`}
+      className={`${cardClass} flex h-full flex-col gap-1.5 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-lg font-bold break-words text-fg">{g.name}</h2>
+        <h2 className="text-base font-bold break-words text-fg">{g.name}</h2>
         <span className={g.isClosed ? closedChipClass : openChipClass}>
           <State aria-hidden="true" className="size-3.5" />
           {g.isClosed ? strings.group.closedBadge : strings.group.openBadge}
         </span>
       </div>
-      {g.description ? <p className="line-clamp-2 text-sm text-muted">{g.description}</p> : null}
-      <p className="text-sm text-muted">
-        {strings.group.starts(formatDay(g.startDate))}
-        {g.closedDate ? ` · ${strings.group.ends(formatDay(g.closedDate))}` : ""}
-      </p>
-      <div className="mt-auto pt-2">
-        <p className="text-sm text-muted">{strings.groups.total}</p>
-        <p className="text-2xl font-bold tracking-tight text-fg">
-          <Amount value={g.total} code={g.currencyCode} />
+      {g.description ? <p className="line-clamp-1 text-xs text-muted">{g.description}</p> : null}
+      <p className="text-xs text-muted">{facts}</p>
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-line pt-1.5">
+        <p>
+          <span className="block text-xs text-muted">{strings.groups.total}</span>
+          <span className="text-base font-bold text-fg">
+            <Amount value={g.total} code={g.currencyCode} />
+          </span>
         </p>
-        <p className="text-sm text-muted">{strings.groups.expenses(g.expenseCount, g.currencyCode)}</p>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="img" aria-label={strings.groups.members(g.memberNames.join(", "))} className="flex gap-1">
-          {g.memberNames.map((name, index) => (
-            <Avatar key={`${name}-${index}`} name={name} small />
-          ))}
-          {more > 0 ? (
-            <span className="grid size-7 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-strong">+{more}</span>
-          ) : null}
-        </div>
         <BalanceText value={g.myBalance} code={g.currencyCode} self />
+      </div>
+      <div role="img" aria-label={strings.groups.members(g.memberNames.join(", "))} className="flex gap-1">
+        {g.memberNames.map((name, index) => (
+          <Avatar key={`${name}-${index}`} name={name} small />
+        ))}
+        {more > 0 ? (
+          <span className="grid size-6 place-items-center rounded-full bg-accent-soft text-[0.7rem] font-bold text-accent-strong">+{more}</span>
+        ) : null}
       </div>
     </Link>
   );

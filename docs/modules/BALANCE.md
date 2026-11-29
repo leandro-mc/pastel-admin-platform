@@ -2,7 +2,7 @@
 
 > **Nombre:** el proyecto de origen se llama **SaldApp**. En Pastel se llama **Balance**: ese es el nombre en código, rutas, interfaz y documentación. "SaldApp" solo aparece en documentos de migración para referirse al sistema anterior.
 
-Identidad visual por definir (investigación en curso); icono `Scale` provisional · esquema `balance` · ruta `/balance` · API `/api/balance`.
+Identidad visual del prototipo aprobado, con **densidad compacta** (propietario, 2026-11-29: prevalece sobre los tamaños del prototipo) · esquema `balance` · ruta `/balance` · API `/api/balance`.
 
 ## 1. Situación
 Balance registra y liquida **gastos compartidos** entre personas o grupos. Existe como proyecto individual en **otro stack tecnológico** (SaldApp). Se migra a Pastel como módulo **conservando las reglas funcionales, con las correcciones aprobadas por el propietario** (centavos, liquidación determinista, autenticación y roles, campo de monto, ciclo de vida del grupo, moneda y zona horaria por grupo). **No se migran datos: Balance inicia desde cero.** El inventario del proyecto actual (`docs/requirements/balance/INVENTARIO-BALANCE.md`) es la fuente de verdad funcional; sus secciones §12 (decisiones D1–D9) y §9.3 (resultados esperados) prevalecen sobre el comportamiento de SaldApp cuando difieren. Requerimientos, roles y prototipo: `docs/requirements/balance/`; las decisiones del propietario del 2026-11-13 están en `docs/requirements/DECISIONES-Y-HALLAZGOS.md`.

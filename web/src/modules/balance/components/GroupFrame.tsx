@@ -12,7 +12,7 @@ import { usePageIdentity } from "../lib/usePageIdentity";
 import { strings } from "../strings";
 import { Amount, BalanceText, useCurrencyInfo } from "./Amount";
 import { ExpenseDialog } from "./ExpenseDialog";
-import { cardClass, chipClass, closedChipClass, openChipClass, pageClass, textLinkClass, titleClass } from "./styles";
+import { closedChipClass, openChipClass, pageClass, textLinkClass, titleClass } from "./styles";
 import { useCanWrite } from "./useCanWrite";
 
 export function useGroupId(): string {
@@ -21,11 +21,11 @@ export function useGroupId(): string {
 }
 
 const tabLink =
-  "inline-flex min-h-11 items-center whitespace-nowrap border-b-3 border-transparent px-3 text-sm font-semibold text-muted hover:text-fg aria-[current=page]:border-accent aria-[current=page]:text-accent-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-strong";
+  "inline-flex items-center whitespace-nowrap border-b-2 border-transparent px-2.5 text-sm font-semibold text-muted hover:text-fg aria-[current=page]:border-accent aria-[current=page]:text-accent-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-strong";
 
 /**
- * Marco común de un grupo: cabecera con sus datos, «su situación», pestañas y «Registrar gasto».
- * Quien no es miembro recibe 404 y ve «no encontrado».
+ * Marco común de un grupo, bajo para que el contenido se vea sin desplazarse: nombre y datos, «su situación» en una
+ * línea, pestañas y «Registrar gasto». Quien no es miembro recibe 404 y ve «no encontrado».
  */
 export function GroupFrame({ groupId, children }: { groupId: string; children: ReactNode }) {
   const group = useGroup(groupId);
@@ -67,15 +67,13 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
   const g = group.data;
   // La hoja de gestión ya tiene su propio «Agregar fila».
   const showAdd = canWrite && !pathname.endsWith("/gestion");
+  // En el teléfono el botón flota: en Personas y Ajustes taparía sus propias acciones.
+  const floating = showAdd && !/\/(personas|ajustes)$/.test(pathname);
 
   return (
-    <div className={pageClass}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className={`${titleClass} break-words`}>{g.name}</h1>
-          <GroupChips group={g} />
-          {g.description ? <p className="mt-2 text-sm text-muted">{g.description}</p> : null}
-        </div>
+    <div className={`${pageClass} ${floating ? "max-sm:pb-20" : ""}`}>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <GroupHeading group={g} />
         {showAdd ? (
           <button type="button" className={`${primaryButton} max-sm:hidden`} onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" className="size-4" />
@@ -85,7 +83,7 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
       </header>
 
       {g.isClosed ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
+        <p className="flex flex-wrap items-center gap-2 rounded-lg bg-warning-soft px-3 py-2 text-warning">
           <Lock aria-hidden="true" className="size-4 shrink-0" />
           <span>{strings.group.closedNotice}</span>
           {g.myRole === "admin" ? (
@@ -95,15 +93,15 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
           ) : (
             <span>{strings.group.askAdmin}</span>
           )}
-        </div>
+        </p>
       ) : null}
 
       <Situation group={g} />
 
       <nav aria-label={strings.group.navLabel} className="overflow-x-auto border-b border-line">
-        <ul className="flex min-w-max gap-1">
+        <ul className="flex min-w-max gap-0.5">
           {tabs.map((tab) => (
-            <li key={tab.to}>
+            <li key={tab.to} className="flex">
               <NavLink to={tab.to} end={tab.end} className={tabLink}>
                 {tab.label}
               </NavLink>
@@ -114,7 +112,7 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
 
       {children}
 
-      {showAdd ? (
+      {floating ? (
         <button
           type="button"
           className={`${primaryButton} fixed right-4 bottom-24 z-10 shadow-lg sm:hidden`}
@@ -131,29 +129,32 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
   );
 }
 
-function GroupChips({ group: g }: { group: Group }) {
+/** Nombre y estado en una línea; los demás datos, en una segunda línea discreta. */
+function GroupHeading({ group: g }: { group: Group }) {
   const currency = useCurrencyInfo(g.currencyCode);
   const State = g.isClosed ? Lock : LockOpen;
-  const chips = [
+  const facts = [
     `${g.currencyCode} · ${currency.symbol}`,
     zoneLabel(g.timeZone),
     strings.group.starts(formatDay(g.startDate)),
     ...(g.isClosed && g.closedDate ? [strings.group.ends(formatDay(g.closedDate))] : []),
     strings.groups.people(g.participantCount),
     g.myRole === "admin" ? strings.group.youAdmin : strings.group.youMember,
-  ];
+    ...(g.description ? [g.description] : []),
+  ].join(" · ");
   return (
-    <ul className="mt-2 flex flex-wrap gap-1.5">
-      <li className={g.isClosed ? closedChipClass : openChipClass}>
-        <State aria-hidden="true" className="size-3.5" />
-        {g.isClosed ? strings.group.closedBadge : strings.group.openBadge}
-      </li>
-      {chips.map((chip) => (
-        <li key={chip} className={chipClass}>
-          {chip}
-        </li>
-      ))}
-    </ul>
+    <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className={`${titleClass} break-words`}>{g.name}</h1>
+        <span className={g.isClosed ? closedChipClass : openChipClass}>
+          <State aria-hidden="true" className="size-3.5" />
+          {g.isClosed ? strings.group.closedBadge : strings.group.openBadge}
+        </span>
+      </div>
+      <p className="line-clamp-2 text-xs text-muted sm:line-clamp-1" title={facts}>
+        {facts}
+      </p>
+    </div>
   );
 }
 
@@ -167,18 +168,18 @@ function Situation({ group: g }: { group: Group }) {
     { label: strings.group.paid, value: g.myPaid },
   ];
   return (
-    <section aria-label={strings.group.situation} className={`${cardClass} flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-l-6 ${edge}`}>
-      <div>
-        <p className="text-sm text-muted">{strings.group.situation}</p>
-        <p className="text-3xl leading-tight font-bold tracking-tight">
-          <BalanceText value={g.myBalance} code={g.currencyCode} self />
-        </p>
-      </div>
-      <dl className="flex flex-wrap gap-x-7 gap-y-2">
+    <section
+      aria-label={strings.group.situation}
+      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-lg border border-l-4 border-line bg-surface px-3 py-2 ${edge}`}
+    >
+      <p className="text-lg font-bold tracking-tight">
+        <BalanceText value={g.myBalance} code={g.currencyCode} self />
+      </p>
+      <dl className="flex flex-wrap gap-x-5 gap-y-1">
         {figures.map((figure) => (
-          <div key={figure.label} className="min-w-24">
-            <dt className="text-sm text-muted">{figure.label}</dt>
-            <dd className="font-bold text-fg">
+          <div key={figure.label} className="flex items-baseline gap-1.5">
+            <dt className="text-xs text-muted">{figure.label}</dt>
+            <dd className="font-semibold text-fg">
               <Amount value={figure.value} code={g.currencyCode} />
             </dd>
           </div>

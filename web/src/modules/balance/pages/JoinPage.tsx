@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { Alert, Button, PageHeader, TextField } from "@/core/ui";
+import { Alert, Button, TextField } from "@/core/ui";
 import { useJoinGroup } from "../api/mutations";
+import { cardClass, pageClass, titleClass } from "../components/styles";
 import { messageFor } from "../lib/errors";
 import { usePageIdentity } from "../lib/usePageIdentity";
 import { strings } from "../strings";
@@ -37,9 +38,12 @@ export function Component() {
   }
 
   return (
-    <div data-module="balance" className="mx-auto flex w-full max-w-lg flex-col gap-5 p-4 sm:p-6">
-      <PageHeader title={strings.join.title} description={strings.join.description} />
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
+    <div className={`${pageClass} max-w-md!`}>
+      <header>
+        <h1 className={titleClass}>{strings.join.title}</h1>
+        <p className="text-xs text-muted">{strings.join.description}</p>
+      </header>
+      <form onSubmit={submit} noValidate className={`${cardClass} flex flex-col gap-3`}>
         {join.error ? <Alert variant="error" message={messageFor(join.error)} /> : null}
         {linkToken ? (
           <Alert variant="info" message={strings.join.linkDetected} />

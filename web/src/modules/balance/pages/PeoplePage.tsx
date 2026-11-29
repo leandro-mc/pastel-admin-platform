@@ -1,18 +1,20 @@
-import { Check, Copy, Link2, LogOut, RefreshCw } from "lucide-react";
+import { Check, Copy, LogOut, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Alert, Button, ConfirmDialog, StateView } from "@/core/ui";
-import { secondaryButton } from "@/core/ui/styles";
 import { useLeaveGroup, useRegenerateInvitation, useRemoveParticipant, useSetRole } from "../api/mutations";
 import { useGroup, useInvitation, useParticipants } from "../api/queries";
 import type { Participant } from "../api/schemas";
 import { Avatar } from "../components/Avatar";
+import { Card } from "../components/Card";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
-import { cardClass, cardTitleClass } from "../components/styles";
+import { iconButtonClass, textLinkClass } from "../components/styles";
 import { useCanWrite } from "../components/useCanWrite";
 import { useCopy } from "../components/useCopy";
 import { messageFor } from "../lib/errors";
 import { strings } from "../strings";
+
+const CANNOT_REMOVE = "balance-cannot-remove";
 
 export function Component() {
   const groupId = useGroupId();
@@ -40,79 +42,82 @@ function Content({ groupId }: { groupId: string }) {
 
   const error = setRole.error ?? remove.error ?? leave.error;
   const admins = people.data.filter((p) => p.role === "admin");
+  const someoneLocked = isAdmin && canWrite && people.data.some((p) => !p.isMe && p.expenseCount > 0);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {error ? <Alert variant="error" message={messageFor(error)} /> : null}
 
-      <section aria-labelledby="balance-members" className={cardClass}>
-        <h2 id="balance-members" className={cardTitleClass}>
-          {strings.people.title}
-        </h2>
-        <p className="text-sm text-muted">{strings.people.count(people.data.length, admins.length)}</p>
-        <ul className="mt-1 divide-y divide-line">
-          {people.data.map((p, index) => (
-            <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
-              <Avatar name={p.displayName} />
-              <div className="min-w-40 flex-1">
-                <p className="font-bold text-fg">
-                  {p.displayName} {p.isMe ? strings.people.you : ""}
-                </p>
-                <p className="text-sm text-muted">
-                  {[`#${p.joinOrder}`, p.role === "admin" ? strings.people.admin : strings.people.member, index === 0 ? strings.people.first : null]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Link to={`/balance/grupos/${groupId}/gastos?pago=${p.id}`} className={secondaryButton}>
-                  {strings.people.seeExpenses}
-                </Link>
-                {p.isMe && canWrite ? (
-                  <Button variant="secondary" onClick={() => setLeaving(true)}>
-                    <LogOut aria-hidden="true" className="size-4" />
-                    {strings.people.leave}
-                  </Button>
-                ) : null}
-                {isAdmin && canWrite && (!p.isMe || p.role === "admin") ? (
-                  <Button
-                    variant="secondary"
-                    loading={setRole.isPending && setRole.variables?.participantId === p.id}
-                    onClick={() => setRole.mutate({ participantId: p.id, role: p.role === "admin" ? "member" : "admin" })}
-                  >
-                    {p.role !== "admin" ? strings.people.makeAdmin : p.isMe ? strings.people.stopAdmin : strings.people.removeAdmin}
-                  </Button>
-                ) : null}
-                {isAdmin && canWrite && !p.isMe ? (
-                  <Button
-                    variant="danger"
-                    disabled={p.expenseCount > 0}
-                    aria-label={strings.people.removeAria(p.displayName)}
-                    aria-describedby={p.expenseCount > 0 ? `why-${p.id}` : undefined}
-                    onClick={() => setRemoving(p)}
-                  >
-                    {strings.people.remove}
-                  </Button>
-                ) : null}
-              </div>
-              {isAdmin && !p.isMe && p.expenseCount > 0 ? (
-                <p id={`why-${p.id}`} className="basis-full text-xs text-muted">
-                  {strings.people.cannotRemove}
-                </p>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </section>
-
+      {/* Invitar va primero: es lo que se viene a buscar cuando falta alguien. */}
       {isAdmin ? (
         <Invitation groupId={groupId} canWrite={canWrite} />
       ) : (
-        <section className={cardClass}>
-          <h2 className={cardTitleClass}>{strings.people.askTitle}</h2>
-          <p className="text-sm text-muted">{strings.people.askHint(admins.map((p) => p.displayName).join(", "))}</p>
-        </section>
+        <Card title={strings.people.askTitle} description={strings.people.askHint(admins.map((p) => p.displayName).join(", "))}>
+          {null}
+        </Card>
       )}
+
+      <Card title={strings.people.title} description={strings.people.count(people.data.length, admins.length)}>
+        <ul className="divide-y divide-line">
+          {people.data.map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
+              <Avatar name={p.displayName} />
+              <div className="min-w-40 flex-1">
+                <p className="font-semibold text-fg">
+                  {p.displayName} {p.isMe ? strings.people.you : ""}
+                </p>
+                <p className="text-xs text-muted">
+                  {[`#${p.joinOrder}`, p.role === "admin" ? strings.people.admin : strings.people.member].join(" · ")}
+                </p>
+              </div>
+              {/* Columnas de ancho fijo: las mismas acciones quedan alineadas fila a fila. */}
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+                <Link to={`/balance/grupos/${groupId}/gastos?pago=${p.id}`} className={`${textLinkClass} px-2`}>
+                  {strings.people.seeExpenses}
+                </Link>
+                {isAdmin && canWrite ? (
+                  <span className="flex justify-end sm:w-48">
+                    <Button
+                      variant="ghost"
+                      loading={setRole.isPending && setRole.variables?.participantId === p.id}
+                      onClick={() => setRole.mutate({ participantId: p.id, role: p.role === "admin" ? "member" : "admin" })}
+                    >
+                      {p.role !== "admin" ? strings.people.makeAdmin : p.isMe ? strings.people.stopAdmin : strings.people.removeAdmin}
+                    </Button>
+                  </span>
+                ) : null}
+                {canWrite && (isAdmin || p.isMe) ? (
+                  <span className="flex justify-end whitespace-nowrap sm:w-40">
+                    {p.isMe ? (
+                      <Button variant="quietDanger" onClick={() => setLeaving(true)}>
+                        <LogOut aria-hidden="true" className="size-4" />
+                        {strings.people.leave}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="quietDanger"
+                        disabled={p.expenseCount > 0}
+                        aria-label={strings.people.removeAria(p.displayName)}
+                        aria-describedby={p.expenseCount > 0 ? CANNOT_REMOVE : undefined}
+                        title={p.expenseCount > 0 ? strings.people.cannotRemove : undefined}
+                        onClick={() => setRemoving(p)}
+                      >
+                        {strings.people.remove}
+                      </Button>
+                    )}
+                  </span>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 border-t border-line pt-2 text-xs text-muted">{strings.people.orderNote}</p>
+        {someoneLocked ? (
+          <p id={CANNOT_REMOVE} className="text-xs text-muted">
+            {strings.people.cannotRemove}
+          </p>
+        ) : null}
+      </Card>
 
       {removing ? (
         <ConfirmDialog
@@ -148,47 +153,52 @@ function Invitation({ groupId, canWrite }: { groupId: string; canWrite: boolean 
   const [regenerating, setRegenerating] = useState(false);
   const link = invitation.data ? `${window.location.origin}/balance/unirse#${invitation.data.token}` : "";
   const code = invitation.data?.code ?? "";
-  const copyButtons = [
-    { key: "both", label: strings.people.copyBoth, text: strings.people.bothText(link, code) },
-    { key: "link", label: strings.people.copyLink, text: link },
-    { key: "code", label: strings.people.copyCode, text: code },
-  ];
+  const copyIcon = (key: string) =>
+    copied === key ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />;
 
   return (
-    <section aria-labelledby="balance-invite" className={cardClass}>
-      <h2 id="balance-invite" className={`${cardTitleClass} flex items-center gap-2`}>
-        <Link2 aria-hidden="true" className="size-5" />
-        {strings.people.inviteTitle}
-      </h2>
-      <p className="text-sm text-muted">{strings.people.inviteHint}</p>
+    <Card
+      title={strings.people.inviteTitle}
+      description={strings.people.inviteHint}
+      actions={
+        canWrite && invitation.data ? (
+          <Button variant="quietDanger" onClick={() => setRegenerating(true)}>
+            <RefreshCw aria-hidden="true" className="size-4" />
+            {strings.people.regenerate}
+          </Button>
+        ) : undefined
+      }
+    >
       {regenerate.error ? <Alert variant="error" message={messageFor(regenerate.error)} /> : null}
       {invitation.isPending ? (
-        <p className="mt-2 text-sm text-muted">{strings.common.loading}</p>
+        <p className="text-muted">{strings.common.loading}</p>
       ) : invitation.isError ? (
         <Alert variant="error" message={messageFor(invitation.error)} />
       ) : (
-        <div className="mt-2 flex flex-col gap-3">
-          <code className="rounded-lg border border-line bg-surface-sunken px-3 py-2 text-sm break-all text-fg">{link}</code>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="flex min-w-0 flex-1 basis-64 items-center gap-1 rounded-lg border border-line bg-surface-sunken pl-3">
+            <code className="min-w-0 flex-1 truncate text-xs text-fg" title={link}>
+              {link}
+            </code>
+            <button type="button" className={iconButtonClass} aria-label={strings.people.copyLink} title={strings.people.copyLink} onClick={() => void copy("link", link)}>
+              {copyIcon("link")}
+            </button>
+          </span>
+          <span className="flex items-center gap-1 rounded-lg border border-dashed border-line-strong pl-3">
             <span
               aria-label={strings.people.code(code.split("").join(" "))}
-              className="rounded-lg border-2 border-dashed border-line py-0.5 pr-2 pl-4 text-3xl font-bold tracking-[0.3em] text-fg tabular-nums"
+              className="text-lg font-bold tracking-[0.25em] text-fg tabular-nums"
             >
               {code}
             </span>
-            {copyButtons.map((button, index) => (
-              <Button key={button.key} variant={index === 0 ? "primary" : "secondary"} onClick={() => void copy(button.key, button.text)}>
-                {copied === button.key ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
-                {copied === button.key ? strings.common.copied : button.label}
-              </Button>
-            ))}
-            {canWrite ? (
-              <Button variant="danger" onClick={() => setRegenerating(true)}>
-                <RefreshCw aria-hidden="true" className="size-4" />
-                {strings.people.regenerate}
-              </Button>
-            ) : null}
-          </div>
+            <button type="button" className={iconButtonClass} aria-label={strings.people.copyCode} title={strings.people.copyCode} onClick={() => void copy("code", code)}>
+              {copyIcon("code")}
+            </button>
+          </span>
+          <Button onClick={() => void copy("both", strings.people.bothText(link, code))}>
+            {copyIcon("both")}
+            {copied === "both" ? strings.common.copied : strings.people.copyBoth}
+          </Button>
         </div>
       )}
       {regenerating ? (
@@ -202,6 +212,6 @@ function Invitation({ groupId, canWrite }: { groupId: string; canWrite: boolean 
           onConfirm={() => regenerate.mutate(undefined, { onSettled: () => setRegenerating(false) })}
         />
       ) : null}
-    </section>
+    </Card>
   );
 }
