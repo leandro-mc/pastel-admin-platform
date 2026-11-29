@@ -3,6 +3,7 @@ import { Button, PageHeader, StateView, TextField } from "@/core/ui";
 import { useArticles, useTaxonomy } from "../api/queries";
 import { ArticleCard } from "../components/ArticleCard";
 import { AgoraPage, LoadError, LoadingState, Pager } from "../components/Feedback";
+import { Rail } from "../components/Rail";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { exploreUrl, type ExploreFilters } from "../paths";
 import { strings } from "../strings";
@@ -58,7 +59,7 @@ export function Component() {
   );
 
   return (
-    <AgoraPage>
+    <AgoraPage rail={<Rail />}>
       <PageHeader
         title={strings.explore.title}
         description={strings.explore.description}

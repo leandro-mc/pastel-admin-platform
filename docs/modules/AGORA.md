@@ -1,6 +1,6 @@
 # Ágora — ficha de producto y MVP
 
-Identidad visual por definir (investigación en curso); icono `Landmark` provisional · esquema `agora` · ruta `/agora` · API `/api/agora`.
+Identidad visual: la del prototipo (`docs/requirements/agora/prototype`); icono `Landmark` · esquema `agora` · ruta `/agora` · API `/api/agora`.
 
 ## 1. Propósito y principio editorial
 Divulgación humanística y de actualidad, centrada en Costa Rica, para ayudar a comprender hechos, procesos y decisiones públicas. **Facilitar la comprensión y el criterio propio**, no decir qué pensar. La confianza se construye mostrando **fuentes, contexto y estado de verificación**.

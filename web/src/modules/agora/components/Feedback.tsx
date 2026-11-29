@@ -87,14 +87,25 @@ export function Pager({
   );
 }
 
-/** Contenedor de página del módulo: ancho de lectura y `data-module` para el tema. */
-export function AgoraPage({ children }: { children: ReactNode }) {
+/**
+ * Contenedor de página del módulo. Con `rail`, la forma del prototipo: columna de lectura y columna lateral (que pasa
+ * debajo en pantallas angostas). Sin `rail` (panel editorial), una sola columna ancha.
+ */
+export function AgoraPage({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
+  if (!rail) {
+    return (
+      <div data-module="agora" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6">
+        {children}
+      </div>
+    );
+  }
   return (
     <div
       data-module="agora"
-      className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-9"
+      className="mx-auto grid w-full max-w-6xl items-start justify-center gap-5 px-3 py-4 sm:px-6 xl:grid-cols-[minmax(0,42rem)_19rem]"
     >
-      {children}
+      <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">{children}</div>
+      <div className="mx-auto w-full max-w-2xl xl:sticky xl:top-20">{rail}</div>
     </div>
   );
 }

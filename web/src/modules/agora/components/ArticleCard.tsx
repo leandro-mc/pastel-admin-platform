@@ -1,12 +1,21 @@
+import { Bookmark, MessageCircle } from "lucide-react";
 import { Link } from "react-router";
+import { useAuth } from "@/core/auth";
 import type { ArticleCard as ArticleCardData } from "../api/schemas";
 import { formatDate } from "../lib/format";
 import { agoraPaths } from "../paths";
+import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
-import { ContentTypeBadge } from "./ContentTypeBadge";
-import { SealBadge } from "./SealBadge";
+import { ContentTypeBadge, VideoChip } from "./ContentTypeBadge";
+import { SealBar } from "./SealBadge";
+import { VideoFacade } from "./VideoFacade";
+import { cardClass, linkClass, serifClass } from "./styles";
 
-/** Tarjeta de una pieza: tipo, sello, titular y «En 20 segundos». Todo el contenido útil está en la propia tarjeta. */
+const t = strings.card;
+const action =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-muted hover:bg-accent-soft hover:text-accent-strong focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
+
+/** Tarjeta de una pieza en el flujo: autoría, tipo, titular, «En 20 segundos», video, sello, fuentes y acciones. */
 export function ArticleCard({
   article,
   headingLevel = "h3",
@@ -15,30 +24,75 @@ export function ArticleCard({
   headingLevel?: "h2" | "h3";
 }) {
   const Heading = headingLevel;
+  const auth = useAuth();
+  const href = agoraPaths.article(article.slug);
+  const canSave = auth.status === "authenticated" && auth.hasPermission(agoraPermissions.saved);
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <ContentTypeBadge type={article.contentType} />
-        <SealBadge seal={article.seal} compact />
+    <article className={`${cardClass} flex flex-col gap-2.5`}>
+      <div className="flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent-strong"
+        >
+          {article.authorName.slice(0, 1).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold text-fg">{article.authorName}</p>
+          <p className="text-sm text-muted">
+            {[
+              article.publishedAt ? formatDate(article.publishedAt) : null,
+              strings.common.readingMinutes(article.readingMinutes),
+              article.categoryName,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </div>
       </div>
-      <Heading className="text-lg font-bold tracking-tight text-fg">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <ContentTypeBadge type={article.contentType} />
+        {article.video ? <VideoChip /> : null}
+      </div>
+      <Heading className={`${serifClass} text-xl text-fg`}>
         <Link
-          to={agoraPaths.article(article.slug)}
+          to={href}
           className="rounded-md hover:underline focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
         >
           {article.title}
         </Link>
       </Heading>
-      <p className="leading-relaxed text-fg-secondary">{article.summary}</p>
-      <p className="text-xs text-muted">
-        {[
-          article.categoryName,
-          strings.common.readingMinutes(article.readingMinutes),
-          article.publishedAt ? formatDate(article.publishedAt) : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+      <div className="rounded-lg bg-surface-sunken px-3.5 py-2.5">
+        <p className="text-xs font-bold text-muted">{t.inTwenty}</p>
+        <p className="leading-relaxed text-fg">{article.summary}</p>
+      </div>
+      {article.video ? <VideoFacade video={{ ...article.video, note: null }} compact /> : null}
+      <SealBar seal={article.seal} />
+      <p className="text-sm text-muted">
+        {t.sources(article.sourceCount)} ·{" "}
+        <Link to={href} className={linkClass}>
+          {t.howWeKnow}
+        </Link>
       </p>
+      <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2">
+        {auth.status === "anonymous" ? (
+          <>
+            <span className="text-sm text-muted">{t.toInteract}</span>
+            <Link to={`${href}?accion=guardar`} className={action}>
+              {t.createAccount}
+            </Link>
+          </>
+        ) : null}
+        {canSave ? (
+          <Link to={`${href}?accion=guardar`} className={action}>
+            <Bookmark aria-hidden="true" size={18} />
+            {t.save}
+          </Link>
+        ) : null}
+        <Link to={href} className={action}>
+          <MessageCircle aria-hidden="true" size={18} />
+          {t.share}
+        </Link>
+      </div>
     </article>
   );
 }

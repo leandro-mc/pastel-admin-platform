@@ -6,19 +6,19 @@ import { secondaryButton } from "@/core/ui/styles";
 import { useArticle } from "../api/queries";
 import type { ArticleDetail } from "../api/schemas";
 import { ArticleActions } from "../components/ArticleActions";
-import { ContentTypeBadge } from "../components/ContentTypeBadge";
+import { ContentTypeBadge, VideoChip } from "../components/ContentTypeBadge";
 import { AgoraPage, LoadError, LoadingState } from "../components/Feedback";
-import { SealBadge, SealExplanation } from "../components/SealBadge";
+import { SealBar, SealExplanation } from "../components/SealBadge";
+import { cardClass, linkClass, serifClass } from "../components/styles";
 import { VideoFacade } from "../components/VideoFacade";
+import { Rail } from "../components/Rail";
 import { MarkdownView } from "../lib/MarkdownView";
 import { formatDate, formatDateOnly } from "../lib/format";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { agoraPaths, exploreUrl } from "../paths";
 import { strings } from "../strings";
 
-const h2 = "text-xl font-bold tracking-tight text-fg";
-const linkClass =
-  "font-medium text-accent-strong underline underline-offset-4 hover:no-underline";
+const h2 = "text-lg font-bold text-fg";
 
 /** Pieza completa: «En 20 segundos», qué se sabe y qué no, fuentes, correcciones y cómo se sabe (sello y alcance). */
 export function Component() {
@@ -27,7 +27,7 @@ export function Component() {
   useDocumentTitle(query.data?.card.title);
 
   return (
-    <AgoraPage>
+    <AgoraPage rail={<Rail />}>
       {query.isPending ? <LoadingState /> : null}
       {query.isError ? (
         isApiError(query.error) && query.error.isNotFound ? (
@@ -59,13 +59,13 @@ function ArticleView({ article }: { article: ArticleDetail }) {
   ].filter((block) => block.text);
 
   return (
-    <article className="flex flex-col gap-8">
+    <article className={`${cardClass} flex flex-col gap-5 sm:p-5`}>
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <ContentTypeBadge type={card.contentType} />
-          <SealBadge seal={card.seal} />
+          {article.video ? <VideoChip /> : null}
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">{card.title}</h1>
+        <h1 className={`${serifClass} text-3xl text-fg`}>{card.title}</h1>
         <p className="text-sm text-muted">
           {[
             strings.common.by(card.authorName),
@@ -92,15 +92,23 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         </p>
       </header>
 
-      <section aria-labelledby="art-summary" className="rounded-2xl border border-line bg-surface-raised p-5">
-        <h2 id="art-summary" className="text-sm font-bold tracking-wide text-accent-strong uppercase">
+      <section aria-labelledby="art-summary" className="rounded-lg bg-surface-sunken px-4 py-3">
+        <h2 id="art-summary" className="text-xs font-bold text-muted">
           {strings.article.summary}
         </h2>
-        <p className="mt-2 text-lg leading-relaxed text-fg">{card.summary}</p>
+        <p className="text-lg leading-relaxed text-fg">{card.summary}</p>
       </section>
 
+      <SealBar seal={card.seal} />
+
+      {article.video ? (
+        <section aria-label={strings.article.video}>
+          <VideoFacade video={article.video} />
+        </section>
+      ) : null}
+
       {article.corrections.length > 0 ? (
-        <section aria-labelledby="art-corrections" className="flex flex-col gap-2 rounded-2xl border border-line-strong bg-surface p-5">
+        <section aria-labelledby="art-corrections" className="flex flex-col gap-2 rounded-lg bg-info-soft p-4">
           <h2 id="art-corrections" className={h2}>{strings.article.corrections}</h2>
           <ul className="flex flex-col gap-2">
             {article.corrections.map((correction) => (
@@ -116,12 +124,12 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       ) : null}
 
       {blocks.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="flex flex-col gap-3">
           {blocks.map((block) => (
             <section
               key={block.id}
               aria-labelledby={`art-${block.id}`}
-              className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5"
+              className="flex flex-col gap-1 border-l-4 border-line pl-3.5"
             >
               <h2 id={`art-${block.id}`} className="text-base font-bold text-fg">
                 {block.title}
@@ -130,13 +138,6 @@ function ArticleView({ article }: { article: ArticleDetail }) {
             </section>
           ))}
         </div>
-      ) : null}
-
-      {article.video ? (
-        <section aria-labelledby="art-video" className="flex flex-col gap-3">
-          <h2 id="art-video" className={h2}>{strings.article.video}</h2>
-          <VideoFacade video={article.video} />
-        </section>
       ) : null}
 
       {article.body.trim() !== "" ? (
@@ -151,9 +152,9 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         {article.sources.length === 0 ? (
           <p className="text-fg-secondary">{strings.article.sourcesMissing}</p>
         ) : (
-          <ol className="flex list-decimal flex-col gap-3 pl-6">
+          <ol className="flex flex-col">
             {article.sources.map((source) => (
-              <li key={`${source.url}-${source.title}`} className="leading-relaxed text-fg">
+              <li key={`${source.url}-${source.title}`} className="border-t border-line py-2.5 leading-relaxed text-fg">
                 <a
                   href={source.url}
                   target="_blank"
@@ -179,7 +180,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         )}
       </section>
 
-      <section aria-labelledby="art-how" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
+      <section aria-labelledby="art-how" className="flex flex-col gap-3">
         <h2 id="art-how" className={h2}>{strings.article.howWeKnow}</h2>
         <SealExplanation seal={card.seal} />
         {article.verifications.length > 0 ? (

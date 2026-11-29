@@ -2,7 +2,7 @@
 
 Estado: **F1 implementada** (sin ejecutar pruebas ni recorrer en navegador; ver «Por verificar»).
 
-- Código `agora` · ruta `/agora` · icono `Landmark` (Lucide) · identidad visual por definir (tokens provisionales en `web/src/core/design/module-themes.css`).
+- Código `agora` · ruta `/agora` · icono `Landmark` (Lucide) · identidad del prototipo (`docs/requirements/agora/prototype`): paleta en `module-themes.css`, estilos comunes en `components/styles.ts`, columna lateral en `components/Rail.tsx`. Los videos se incrustan desde `youtube-nocookie.com` solo al pulsar.
 - Acceso en el manifiesto: `public`; permiso `agora.access`.
 - Backend: `src/Modules/Agora/MODULE.md`. Producto: `docs/modules/AGORA.md`.
 

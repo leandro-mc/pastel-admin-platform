@@ -1,28 +1,27 @@
-import { CirclePlay, ExternalLink } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 import { useState } from "react";
 import type { Video } from "../api/schemas";
 import { embedUrl, watchUrl } from "../lib/video";
 import { strings } from "../strings";
 
 /**
- * Video de YouTube con fachada (AG-PIE-01): no se carga nada de YouTube hasta que la persona lo pide.
- * Siempre ofrece el enlace directo, que también sirve si el navegador bloquea la incrustación.
+ * Video de YouTube con fachada (AG-PIE-01): no se carga nada de YouTube hasta que la persona lo pide. El enlace directo
+ * sirve si el navegador bloquea la incrustación. `compact` (tarjetas del flujo) omite el pie.
  */
-export function VideoFacade({ video }: { video: Video }) {
+export function VideoFacade({ video, compact = false }: { video: Video; compact?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const src = embedUrl(video.youTubeId);
   const link = watchUrl(video.youTubeId);
   if (src === null || link === null) return null;
 
   return (
-    <figure className="flex flex-col gap-3">
-      <div className="aspect-video w-full overflow-hidden rounded-2xl border border-line bg-surface-raised">
+    <figure className="flex flex-col gap-2">
+      <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
         {playing ? (
           <iframe
             src={src}
             title={video.title}
             className="size-full"
-            loading="lazy"
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
@@ -32,26 +31,30 @@ export function VideoFacade({ video }: { video: Video }) {
             type="button"
             onClick={() => setPlaying(true)}
             aria-label={strings.video.play(video.title)}
-            className="flex size-full flex-col items-center justify-center gap-3 p-6 text-center text-fg hover:bg-accent-soft focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
+            className="group flex size-full flex-col items-center justify-center gap-3 p-4 text-center text-white focus-visible:ring-3 focus-visible:ring-accent-strong focus-visible:outline-none focus-visible:ring-inset"
           >
-            <CirclePlay aria-hidden="true" size={52} strokeWidth={1.4} />
-            <span className="max-w-md text-base font-semibold">{video.title}</span>
-            <span className="text-xs text-muted">{strings.video.privacy}</span>
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black group-hover:bg-white/90">
+              <Play aria-hidden="true" size={16} />
+              {strings.video.playButton}
+            </span>
+            <span className="max-w-md text-sm text-white/85">{video.title}</span>
           </button>
         )}
       </div>
-      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-secondary">
-        {video.note ? <span>{video.note}</span> : <span />}
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-accent-strong underline underline-offset-4 hover:no-underline"
-        >
-          {strings.video.openOnYouTube}
-          <ExternalLink aria-hidden="true" size={14} />
-        </a>
-      </figcaption>
+      {compact ? null : (
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-fg-secondary">
+          <span>{video.note ?? strings.video.privacy}</span>
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-accent-strong underline underline-offset-4 hover:no-underline"
+          >
+            {strings.video.openOnYouTube}
+            <ExternalLink aria-hidden="true" size={14} />
+          </a>
+        </figcaption>
+      )}
     </figure>
   );
 }

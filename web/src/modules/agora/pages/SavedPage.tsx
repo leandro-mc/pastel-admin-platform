@@ -7,6 +7,7 @@ import { loginPath } from "@/core/routes";
 import { useSaved } from "../api/queries";
 import { ArticleCard } from "../components/ArticleCard";
 import { AgoraPage, LoadError, LoadingState, Pager } from "../components/Feedback";
+import { Rail } from "../components/Rail";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { agoraPaths } from "../paths";
 import { agoraPermissions } from "../permissions";
@@ -22,7 +23,7 @@ export function Component() {
   const saved = useSaved(page, { enabled: allowed });
 
   return (
-    <AgoraPage>
+    <AgoraPage rail={<Rail />}>
       <PageHeader title={strings.saved.title} description={strings.saved.description} />
 
       {auth.status === "loading" ? <LoadingState /> : null}

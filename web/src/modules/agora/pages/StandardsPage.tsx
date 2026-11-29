@@ -2,6 +2,7 @@ import { Alert, PageHeader } from "@/core/ui";
 import { ContentTypeBadge, contentTypeHints } from "../components/ContentTypeBadge";
 import { AgoraPage } from "../components/Feedback";
 import { SealBadge } from "../components/SealBadge";
+import { Rail } from "../components/Rail";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { strings } from "../strings";
 import type { Seal } from "../api/schemas";
@@ -27,7 +28,7 @@ export function Component() {
   const types = ["facts", "analysis", "opinion"] as const;
 
   return (
-    <AgoraPage>
+    <AgoraPage rail={<Rail />}>
       <PageHeader
         title={strings.standards.title}
         description={strings.standards.description}

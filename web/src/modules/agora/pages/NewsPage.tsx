@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Badge, PageHeader, StateView, TextField } from "@/core/ui";
 import { useNews } from "../api/queries";
 import { AgoraPage, CalmToggle, LoadError, LoadingState, Pager } from "../components/Feedback";
+import { Rail } from "../components/Rail";
 import { formatDateOnly } from "../lib/format";
 import { useCalmMode } from "../lib/preferences";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -17,7 +18,7 @@ export function Component() {
   const news = useNews(calm ? "" : topic, page);
 
   return (
-    <AgoraPage>
+    <AgoraPage rail={<Rail />}>
       <PageHeader title={strings.news.title} description={strings.news.description} />
 
       {calm ? (

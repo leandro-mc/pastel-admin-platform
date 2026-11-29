@@ -146,7 +146,33 @@ export const strings = {
     actionFailed: "No se pudo completar la acción.",
   },
 
+  card: {
+    inTwenty: "En 20 segundos",
+    videoChip: "Video",
+    sources: (n: number) => `Fuentes (${n})`,
+    howWeKnow: "ver cómo lo sabemos",
+    toInteract: "Para guardar y reaccionar:",
+    createAccount: "Cree su cuenta",
+    save: "Guardar",
+    share: "Compartir",
+    read: "Leer con fuentes",
+    minutes: (n: number) => `${n} min`,
+  },
+  rail: {
+    label: "Complementos",
+    news: "Actualidad enlazada",
+    allNews: "Ver toda la actualidad",
+    topics: "Temas",
+    standardsTitle: "Cómo confiamos",
+    standardsText: "Cada pieza muestra sus fuentes y quién la verificó.",
+    standardsLink: "Estándares editoriales",
+    search: "Buscar en Ágora",
+    series: "Series",
+    endShort: "No hay más por hoy. Vuelva mañana.",
+    shareTitle: "Compartir con contexto",
+  },
   video: {
+    playButton: "Reproducir (YouTube sin cookies)",
     play: (title: string) => `Reproducir video: ${title}`,
     privacy:
       "Al reproducirlo se carga YouTube en modo de privacidad mejorada.",

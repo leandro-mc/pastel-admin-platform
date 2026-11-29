@@ -1,6 +1,6 @@
 # Ágora — ficha técnica (backend)
 
-Estado: **marcador** (esqueleto generado por `tools/new-module`; sin funcionalidad de producto todavía).
+Estado: **F1 implementada**, en pruebas (`docs/progress/AGORA.md`).
 
 - Código: `agora` · esquema de base de datos `agora` · API `/api/agora` · proyecto `Pastel.Modules.Agora`.
 - Producto: `docs/modules/AGORA.md` (fuente de verdad funcional). Frontend: `web/src/modules/agora/MODULE.md`.
@@ -107,7 +107,6 @@ Esquema `agora` (tablas en snake_case, ids Guid v7 asignados por el servidor, fe
 | `saved_articles`, `followed_categories`, `reactions`, `error_reports` | Interacción de personas registradas |
 
 Migraciones: `InitialAgoraSchema` (esquema vacío) y `AddAgoraContentModel` (todas las tablas).
-**Por verificar:** `AddAgoraContentModel`, su `Designer` y el `ModelSnapshot` se escribieron a mano (el entorno de desarrollo no tenía `dotnet`). Antes de integrar, Build debe ejecutar `dotnet ef migrations has-pending-model-changes` (o regenerarla con `dotnet ef migrations add`) y aplicarla a una base real.
 
 ## Códigos de error
 

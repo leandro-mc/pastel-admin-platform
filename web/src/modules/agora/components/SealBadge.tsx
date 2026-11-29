@@ -29,8 +29,8 @@ const icons = {
 
 const variants = {
   verified: "success",
-  pending: "neutral",
-  modifiedAfterVerification: "warning",
+  pending: "warning",
+  modifiedAfterVerification: "info",
 } as const;
 
 /** Sello de verificación: ícono y texto, con tres estados (Verificado, Pendiente, Modificada tras la verificación). */
@@ -47,6 +47,23 @@ export function SealBadge({
       <Icon aria-hidden="true" size={14} />
       {sealLabel(seal, compact)}
     </Badge>
+  );
+}
+
+const barTones = {
+  verified: "bg-success-soft text-success",
+  pending: "bg-warning-soft text-warning",
+  modifiedAfterVerification: "bg-info-soft text-info",
+} as const;
+
+/** Sello de una tarjeta o pieza: franja con icono, estado y, si está verificada, quién y cuándo. */
+export function SealBar({ seal }: { seal: Seal }) {
+  const Icon = icons[seal.state];
+  return (
+    <p className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${barTones[seal.state]}`}>
+      <Icon aria-hidden="true" size={18} className="shrink-0" />
+      <span>{sealLabel(seal)}</span>
+    </p>
   );
 }
 

@@ -6,23 +6,24 @@ Estado actual (no es un diario: se reemplaza lo obsoleto). Última actualizació
 - **Rama:** `feat/agora-mvp`, con PR a `dev` sin integrar. **F1 implementada** en backend y frontend.
 - **Hecho (backend):** modelo y migración; sello por versión sustantiva con revisores requeridos configurables (`Agora:Verification:RequiredReviewers`, por defecto 1); separación de funciones (nadie verifica lo que escribió o editó); sanitizado de Markdown; video por identificador de YouTube; lectura pública (inicio finito, listado, pieza, noticias, vista previa para compartir); guardar, seguir, reaccionar y señalar errores; panel editorial (piezas, «Hoy en 5 minutos», temas y series, noticias, bandeja de errores); revisión y verificación auditadas.
 - **Hecho (frontend):** páginas públicas, panel editorial, Markdown propio sin HTML, fachada de video, modo calma, trato de usted.
-- **Validado:** nada se ejecutó. Solo `tsc --noEmit` (sin errores) y revisión de sintaxis de C# con un parser.
+- **Validado (2026-11-28):** compila tras corregir un `using`; migración sin cambios pendientes y aplicada; 46 unitarias, 7 HTTP + PostgreSQL de Ágora, 6 de arquitectura, 11 de Vitest, `tsc`, `check-design` y fronteras en verde; el stack arranca y las lecturas públicas responden.
 
-## Por verificar (no se ejecutó)
-- Compilación de .NET (`TreatWarningsAsErrors`): el código se escribió sin `dotnet` ni NuGet.
-- Migración `AddAgoraContentModel` (Designer y snapshot incluidos): escrita a mano; correr `dotnet ef migrations has-pending-model-changes` y aplicarla a una base real.
-- Pruebas: unitarias del módulo, HTTP (`tests/Pastel.IntegrationTests/Agora`), Vitest (`web/tests/components/agora-content.test.tsx`) y de arquitectura.
-- ESLint, formato (Prettier avisó de archivos sin formatear), `check-design` y fronteras de módulos.
-- Recorrido en navegador: claro/oscuro, 320 px, texto «Muy grande» y teclado.
-- Camino feliz de un revisor independiente por HTTP (requiere un usuario con `agora.content.review`).
+- **Rediseño según el prototipo (2026-11-28):** paleta, inicio (buscador, series, «Hoy en 5 minutos», tarjetas con video y sello, columna lateral) y pieza; videos reproducidos en Chrome. Datos de demostración cargados en la base local.
+
+## Por verificar
+- Tras el rediseño no se ejecutaron pruebas ni guardas (solo `tsc`, compilación y revisión a la vista).
+- Del prototipo faltan, por no tener backend: Escucha ciudadana, Pregunte al especialista, glosario, «¿Qué entendí?», perspectivas y secciones Videos y Guías.
+- Panel editorial y flujo completo (escribir, publicar, verificar con otra persona) en el navegador.
+- ESLint: 1 error (`tabIndex` en `lib/MarkdownView.tsx`); Prettier: 27 archivos sin formatear.
+- Claro/oscuro, 320 px, texto «Muy grande» y teclado.
 
 ## Fuera de esta entrega
 - Resumen semanal (F2).
-- Tarjetas PNG: detrás de `IShareCardRenderer`; esperan `Pastel.Documents` (CCR-2).
+- Tarjetas PNG: detrás de `IShareCardRenderer`; `Pastel.Documents` ya está disponible.
 - Deseables de la F1 no construidos: glosario en línea, mini-comprobación, preguntas al especialista, métricas de autor, página de revisores, imágenes dentro de las piezas.
 
 ## Necesita zona compartida (propuestas; no se tocó)
-- CSP de `nginx`: `frame-src https://www.youtube-nocookie.com` e `img-src` para miniaturas. Hoy el video solo abre por el enlace a YouTube.
+- CSP de `nginx`: `img-src` para miniaturas de YouTube (hoy no se usan; la reproducción ya está permitida).
 - Metadatos en `/agora/p/:slug` (AG-SEO-01) servidos por `nginx` a rastreadores; hoy el enlace para compartir es `/api/agora/share/{slug}`.
 - Caché HTTP pública: `SecurityHeadersMiddleware` fuerza `no-store` en toda la API.
 - Identity: el rol `Member` no recibe `agora.saved.manage`, así que guardar, reaccionar y señalar errores funciona solo con un rol o concesión que lo incluya.
