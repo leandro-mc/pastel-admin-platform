@@ -91,7 +91,7 @@ Decisiones de diseño:
 - PostgreSQL **redondea en silencio** un monto con más de 2 decimales: por eso la API valida los decimales de la moneda (D4) y nunca confía en la columna.
 - Edición concurrente: `xmin` de `groups` y de `expenses`; las escrituras del grupo van en transacción serializable con reintento (`TransactionRunner`).
 - Actualizar el catálogo de monedas: editar `CurrencyCatalog` y agregar una migración con el `INSERT`/`UPDATE` de `balance.currencies`.
-- La migración `BalanceMvpSchema` se escribió a mano (el entorno no pudo restaurar paquetes para ejecutar `dotnet ef`). Si `dotnet ef migrations has-pending-model-changes` reporta diferencias, regenerar con el comando de `Persistence/BalanceDbContextFactory.cs`.
+- La migración `BalanceMvpSchema` se escribió a mano y coincide con el modelo (`has-pending-model-changes`, 2026-11-29).
 
 ## Códigos de error
 
