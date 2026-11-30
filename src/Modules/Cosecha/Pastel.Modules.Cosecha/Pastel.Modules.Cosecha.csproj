@@ -6,7 +6,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../BuildingBlocks/Pastel.SharedKernel/Pastel.SharedKernel.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Pastel.Platform/Pastel.Platform.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Pastel.Documents/Pastel.Documents.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <EmbeddedResource Include="Features/Market/Templates/*.typ" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Pastel.Modules.Cosecha.Tests" />

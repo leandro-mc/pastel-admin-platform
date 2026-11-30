@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Pastel.Documents;
 using Pastel.Modules.Cosecha.Features;
+using Pastel.Modules.Cosecha.Features.Market;
 using Pastel.Modules.Cosecha.Persistence;
 using Pastel.Platform.Modules;
 using Pastel.Platform.Persistence;
@@ -39,12 +41,25 @@ internal sealed class CosechaModule : IPastelModule
                 CosechaPermissions.SettlementsRead,
                 CosechaPermissions.SettlementsManage,
                 CosechaPermissions.ReportsRead,
+                CosechaPermissions.MarketRead,
+                CosechaPermissions.MarketManage,
+            ]),
+        new(
+            "Cosecha — Comercial",
+            "Busca y atiende compradores: prospectos, contacto, muestras, cotizaciones y kit. No ve pagos a productores.",
+            [
+                CosechaPermissions.Access,
+                CosechaPermissions.MarketRead,
+                CosechaPermissions.MarketManage,
+                CosechaPermissions.BuyersRead,
+                CosechaPermissions.CatalogRead,
+                CosechaPermissions.OrdersRead,
             ]),
         new("Cosecha — Comprador", "Consulta solo sus pedidos y el estado de sus envíos.", [CosechaPermissions.Access, CosechaPermissions.OrdersReadOwn]),
     ];
 
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration) =>
-        services.AddPastelDbContext<CosechaDbContext>(configuration, CosechaDbContext.Schema).AddCosechaFeatures();
+        services.AddPastelDbContext<CosechaDbContext>(configuration, CosechaDbContext.Schema).AddCosechaFeatures().AddCosechaMarket(configuration).AddPastelDocuments(configuration);
 
     public void MapEndpoints(IEndpointRouteBuilder api) => CosechaEndpoints.Map(api);
 

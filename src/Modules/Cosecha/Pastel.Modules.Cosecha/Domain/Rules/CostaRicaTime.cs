@@ -10,6 +10,9 @@ internal static class CostaRicaTime
 
     public static DateOnly Today(DateTimeOffset utcNow) => DateOnly.FromDateTime(utcNow.ToOffset(Offset).DateTime);
 
+    /// <summary>Instante UTC en que empieza el día indicado en Costa Rica.</summary>
+    public static DateTimeOffset StartOfDayUtc(DateOnly day) => new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), Offset).ToUniversalTime();
+
     /// <summary>Primer día de la semana indicado estrictamente posterior a la fecha («el viernes siguiente a la entrega»).</summary>
     public static DateOnly NextWeekdayAfter(DateOnly date, DayOfWeek weekday)
     {

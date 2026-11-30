@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Pastel.Modules.Cosecha.Common;
 using Pastel.Modules.Cosecha.Documents;
 using Pastel.Modules.Cosecha.Features.Buyers;
+using Pastel.Modules.Cosecha.Features.Market;
 using Pastel.Modules.Cosecha.Features.Orders;
 using Pastel.Modules.Cosecha.Features.Policy;
 using Pastel.Modules.Cosecha.Features.Producers;
@@ -60,6 +61,7 @@ internal static class CosechaEndpoints
         SettlementsEndpoint.Map(api.MapGroup("/settlements"));
         ReportsEndpoint.Map(api.MapGroup("/reports"));
         TodayEndpoint.Map(api);
+        MarketEndpoints.Map(api);
     }
 }
 

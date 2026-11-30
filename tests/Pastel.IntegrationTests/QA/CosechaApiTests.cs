@@ -12,7 +12,7 @@ namespace Pastel.IntegrationTests.QA;
 
 /// <summary>
 /// Cosecha por HTTP contra PostgreSQL: permisos por ruta, aislamiento entre compradores, datos que un comprador nunca ve y
-/// concurrencia (casos 8, 9, 10 y 12 de <c>docs/modules/COSECHA.md</c> §10). Cada cuenta recibe exactamente los permisos de
+/// concurrencia y, en Mercado, las rutas públicas y la baja (<c>docs/modules/COSECHA.md</c>). Cada cuenta recibe exactamente los permisos de
 /// la prueba mediante excepciones individuales, así no depende de qué roles existan en la base.
 /// </summary>
 [Collection(IdentityApiCollection.Name)]
@@ -31,6 +31,8 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
     ];
 
     private static readonly string[] BuyerPermissions = ["cosecha.access", "cosecha.orders.read.own"];
+
+    private static readonly string[] CommercialPermissions = ["cosecha.access", "cosecha.market.read", "cosecha.market.manage"];
 
     private readonly IdentityApiFactory _factory;
 
@@ -131,6 +133,110 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         using var second = await SendAsync(manager, HttpMethod.Put, path, new { receivedKg = 90m, rejectedKg = 10m, quality = "Good", version });
         var problem = await AssertProblemAsync(second, HttpStatusCode.Conflict);
         Assert.Equal("platform.concurrency_conflict", problem.GetProperty("code").GetString());
+    }
+
+    [RequiresPostgresFact]
+    public async Task Market_needs_its_own_permission_and_does_not_open_producers_or_costs()
+    {
+        _ = _factory.Server;
+        using var anonymous = NewClient(_factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusOfAsync(anonymous, HttpMethod.Get, "/api/cosecha/market/dashboard"));
+
+        using var accessOnly = await SignedInAsync(["cosecha.access"]);
+        Assert.Equal(HttpStatusCode.Forbidden, await StatusOfAsync(accessOnly, HttpMethod.Get, "/api/cosecha/market/leads"));
+
+        using var reader = await SignedInAsync(["cosecha.access", "cosecha.market.read"]);
+        Assert.Equal(HttpStatusCode.OK, await StatusOfAsync(reader, HttpMethod.Get, "/api/cosecha/market/leads"));
+        Assert.Equal(HttpStatusCode.Forbidden, await StatusOfAsync(reader, HttpMethod.Post, "/api/cosecha/market/leads", new { organization = "No debería crearse" }));
+
+        using var commercial = await SignedInAsync(CommercialPermissions);
+        Assert.Equal(HttpStatusCode.Forbidden, await StatusOfAsync(commercial, HttpMethod.Get, "/api/cosecha/producers"));
+        Assert.Equal(HttpStatusCode.Forbidden, await StatusOfAsync(commercial, HttpMethod.Put, "/api/cosecha/market/settings/costs", new { version = 0 }));
+    }
+
+    [RequiresPostgresFact]
+    public async Task The_public_kit_needs_the_current_token_and_never_names_producers()
+    {
+        using var manager = await SignedInAsync(ManagerPermissions);
+        await SeedAsync(manager, Guid.NewGuid(), Guid.NewGuid());
+        using var commercial = await SignedInAsync(CommercialPermissions);
+        var current = await GetJsonAsync(commercial, "/api/cosecha/market/kit");
+        using var saved = await SendAsync(
+            commercial, HttpMethod.Put, "/api/cosecha/market/kit",
+            new { kit = new { published = true, reliabilityFactor = 0.8m, weeks = 8 }, version = current.GetProperty("version").GetUInt32() });
+        var token = TokenOf((await ReadJsonAsync(saved, HttpStatusCode.OK)).GetProperty("url").GetString()!);
+
+        using var anonymous = NewClient(_factory);
+        using (var wrong = await KitAsync(anonymous, new string('a', token.Length)))
+        {
+            Assert.Equal(HttpStatusCode.NotFound, wrong.StatusCode);
+        }
+
+        using (var open = await KitAsync(anonymous, token))
+        {
+            var body = await open.Content.ReadAsStringAsync();
+            Assert.Equal(HttpStatusCode.OK, open.StatusCode);
+            Assert.DoesNotContain("Productor", body, StringComparison.OrdinalIgnoreCase);
+        }
+
+        using (var regenerated = await SendAsync(commercial, HttpMethod.Post, "/api/cosecha/market/kit/link"))
+        {
+            Assert.Equal(HttpStatusCode.OK, regenerated.StatusCode);
+        }
+
+        using var old = await KitAsync(anonymous, token);
+        Assert.Equal(HttpStatusCode.NotFound, old.StatusCode);
+    }
+
+    [RequiresPostgresFact]
+    public async Task Unsubscribing_suppresses_the_email_and_removes_it_from_the_queue()
+    {
+        using var commercial = await SignedInAsync(CommercialPermissions);
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var email = $"compras@frutas-{suffix}.cr";
+        var lead = await CreateAsync(
+            commercial, "/api/cosecha/market/leads",
+            new
+            {
+                organization = $"Frutas {suffix}", type = "Fruteria", country = "CR", language = "es",
+                contacts = new[] { new { name = "Compras", email, emailBasis = "LegitimateInterest", phoneBasis = "None", whatsAppBasis = "None", isPrimary = true } },
+                version = 0,
+            });
+        var leadId = lead.GetProperty("id").GetGuid();
+        var contactId = lead.GetProperty("contacts")[0].GetProperty("id").GetGuid();
+        var sequence = await CreateAsync(commercial, "/api/cosecha/market/outreach/sequences/standard?language=es", new { });
+        using (var enrolled = await SendAsync(
+            commercial, HttpMethod.Post, $"/api/cosecha/market/leads/{leadId}/enroll",
+            new { sequenceId = sequence.GetProperty("id").GetGuid(), contactIds = new[] { contactId } }))
+        {
+            Assert.Equal(HttpStatusCode.OK, enrolled.StatusCode);
+        }
+
+        var queued = Assert.Single(await QueuedAsync(commercial, leadId));
+        var token = TokenOf(queued.GetProperty("footer").GetString()!.Split('\n').Single(line => line.Contains("/cosecha/baja/", StringComparison.Ordinal)));
+
+        using var anonymous = NewClient(_factory);
+        Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(anonymous, HttpMethod.Post, "/api/cosecha/public/unsubscribe", new { token = "no-existe" }));
+        Assert.Equal(HttpStatusCode.NoContent, await StatusOfAsync(anonymous, HttpMethod.Post, "/api/cosecha/public/unsubscribe", new { token }));
+
+        var suppressions = await GetJsonAsync(commercial, $"/api/cosecha/market/outreach/suppressions?search={Uri.EscapeDataString(email)}");
+        Assert.Equal(1, suppressions.GetProperty("items").GetArrayLength());
+        Assert.Empty(await QueuedAsync(commercial, leadId));
+    }
+
+    private static string TokenOf(string url) => url[(url.LastIndexOf('/') + 1)..].Trim();
+
+    private static async Task<HttpResponseMessage> KitAsync(HttpClient client, string token)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/cosecha/public/kit");
+        request.Headers.Add("X-Cosecha-Kit", token);
+        return await client.SendAsync(request);
+    }
+
+    private static async Task<List<JsonElement>> QueuedAsync(HttpClient client, Guid leadId)
+    {
+        var queue = await GetJsonAsync(client, "/api/cosecha/market/outreach/queue");
+        return queue.GetProperty("items").EnumerateArray().Where(item => item.GetProperty("leadId").GetGuid() == leadId).ToList();
     }
 
     private sealed record Seed(Guid SeasonId, Guid ProducerId, Guid OrderAId, Guid OrderBId);
