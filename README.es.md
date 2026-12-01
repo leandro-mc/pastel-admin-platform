@@ -8,6 +8,41 @@ La interfaz y la documentación del proyecto están en español. El perfil públ
 
 > **Estado:** `v1.0.0`, primera versión estable. Las cinco aplicaciones funcionan de punta a punta; la etapa de QA profundo sigue pendiente (ver [`docs/PROGRESS.md`](docs/PROGRESS.md)). Antes de usarla en producción se requieren revisión de seguridad independiente, HTTPS, gestión de secretos, copias de seguridad y observabilidad.
 
+## Capturas
+
+<p align="center">
+  <img src="docs/images/ingreso.png" alt="Pantalla de ingreso de Pastel" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/agora.png" alt="Inicio de Ágora con piezas verificadas y actualidad enlazada">
+      <p><b>Ágora</b> · Cada pieza muestra sus fuentes y quién la verificó.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/brisa.png" alt="Vista semanal de Brisa con tarjetas de tareas por día">
+      <p><b>Brisa</b> · La semana de un vistazo, con prioridades y fechas límite.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/balance.png" alt="Resumen de un grupo en Balance con saldos y liquidación sugerida">
+      <p><b>Balance</b> · Quién pagó, quién debe y las transferencias sugeridas.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/cosecha.png" alt="Panel del día de Cosecha con los envíos abiertos">
+      <p><b>Cosecha</b> · Lo que requiere atención hoy: envíos, recepciones y pagos.</p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/movil.png" alt="Brisa, Balance en tema oscuro y Cosecha en un teléfono" width="100%">
+  <br>
+  <sub>Responsive en el teléfono, con temas claro y oscuro. Todas las capturas usan datos ficticios de demostración.</sub>
+</p>
+
 ## Aplicaciones
 
 | Aplicación | Qué hace |
