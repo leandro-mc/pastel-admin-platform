@@ -24,6 +24,8 @@ internal static class CosechaPermissions
     public const string SettlementsRead = "cosecha.settlements.read";
     public const string SettlementsManage = "cosecha.settlements.manage";
     public const string ReportsRead = "cosecha.reports.read";
+    public const string MarketRead = "cosecha.market.read";
+    public const string MarketManage = "cosecha.market.manage";
 
     public static IReadOnlyList<PermissionGroup> Groups { get; } =
     [
@@ -44,6 +46,8 @@ internal static class CosechaPermissions
             new(SettlementsRead, "Ver pagos", "Consultar liquidaciones y pagos."),
             new(SettlementsManage, "Gestionar pagos", "Registrar liquidaciones y pagos."),
             new(ReportsRead, "Ver reportes", "Consultar reportes."),
+            new(MarketRead, "Ver mercado", "Consultar prospectos, secuencias, muestras, cotizaciones, ferias, precios y el kit comercial."),
+            new(MarketManage, "Gestionar mercado", "Registrar e importar prospectos, contactarlos, enviar muestras, cotizar y publicar el kit comercial."),
         ], PermissionGrantPolicy.OwnerGrantsOnly),
     ];
 }

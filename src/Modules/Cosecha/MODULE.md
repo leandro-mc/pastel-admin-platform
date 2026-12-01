@@ -1,53 +1,51 @@
-# Cosecha — ficha técnica (backend)
+# Cosecha — backend
 
-Estado: **marcador** (esqueleto generado por `tools/new-module`; sin funcionalidad de producto todavía).
+Código `cosecha` · esquema `cosecha` · API `/api/cosecha` · proyecto `Pastel.Modules.Cosecha`. Producto: `docs/modules/COSECHA.md`. Frontend: `web/src/modules/cosecha/MODULE.md`.
 
-- Código: `cosecha` · esquema de base de datos `cosecha` · API `/api/cosecha` · proyecto `Pastel.Modules.Cosecha`.
-- Producto: `docs/modules/COSECHA.md` (fuente de verdad funcional). Frontend: `web/src/modules/cosecha/MODULE.md`.
+## Mapa
+`CosechaModule.cs` · `CosechaPermissions.cs` (permisos y roles sugeridos) · `Domain/Entities`, `Domain/Rules` (puro: reparto, montos, pagos, envíos, y en Mercado encaje, costos, guardas, calendario, correo y QR) · `Persistence/` · `Features/<área>/` (`CosechaEndpoints.cs` las monta) · `Features/Market/` (`MarketEndpoints.cs`; plantillas Typst en `Templates/`) · `Errors.cs`, `Features/Market/MarketErrors.cs`. Pruebas: `Pastel.Modules.Cosecha.Tests` y `tests/Pastel.IntegrationTests/QA/CosechaApiTests.cs`.
 
-## Permisos
+## Operación
+Los cambios reciben `version` (`xmin`); si otra edición ganó, 409 `platform.concurrency_conflict`.
 
-| Código | Qué permite |
-|---|---|
-| `cosecha.access` | Entrar al módulo |
-| `cosecha.catalog.read` / `.manage` | Ver / gestionar catálogo |
-| `cosecha.producers.read` / `.manage` | Ver / gestionar productores |
-| `cosecha.buyers.read` / `.manage` | Ver / gestionar compradores |
-| `cosecha.orders.read` / `.manage` | Ver / gestionar pedidos |
-| `cosecha.orders.read.own` | Comprador: ver solo sus pedidos y el estado de sus envíos |
-| `cosecha.shipments.read` / `.manage` | Ver / gestionar envíos, recepciones y entregas |
-| `cosecha.settlements.read` / `.manage` | Ver / gestionar liquidaciones y pagos |
-| `cosecha.reports.read` | Ver reportes |
-
-Roles sugeridos (se crean una sola vez si no existen; nunca se sobrescriben):
-
-- `Cosecha — Gestor`: todos los permisos excepto `cosecha.orders.read.own`
-- `Cosecha — Comprador`: `cosecha.access`, `cosecha.orders.read.own`
-
-El rol `Administrator` no recibe estos permisos al sincronizar el catálogo; solo Owner/Superuser asigna los roles de Cosecha (`PermissionGrantPolicy.OwnerGrantsOnly`).
-
-## Reglas de servidor (de la ficha)
-
-- El comprador solo ve datos de los compradores vinculados a su `UserId` (filtro en el servidor).
-- Productores sin cuenta en el MVP; su ficha admite un `UserId` opcional para un futuro rol productor (roles futuros: no implementar).
-
-## Endpoints
-
-| Método y ruta | Permiso | Nota |
+| Rutas | Permiso | Regla |
 |---|---|---|
-| `GET /api/cosecha/ping` | `cosecha.access` | Comprobación del esqueleto; se retira con la primera funcionalidad real |
+| `products`, `seasons`, `policy` | `catalog.*` | Cierres auditados; políticas versionadas, sin valores sembrados |
+| `producers`, `buyers` | `producers.*`, `buyers.*` | Archivar, no borrar; `userId` vincula la cuenta del comprador sin consultar a Identity |
+| `orders` | `orders.*` | Parcial/Entregado se derivan; editar cantidades o precios queda en el registro de cambios |
+| `my/orders` | `orders.read.own` | Solo compradores vinculados; uno ajeno es 404; sin notas internas ni productores |
+| `shipments` (pedidos, reparto, recepción, entrega, estado, cierre) | `shipments.*` | Sugerir el reparto no guarda; las entregas recibidas no se pisan |
+| `settlements` | `settlements.*` | Pago a las entregas más antiguas; no se edita, se anula |
+| `reports/{kind}[/csv]` | `reports.read` | CSV con BOM, `;`, coma decimal y sin fórmulas inyectables |
+| `today` | `shipments.read` | Los pagos próximos solo con `settlements.read` |
+
+## Mercado (`market/…`)
+Lectura con `market.read`, cambios con `market.manage`. Además: convertir pide `buyers.manage`; el estado de una cotización, `orders.manage`; guardar costos, `catalog.manage`.
+
+| Rutas | Nota |
+|---|---|
+| `dashboard` | Acciones de hoy, embudo y conversión |
+| `leads` (`board`, `{id}`, `stage`, `activities`, `contacts`, `forget`, `convert`, `enroll`, `import`) | Importar con `dryRun` no guarda |
+| `outreach` (`sequences`, `queue`, `enrollments/{id}/step\|outcome`, `sender`, `sender/check\|resume`, `suppressions`) | Las guardas se vuelven a evaluar al marcar «enviado» |
+| `samples`, `quotes[/{id}/pdf\|status]`, `fairs[/{id}/capture]`, `prices` | Aceptar una cotización crea el pedido en la misma operación |
+| `settings/{weights\|costs\|roadmap\|sources\|scripts}`, `kit[/link\|pdf]` | JSON por clave en `market_settings` |
+
+**Anónimas** (`public/…`): `GET kit`, `POST kit/requests`, `POST unsubscribe`. Token de capacidad (el del kit viaja en `X-Cosecha-Kit`), 60 lecturas y 5 escrituras por minuto e IP, `noindex`, `no-referrer`, `no-store`; un token ausente, antiguo o sin publicar responde el mismo 404. El formulario tiene trampa para robots y exige consentimiento.
 
 ## Datos
+31 tablas en `snake_case`; sin navegaciones EF ni claves foráneas hacia Identity.
+- **Integridad en la base:** `CHECK` (`ck_*`), índices únicos y parciales, `RESTRICT` salvo hijos puros; `accepted_kg` y `amount_crc` son columnas generadas; disparadores impiden pagar más de lo adeudado y editar el registro de cambios o las políticas.
+- **Supresión:** correo, `@dominio` o huella SHA-256 (personas olvidadas).
+- Los enums de Mercado viajan como texto (atributo en cada enum).
 
-Esquema `cosecha` sin tablas. `CosechaDbContext` usa `HasDefaultSchema("cosecha")` y su historial de migraciones vive en `cosecha.__EFMigrationsHistory`.
-**La migración inicial la genera Build** con `dotnet ef` (ver `Persistence/CosechaDbContextFactory.cs`); mientras no exista, el host no arranca con este módulo incluido.
+## Servicios y configuración
+`Pastel.Documents` (Typst) genera los PDF de cotización y kit. La verificación de dominio consulta DNS sobre HTTPS (`Cosecha:DnsResolverUrl`; solo envía el nombre del dominio). Los enlaces salientes usan `App:PublicBaseUrl`.
 
-## Códigos de error
-
-| Código | Estado | Cuándo |
-|---|---|---|
-| `cosecha.resource.not_found` | 404 | El recurso pedido no existe |
-
-## Pendiente
-
-Todo lo funcional de la ficha de producto, empezando por el inventario de migración si aplica.
+## Errores
+| Códigos | Estado |
+|---|---|
+| `cosecha.resource.not_found`, `cosecha.kit.not_found`, `cosecha.unsubscribe.not_found` | 404 (no revelan si existe) |
+| `cosecha.<recurso>.invalid`, `cosecha.market.*_invalid`, `cosecha.reason.required`, `cosecha.change.note_required` | 400 por campo |
+| `cosecha.{product,season}.name_taken`, `cosecha.season.closed`, `cosecha.record.archived`, `cosecha.order.*`, `cosecha.shipment.*`, `cosecha.delivery.*`, `cosecha.payment.*` | 409 por regla de estado |
+| `cosecha.lead.*`, `cosecha.outreach.{blocked,not_due,already_enrolled,sequence_in_use}`, `cosecha.sample.invalid_transition`, `cosecha.quote.*` | 409 / 400 |
+| `cosecha.outreach.dns_unavailable` | 503 |

@@ -196,19 +196,113 @@
   --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
 }
 
+/*
+ * Cosecha: la paleta del prototipo aprobado (archivado en la rama archive/modulos; verde de finca sobre salvia muy pálida; propietario, 2026-11-29). El «modo
+ * campo» sube el contraste y el tamaño de letra para usarla al sol o en el acopio.
+ */
 [data-module="cosecha"] {
-  --accent: #927b3c;
-  --accent-strong: #6e5c2d;
-  --accent-soft: #f6efd8;
+  --app-bg: #f3f5f1;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e8efe9;
+  --sidebar-bg: #ffffff;
+  --text: #17201b;
+  --text-secondary: #2f3b34;
+  --muted: #55625a;
+  --border: #d5dcd3;
+  --border-strong: #7b897f;
+  --input: #ffffff;
+  --accent: #1d6a43;
+  --accent-strong: #1d6a43;
+  --accent-soft: #dff0e6;
+  --accent-subtle: #eef6f1;
   --on-accent: #ffffff;
+  --danger: #9b1c1c;
+  --danger-soft: #fbe3e1;
+  --success: #1d6a43;
+  --success-soft: #dff0e6;
+  --warning: #8a5200;
+  --warning-soft: #fdf0d6;
+  --info: #1f5f8b;
+  --info-soft: #e2eef7;
+  --focus: rgba(29, 106, 67, 0.45);
+  --shadow: 0 16px 40px rgba(23, 32, 27, 0.08);
+  --shadow-soft: 0 1px 2px rgba(23, 32, 27, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(23, 32, 27, 0.06);
 }
 
 [data-theme="dark"] [data-module="cosecha"],
 [data-theme="dark"][data-module="cosecha"] {
-  --accent: #b3a376;
-  --accent-strong: #b3a376;
-  --accent-soft: #383730;
-  --on-accent: #14181c;
+  --app-bg: #121714;
+  --surface: #1b231e;
+  --surface-raised: #222d26;
+  --surface-sunken: #222d26;
+  --sidebar-bg: #1b231e;
+  --text: #eaf0ec;
+  --text-secondary: #cbd6cf;
+  --muted: #a9b6ae;
+  --border: #34423a;
+  --border-strong: #6c7e73;
+  --input: #121714;
+  --accent: #5fc08a;
+  --accent-strong: #5fc08a;
+  --accent-soft: #183a28;
+  --accent-subtle: #17271e;
+  --on-accent: #0c1a12;
+  --danger: #ff9a94;
+  --danger-soft: #3d1c1b;
+  --success: #5fc08a;
+  --success-soft: #183a28;
+  --warning: #f1bf6a;
+  --warning-soft: #3a2e13;
+  --info: #8fc3e8;
+  --info-soft: #15303f;
+  --focus: rgba(95, 192, 138, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Cosecha, modo campo: texto y bordes casi negros sobre blanco (o casi blancos sobre negro) y contenido un 12 % mayor
+ * (con zoom, para sumarse al tamaño de texto que la persona haya elegido).
+ */
+html[data-campo="on"] .module-route,
+html[data-campo="on"] [role="dialog"] {
+  zoom: 1.12;
+}
+
+html[data-campo="on"] [data-module="cosecha"],
+html[data-campo="on"] [data-module="cosecha"][data-module] {
+  --app-bg: #ffffff;
+  --surface-sunken: #eef2ee;
+  --text: #000000;
+  --text-secondary: #0f1712;
+  --muted: #26322b;
+  --border: #55625a;
+  --border-strong: #000000;
+  --accent: #0f4a2c;
+  --accent-strong: #0f4a2c;
+  --accent-soft: #d3eadc;
+}
+
+html[data-campo="on"][data-theme="dark"] [data-module="cosecha"],
+html[data-campo="on"][data-theme="dark"] [data-module="cosecha"][data-module] {
+  --app-bg: #000000;
+  --surface: #0b100d;
+  --surface-raised: #131a15;
+  --surface-sunken: #131a15;
+  --sidebar-bg: #0b100d;
+  --text: #ffffff;
+  --text-secondary: #eef3f0;
+  --muted: #d3ddd6;
+  --border: #8fa196;
+  --border-strong: #ffffff;
+  --input: #000000;
+  --accent: #8ee0b0;
+  --accent-strong: #8ee0b0;
+  --accent-soft: #10331f;
+  --on-accent: #000000;
 }
 
 /*
