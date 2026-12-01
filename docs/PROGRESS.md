@@ -1,9 +1,9 @@
 # Estado del proyecto (global)
 
-Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-11-29.
+Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-11-30.
 
 ## 1. Etapa
-**Etapa 1: las cinco aplicaciones ya son funcionales y estables en `dev`**; la Etapa 2 la declara el propietario. La Fase 0 (base modular, Identity, infraestructura y validación) está cerrada e integrada en `dev` desde el 2026-11-15; `main` no cambia. Cada cambio nuevo va en su rama `feat/<modulo>-<tema>` desde `dev`.
+**Etapa 1: las cinco aplicaciones ya son funcionales y estables en `dev`**; la Etapa 2 la declara el propietario. La Fase 0 (base modular, Identity, infraestructura y validación) está cerrada e integrada en `dev` desde el 2026-11-15; `main` recibe las versiones estables por promoción desde `dev` (`v1.0.0`, 2026-11-30). Cada cambio nuevo va en su rama `feat/<modulo>-<tema>` desde `dev`.
 
 ## 2. Aplicaciones
 | App | Estado | Rama / PR | Progreso |
