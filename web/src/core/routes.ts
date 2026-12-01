@@ -1,0 +1,53 @@
+/** Rutas de plataforma. Son palabras reservadas: ningún módulo puede usarlas como `basePath` (`ARCHITECTURE.md` §9.2). */
+export const routes = {
+  home: "/",
+  login: "/ingresar",
+  account: "/cuenta",
+  /** Ruta obligatoria mientras la contraseña sea temporal. */
+  password: "/cuenta/contrasena",
+  settings: "/configuracion",
+} as const;
+
+/** Ruta de inicio de sesión con retorno a la ruta pedida. */
+export function loginPath(returnUrl: string): string {
+  return returnUrl === routes.home
+    ? routes.login
+    : `${routes.login}?returnUrl=${encodeURIComponent(returnUrl)}`;
+}
+
+const PENDING_FRAGMENT = "pastel.fragmento-pendiente";
+const PENDING_FOR_MS = 10 * 60_000;
+
+/**
+ * Entrar con Google sale de la página y perdería el fragmento de la dirección (p. ej. una invitación). Se guarda en esta
+ * pestaña hasta volver. El fragmento nunca se pone en la consulta: así no llega al servidor ni a sus registros.
+ */
+export function keepFragment(path: string, hash: string): void {
+  try {
+    window.sessionStorage.setItem(PENDING_FRAGMENT, JSON.stringify({ path, hash, at: Date.now() }));
+  } catch {
+    // Sin almacenamiento, la persona vuelve a abrir su enlace.
+  }
+}
+
+/** El fragmento guardado para esa ruta, si sigue vigente. */
+export function pendingFragment(path: string): string | null {
+  try {
+    const saved: unknown = JSON.parse(window.sessionStorage.getItem(PENDING_FRAGMENT) ?? "null");
+    if (typeof saved !== "object" || saved === null) return null;
+    const { path: wanted, hash, at } = saved as { path?: unknown; hash?: unknown; at?: unknown };
+    return wanted === path && typeof hash === "string" && hash.startsWith("#") && typeof at === "number" && Date.now() - at < PENDING_FOR_MS
+      ? hash
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forgetFragment(): void {
+  try {
+    window.sessionStorage.removeItem(PENDING_FRAGMENT);
+  } catch {
+    // Nada que borrar.
+  }
+}

@@ -1,107 +1,59 @@
 # Pastel Admin Platform
 
-Base modular para construir aplicaciones administrativas con autenticación, autorización por roles y permisos, PostgreSQL y una interfaz React con temas claro y oscuro. La interfaz está en español y utiliza una paleta suave de verdes, azules, arena y neutros.
+**English** · [Español](README.es.md)
 
-> **Estado:** versión inicial de arquitectura. El CI de GitHub está configurado para compilar y probar el backend y frontend. Antes de producción, ejecutar las comprobaciones, añadir pruebas de integración y realizar una revisión de seguridad independiente.
+A modular platform that hosts independent applications behind a single sign-in: shared shell, email and Google authentication, permission-based authorization, PostgreSQL and a responsive React interface with light and dark themes. One .NET host and one module per application.
 
-## Stack
+The interface and the project documentation are in Spanish. Huella's public profile and Cosecha's public sales kit are also available in English.
 
-- **Backend:** .NET 10, ASP.NET Core Web API, capas Domain / Application / Infrastructure / API.
-- **Datos:** PostgreSQL + Entity Framework Core con migraciones.
-- **Frontend:** React, TypeScript, Vite y Lucide.
-- **Local:** Docker Compose, Nginx como servidor estático y proxy de API.
-- **Calidad:** xUnit, GitHub Actions y Dependabot.
+> **Status:** `v1.0.0`, first stable release. All five applications work end to end; the in-depth QA stage is still pending (see [`docs/PROGRESS.md`](docs/PROGRESS.md)). Before running it in production you need an independent security review, HTTPS, secret management, backups and observability.
 
-## Capacidades de la base
+## Applications
 
-- Registro e inicio de sesión con hash de contraseñas, bloqueo temporal por intentos fallidos y limitación de solicitudes.
-- JWT de acceso de corta duración en cookie `HttpOnly` / `Secure`, refresh token opaco almacenado sólo como hash y rotación de sesiones.
-- Protección CSRF, cabeceras defensivas, errores JSON homogéneos y auditoría administrativa.
-- Gestión de usuarios: creación, asignación de roles, excepciones individuales de permisos, bloqueo/desbloqueo y restablecimiento de contraseña temporal.
-- Gestión de roles y catálogo dinámico de módulos y permisos. Un módulo deshabilitado deniega sus permisos incluso si un rol los concede.
-- Panel de inicio, perfil, configuración, búsqueda de usuarios, estados de cuenta, bitácora y temas claro/oscuro.
+| Application | What it does |
+|---|---|
+| **Huella** | The owner's professional profile and job applications: a private career bank, résumés and cover letters tailored to each offer (optionally drafted with AI) and a web profile shared through a secret link. |
+| **Ágora** | Humanities and current-affairs publishing, with sources, context and a visible verification status. Readable without an account. |
+| **Brisa** | Everyday to-dos: week and month views, overdue items, deadlines and import. |
+| **Balance** | Shared expenses: who paid, each person's share and who pays whom. |
+| **Cosecha** | From farm to buyer for a growers' association: finding buyers, orders, shipments, allocation among growers, reception and payments. |
 
-## Arquitectura
+**Identity**, the platform module, manages accounts, roles, permissions and the audit log.
 
+## Tech stack
+.NET 10 and ASP.NET Core (minimal APIs, one slice per feature) · PostgreSQL 17 with EF Core and one schema per module · React 19, TypeScript, Vite, React Router, TanStack Query and Tailwind CSS 4 · Typst for PDF documents · Nginx · Docker Compose · xUnit, Vitest and Playwright · GitHub Actions.
+
+## Architecture
 ```text
-web (React/Vite) ──same-origin── Nginx ── /api ── ASP.NET Core
-                                                  │
-                         Domain ← Application ← Infrastructure
-                                                  │
-                                              PostgreSQL
+web (React / Vite / Tailwind) -> Nginx -> /api -> Pastel.Host -> Identity, Agora, Brisa, Balance, Cosecha, Huella
+                                                              -> PostgreSQL (one schema per module)
 ```
+The backend is a modular monolith: modules do not share tables or join across schemas, and authorization is always enforced on the server, denying by default. Repository layout and boundary rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-`Pastel.Domain` define las entidades e invariantes. `Pastel.Application` contiene contratos y políticas independientes de infraestructura. `Pastel.Infrastructure` implementa EF Core, acceso a datos, hash de contraseñas, JWT, sesiones y autorización. `Pastel.Api` expone HTTP, middleware y composición de dependencias. La SPA sólo adapta la navegación a los permisos devueltos por el servidor; **toda autorización se aplica en el backend**.
-
-## Requisitos
-
-Para ejecución en contenedores: Docker Desktop con Docker Compose v2. Para ejecución individual: .NET SDK 10 y Node.js 24 o una versión compatible.
-
-## Arranque local con Docker
-
-1. Cloná el repositorio y entrá al directorio raíz.
-2. Copiá el archivo de ejemplo de entorno:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-3. Editá `.env`: sustituí **todas** las claves y contraseñas por valores aleatorios propios. No uses los valores de ejemplo en un entorno compartido o productivo. La clave JWT debe tener al menos 32 bytes UTF-8.
-4. Iniciá los servicios:
-
-   ```powershell
-   docker compose up --build -d
-   ```
-
-5. Abrí `http://localhost:8080`. Si configuraste `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD` antes de la primera ejecución, usá esa cuenta para ingresar y cambiá la contraseña temporal al entrar.
-6. Revisá el estado con `docker compose ps`; logs con `docker compose logs -f api web db`; detené con `docker compose down`.
-
-La base de datos persiste en el volumen `postgres_data`. `docker compose down -v` también elimina los datos persistidos; utilizalo sólo cuando realmente querás borrar la base local.
-
-## Desarrollo sin Docker
-
-Iniciá PostgreSQL, configurá `ConnectionStrings__Default`, `Jwt__SigningKey`, `Bootstrap__AdminEmail` y `Bootstrap__AdminPassword` mediante variables de entorno o User Secrets. Luego:
-
+## Getting started (Docker Desktop, Windows PowerShell)
 ```powershell
-dotnet restore Pastel.slnx
-dotnet test Pastel.slnx
+Copy-Item .env.example .env        # local development values only; never commit real secrets
+docker compose up -d --build
 ```
+Open <http://localhost:8080> once the services are healthy. The first run creates the account defined by `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`, which must change its password on first sign-in.
 
-En otra terminal:
+- The example file enables self-registration and test accounts with known passwords: use it only on your own machine.
+- **Do not run `docker compose down -v`** unless you mean to delete your local data.
+- External PostgreSQL, building a subset of modules, Google sign-in, reverse proxy and common commands: [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 
-```powershell
-cd web
-npm install
-npm run dev
-```
+## Quality
+Run `.\scripts\test-all.ps1` (backend, database and frontend) and, once per clone, `.\scripts\install-hooks.ps1`. Policy and commands: [`docs/TESTING.md`](docs/TESTING.md).
 
-Vite sirve el frontend en `http://localhost:5173` y usa un proxy a `http://localhost:5080` para la API. Configurá `ASPNETCORE_URLS=http://localhost:5080` y las variables anteriores al ejecutar el backend. Las cookies `__Host-` requieren HTTPS, por lo que el flujo completo de sesión debe probarse a través del origen servido en HTTPS o mediante el entorno Docker local, con sus certificados de desarrollo correctamente configurados.
+## Branches
+`main` holds stable releases; `dev` is the integration branch. Workflow: [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md).
 
-## Módulos nuevos
+## Documentation
+Documents live in [`docs/`](docs/), one per topic, written in Spanish.
 
-Desde **Configuración → Módulos**, un administrador puede registrar un módulo mediante un código estable (minúsculas, números y guiones) y una lista de acciones. El servidor genera permisos del tipo `inventario.read`, `inventario.create` y los registra en el catálogo. Es necesario implementar el comportamiento real del nuevo módulo, proteger cada endpoint con `permission:<codigo>`, y crear pruebas para permisos concedidos, denegados y módulo deshabilitado. Registrar un módulo no genera automáticamente sus pantallas o lógica de negocio.
-
-Principios para mantener la base extensible:
-
-- Cada feature nueva va en una rama y en commits enfocados.
-- No mezclar reglas de negocio con componentes de presentación.
-- No confiar en controles visuales para proteger endpoints.
-- Acompañar migraciones y cambios de autorización con pruebas.
-- Revisar el diff y ejecutar backend, frontend y Docker antes de fusionar.
-
-## Comandos de validación
-
-```powershell
-dotnet test Pastel.slnx --configuration Release
-cd web
-npm run build
-npm run lint
-cd ..
-docker compose build
-```
-
-GitHub Actions corre comprobaciones del backend y frontend en `main`, `develop` y Pull Requests. Que el workflow esté configurado no implica que haya pasado: consultá la pestaña **Actions** del repositorio.
-
-## Seguridad y limitaciones
-
-Leé [`docs/SECURITY.md`](docs/SECURITY.md) para el modelo y los límites conocidos. Esta base no incluye MFA, recuperación de contraseña por correo, confirmación de correo, SSO/OIDC o monitoreo avanzado de amenazas. Para producción se requieren HTTPS real, gestión de secretos, backups, observabilidad, revisión independiente, pruebas de integración y un plan de respuesta a incidentes. Los ejemplos de `.env.example` son exclusivamente para desarrollo.
+| Topic | Document |
+|---|---|
+| Project status | [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/progress/`](docs/progress/) |
+| Product rules per application | [`docs/modules/`](docs/modules/) |
+| Security | [`docs/SECURITY.md`](docs/SECURITY.md) |
+| Design system | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) |
+| Guide for coding agents | [`AGENTS.md`](AGENTS.md) |

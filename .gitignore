@@ -6,9 +6,21 @@
 **/dist/
 **/.vite/
 **/coverage/
+**/*.tsbuildinfo
 TestResults/
 *.user
 *.suo
 .vscode/
 .idea/
 .DS_Store
+
+# Archivos .csn: origen sin determinar, nunca se versionan (ver docs/TESTING.md)
+*.csn
+
+# Salida local de scripts/shell-visual.mjs
+web/test-results/
+
+__pycache__/
+
+# Ajustes personales de Claude Code (los del proyecto sí se versionan)
+.claude/settings.local.json

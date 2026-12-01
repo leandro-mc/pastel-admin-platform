@@ -1,0 +1,58 @@
+# Ágora — ficha de producto
+
+Divulgación humanística y de actualidad. Icono propio (`AgoraIcon`) · esquema `agora` · ruta `/agora` · API `/api/agora`. Los códigos `AG-…` del código remiten a los requisitos archivados.
+
+## 1. Propósito
+Ayudar a comprender hechos, procesos y decisiones públicas, con foco en Costa Rica: **facilitar el criterio propio**, no decir qué pensar. La confianza se muestra con **fuentes, contexto y estado de verificación**.
+
+## 2. Roles y permisos
+
+| Quién | Puede |
+|---|---|
+| **Visitante** sin cuenta | Leer, explorar, buscar, ver videos y actualidad, compartir; seguir temas y modo calma (en su navegador) |
+| **Persona registrada** (`agora.saved.manage`) | Además guardar, seguir temas en su cuenta, reaccionar y señalar errores |
+| **`Ágora — Autor`** (`agora.access`, `agora.content.manage`) | Piezas, «Hoy en 5 minutos», temas y series, actualidad y errores señalados |
+| **`Ágora — Revisor`** (`agora.access`, `agora.content.review`) | Verificar una pieza o retirar la verificación, con nota |
+
+Nadie verifica lo que escribió o editó. Sin moderación, comentarios, foros ni aprobación previa: el autor publica directo y la diferencia de confianza la da el sello.
+
+## 3. Alcance
+- **Inicio:** flujo de publicaciones finito y por fecha, búsqueda, «Hoy en 5 minutos» plegado y cierre «Está al día».
+- **Explorar:** temas, series, etiquetas y búsqueda (título y etiquetas), con filtros en el panel lateral.
+- **Pieza:** resumen, tipo (Hechos · Análisis · Opinión), qué se sabe, qué no y por qué importa, video, cuerpo, fuentes, sello y correcciones.
+- **Actualidad enlazada:** titular, medio, fecha, enlace y contexto propio; nunca el texto ajeno.
+- **Además:** modo calma, guardados, reacciones privadas (sin contadores públicos) y aviso de error.
+- **Panel editorial:** piezas, «Hoy en 5 minutos», revisión, actualidad, errores, temas y series.
+
+## 4. Reglas de producto
+- **Sello:** «Verificado por <nombre> el <fecha>» solo con las verificaciones vigentes requeridas, de personas distintas, para la versión actual. Si cambia el contenido sustantivo, «Modificada tras la verificación»; sin verificación, «Pendiente de verificación». La cantidad de revisores es configurable (propietario, 2026-11-13).
+- **Publicar** exige resumen, tipo, cuerpo y al menos dos fuentes.
+- **Video:** YouTube, Vimeo y TikTok (Facebook e Instagram no; propietario, 2026-11-28). Se incrusta solo al pulsar, nunca se aloja y suena uno a la vez.
+- **Texto:** Markdown sin HTML, scripts ni imágenes remotas; solo enlaces seguros.
+- Lo público nunca muestra borradores ni archivadas. Se auditan publicar, despublicar, archivar, corregir, verificar, retirar y cambiar «Hoy en 5 minutos».
+- Sin ranking oculto ni desplazamiento infinito. Trato de **usted**.
+
+## 5. Identidad visual (prototipo aprobado, archivado; propietario, 2026-11-28)
+Azul sobre neutros, titulares en serifa, claro y oscuro; logo «Á» en arco. Inicio como flujo de red social, sin títulos grandes en el cuerpo, botón Volver; en el teléfono las publicaciones y los videos van de borde a borde.
+
+## 6. Fuera del MVP
+Foros, comentarios y moderación; aprobación previa; escucha ciudadana, preguntas al especialista, glosario, mini-comprobación, perspectivas y secciones Videos y Guías (estaban en el prototipo; no tienen backend); líneas de tiempo, historial completo, analítica y búsqueda avanzada; resumen semanal por correo (F2, opcional y con consentimiento).
+
+## 7. Criterios de aceptación
+
+### Etapa 1 — app funcional
+Un autor publica una pieza con fuentes y video y un visitante la lee sin sesión; un revisor la verifica y aparece el sello, que cambia al editar el contenido sustantivo; una persona registrada la guarda; el módulo compila, respeta las fronteras y mantiene sus `MODULE.md`.
+
+### Pruebas esenciales — Etapa 1 (política: `docs/TESTING.md` §1; no se amplían sin decisión del propietario)
+1. Sin el permiso, publicar, verificar y administrar → 401/403; verificar la pieza propia → 403 `agora.verification.self`.
+2. Borradores y archivadas no aparecen en listados, búsqueda, pieza ni vista para compartir.
+3. Sello: pendiente → verificado con nombre y fecha → «Modificada tras la verificación» al editar lo sustantivo.
+4. Markdown malicioso (`<script>`, `<img onerror>`, `javascript:`, HTML crudo, iframes) se neutraliza sin perder el contenido legítimo.
+5. Video: solo un identificador válido de YouTube, Vimeo o TikTok; otra dirección o un identificador manipulado se rechaza.
+6. Anónimo que intenta guardar → 401 (la interfaz lo lleva a iniciar sesión y retoma la acción).
+
+### Condición previa al lanzamiento
+Política de correcciones publicada en «Estándares editoriales»; la redacta y aprueba el propietario.
+
+### Diferido a QA — Etapa 2
+Matriz completa por rol; fuentes y noticias con URL inválida; límite de tasa, caché y metadatos de lo público; accesibilidad (encabezados, contraste, teclado, 320 px, texto muy grande, claro/oscuro); módulo aislado (`PASTEL_MODULES=agora`).

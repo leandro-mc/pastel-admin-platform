@@ -1,0 +1,394 @@
+/*
+ * Color de cada subaplicación (docs/DESIGN_SYSTEM.md 2.2). Cada módulo activa su identidad con data-module="<codigo>"
+ * en su contenedor raíz; los componentes solo usan --accent*, nunca hexadecimales.
+ *   --accent         decorativo e iconos grandes (no texto)
+ *   --accent-strong  texto y botones con texto
+ *   --accent-soft    fondos suaves
+ *   --on-accent      texto sobre un botón de acento
+ * En modo oscuro --accent-strong es igual a --accent. WP8 importa este archivo desde el CSS de entrada y deriva
+ * --focus y --accent-subtle. Un módulo nuevo se agrega aquí (CCR).
+ */
+
+/*
+ * Brisa: el verde del prototipo aprobado (archivado en la rama archive/modulos) sobre neutros fríos, como los demás
+ * módulos (decisión del propietario, 2026-11-29: ni el fondo claro ni el oscuro deben verse cálidos). Los colores de las
+ * tarjetas no cambian.
+ */
+[data-module="brisa"] {
+  --app-bg: #edf1f3;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f6f7;
+  --sidebar-bg: #ffffff;
+  --text: #182228;
+  --text-secondary: #33414a;
+  --muted: #55646e;
+  --border: #d6dee2;
+  --border-strong: #7d8b93;
+  --input: #ffffff;
+  --accent: #48775b;
+  --accent-strong: #416b52;
+  --accent-soft: #e2efe8;
+  --accent-subtle: #f0f7f3;
+  --on-accent: #ffffff;
+  --focus: rgba(65, 107, 82, 0.45);
+  --shadow: 0 16px 40px rgba(24, 34, 40, 0.08);
+  --shadow-soft: 0 1px 2px rgba(24, 34, 40, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(24, 34, 40, 0.06);
+}
+
+[data-theme="dark"] [data-module="brisa"],
+[data-theme="dark"][data-module="brisa"] {
+  --app-bg: #0f141a;
+  --surface: #171e26;
+  --surface-raised: #1d2630;
+  --surface-sunken: #12181f;
+  --sidebar-bg: #171e26;
+  --text: #e8edf2;
+  --text-secondary: #c6d0da;
+  --muted: #9ca9b6;
+  --border: #2b3541;
+  --border-strong: #677685;
+  --input: #0f141a;
+  --accent: #8daa98;
+  --accent-strong: #8daa98;
+  --accent-soft: #20322e;
+  --accent-subtle: #192725;
+  --on-accent: #0f141a;
+  --focus: rgba(141, 170, 152, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Balance: paleta del prototipo aprobado (archivado en la rama archive/modulos). Papel frío y tinta; verde azulado para lo que
+ * le deben y ámbar para lo que debe (la deuda no es un error: sin rojo). Todo saldo lleva palabras, nunca solo color.
+ */
+[data-module="balance"] {
+  --app-bg: #eef1f3;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f4f6f7;
+  --sidebar-bg: #ffffff;
+  --text: #14212b;
+  --text-secondary: #2b3b47;
+  --muted: #4a5b69;
+  --border: #d3dbe1;
+  --border-strong: #76858f;
+  --input: #ffffff;
+  --accent: #0b6a6f;
+  --accent-strong: #0b6a6f;
+  --accent-soft: #dcf0ef;
+  --accent-subtle: #eef8f7;
+  --on-accent: #ffffff;
+  --danger: #a32d1f;
+  --danger-soft: #fbe3df;
+  --success: #0b6a6f;
+  --success-soft: #dcf0ef;
+  --warning: #8a4a00;
+  --warning-soft: #fdebd0;
+  --info: #0b6a6f;
+  --info-soft: #dcf0ef;
+  --focus: rgba(11, 106, 111, 0.45);
+  --shadow: 0 16px 40px rgba(20, 33, 43, 0.08);
+  --shadow-soft: 0 1px 2px rgba(20, 33, 43, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(20, 33, 43, 0.06);
+}
+
+[data-theme="dark"] [data-module="balance"],
+[data-theme="dark"][data-module="balance"] {
+  --app-bg: #0e151a;
+  --surface: #16202a;
+  --surface-raised: #1c2933;
+  --surface-sunken: #1c2933;
+  --sidebar-bg: #16202a;
+  --text: #e7eef3;
+  --text-secondary: #c8d5de;
+  --muted: #a9b8c4;
+  --border: #2b3a46;
+  --border-strong: #677b8a;
+  --input: #0e151a;
+  --accent: #5cc3c6;
+  --accent-strong: #5cc3c6;
+  --accent-soft: #12383b;
+  --accent-subtle: #102a2e;
+  --on-accent: #05191b;
+  --danger: #ff9d90;
+  --danger-soft: #43201b;
+  --success: #5cc3c6;
+  --success-soft: #12383b;
+  --warning: #f2b866;
+  --warning-soft: #3a2a11;
+  --info: #5cc3c6;
+  --info-soft: #12383b;
+  --focus: rgba(92, 195, 198, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Ágora: paleta del prototipo aprobado (archivado en la rama archive/modulos), prioritaria por decisión del propietario
+ * (2026-11-28). Papel gris azulado, tarjetas blancas y azul de enlace; el sello usa verde, ámbar y azul petróleo, siempre
+ * con icono y texto.
+ */
+[data-module="agora"] {
+  --app-bg: #edf0f4;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #edf0f4;
+  --sidebar-bg: #ffffff;
+  --text: #18202b;
+  --text-secondary: #2f3947;
+  --muted: #586374;
+  --border: #d5dbe3;
+  --border-strong: #7f8a9b;
+  --input: #ffffff;
+  --accent: #1a5fb4;
+  --accent-strong: #1a5fb4;
+  --accent-soft: #e3edf9;
+  --accent-subtle: #f1f6fc;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --success: #0b6b52;
+  --success-soft: #dcf1ea;
+  --warning: #7d4a00;
+  --warning-soft: #fdf0d6;
+  --info: #005f73;
+  --info-soft: #d9eef2;
+  --focus: rgba(26, 95, 180, 0.45);
+  --shadow: 0 16px 40px rgba(24, 32, 43, 0.08);
+  --shadow-soft: 0 1px 2px rgba(24, 32, 43, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(24, 32, 43, 0.06);
+}
+
+[data-theme="dark"] [data-module="agora"],
+[data-theme="dark"][data-module="agora"] {
+  --app-bg: #0f141b;
+  --surface: #19202a;
+  --surface-raised: #19202a;
+  --surface-sunken: #0f141b;
+  --sidebar-bg: #19202a;
+  --text: #e8edf3;
+  --text-secondary: #c6d0dc;
+  --muted: #9aa7b8;
+  --border: #2c3644;
+  --border-strong: #6c7a8e;
+  --input: #0f141b;
+  --accent: #78b0f5;
+  --accent-strong: #78b0f5;
+  --accent-soft: #1b2a3f;
+  --accent-subtle: #162131;
+  --on-accent: #08131f;
+  --danger: #ff9a94;
+  --danger-soft: #3a1d1d;
+  --success: #6fd1b2;
+  --success-soft: #12372f;
+  --warning: #f0c070;
+  --warning-soft: #3a2d12;
+  --info: #6fd0e3;
+  --info-soft: #10333b;
+  --focus: rgba(120, 176, 245, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Cosecha: la paleta del prototipo aprobado (archivado en la rama archive/modulos; verde de finca sobre salvia muy pálida; propietario, 2026-11-29). El «modo
+ * campo» sube el contraste y el tamaño de letra para usarla al sol o en el acopio.
+ */
+[data-module="cosecha"] {
+  --app-bg: #f3f5f1;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e8efe9;
+  --sidebar-bg: #ffffff;
+  --text: #17201b;
+  --text-secondary: #2f3b34;
+  --muted: #55625a;
+  --border: #d5dcd3;
+  --border-strong: #7b897f;
+  --input: #ffffff;
+  --accent: #1d6a43;
+  --accent-strong: #1d6a43;
+  --accent-soft: #dff0e6;
+  --accent-subtle: #eef6f1;
+  --on-accent: #ffffff;
+  --danger: #9b1c1c;
+  --danger-soft: #fbe3e1;
+  --success: #1d6a43;
+  --success-soft: #dff0e6;
+  --warning: #8a5200;
+  --warning-soft: #fdf0d6;
+  --info: #1f5f8b;
+  --info-soft: #e2eef7;
+  --focus: rgba(29, 106, 67, 0.45);
+  --shadow: 0 16px 40px rgba(23, 32, 27, 0.08);
+  --shadow-soft: 0 1px 2px rgba(23, 32, 27, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(23, 32, 27, 0.06);
+}
+
+[data-theme="dark"] [data-module="cosecha"],
+[data-theme="dark"][data-module="cosecha"] {
+  --app-bg: #121714;
+  --surface: #1b231e;
+  --surface-raised: #222d26;
+  --surface-sunken: #222d26;
+  --sidebar-bg: #1b231e;
+  --text: #eaf0ec;
+  --text-secondary: #cbd6cf;
+  --muted: #a9b6ae;
+  --border: #34423a;
+  --border-strong: #6c7e73;
+  --input: #121714;
+  --accent: #5fc08a;
+  --accent-strong: #5fc08a;
+  --accent-soft: #183a28;
+  --accent-subtle: #17271e;
+  --on-accent: #0c1a12;
+  --danger: #ff9a94;
+  --danger-soft: #3d1c1b;
+  --success: #5fc08a;
+  --success-soft: #183a28;
+  --warning: #f1bf6a;
+  --warning-soft: #3a2e13;
+  --info: #8fc3e8;
+  --info-soft: #15303f;
+  --focus: rgba(95, 192, 138, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Cosecha, modo campo: texto y bordes casi negros sobre blanco (o casi blancos sobre negro) y contenido un 12 % mayor
+ * (con zoom, para sumarse al tamaño de texto que la persona haya elegido).
+ */
+html[data-campo="on"] .module-route,
+html[data-campo="on"] [role="dialog"] {
+  zoom: 1.12;
+}
+
+html[data-campo="on"] [data-module="cosecha"],
+html[data-campo="on"] [data-module="cosecha"][data-module] {
+  --app-bg: #ffffff;
+  --surface-sunken: #eef2ee;
+  --text: #000000;
+  --text-secondary: #0f1712;
+  --muted: #26322b;
+  --border: #55625a;
+  --border-strong: #000000;
+  --accent: #0f4a2c;
+  --accent-strong: #0f4a2c;
+  --accent-soft: #d3eadc;
+}
+
+html[data-campo="on"][data-theme="dark"] [data-module="cosecha"],
+html[data-campo="on"][data-theme="dark"] [data-module="cosecha"][data-module] {
+  --app-bg: #000000;
+  --surface: #0b100d;
+  --surface-raised: #131a15;
+  --surface-sunken: #131a15;
+  --sidebar-bg: #0b100d;
+  --text: #ffffff;
+  --text-secondary: #eef3f0;
+  --muted: #d3ddd6;
+  --border: #8fa196;
+  --border-strong: #ffffff;
+  --input: #000000;
+  --accent: #8ee0b0;
+  --accent-strong: #8ee0b0;
+  --accent-soft: #10331f;
+  --on-accent: #000000;
+}
+
+/*
+ * Huella: el fondo y el texto del perfil público (papel gris frío, superficies blancas, tinta casi negra) con un acento
+ * neutro de baja saturación, sin verde, azul ni turquesa (decisión del propietario, 2026-11-17: el petróleo cansaba la
+ * vista). El color vivo queda solo para los estados.
+ *   Grafito sólido (--accent*): lo que se puede hacer — botón principal, enlaces, foco, navegación y pestaña activas.
+ *   Tinte gris del mismo grafito (--hl*): lo que está elegido — oferta con la que se trabaja, tipo de documento, filtros
+ *   activos. Se distingue de la acción por el valor (tinte claro con borde fuerte frente a relleno sólido) y siempre
+ *   lleva un icono de verificación; nunca se comunica solo con color.
+ * Tres niveles de superficie (modelo de contenedores de Material 3): fondo de la página → panel blanco → tarjeta hundida
+ * (--surface-sunken) dentro del panel; así cada grupo se reconoce sin depender de sombras fuertes.
+ * Estados con su propio color, siempre con texto o icono: éxito verde apagado, advertencia ámbar, error rojo e
+ * información en pizarra gris (no es una acción: va en tinte, nunca en sólido).
+ * Contrastes (WCAG AA): texto 16,9:1; blanco sobre el grafito 10,3:1 (fuerte 14:1); grafito sobre el fondo 8,7:1; tinta
+ * sobre el tinte de lo elegido 14,7:1; texto de cada estado sobre su fondo ≥ 5,6:1; bordes de controles ≥ 3:1 sobre las
+ * tres superficies.
+ */
+[data-module="huella"] {
+  --app-bg: #eaecf0;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f7f8fa;
+  --sidebar-bg: #e3e6eb;
+  --text: #0d1117;
+  --text-secondary: #2f3743;
+  --muted: #4d5666;
+  --border: #d5dae1;
+  --border-strong: #808896;
+  --input: #ffffff;
+  --accent: #3a414b;
+  --accent-strong: #272c33;
+  --accent-soft: #e6e9ee;
+  --accent-subtle: #f1f3f6;
+  --on-accent: #ffffff;
+  --hl: #dfe3e9;
+  --hl-soft: #eef0f4;
+  --hl-edge: #3a414b;
+  --hl-ink: #0d1117;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --success: #1d6b48;
+  --success-soft: #e5f3ec;
+  --warning: #8a5300;
+  --warning-soft: #fdf1d8;
+  --info: #475262;
+  --info-soft: #eceff3;
+  --focus: rgba(58, 65, 75, 0.38);
+  --shadow: 0 16px 40px rgba(13, 17, 23, 0.08);
+  --shadow-soft: 0 1px 2px rgba(13, 17, 23, 0.06), 0 4px 14px rgba(13, 17, 23, 0.05);
+  --shadow-bottom-nav: 0 -6px 20px rgba(13, 17, 23, 0.06);
+}
+
+/* Oscuro neutro (el del perfil público), con el grafito y los estados aclarados para fondo oscuro y lo elegido en tinte profundo. */
+[data-theme="dark"] [data-module="huella"],
+[data-theme="dark"][data-module="huella"] {
+  --app-bg: #0e1116;
+  --surface: #161b22;
+  --surface-raised: #1c222b;
+  --surface-sunken: #12171e;
+  --sidebar-bg: #12161c;
+  --text: #eceff4;
+  --text-secondary: #c9d1db;
+  --muted: #a3adbb;
+  --border: #2a313c;
+  --border-strong: #6b7584;
+  --input: #12161c;
+  --accent: #c9d0da;
+  --accent-strong: #c9d0da;
+  --accent-soft: #232932;
+  --accent-subtle: #1a1f26;
+  --on-accent: #0d1117;
+  --hl: #2a313b;
+  --hl-soft: #1b2027;
+  --hl-edge: #9aa4b2;
+  --hl-ink: #eceff4;
+  --danger: #ff8a80;
+  --danger-soft: #3a1d1d;
+  --success: #7fd1a6;
+  --success-soft: #15301f;
+  --warning: #f2c26b;
+  --warning-soft: #3a2c12;
+  --info: #b4bdca;
+  --info-soft: #1f252d;
+  --focus: rgba(201, 208, 218, 0.5);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
+  --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
+}

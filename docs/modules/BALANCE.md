@@ -1,0 +1,58 @@
+# Balance — ficha de producto
+
+Gastos compartidos entre personas: quién pagó, cuánto le toca a cada quien y quién paga a quién. Icono propio (`BalanceIcon`) · esquema `balance` · ruta `/balance` · API `/api/balance`. Reemplaza a SaldApp (nombre que no se usa en código ni interfaz) y **empieza desde cero, sin importar datos**.
+
+Los códigos `D1`–`D9` (§4), `G01`–`G41` (casos dorados, reproducidos en `GoldenCaseTests`) y `BL-…` del código remiten a los requisitos e inventario archivados.
+
+## 1. Roles y permisos
+La app pide `balance.access`; toda escritura, además, `balance.groups.manage` (rol `Balance — Usuario`, que cada cuenta activa por sí misma). Los roles **dentro de un grupo** son datos de Balance. Quien crea un grupo lo administra; puede haber varias personas administradoras y **siempre al menos una**.
+
+| En el grupo | Administra | Miembro |
+|---|---|---|
+| Ver grupo, personas, todos los gastos, saldos y liquidación | Sí | Sí |
+| Registrar, editar y borrar gastos (también en la hoja) | Todos, con cualquier pagador | Solo los que pagó, a su nombre |
+| Salir del grupo (sin gastos pagados) | Sí | Sí |
+| Roles, quitar personas sin gastos, ver y regenerar enlace y código | Sí | No |
+| Datos, moneda, zona, cerrar, reabrir, historial y borrar (sin gastos) | Sí | No |
+
+Quien no es miembro recibe **404**; un miembro sin derecho, **403** con el motivo. En un grupo cerrado nadie escribe (409) hasta reabrirlo.
+
+## 2. Alcance
+Mis grupos · resumen por persona · gastos con filtros · hoja de gestión (borrador y guardado atómico) · saldos · liquidación sugerida con «Copiar monto» y aviso de verificar el pago · personas e invitación · ajustes e historial · ayuda.
+
+## 3. Invitación
+Toda persona participante **tiene cuenta de Pastel**. Entra con el **enlace y un código de 4 dígitos** (hacen falta ambos); no vencen salvo que se regeneren. Un enlace o código incorrectos responden igual; 5 fallos bloquean 15 minutos. Quien llega sin sesión ingresa o se registra (Balance marcada) y continúa en la invitación.
+
+## 4. Reglas aprobadas (propietario; prevalecen sobre SaldApp)
+- **D1 · Unidades sobrantes:** partes iguales en unidades mínimas; lo que sobra va una a una por **orden de alta**. Las partes suman el total y los saldos suman 0. Nunca coma flotante.
+- **D2 · Liquidación determinista:** mayor monto primero; en empate, orden de alta. No busca el mínimo de transferencias.
+- **D3 · Acceso:** sesión, pertenencia y roles como en §1 y §3.
+- **D4 · Montos:** mayores que cero, con los decimales de la moneda (coma o punto), validados en cliente y servidor.
+- **D5 · Desde cero**, sin migración de datos.
+- **D6 · Reparto retroactivo** (quien entra después comparte todos los gastos), sin participación parcial. Solo se sugieren transferencias; **no se registran pagos**.
+- **D7 · Ciclo de vida:** cerrar y reabrir; borrar solo grupos sin gastos; la fecha de un gasto se edita; el grupo muestra su inicio (fijo) y cierre.
+- **D8 · Moneda:** una ISO 4217 por grupo, del catálogo de **40** (no 41). Cambiarla reexpresa **sin convertir** y se rechaza si algún monto tiene más decimales de los admitidos.
+- **D9 · Zona horaria** por grupo (`America/Costa_Rica` por defecto): instantes en UTC; la fecha del gasto es de calendario.
+
+## 5. Identidad visual (prototipo aprobado, archivado)
+Papel gris azulado y tinta; verde azulado = le deben, **ámbar = debe** (nunca rojo); todo saldo con palabras. **Densidad compacta** (propietario, 2026-11-29: lo importante visible sin desplazarse y controles proporcionados). Trato de usted.
+
+## 6. Fuera del MVP
+Pagos o banca, conversión de divisas, notificaciones o invitaciones por correo o WhatsApp, resumen compartible, participación parcial, varias monedas por grupo, aplicación móvil.
+
+## 7. Criterios de aceptación
+
+### Etapa 1 — app funcional
+Crear un grupo, invitar a otra cuenta, registrar gastos y ver saldos y liquidación exactos; aislamiento y roles según §1; el módulo compila, respeta las fronteras y mantiene sus `MODULE.md`.
+
+### Pruebas esenciales — Etapa 1 (política: `docs/TESTING.md` §1; no se amplían sin decisión del propietario)
+Los resultados esperados salen de esta ficha, no del código.
+1. Casos dorados al 100 %.
+2. ₡100,00 entre 3 → `33,34 / 33,33 / 33,33`; ¥100 → `34 / 33 / 33`.
+3. Sin coma flotante; cero, negativos, enormes y exceso de decimales rechazados con mensaje claro.
+4. Sin sesión → 401; grupo ajeno → 404; miembro fuera de su alcance → 403 (la hoja rechaza el borrador completo); quitar la última administración → 409.
+5. Editar o borrar recalcula; dos ediciones simultáneas → 409.
+6. Ingreso: error genérico, bloqueo tras 5 fallos (429 con `Retry-After`), enlace regenerado inútil; ni token ni código en registros.
+
+### Diferido a QA — Etapa 2
+Auditoría con antes y después; determinismo al permutar la entrada; ciclo de vida, cambio de moneda y zona horaria completos; segunda implementación de los casos dorados; 360 px, teclado y texto «Muy grande»; módulo aislado (`PASTEL_MODULES=balance`).
