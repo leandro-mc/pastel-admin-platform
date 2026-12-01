@@ -1,0 +1,57 @@
+# Fuentes consultadas (levantamiento del 2026-10-23)
+
+> Todo se parafraseó. **Confianza:** A = fuente primaria/oficial o estudio; B = guía especializada reciente; C = blog comercial/secundaria (usar como orientación, contrastar). Las cifras que cambian rápido (cuotas, precios, nombres de modelos) deben revisarse antes de implementar.
+
+## Cosecha
+
+### Rambután en Costa Rica
+| Fuente | Se tomó | Conf. |
+|---|---|---|
+| https://elmundo.cr/costa-rica/productores-de-mamon-chino-realizaran-feria-en-perez-zeledon/ | Temporada julio–inicios de noviembre; supermercados, ferias y exportación; pequeños productores; asociación con ~115 socios | B |
+| https://www.portalfruticola.com/?p=14130 | 2009: ~800 ha y ~400 productores; enlatado para mercado asiático | B (antigua) |
+| https://www.mag.go.cr/bibliotecavirtual/F01-10729.pdf | Manual del cultivo (MAG) | A |
+| https://observador.cr/plan-de-procomer-busca-ayudar-a-productores-para-exportar-rambutan-y-bambu/ | Programa "Descubre" de PROCOMER | B |
+| https://elmundo.cr/costa-rica/ucr-desarrolla-productos-innovadores-del-rambutan-mamon-chino/ | Productos derivados (UCR/TEC) | B |
+
+### Mercado y compradores
+| Fuente | Se tomó | Conf. |
+|---|---|---|
+| https://www.cbi.eu/sites/default/files/pdf/research/735.pdf | Rambután en Europa: datos escasos, canales | A (2019) |
+| https://www.itfnet.org/v1/2015/01/honduras-strong-increase-in-european-demand-of-rambutan/ | Ejemplo de distribución de destinos de un exportador | C (antigua) |
+| https://www.tridge.com/market-overview/fresh-rambutan/FR | Canal mayorista (Rungis) y datos de comercio | C |
+| https://www.fas.usda.gov/topics/trade-shows/fruit-logistica-1 · https://www.freshplaza.com/europe/article/9799373/tropical-fruit-suppliers-present-south-america-and-africa-in-berlin/ · https://www.foodswinesfromspain.com/en/spain-food-nation/events/fruit-attraction---merchants--program | Ferias y programa de apoyo a importación | B |
+
+### Poscosecha
+| Fuente | Se tomó | Conf. |
+|---|---|---|
+| https://itfnet.org/v1/?p=1175 | Cosecha según demanda; marchitamiento; 10 °C | B |
+| https://ishs.org/ishs-article/321_98/ | 7 °C: daño por frío; 10 °C mejor; bolsas plásticas | A |
+| https://www.phtnet.org/research/download/pdf/wz109.pdf | Hidroenfriado: de 4–6 a 10–14 días (cultivar tailandés) | A |
+| https://daf.nt.gov.au/__data/assets/pdf_file/0006/233763/648.pdf · https://rfcarchives.org.au/Next/PeoplePlaces/ProjectMission7-91.htm | Oscurecimiento a 4–5 días ambiente; frío ~14 días; humedad alta | A/B |
+
+### Contacto: WhatsApp y correo
+| Fuente | Se tomó | Conf. |
+|---|---|---|
+| https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in | Opt-in obligatorio | A |
+| https://www.saysimple.com/blog/whatsapp-bulk-messaging-compliance-guide · https://respond.io/blog/whatsapp-business-banned · https://chatdaddy.tech/blog/how-to-send-bulk-whatsapp-messages | Plantillas, calidad de cuenta, bloqueos, herramientas no oficiales | B/C |
+| https://www.joinvalley.co/blog/compliant-cold-email-gdpr-google-yahoo-rules · https://moderninbound.com/blog/cold-email-compliance-guide-2026 · https://bouncezero.io/cold-email-law-guide-2026 · https://instantly.ai/blog/b2b-email-list-compliance-gdpr-canspam | CAN-SPAM, RGPD (interés legítimo), CASL; SPF/DKIM/DMARC; baja en un clic; umbrales de quejas/rebotes | B/C (no son asesoría legal) |
+
+## Repositorio
+`leandro-mc/pastel-admin-platform`, rama `refactor/modular-foundation` (commit `a8c1c7d`): `docs/modules/{AGORA,HUELLA,COSECHA}.md`, `docs/product/PASTEL-PRODUCT-AND-UX.md`, `docs/DESIGN_SYSTEM.md`, `AGENTS.md`.
+
+---
+# Fuentes añadidas en la v2 (2026-10-24)
+Detalle de hallazgos y decisiones en [`NOTAS-COSECHA-V2.md`](NOTAS-COSECHA-V2.md).
+
+## Cosecha
+| Fuente | Se tomó | Conf. |
+|---|---|---|
+| https://www.povertyactionlab.org (Casaburi & Macchiavello) · https://warwick.ac.uk (CAGE 367) | 86 % prefiere pago mensual a diario aun con 15 % menos; pagos predecibles como ahorro | A |
+| https://www.ifpri.org/node/17187 · https://utilities.tinbergen.nl/?p=56497 | Venta por fuera, liquidez y seguro | A |
+| https://ideas.repec.org/a/taf/jdevst/v54y2018i10p1775-1791.html (Shumeta et al.) | Pago tardío y confianza en la dirigencia | A |
+| https://rd.usda.gov/sites/default/files/rr168.pdf | Pooling: anticipo, pagos de avance, pago final | A |
+| https://www.producebluebook.com · https://www.wga.com · https://www.ams.usda.gov/rules-regulations/paca/top-10-contracting-issues | PACA: tiempo razonable, aceptación, buena entrega | A/B |
+| https://laws-lois.justice.gc.ca/eng/regulations/SOR-84-432 | Arbitraje de frutas y hortalizas (Canadá) | A |
+| https://arxiv.org/pdf/2601.11537 · https://www.ictworks.org/12-reasons-why-farmers-do-not-use-mobile-agritech-services/ · https://www.hrnstiftung.org/muddy-boots/hotspot-to-harvest · https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8907870/ | Confianza, canal multicanal, voz, relevo humano, no instalar apps | A/B |
+| https://www.freightwaves.com · https://gao.gov/assets/a315300.html · https://fleetrabbit.com · https://truckstop.com | Espera, citas, pagos tardíos, prueba de entrega y temperatura | A/B/C |
+| https://ccd.uky.edu (Produce Outlook Buyers Survey) · https://agrifood.info/review/2011/Chang_Griffith.html | Qué quieren los compradores de proveedores pequeños | B |
