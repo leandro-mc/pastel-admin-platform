@@ -65,7 +65,7 @@ La protección se aplica tanto en la tarea como en `ProductionSecurityValidation
 
 ## Enlace público de Huella
 
-El token del enlace (`/huella/p/:token`, 32 bytes aleatorios) se busca por su SHA-256 y se guarda además cifrado con AES-GCM (misma clave derivada de `Jwt:SigningKey`, datos asociados perfil + `public-link`), de modo que solo el propietario autenticado con `huella.access` puede recuperarlo para copiarlo. Nunca está en claro en la base, en logs ni en auditoría; una filtración de la base sin el secreto no lo revela. Rotar `JWT_SIGNING_KEY` vuelve irrecuperables los enlaces guardados (siguen funcionando para quien ya los tiene; se regeneran para volver a verlos).
+El token del enlace (`/huella/p/:token`, 32 bytes aleatorios) se busca por su SHA-256 y se guarda además cifrado con AES-GCM (misma clave derivada de `Jwt:SigningKey`, datos asociados perfil + `public-link`), de modo que solo el propietario autenticado con `huella.access` puede recuperarlo para copiarlo. Nunca está en claro en la base, en logs ni en auditoría; una filtración de la base sin el secreto no lo revela. Como viaja en la ruta de la página, nginx no registra esas peticiones y las responde con `Referrer-Policy: no-referrer`; un proxy o balanceador delante debe omitirlas igual en sus registros. Rotar `JWT_SIGNING_KEY` vuelve irrecuperables los enlaces guardados (siguen funcionando para quien ya los tiene; se regeneran para volver a verlos).
 
 ## Rutas públicas de Cosecha
 
