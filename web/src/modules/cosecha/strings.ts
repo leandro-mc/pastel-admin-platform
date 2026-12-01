@@ -1,4 +1,5 @@
 import { common } from "./text/common";
+import { market } from "./text/market";
 import { orders } from "./text/orders";
 import { people } from "./text/people";
 import { settings } from "./text/settings";
@@ -26,4 +27,5 @@ export const strings = {
   settlements,
   reports,
   today,
+  market,
 } as const;

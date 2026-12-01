@@ -6,6 +6,7 @@ import {
   Settings,
   Sprout,
   Store,
+  Target,
   Truck,
   Users,
   Wallet,
@@ -31,6 +32,12 @@ export default {
       to: "",
       icon: LayoutDashboard,
       requiredPermission: p.shipmentsRead,
+    },
+    {
+      label: strings.market.title,
+      to: "mercado",
+      icon: Target,
+      requiredPermission: p.marketRead,
     },
     {
       label: strings.shipments.title,
@@ -159,5 +166,77 @@ export default {
       crumb: strings.settings.title,
       lazy: () => import("./pages/SettingsPage"),
     },
+    {
+      path: "mercado",
+      crumb: strings.market.title,
+      lazy: () => import("./pages/market/DashboardPage"),
+    },
+    {
+      path: "mercado/prospectos",
+      crumb: strings.market.tabs.leads,
+      lazy: () => import("./pages/market/LeadsPage"),
+    },
+    {
+      path: "mercado/prospectos/nuevo",
+      crumb: strings.market.leads.new,
+      lazy: () => import("./pages/market/LeadPage"),
+    },
+    {
+      path: "mercado/prospectos/:id",
+      lazy: () => import("./pages/market/LeadPage"),
+    },
+    {
+      path: "mercado/importar",
+      crumb: strings.market.leads.import,
+      lazy: () => import("./pages/market/ImportPage"),
+    },
+    {
+      path: "mercado/contacto",
+      crumb: strings.market.tabs.outreach,
+      lazy: () => import("./pages/market/OutreachPage"),
+    },
+    {
+      path: "mercado/muestras",
+      crumb: strings.market.tabs.samples,
+      lazy: () => import("./pages/market/SamplesPage"),
+    },
+    {
+      path: "mercado/cotizaciones",
+      crumb: strings.market.tabs.quotes,
+      lazy: () => import("./pages/market/QuotesPage"),
+    },
+    {
+      path: "mercado/cotizaciones/nueva",
+      crumb: strings.market.quotes.new,
+      lazy: () => import("./pages/market/QuotePage"),
+    },
+    {
+      path: "mercado/cotizaciones/:id",
+      lazy: () => import("./pages/market/QuotePage"),
+    },
+    {
+      path: "mercado/ferias",
+      crumb: strings.market.tabs.fairs,
+      lazy: () => import("./pages/market/FairsPage"),
+    },
+    {
+      path: "mercado/precios",
+      crumb: strings.market.tabs.prices,
+      lazy: () => import("./pages/market/PricesPage"),
+    },
+    {
+      path: "mercado/kit",
+      crumb: strings.market.tabs.kit,
+      lazy: () => import("./pages/market/KitPage"),
+    },
+    {
+      path: "mercado/ruta",
+      crumb: strings.market.tabs.route,
+      lazy: () => import("./pages/market/RoutePage"),
+    },
+  ],
+  platformRoutes: [
+    { path: "/cosecha/oferta/:token", session: false, bare: true, lazy: () => import("./pages/public/PublicKitPage") },
+    { path: "/cosecha/baja/:token", session: false, bare: true, lazy: () => import("./pages/public/UnsubscribePage") },
   ],
 } satisfies ModuleManifest;

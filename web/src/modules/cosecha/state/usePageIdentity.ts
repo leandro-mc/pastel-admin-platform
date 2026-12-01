@@ -13,6 +13,20 @@ const sections: Record<string, string> = {
   liquidacion: strings.settlements.title,
   reportes: strings.reports.title,
   configuracion: strings.settings.title,
+  mercado: strings.market.title,
+};
+
+const m = strings.market.tabs;
+const marketSections: Record<string, string> = {
+  prospectos: m.leads,
+  importar: strings.market.leads.import,
+  contacto: m.outreach,
+  muestras: m.samples,
+  cotizaciones: m.quotes,
+  ferias: m.fairs,
+  precios: m.prices,
+  kit: m.kit,
+  ruta: m.route,
 };
 
 /**
@@ -21,7 +35,8 @@ const sections: Record<string, string> = {
  */
 export function usePageIdentity(fieldMode: boolean) {
   const { pathname } = useLocation();
-  const section = sections[pathname.split("/")[2] ?? ""] ?? strings.name;
+  const [, , area = "", sub = ""] = pathname.split("/");
+  const section = (area === "mercado" ? marketSections[sub] : undefined) ?? sections[area] ?? strings.name;
 
   useEffect(() => {
     const previous = document.title;

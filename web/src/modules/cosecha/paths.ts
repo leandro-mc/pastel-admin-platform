@@ -14,6 +14,8 @@ export const cosechaPermissions = {
   settlementsRead: "cosecha.settlements.read",
   settlementsManage: "cosecha.settlements.manage",
   reportsRead: "cosecha.reports.read",
+  marketRead: "cosecha.market.read",
+  marketManage: "cosecha.market.manage",
 } as const;
 
 const base = "/cosecha";
@@ -38,6 +40,20 @@ export const cosechaPaths = {
   settings: `${base}/configuracion`,
   myOrders: `${base}/mis-pedidos`,
   myOrder: (id: string) => `${base}/mis-pedidos/${id}`,
+  market: `${base}/mercado`,
+  leads: `${base}/mercado/prospectos`,
+  newLead: `${base}/mercado/prospectos/nuevo`,
+  lead: (id: string) => `${base}/mercado/prospectos/${id}`,
+  importLeads: `${base}/mercado/importar`,
+  outreach: `${base}/mercado/contacto`,
+  samples: `${base}/mercado/muestras`,
+  quotes: `${base}/mercado/cotizaciones`,
+  newQuote: `${base}/mercado/cotizaciones/nueva`,
+  quote: (id: string) => `${base}/mercado/cotizaciones/${id}`,
+  fairs: `${base}/mercado/ferias`,
+  prices: `${base}/mercado/precios`,
+  kit: `${base}/mercado/kit`,
+  route: `${base}/mercado/ruta`,
 } as const;
 
 /** Prefijo de la API del módulo. */
