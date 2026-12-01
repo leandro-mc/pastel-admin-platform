@@ -6,7 +6,42 @@ A modular platform that hosts independent applications behind a single sign-in: 
 
 The interface and the project documentation are in Spanish. Huella's public profile and Cosecha's public sales kit are also available in English.
 
-> **Status:** `v1.0.0`, first stable release. All five applications work end to end; the in-depth QA stage is still pending (see [`docs/PROGRESS.md`](docs/PROGRESS.md)). Before running it in production you need an independent security review, HTTPS, secret management, backups and observability.
+> **Status:** `v1.0.1`, stable release. All five applications work end to end; the in-depth QA stage is still pending (see [`docs/PROGRESS.md`](docs/PROGRESS.md)). Before running it in production you need an independent security review, HTTPS, secret management, backups and observability.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/ingreso.png" alt="Pastel sign-in screen" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/agora.png" alt="Ágora feed with verified articles and linked news">
+      <p><b>Ágora</b> · Every piece shows its sources and who verified it.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/brisa.png" alt="Brisa week view with to-do cards by day">
+      <p><b>Brisa</b> · The week at a glance, with priorities and deadlines.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/balance.png" alt="Balance group summary with balances and suggested settlement">
+      <p><b>Balance</b> · Who paid, who owes and the suggested transfers.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/cosecha.png" alt="Cosecha daily dashboard with open shipments">
+      <p><b>Cosecha</b> · What needs attention today: shipments, receptions and payments.</p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/movil.png" alt="Brisa, Balance in dark theme and Cosecha on a phone" width="100%">
+  <br>
+  <sub>Responsive on phones, with light and dark themes. All screenshots use fictitious demo data.</sub>
+</p>
 
 ## Applications
 
