@@ -1,29 +1,59 @@
 # Pastel Admin Platform
 
-Plataforma modular de aplicaciones administrativas: shell compartido, autenticación (correo y Google), autorización por permisos, PostgreSQL y una interfaz React responsive en español con temas claro y oscuro. Un solo host .NET y un módulo por aplicación: Ágora, Brisa, Balance, Cosecha y Huella, más Identity.
+**English** · [Español](README.es.md)
 
-> **Estado:** ver `docs/PROGRESS.md`. Antes de producción se requieren revisión de seguridad independiente, HTTPS, gestión de secretos, copias de seguridad y observabilidad.
+A modular platform that hosts independent applications behind a single sign-in: shared shell, email and Google authentication, permission-based authorization, PostgreSQL and a responsive React interface with light and dark themes. One .NET host and one module per application.
 
-## Tecnologías
-.NET 10 y ASP.NET Core (endpoints mínimos por *slice*) · PostgreSQL 17 con EF Core y un esquema por módulo · React 19, TypeScript, Vite, React Router, TanStack Query y Tailwind CSS 4 · Nginx · Docker Compose · xUnit, Vitest y Playwright · GitHub Actions.
+The interface and the project documentation are in Spanish. Huella's public profile and Cosecha's public sales kit are also available in English.
 
-## Arquitectura
+> **Status:** `v1.0.0`, first stable release. All five applications work end to end; the in-depth QA stage is still pending (see [`docs/PROGRESS.md`](docs/PROGRESS.md)). Before running it in production you need an independent security review, HTTPS, secret management, backups and observability.
+
+## Applications
+
+| Application | What it does |
+|---|---|
+| **Huella** | The owner's professional profile and job applications: a private career bank, résumés and cover letters tailored to each offer (optionally drafted with AI) and a web profile shared through a secret link. |
+| **Ágora** | Humanities and current-affairs publishing, with sources, context and a visible verification status. Readable without an account. |
+| **Brisa** | Everyday to-dos: week and month views, overdue items, deadlines and import. |
+| **Balance** | Shared expenses: who paid, each person's share and who pays whom. |
+| **Cosecha** | From farm to buyer for a growers' association: finding buyers, orders, shipments, allocation among growers, reception and payments. |
+
+**Identity**, the platform module, manages accounts, roles, permissions and the audit log.
+
+## Tech stack
+.NET 10 and ASP.NET Core (minimal APIs, one slice per feature) · PostgreSQL 17 with EF Core and one schema per module · React 19, TypeScript, Vite, React Router, TanStack Query and Tailwind CSS 4 · Typst for PDF documents · Nginx · Docker Compose · xUnit, Vitest and Playwright · GitHub Actions.
+
+## Architecture
 ```text
 web (React / Vite / Tailwind) -> Nginx -> /api -> Pastel.Host -> Identity, Agora, Brisa, Balance, Cosecha, Huella
-                                                              -> PostgreSQL (un esquema por módulo)
+                                                              -> PostgreSQL (one schema per module)
 ```
-Estructura del repositorio y reglas de frontera: `docs/ARCHITECTURE.md`.
+The backend is a modular monolith: modules do not share tables or join across schemas, and authorization is always enforced on the server, denying by default. Repository layout and boundary rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Arranque local (Docker Desktop, Windows PowerShell)
+## Getting started (Docker Desktop, Windows PowerShell)
 ```powershell
-Copy-Item .env.example .env        # valores solo para desarrollo local; nunca secretos reales en Git
+Copy-Item .env.example .env        # local development values only; never commit real secrets
 docker compose up -d --build
 ```
-Abra <http://localhost:8080> cuando los servicios estén saludables. La primera ejecución crea la cuenta de arranque definida en `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD` (exige cambiar la contraseña al entrar). **No ejecute `docker compose down -v`** salvo que quiera borrar los datos locales. PostgreSQL externo, módulos por subconjunto, Google, proxy inverso y comandos frecuentes: `docs/OPERATIONS.md`.
+Open <http://localhost:8080> once the services are healthy. The first run creates the account defined by `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`, which must change its password on first sign-in.
 
-## Calidad
-`.\scripts\test-all.ps1` (backend, base de datos y frontend) e `.\scripts\install-hooks.ps1` una vez por clon. Política y comandos: `docs/TESTING.md`.
+- The example file enables self-registration and test accounts with known passwords: use it only on your own machine.
+- **Do not run `docker compose down -v`** unless you mean to delete your local data.
+- External PostgreSQL, building a subset of modules, Google sign-in, reverse proxy and common commands: [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 
-## Documentación
+## Quality
+Run `.\scripts\test-all.ps1` (backend, database and frontend) and, once per clone, `.\scripts\install-hooks.ps1`. Policy and commands: [`docs/TESTING.md`](docs/TESTING.md).
 
-Los documentos viven en `docs/` (uno por tema). Qué contiene cada uno y qué leer según la tarea: `AGENTS.md` §2 y §9. Estado: `docs/PROGRESS.md` y `docs/progress/`.
+## Branches
+`main` holds stable releases; `dev` is the integration branch. Workflow: [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md).
+
+## Documentation
+Documents live in [`docs/`](docs/), one per topic, written in Spanish.
+
+| Topic | Document |
+|---|---|
+| Project status | [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/progress/`](docs/progress/) |
+| Product rules per application | [`docs/modules/`](docs/modules/) |
+| Security | [`docs/SECURITY.md`](docs/SECURITY.md) |
+| Design system | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) |
+| Guide for coding agents | [`AGENTS.md`](AGENTS.md) |
