@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { useParams } from "react-router";
+import { useLocation } from "react-router";
 import { isApiError } from "@/core/api";
 import { Alert, Button, CheckboxField, SelectField, StateView, TextField } from "@/core/ui";
 import { fetchPublicKit, sendKitRequest, type Local, type PublicKit } from "../../api/market";
@@ -134,9 +134,9 @@ function KitView({ kit, lang }: { kit: PublicKit; lang: Lang }) {
   );
 }
 
-/** Kit comercial público (`/cosecha/oferta/:token`): sin sesión, en español o inglés, con formulario de solicitud. */
+/** Kit comercial público (`/cosecha/oferta#token`): sin sesión, en español o inglés, con formulario de solicitud. */
 export function Component() {
-  const { token = "" } = useParams();
+  const token = useLocation().hash.slice(1);
   const [lang, setLang] = useState<Lang>(() => (navigator.language.toLowerCase().startsWith("es") ? "es" : "en"));
   const kit = useQuery({ queryKey: ["cosecha", "public-kit", token], queryFn: ({ signal }) => fetchPublicKit(token, signal), retry: false });
   const t = texts[lang];

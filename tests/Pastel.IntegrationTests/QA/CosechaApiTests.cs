@@ -213,7 +213,7 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         }
 
         var queued = Assert.Single(await QueuedAsync(commercial, leadId));
-        var token = TokenOf(queued.GetProperty("footer").GetString()!.Split('\n').Single(line => line.Contains("/cosecha/baja/", StringComparison.Ordinal)));
+        var token = TokenOf(queued.GetProperty("footer").GetString()!.Split('\n').Single(line => line.Contains("/cosecha/baja#", StringComparison.Ordinal)));
 
         using var anonymous = NewClient(_factory);
         Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(anonymous, HttpMethod.Post, "/api/cosecha/public/unsubscribe", new { token = "no-existe" }));
@@ -224,7 +224,7 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         Assert.Empty(await QueuedAsync(commercial, leadId));
     }
 
-    private static string TokenOf(string url) => url[(url.LastIndexOf('/') + 1)..].Trim();
+    private static string TokenOf(string url) => url[(url.LastIndexOf('#') + 1)..].Trim();
 
     private static async Task<HttpResponseMessage> KitAsync(HttpClient client, string token)
     {

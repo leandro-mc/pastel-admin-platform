@@ -195,7 +195,7 @@ function Editor({ admin, canManage }: { admin: KitAdmin; canManage: boolean }) {
         <Panel title={t.availability} description={t.availabilityHint}>
           <div className="grid gap-2 sm:grid-cols-2">
             <TextField label={t.reliability} inputMode="numeric" value={reliability} onChange={(event) => setReliability(event.target.value)} error={fieldMessage(save.error, "reliabilityFactor")} />
-            <TextField label={t.weeks} type="number" min={1} max={26} value={kit.weeks} onChange={(event) => set({ weeks: Number(event.target.value) })} error={fieldMessage(save.error, "weeks")} />
+            <TextField label={t.weeks} type="number" min={4} max={16} value={kit.weeks} onChange={(event) => set({ weeks: Number(event.target.value) })} error={fieldMessage(save.error, "weeks")} />
           </div>
           <DataTable className="md:min-w-0!">
             <thead>

@@ -29,7 +29,7 @@ internal sealed record InboundRequest(
     string? Name, string? Organization, string? Email, string? Phone, string? Country, string? Kind, string? Message, string? Language, bool Consent, string? Website);
 
 /// <summary>
-/// Kit comercial público (requisitos §6.5): una página por enlace-capacidad (<c>/cosecha/oferta/:token</c>, sin indexar) en
+/// Kit comercial público (ficha §11): una página por enlace-capacidad (<c>/cosecha/oferta#token</c>: el token va en el fragmento para que no llegue a los registros del servidor; sin indexar) en
 /// español e inglés, con la oferta semanal prometible y un formulario que crea un prospecto entrante. Además, la ficha en PDF
 /// de una página con su código QR para ferias, y el PDF de cada cotización.
 /// </summary>
@@ -322,7 +322,7 @@ internal sealed class KitHandler(
     {
         var kit = await settings.KitAsync(ct);
         var token = await db.KitLinks.AsNoTracking().Where(k => k.RevokedAt == null).Select(k => k.Token).FirstOrDefaultAsync(ct);
-        return kit.Published && token is not null ? $"{origin}/cosecha/oferta/{token}" : null;
+        return kit.Published && token is not null ? $"{origin}/cosecha/oferta#{token}" : null;
     }
 
     private async Task<bool> ValidAsync(string? token, CancellationToken ct)

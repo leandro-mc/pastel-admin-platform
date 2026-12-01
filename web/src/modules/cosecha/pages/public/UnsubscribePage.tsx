@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useParams } from "react-router";
+import { useLocation } from "react-router";
 import { isApiError } from "@/core/api";
 import { Alert, Button } from "@/core/ui";
 import { unsubscribe } from "../../api/market";
@@ -10,9 +10,9 @@ import { PublicShell } from "./PublicShell";
 
 const t = strings.market.unsubscribe;
 
-/** Baja de los correos (`/cosecha/baja/:token`): pide confirmación para que un lector automático de enlaces no la dispare. */
+/** Baja de los correos (`/cosecha/baja#token`): pide confirmación para que un lector automático de enlaces no la dispare. */
 export function Component() {
-  const { token = "" } = useParams();
+  const token = useLocation().hash.slice(1);
   const confirm = useMutation({ mutationFn: () => unsubscribe(token) });
   const invalid = isApiError(confirm.error) && confirm.error.isNotFound;
   return (

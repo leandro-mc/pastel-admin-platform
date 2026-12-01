@@ -236,7 +236,7 @@ export default {
     },
   ],
   platformRoutes: [
-    { path: "/cosecha/oferta/:token", session: false, bare: true, lazy: () => import("./pages/public/PublicKitPage") },
-    { path: "/cosecha/baja/:token", session: false, bare: true, lazy: () => import("./pages/public/UnsubscribePage") },
+    { path: "/cosecha/oferta", session: false, bare: true, lazy: () => import("./pages/public/PublicKitPage") },
+    { path: "/cosecha/baja", session: false, bare: true, lazy: () => import("./pages/public/UnsubscribePage") },
   ],
 } satisfies ModuleManifest;

@@ -41,7 +41,7 @@ internal sealed record SuppressionDto(Guid Id, string Value, SuppressionReason R
 internal sealed record SuppressionRequest(string? Value, string? Note);
 
 /// <summary>
-/// Secuencias de contacto con freno (requisitos §7). La app prepara cada mensaje con sus guardas; la persona lo revisa y lo
+/// Secuencias de contacto con freno (ficha §11). La app prepara cada mensaje con sus guardas; la persona lo revisa y lo
 /// envía desde su propio correo y registra el resultado. No hay envío automático ni servidor de correo.
 /// </summary>
 internal sealed class OutreachHandler(CosechaDbContext db, Stamper stamper, MarketContext market, MarketSettingsStore settings, LeadsHandler leads, DnsLookup dns)
@@ -213,7 +213,7 @@ internal sealed class OutreachHandler(CosechaDbContext db, Stamper stamper, Mark
             items.Add(new QueueItem(
                 e.Id, lead.Id, lead.Organization, contact.Name, contact.Email, contact.Phone is null ? null : PhoneCheck.International(contact.Phone), lead.Country,
                 sequence.Name, sequence.Language, step.Channel, e.NextStep, steps.Count, e.NextDueOn!.Value, Fill(step.Subject, values), Fill(step.Body, values),
-                Footer(sequence.Language, lead.Country, sender, $"{origin}/cosecha/baja/{contact.UnsubscribeToken}"),
+                Footer(sequence.Language, lead.Country, sender, $"{origin}/cosecha/baja#{contact.UnsubscribeToken}"),
                 guards.Select(g => new GuardDto(g.Level, g.Code, g.Message)).ToList(), canSend, overCap));
         }
 
@@ -518,7 +518,7 @@ internal sealed class OutreachHandler(CosechaDbContext db, Stamper stamper, Mark
     {
         var kit = await settings.KitAsync(ct);
         var token = await db.KitLinks.AsNoTracking().Where(k => k.RevokedAt == null).Select(k => k.Token).FirstOrDefaultAsync(ct);
-        return kit.Published && token is not null ? $"{origin}/cosecha/oferta/{token}" : null;
+        return kit.Published && token is not null ? $"{origin}/cosecha/oferta#{token}" : null;
     }
 
     private static RecipientState RecipientOf(Lead lead, LeadContact contact, MarketChannel channel, IReadOnlySet<string> suppressed)

@@ -88,7 +88,7 @@ public sealed class MarketRulesTests
     [Fact]
     public void The_qr_code_has_the_standard_structure()
     {
-        var qr = QrCode.Encode("https://pastel.example/cosecha/oferta/" + new string('a', 43));
+        var qr = QrCode.Encode("https://pastel.example/cosecha/oferta#" + new string('a', 43));
 
         Assert.Equal(17 + (4 * qr.Version), qr.Size);
         Assert.True(qr.IsDark(0, 0) && qr.IsDark(6, 6) && !qr.IsDark(1, 1) && qr.IsDark(2, 2));
