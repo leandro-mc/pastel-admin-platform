@@ -37,7 +37,7 @@ internal sealed class MarketContext(CosechaDbContext db, MarketSettingsStore set
     }
 
     /// <summary>
-    /// Oferta prometible por semana (requisitos §8.1): capacidad × factor de confiabilidad, menos lo ya comprometido en
+    /// Oferta prometible por semana (ficha §11): capacidad × factor de confiabilidad, menos lo ya comprometido en
     /// pedidos confirmados de esa semana, solo dentro de la temporada activa. Redondeada a 10 kg; nunca nombra productores.
     /// </summary>
     public async Task<IReadOnlyList<WeekSupply>> PromisableWeeksAsync(int weeks, decimal reliability, CancellationToken ct)

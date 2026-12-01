@@ -115,7 +115,7 @@ internal static class MarketDefaults
             "4. Puntualidad y formato: ¿qué empaque y qué día de entrega les sirve?\n5. Siguiente paso: cotización o primer pedido pequeño."),
     ];
 
-    /// <summary>Pasos de la secuencia estándar (requisitos §7.2): día 0, 4, 9 y 16. Marcadores: {nombre} {organizacion} {kit} {remitente}.</summary>
+    /// <summary>Pasos de la secuencia estándar (ficha §11): día 0, 4, 9 y 16. Marcadores: {nombre} {organizacion} {kit} {remitente}.</summary>
     public static IReadOnlyList<OutreachStep> Sequence(string language) => language == "en"
         ?
         [

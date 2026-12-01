@@ -31,7 +31,7 @@ internal sealed record ScoreInput(
 internal sealed record ScoreContext(int TargetRung, decimal WeeklySupplyKg, IReadOnlyCollection<int> OurSeasonMonths, IReadOnlyCollection<string> RequirementsWeMeet);
 
 /// <summary>
-/// Escalera de mercados (requisitos §6.1): 0 cercano directo · 1 nacional formal · 2 regional · 3 exportación con socio ·
+/// Escalera de mercados (ficha §11): 0 cercano directo · 1 nacional formal · 2 regional · 3 exportación con socio ·
 /// 4 exportación directa. No se salta peldaños: el encaje premia el peldaño actual y el siguiente.
 /// </summary>
 internal static class MarketLadder
@@ -64,7 +64,7 @@ internal static class MarketLadder
     };
 }
 
-/// <summary>Puntuación de encaje 0–100 explicable (requisitos §6.3). Función pura: mismo resultado para la misma entrada.</summary>
+/// <summary>Puntuación de encaje 0–100 explicable (ficha §11). Función pura: mismo resultado para la misma entrada.</summary>
 internal static class LeadScore
 {
     public static LeadScoreResult Compute(ScoreInput lead, ScoreContext us, ScoreWeights weights)
@@ -190,7 +190,7 @@ internal static class LeadScore
     }
 }
 
-/// <summary>Modelo de costo por kilo (requisitos §9.1). Montos en colones por kilo; porcentajes de 0 a 100.</summary>
+/// <summary>Modelo de costo por kilo (ficha §11). Montos en colones por kilo; porcentajes de 0 a 100.</summary>
 internal sealed record CostModel(
     decimal? ProducerPricePerKg = null,
     decimal? PackagingPerKg = null,
@@ -339,7 +339,7 @@ internal sealed record SenderState(bool HasIdentity, bool OwnDomain, bool Spf, b
 internal sealed record RecipientState(string Country, MarketChannel Channel, string? Email, bool EmailIsRole, ContactBasis Basis, bool Suppressed);
 
 /// <summary>
-/// Guardas de cumplimiento (requisitos §7.3): un bloqueo impide preparar el envío; un aviso se muestra y el pie del correo lo
+/// Guardas de cumplimiento (ficha §11): un bloqueo impide preparar el envío; un aviso se muestra y el pie del correo lo
 /// cubre. Son reglas prudentes, no asesoría legal: lo marcado «verificar» debe confirmarse con asesoría.
 /// </summary>
 internal static class OutreachGuards
@@ -463,7 +463,7 @@ internal static class OutreachGuards
     }
 }
 
-/// <summary>Calendario de una secuencia: días hábiles y ritmo de calentamiento del buzón (requisitos §7.2).</summary>
+/// <summary>Calendario de una secuencia: días hábiles y ritmo de calentamiento del buzón (ficha §11).</summary>
 internal static class SequencePlan
 {
     private static readonly int[] Ramp = [10, 20, 30, 40];

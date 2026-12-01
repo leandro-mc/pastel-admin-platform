@@ -35,7 +35,7 @@ internal sealed record QuoteDto(
     QuoteStatus Status, bool Expired, string? Notes, Guid? OrderId, IReadOnlyList<QuoteLineDto> Lines, decimal Total, string SuggestedTerms,
     DateTimeOffset CreatedAt, uint Version);
 
-/// <summary>Muestras (requisitos §6.7) y cotizaciones por Incoterm (§6.6). Una cotización aceptada se convierte en pedido.</summary>
+/// <summary>Muestras y cotizaciones por Incoterm (ficha §11). Una cotización aceptada se convierte en pedido.</summary>
 internal sealed class SalesHandler(
     CosechaDbContext db, Stamper stamper, MarketContext market, MarketSettingsStore settings, LeadsHandler leads, OrdersHandler orders)
 {

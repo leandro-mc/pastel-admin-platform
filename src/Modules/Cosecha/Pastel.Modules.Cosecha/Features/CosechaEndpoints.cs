@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Pastel.Modules.Cosecha.Common;
-using Pastel.Modules.Cosecha.Documents;
 using Pastel.Modules.Cosecha.Features.Buyers;
 using Pastel.Modules.Cosecha.Features.Market;
 using Pastel.Modules.Cosecha.Features.Orders;
@@ -29,7 +28,6 @@ internal static class CosechaEndpoints
         services.AddScoped<Stamper>();
         services.AddScoped<ChangeLog>();
         services.AddSingleton<IUniqueViolationSource, CosechaUniqueViolations>();
-        services.AddSingleton<ICosechaDocuments, UnavailableCosechaDocuments>();
         services.AddScoped<ProductsHandler>();
         services.AddScoped<SeasonsHandler>();
         services.AddScoped<PolicyHandler>();

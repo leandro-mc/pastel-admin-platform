@@ -3,7 +3,7 @@
 Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-11-29.
 
 ## 1. Etapa
-**Etapa 1: construir las cinco aplicaciones funcionales.** La Fase 0 (base modular, Identity, infraestructura y validación) está cerrada e integrada en `dev` desde el 2026-11-15; `main` no cambia. Cada app se desarrolla en su rama `feat/<modulo>-<tema>` desde `dev`.
+**Etapa 1: las cinco aplicaciones ya son funcionales y estables en `dev`**; la Etapa 2 la declara el propietario. La Fase 0 (base modular, Identity, infraestructura y validación) está cerrada e integrada en `dev` desde el 2026-11-15; `main` no cambia. Cada cambio nuevo va en su rama `feat/<modulo>-<tema>` desde `dev`.
 
 ## 2. Aplicaciones
 | App | Estado | Rama / PR | Progreso |
@@ -13,13 +13,12 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 | Ágora | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/AGORA.md` |
 | Brisa | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/BRISA.md` |
 | Balance | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 | `dev` | `docs/progress/BALANCE.md` |
-| Cosecha | Implementada en su rama; por probar | `feat/cosecha-mvp` · PR #46 | `docs/progress/COSECHA.md` |
+| Cosecha | **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-30 | `dev` | `docs/progress/COSECHA.md` |
 
 ## 3. Pendientes transversales
-- **Motor documental** (Typst, `Pastel.Documents`, CCR-2): está en `dev`; quedan las fuentes autoalojadas de la interfaz. Cosecha lo reutilizará; en Ágora falta la tarjeta para compartir.
-- **Identidad visual por app**: pendiente de la revisión visual del propietario de los prototipos; hasta entonces los tokens de `module-themes.css` de las apps sin estabilizar son provisionales.
+- **Motor documental** (Typst, `Pastel.Documents`): lo usan Huella y Cosecha; quedan las fuentes autoalojadas de la interfaz y, en Ágora, la tarjeta para compartir.
 - **Catálogo persistente de aplicaciones.**
-- Decisiones abiertas por app: en el progreso de cada una. Registro completo de la investigación: `docs/requirements/DECISIONES-Y-HALLAZGOS.md` §7.
+- Decisiones abiertas por app: en el progreso de cada una. Registro de la investigación: rama `archive/modulos`.
 
 ## 4. Cómo continuar
 Lea `AGENTS.md` y, para su tarea, solo lo que indica su §2.

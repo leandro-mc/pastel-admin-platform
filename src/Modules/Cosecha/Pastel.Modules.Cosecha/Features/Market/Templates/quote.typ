@@ -1,4 +1,4 @@
-// Cotización de Cosecha (requisitos §6.6). Plantilla fija: los datos llegan solo por data.json; cada cadena es texto.
+// Cotización de Cosecha (ficha §11). Plantilla fija: los datos llegan solo por data.json; cada cadena es texto.
 #let d = json("data.json")
 #let green = rgb("#1d6a43")
 #let ink = rgb("#17201b")

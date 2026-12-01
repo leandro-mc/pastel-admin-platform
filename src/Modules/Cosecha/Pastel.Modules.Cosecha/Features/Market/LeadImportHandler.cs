@@ -21,7 +21,7 @@ internal sealed record ImportRowResult(int Row, string Organization, string? Ema
 internal sealed record ImportResult(bool DryRun, int Created, int ContactsAdded, IReadOnlyDictionary<string, int> Totals, IReadOnlyList<ImportRowResult> Rows);
 
 /// <summary>
-/// Importación de prospectos (requisitos §6.4): pegar o subir una lista, deduplicar por organización, dominio y correo, validar
+/// Importación de prospectos (ficha §11): pegar o subir una lista, deduplicar por organización, dominio y correo, validar
 /// la forma del correo, si es de rol o personal y si su dominio recibe correo (MX), y respetar la lista de supresión. Nunca se
 /// inventa un dato: lo que falta queda vacío. Primero se revisa sin guardar; luego se confirma.
 /// </summary>

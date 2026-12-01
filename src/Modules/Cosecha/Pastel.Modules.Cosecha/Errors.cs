@@ -82,9 +82,6 @@ internal static class CosechaErrors
     public static readonly Error PaymentAlreadyVoided = Error.Conflict(
         "cosecha.payment.already_voided", "El pago ya está anulado.");
 
-    public static readonly Error DocumentsUnavailable = Error.Unavailable(
-        "cosecha.documents.unavailable", "La generación de documentos en PDF todavía no está disponible.");
-
     public static readonly Error ShipmentCloseReasonRequired = Error.Validation(
         "cosecha.shipment.close_reason_required",
         "Hay recepciones o entregas sin registrar. Indique el motivo para cerrar el envío.",

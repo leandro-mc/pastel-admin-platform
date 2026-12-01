@@ -1,4 +1,4 @@
-// Ficha comercial de una página del kit de Cosecha (requisitos §6.5). Plantilla fija: los datos llegan solo por data.json
+// Ficha comercial de una página del kit de Cosecha (ficha §11). Plantilla fija: los datos llegan solo por data.json
 // y cada cadena se imprime como texto. La disponibilidad es la oferta prometible por semana; nunca nombra productores.
 #let d = json("data.json")
 #let green = rgb("#1d6a43")
