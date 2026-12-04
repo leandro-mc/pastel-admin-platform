@@ -19,6 +19,7 @@ import { gmailHref, isAddress, mailtoHref, wholeEmail } from "../lib/email";
 import { formatDateTime } from "../lib/format";
 import { strings } from "../strings";
 import { AiTaskPanel } from "./AiTaskPanel";
+import { SaveBar } from "./SaveBar";
 import { ErrorNotice, TextAreaField, fieldError } from "./Form";
 
 const t = strings.studio.email.editor;
@@ -213,24 +214,26 @@ function ContentForm({ email }: { email: Email }) {
           ))}
         </div>
 
-        <div>
-          <Button
-            variant="primary"
-            type="button"
-            disabled={!dirty}
-            loading={save.isPending}
-            loadingLabel={strings.common.saving}
-            onClick={() =>
-              save.mutate(
-                { id: summary.id, vars: { to, subject, greeting, paragraphs, closing } },
-                { onSuccess: () => notify(strings.common.saved) },
-              )
-            }
-          >
-            {t.save}
-          </Button>
-        </div>
         <ErrorNotice error={save.error} />
+        <SaveBar
+          dirty={dirty}
+          saving={save.isPending}
+          onSave={() =>
+            save.mutate(
+              { id: summary.id, vars: { to, subject, greeting, paragraphs, closing } },
+              { onSuccess: () => notify(strings.common.saved) },
+            )
+          }
+          onDiscard={() => {
+            setTo(doc.to);
+            setSubject(doc.subject);
+            setGreeting(doc.greeting);
+            setParagraphs(doc.paragraphs);
+            setClosing(doc.closing);
+            save.reset();
+          }}
+          discardMessage={t.discardMessage}
+        />
       </div>
       {remove !== null ? (
         <ConfirmDialog

@@ -26,6 +26,7 @@ import { strings } from "../strings";
 import { AiTaskPanel } from "./AiTaskPanel";
 import { ErrorNotice, TextAreaField, fieldError } from "./Form";
 import { PdfPreview } from "./PdfPreview";
+import { SaveBar } from "./SaveBar";
 
 const t = strings.studio.letter.editor;
 const MAX = { subject: 120, greeting: 120, closing: 60, paragraph: 800, paragraphs: 5, min: 2 } as const;
@@ -263,38 +264,42 @@ function ContentForm({ letter }: { letter: Letter }) {
           error={err("closing")}
           onChange={(e) => setClosing(e.target.value)}
         />
-        <div>
-          <Button
-            variant="primary"
-            type="button"
-            disabled={!dirty}
-            loading={save.isPending}
-            loadingLabel={strings.common.saving}
-            onClick={() =>
-              save.mutate(
-                {
-                  id: summary.id,
-                  vars: {
-                    subject,
-                    greeting,
-                    paragraphs,
-                    closing,
-                    date,
-                    font,
-                    recipient: recipient
-                      .split("\n")
-                      .map((line) => line.trim())
-                      .filter(Boolean),
-                  },
-                },
-                { onSuccess: () => notify(strings.common.saved) },
-              )
-            }
-          >
-            {t.save}
-          </Button>
-        </div>
         <ErrorNotice error={save.error} />
+        <SaveBar
+          dirty={dirty}
+          saving={save.isPending}
+          onSave={() =>
+            save.mutate(
+              {
+                id: summary.id,
+                vars: {
+                  subject,
+                  greeting,
+                  paragraphs,
+                  closing,
+                  date,
+                  font,
+                  recipient: recipient
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter(Boolean),
+                },
+              },
+              { onSuccess: () => notify(strings.common.saved) },
+            )
+          }
+          onDiscard={() => {
+            setSubject(doc.subject);
+            setGreeting(doc.greeting);
+            setParagraphs(doc.paragraphs);
+            setClosing(doc.closing);
+            setDate(doc.date);
+            setRecipient(doc.recipient.join("\n"));
+            setFont(doc.font);
+            save.reset();
+          }}
+          discardMessage={t.discardMessage}
+        />
       </div>
       {remove !== null ? (
         <ConfirmDialog

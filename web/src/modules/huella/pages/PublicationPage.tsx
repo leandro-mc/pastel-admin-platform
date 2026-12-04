@@ -6,8 +6,10 @@ import { Loaded } from "../components/Form";
 import { ProfileForm } from "../components/ProfileForm";
 import { PublicationPanel } from "../components/PublicationPanel";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 export function Component() {
+  usePageIdentity();
   const profile = useProfile();
   const preview = usePreview();
   return (

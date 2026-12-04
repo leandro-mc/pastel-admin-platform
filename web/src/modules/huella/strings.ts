@@ -42,6 +42,15 @@ export const strings = {
     search: "Buscar",
     noResults: "Nada coincide con su búsqueda.",
   },
+  saveBar: {
+    unsaved: "Cambios sin guardar",
+    allSaved: "Todo guardado",
+    save: "Guardar cambios",
+    saving: "Guardando…",
+    discard: "Descartar cambios",
+    discardTitle: "Descartar cambios",
+    discardMessage: "Se pierde lo que cambió desde el último guardado y el documento vuelve a como está guardado.",
+  },
   autosave: {
     saving: "Guardando…",
     saved: "Guardado",
@@ -536,6 +545,7 @@ export const strings = {
       documents: "Ver documentos",
       read: "Ver oferta",
       openSource: "Abrir la publicación original",
+      openOriginal: "Ver oferta original",
       savedOn: "Guardada el",
       coverage: (covered: number, total: number) =>
         `${covered} de ${total} requisitos`,
@@ -600,6 +610,7 @@ export const strings = {
         onePageRule:
           "La carta siempre debe entrar en una sola página: no se encoge, se acorta.",
         save: "Guardar cambios",
+        discardMessage: "Se pierde lo que cambió desde el último guardado y la carta vuelve a como está guardada.",
         removeParagraph: "este párrafo",
         sendTitle: "Envío y descarga",
         sendHint:
@@ -654,6 +665,7 @@ export const strings = {
         total: (n: number, max: number) =>
           `${n} de unos ${max} caracteres entre todos los párrafos`,
         save: "Guardar cambios",
+        discardMessage: "Se pierde lo que cambió desde el último guardado y el correo vuelve a como está guardado.",
         removeParagraph: "este párrafo",
         sendTitle: "Enviar el correo",
         sendHint:
@@ -704,6 +716,7 @@ export const strings = {
       general: "General (sin oferta)",
       open: "Abrir",
       back: "Volver a los documentos",
+      openPdfTab: "Abrir PDF en pestaña nueva",
       sentOn: "Enviado el",
       unsent: "Sin enviar",
       markSent: "Marcar como enviado",
@@ -853,7 +866,6 @@ export const strings = {
         "El mismo PDF que se descarga, tal como lo verá quien lo reciba. Se actualiza cuando edita o vuelve a redactar el documento.",
       cvFrame: "Vista previa del CV en PDF",
       letterFrame: "Vista previa de la carta en PDF",
-      openTab: "Abrir en pestaña nueva",
       loading: "Preparando el PDF…",
       retry: "Reintentar",
       openPdf: "Abrir PDF",
@@ -876,12 +888,6 @@ export const strings = {
         bulletCount: (n: number) => `${n} ${n === 1 ? "viñeta" : "viñetas"}`,
         removeShort: "Quitar",
         removedShort: "Sección quitada",
-        unsaved: "Cambios sin guardar",
-        allSaved: "Todo guardado",
-        save: "Guardar cambios",
-        saving: "Guardando…",
-        discard: "Descartar cambios",
-        discardTitle: "Descartar cambios",
         discardMessage: "Se pierde lo que cambió desde el último guardado y el CV vuelve a como está guardado.",
         leaveTitle: "Tiene cambios sin guardar",
         leaveMessage: "Si sale ahora pierde lo que cambió en la edición libre.",

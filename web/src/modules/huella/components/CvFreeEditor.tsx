@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ChevronsDownUp, ChevronsUpDown, Plus, RefreshCw, Tr
 import { useId, useState, type ReactNode } from "react";
 import type { Blocker } from "react-router";
 import { useNotify } from "@/core/notifications";
-import { Badge, Button, ConfirmDialog, Panel } from "@/core/ui";
+import { ConfirmDialog, Panel } from "@/core/ui";
 import { focusClass } from "@/core/ui/styles";
 import { regenerateSection, useOffers, useSaveDocument } from "../api/hooks";
 import type { CvVersion } from "../api/schemas";
@@ -34,6 +34,7 @@ import type { useCvDraft } from "../lib/useCvDraft";
 import { languageName } from "../lib/usePairSync";
 import { strings } from "../strings";
 import { Collapsible } from "./Collapsible";
+import { SaveBar } from "./SaveBar";
 import { ErrorNotice, fieldError } from "./Form";
 
 const f = strings.studio.editor.free;
@@ -416,7 +417,6 @@ export function CvFreeEditor({ version, free, onSaved }: { version: CvVersion; f
   const { draft, setDraft, dirty, reset } = free;
   const save = useSaveDocument();
   const notify = useNotify();
-  const [discarding, setDiscarding] = useState(false);
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const job = useAiJob();
   const offers = useOffers();
@@ -573,17 +573,17 @@ export function CvFreeEditor({ version, free, onSaved }: { version: CvVersion; f
 
         <ErrorNotice error={save.error} />
 
-        <div className="sticky bottom-2 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line-strong bg-surface p-2.5 shadow-(--shadow)">
-          <Badge variant={dirty ? "warning" : "success"}>{dirty ? f.unsaved : f.allSaved}</Badge>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button variant="secondary" type="button" disabled={!dirty || save.isPending} onClick={() => setDiscarding(true)}>
-              {f.discard}
-            </Button>
-            <Button variant="primary" type="button" disabled={!dirty || nameMissing} loading={save.isPending} loadingLabel={f.saving} onClick={onSave}>
-              {f.save}
-            </Button>
-          </div>
-        </div>
+        <SaveBar
+          dirty={dirty}
+          saving={save.isPending}
+          blocked={nameMissing}
+          onSave={onSave}
+          onDiscard={() => {
+            reset(version.document);
+            save.reset();
+          }}
+          discardMessage={f.discardMessage}
+        />
       </div>
 
       {job.dialog}
@@ -612,20 +612,6 @@ export function CvFreeEditor({ version, free, onSaved }: { version: CvVersion; f
         />
       ) : null}
 
-      {discarding ? (
-        <ConfirmDialog
-          title={f.discardTitle}
-          message={f.discardMessage}
-          confirmLabel={f.discard}
-          cancelLabel={strings.common.cancel}
-          onClose={() => setDiscarding(false)}
-          onConfirm={() => {
-            reset(version.document);
-            save.reset();
-            setDiscarding(false);
-          }}
-        />
-      ) : null}
     </Panel>
   );
 }

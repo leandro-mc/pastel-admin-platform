@@ -1,6 +1,7 @@
 import { Navigate, useParams } from "react-router";
 import { PageHeader, Panel } from "@/core/ui";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 const items = strings.soon.items;
 type Slug = keyof typeof items;
@@ -9,6 +10,7 @@ const isSlug = (value: string | undefined): value is Slug =>
 
 /** Marcador honesto de lo que viene: sin botones que no hagan nada. */
 export function Component() {
+  usePageIdentity();
   const { item } = useParams();
   // Las dos primeras pantallas «en preparación» ya existen con otro nombre: los enlaces viejos llegan a su lugar.
   if (item === "postulaciones") return <Navigate to="/huella/historial" replace />;
