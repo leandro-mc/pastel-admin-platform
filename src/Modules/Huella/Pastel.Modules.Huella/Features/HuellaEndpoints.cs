@@ -169,6 +169,7 @@ internal static class HuellaEndpoints
         letters.MapPut("/{letterId:guid}/content", async (Guid letterId, LetterEditInput i, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.SaveAsync(letterId, i, ct)).ToResponse(http)).RequirePermission(write);
         letters.MapPut("/{letterId:guid}/name", async (Guid letterId, RenameInput i, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.RenameAsync(letterId, i, ct)).ToResponse(http)).RequirePermission(write);
         letters.MapPut("/{letterId:guid}/sent", async (Guid letterId, bool sent, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.SetSentAsync(letterId, sent, ct)).ToResponse(http)).RequirePermission(write);
+        letters.MapPost("/{letterId:guid}/sync/ai-run", async (Guid letterId, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.SyncPairAsync(letterId, ct)).ToResponse(http)).RequirePermission(write);
         letters.MapDelete("/{letterId:guid}", async (Guid letterId, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.DeleteAsync(letterId, ct)).ToNoContent(http)).RequirePermission(write);
         letters.MapGet("/{letterId:guid}/pdf", async (Guid letterId, LetterHandler h, HttpContext http, CancellationToken ct) =>
         {
@@ -188,6 +189,7 @@ internal static class HuellaEndpoints
         emails.MapPut("/{emailId:guid}/content", async (Guid emailId, EmailEditInput i, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.SaveAsync(emailId, i, ct)).ToResponse(http)).RequirePermission(write);
         emails.MapPut("/{emailId:guid}/name", async (Guid emailId, RenameInput i, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.RenameAsync(emailId, i, ct)).ToResponse(http)).RequirePermission(write);
         emails.MapPut("/{emailId:guid}/sent", async (Guid emailId, bool sent, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.SetSentAsync(emailId, sent, ct)).ToResponse(http)).RequirePermission(write);
+        emails.MapPost("/{emailId:guid}/sync/ai-run", async (Guid emailId, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.SyncPairAsync(emailId, ct)).ToResponse(http)).RequirePermission(write);
         emails.MapDelete("/{emailId:guid}", async (Guid emailId, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.DeleteAsync(emailId, ct)).ToNoContent(http)).RequirePermission(write);
 
         // IA automática: la clave entra una vez, se guarda cifrada y nunca se devuelve. Solo quien edita el perfil la gestiona.

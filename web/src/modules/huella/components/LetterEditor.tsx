@@ -21,10 +21,12 @@ import {
 } from "../api/hooks";
 import type { Letter } from "../api/schemas";
 import { formatDateTime } from "../lib/format";
+import { usePairSync } from "../lib/usePairSync";
 import { inDays } from "../lib/tracking";
 import { strings } from "../strings";
 import { AiTaskPanel } from "./AiTaskPanel";
 import { ErrorNotice, TextAreaField, fieldError } from "./Form";
+import { PairBanner, PairNote } from "./PairBanner";
 import { PdfPreview } from "./PdfPreview";
 import { SaveBar } from "./SaveBar";
 
@@ -44,7 +46,10 @@ function fileName(name: string) {
 /** Carta de presentación: texto editable (validado en el servidor), envío y descarga, y volver a redactar con IA. */
 export function LetterEditor({ letter }: { letter: Letter }) {
   const { summary } = letter;
+  const pair = usePairSync("letter");
   return (
+    <>
+    <PairBanner pair={letter.pair} self={summary} sync={pair} />
     <Tabs defaultSelectedKey="content">
       <TabList aria-label={t.tabs.label}>
         <Tab id="content">{t.tabs.content}</Tab>
@@ -54,7 +59,7 @@ export function LetterEditor({ letter }: { letter: Letter }) {
       </TabList>
       <TabPanel id="content">
         {/* La clave reinicia el borrador cuando el texto cambia en el servidor (guardado o IA). */}
-        <ContentForm key={summary.updatedAt} letter={letter} />
+        <ContentForm key={summary.updatedAt} letter={letter} onSaved={pair.after} />
       </TabPanel>
       <TabPanel id="preview">
         <PdfPreview
@@ -74,16 +79,19 @@ export function LetterEditor({ letter }: { letter: Letter }) {
             title={t.redoBusy}
             fileBase={`huella-carta-${fileName(summary.name)}`}
             input={() => ({ versionId: summary.id })}
+            onDone={() => void pair.afterRedo(summary.id)}
             runLabel={(label, model) => t.redoRun(label, model)}
             externalHint={strings.studio.letter.externalHint}
           />
         </Panel>
       </TabPanel>
     </Tabs>
+    {pair.dialog}
+    </>
   );
 }
 
-function ContentForm({ letter }: { letter: Letter }) {
+function ContentForm({ letter, onSaved }: { letter: Letter; onSaved: (saved: Letter) => void }) {
   const notify = useNotify();
   const save = useSaveLetter();
   const rename = useRenameLetter();
@@ -265,6 +273,7 @@ function ContentForm({ letter }: { letter: Letter }) {
           onChange={(e) => setClosing(e.target.value)}
         />
         <ErrorNotice error={save.error} />
+        <PairNote pair={letter.pair} />
         <SaveBar
           dirty={dirty}
           saving={save.isPending}
@@ -285,7 +294,12 @@ function ContentForm({ letter }: { letter: Letter }) {
                     .filter(Boolean),
                 },
               },
-              { onSuccess: () => notify(strings.common.saved) },
+              {
+                onSuccess: (saved) => {
+                  notify(strings.common.saved);
+                  onSaved(saved);
+                },
+              },
             )
           }
           onDiscard={() => {

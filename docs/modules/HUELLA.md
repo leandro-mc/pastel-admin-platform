@@ -18,7 +18,7 @@ Un **banco privado** con todo lo que el Owner/Superuser ha hecho, del que la IA 
 ## 3. Alcance
 - **Banco:** material en bruto (notas privadas, experiencia, proyectos, habilidades, competencias, formación, certificaciones, idiomas y logros), con autoguardado. Nada se copia tal cual.
 - **Ofertas y CV:** análisis de la oferta contra el banco; CV propio (filtros ATS), de **competencias** (agencias de empleo y recursos humanos) o de **competencias y habilidades** (un apartado «Habilidades» con una categoría de personales, renombrable); en español, inglés o ambos; PDF, Word y texto ATS. Sin IA queda un borrador desde los logros.
-- **Edición libre:** todo el documento editable, sin topes; cada sección se puede quitar, agregar o regenerar con IA. Las dos versiones de idioma generadas juntas se mantienen al día.
+- **Edición libre:** todo el documento editable, sin topes; cada sección se puede quitar, agregar o regenerar con IA. Las versiones de idioma generadas juntas (CV de cualquier formato, carta y correo) se mantienen al día: al guardar o volver a redactar una, la IA actualiza en la otra solo lo que cambió.
 - **Carta de presentación** (formal, una página, PDF o Word) y **correo de postulación** (corto: búsqueda de empleo, la oferta, CV adjunto, evidencia y disposición).
 - **Historial:** estado, fechas, seguimiento y notas por oferta, con lo enviado.
 - **Perfil público:** por secciones, redactado por IA, editable en español (el inglés se reescribe), con selector de idioma y tema; se publica como versión congelada.

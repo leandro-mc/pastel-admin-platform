@@ -25,6 +25,12 @@ internal sealed class CoverLetter : IProfileOwned
     /// <summary><c>ai</c> (redactada por IA) o <c>manual</c> (editada después por la persona).</summary>
     public string Source { get; set; } = string.Empty;
 
+    /// <summary>Une los dos idiomas (es y en) que se redactaron juntos; <c>null</c> = sin pareja.</summary>
+    public Guid? PairId { get; set; }
+
+    /// <summary>Secciones que cambiaron en la otra carta y todavía no se reflejan aquí (<c>PairChange</c>); <c>null</c> = al día.</summary>
+    public string? PairPendingJson { get; set; }
+
     /// <summary>Cuándo se envió; <c>null</c> = sin enviar.</summary>
     public DateTimeOffset? SentAt { get; set; }
 

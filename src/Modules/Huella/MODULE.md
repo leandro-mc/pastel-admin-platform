@@ -6,7 +6,7 @@ Código `huella` · esquema `huella` · API `/api/huella` · proyecto `Pastel.Mo
 | Carpeta | Qué hay |
 |---|---|
 | `Features/` | Un caso por carpeta (`Bank`, `MyProfile`, `Studio`, `Letters`, `Emails`, `AiTasks`, `AiSettings`, `PublicContent`, `Publication`, `PublicProfile`); rutas en `HuellaEndpoints.cs` |
-| `Cv/` | CV: `CvModel` (documento, formatos, límites), `CvAiCompose` (prompt y lectura), `CvGuardian` (verdad y texto ATS), `CvComposer` (ajuste a página), `CvFreeEdit`, `CvPairSync`, `CvRenderer` (`Templates/*.typ`), `CvDocx`; carta (`Letter*`) y correo (`EmailAi`) |
+| `Cv/` | CV: `CvModel` (documento, formatos, límites), `CvAiCompose` (prompt y lectura), `CvGuardian` (verdad y texto ATS), `CvComposer` (ajuste a página), `CvFreeEdit`, `CvPairSync`/`TextPairSync` (pareja es/en del CV y de carta/correo), `CvRenderer` (`Templates/*.typ`), `CvDocx`; carta (`Letter*`) y correo (`EmailAi`) |
 | `Ai/` | Proveedores, ejecución y cifrado (`AiKeyProtector`) |
 | `Domain/`, `Persistence/` | Entidades, reglas de entrada, `HuellaDbContext`, `OwnerProfiles`, migraciones |
 
@@ -27,7 +27,7 @@ Entidades: `Profile`, `ProfileLink`, `PrivateNote`, el banco (`Experience`, `Pro
 | `/studio/versions` (máx. 300) · `PUT …/{id}/name` · `line` · `public` · `sent` · `GET …/pdf` · `docx` | Versiones de CV |
 | `PUT …/{id}/document` | Edición libre: reemplaza el documento, sin guardián ni topes de página (solo limpieza y topes técnicos) |
 | `POST …/{id}/section/ai-package` · `ai-run` · `ai-result` | Redactar una sección contra la oferta o enfoque; **no guarda** |
-| `POST …/{id}/sync/ai-run` | Poner al día la versión emparejada (español/inglés) |
+| `POST …/{id}/sync/ai-run` (en `/studio/versions`, `/studio/letters` y `/studio/emails`) | Poner al día el documento emparejado (español/inglés) |
 | `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (máx. 150 cada uno) |
 | `POST /tasks/{cv\|letter\|email\|profile\|profile-translate}/ai-package` · `ai-run` · `ai-result` | `AiTaskHandler`: prompt externo, proveedor configurado o importar respuesta |
 | `/ai/settings…` | Proveedor, modelo y clave (solo escritura) |
@@ -57,7 +57,7 @@ Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar
 - `CvLayout.Fit` ajusta a la página sin volver a llamar a la IA; la fuente no se reduce.
 - Formatos `standard`, `competencies` (sin proyectos ni habilidades) y `combined` (un apartado «Habilidades»: competencias personales como primera categoría, `CvSkillGroup.Soft`, y luego las técnicas; sin proyectos). Los topes están en `CvLimits.For`.
 - Leer documentos guardados con `CvDocument.FromJson` (funde los combinados antiguos). PDF, Word y texto ATS imprimen toda sección con contenido en el mismo orden.
-- Pareja es/en (`PairId`): la sincronización solo pide las secciones cambiadas, exige la misma estructura y ninguna cifra nueva; lo rechazado queda pendiente.
+- Pareja es/en (`PairId`, `PairPendingJson`) en CV (los tres formatos), carta y correo: se emparejan los dos idiomas redactados juntos; al guardar o rehacer uno se anotan en el otro las secciones cambiadas. La sincronización solo pide esas secciones, exige la misma estructura y ninguna cifra nueva, y lo rechazado queda pendiente. Carta: además cabe en una página. Fecha y correo del destinatario se copian sin IA.
 
 **Carta y correo**
 - La carta cabe siempre en **una página** (`LetterLayout`): lo que no cabe se omite o se rechaza. PDF, Word y texto comparten `LetterFormat`.

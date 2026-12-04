@@ -20,7 +20,7 @@ internal sealed record LetterSummary(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
 
-internal sealed record LetterView(LetterSummary Summary, LetterDoc Document, bool PdfAvailable, LetterFit Fit);
+internal sealed record LetterView(LetterSummary Summary, LetterDoc Document, bool PdfAvailable, LetterFit Fit, PairView? Pair);
 
 /// <summary>Edición de una carta: asunto, saludo, párrafos, despedida, fecha (<c>AAAA-MM-DD</c>), destinatario y tipo de letra. Nombre y contacto salen del banco.</summary>
 internal sealed record LetterEditInput(
@@ -36,7 +36,7 @@ internal sealed record LetterEditInput(
 /// Cartas de presentación: redacción con IA desde el banco en crudo y la oferta (las mismas tres vías que el CV), edición
 /// validada por el guardián de verdad, envío (que actualiza el historial de la oferta) y descarga en PDF o Word.
 /// </summary>
-internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, ICvRenderer renderer, OfferTracking tracking, IClock clock)
+internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, ICvRenderer renderer, OfferTracking tracking, AiAssistant ai, IClock clock)
 {
     public const int MaxLetters = 150;
 
@@ -68,6 +68,7 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         var (letter, document) = loaded.Value;
+        var before = TextPairSync.SectionsOf(document);
         var errors = new FieldErrors();
         var subject = errors.RequiredLine("subject", input.Subject, LetterLimits.Subject);
         var greeting = errors.RequiredLine("greeting", input.Greeting, LetterLimits.Greeting);
@@ -170,6 +171,7 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         letter.ContentJson = HuellaJson.Serialize(document);
         letter.Source = "manual";
         letter.UpdatedAt = clock.UtcNow;
+        await RecordPairAsync(letter, before, TextPairSync.SectionsOf(document), cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return await ViewAsync(letter, document, cancellationToken);
     }
@@ -353,6 +355,8 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         var now = clock.UtcNow;
         var baseName = p.Name ?? $"Carta · {p.Offer.Title}{(p.Offer.Company is null ? string.Empty : " · " + p.Offer.Company)}";
         var ids = new List<Guid>();
+        // Las dos cartas (español e inglés) que se redactan juntas quedan emparejadas para mantenerse al día entre sí.
+        Guid? pairId = p.Existing is null && composed.Count == 2 ? Guid.CreateVersion7() : null;
         foreach (var item in composed)
         {
             var letter = p.Existing;
@@ -362,6 +366,7 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
                 {
                     Id = Guid.CreateVersion7(),
                     ProfileId = p.Profile.Id,
+                    PairId = pairId,
                     JobOfferId = p.Offer.Id,
                     Name = Trim(composed.Count > 1 ? $"{baseName} · {item.Language.ToUpperInvariant()}" : baseName, LetterLimits.Name),
                     Language = item.Language,
@@ -369,6 +374,11 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
                     CreatedAt = now,
                 };
                 db.CoverLetters.Add(letter);
+            }
+
+            if (p.Existing is not null && HuellaJson.Deserialize<LetterDoc>(letter.ContentJson) is { } previous)
+            {
+                await RecordPairAsync(letter, TextPairSync.SectionsOf(previous), TextPairSync.SectionsOf(item.Document), cancellationToken);
             }
 
             letter.ContentJson = HuellaJson.Serialize(item.Document);
@@ -433,8 +443,111 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
             : utc;
     }
 
-    private async Task<LetterView> ViewAsync(CoverLetter letter, LetterDoc document, CancellationToken cancellationToken) =>
-        new(SummaryOf(letter), document, renderer.IsAvailable, LetterLayout.Fit(document, document.Font, await PaperAsync(cancellationToken)));
+    private async Task<LetterView> ViewAsync(CoverLetter letter, LetterDoc document, CancellationToken cancellationToken)
+    {
+        PairView? pair = null;
+        if (letter.PairId is { } pairId)
+        {
+            var twin = await db.CoverLetters.AsNoTracking()
+                .Where(l => l.ProfileId == letter.ProfileId && l.PairId == pairId && l.Id != letter.Id)
+                .Select(l => new { l.Id, l.Language, l.Name, l.PairPendingJson })
+                .FirstOrDefaultAsync(cancellationToken);
+            if (twin is not null)
+            {
+                pair = new PairView(twin.Id, twin.Language, twin.Name, !string.IsNullOrEmpty(letter.PairPendingJson), !string.IsNullOrEmpty(twin.PairPendingJson));
+            }
+        }
+
+        return new(SummaryOf(letter), document, renderer.IsAvailable, LetterLayout.Fit(document, document.Font, await PaperAsync(cancellationToken)), pair);
+    }
+
+    // ───────────────────────────── Pareja es/en ─────────────────────────────
+    /// <summary>
+    /// Anota en la carta hermana (si la hay) las secciones que esta edición cambió. Se guarda con el mismo
+    /// <c>SaveChanges</c> que el cambio; la IA las refleja después (<see cref="SyncPairAsync"/>).
+    /// </summary>
+    private async Task RecordPairAsync(CoverLetter letter, IReadOnlyDictionary<string, string> before, IReadOnlyDictionary<string, string> after, CancellationToken cancellationToken)
+    {
+        if (letter.PairId is not { } pairId)
+        {
+            return;
+        }
+
+        var twin = await db.CoverLetters.FirstOrDefaultAsync(l => l.ProfileId == letter.ProfileId && l.PairId == pairId && l.Id != letter.Id, cancellationToken);
+        if (twin is not null)
+        {
+            twin.PairPendingJson = TextPairSync.WritePending(TextPairSync.Record(TextPairSpec.Letter, TextPairSync.ReadPending(twin.PairPendingJson), before, after));
+        }
+    }
+
+    /// <summary>
+    /// Pone al día esta carta con lo que se cambió en su pareja (la redactada junta en el otro idioma): la IA configurada deja
+    /// las secciones afectadas como traducción fiel y conserva el resto tal cual. Se valida todo (mismo número de párrafos,
+    /// topes, ninguna cifra nueva y una sola página); lo que no pasa se rechaza y queda pendiente para reintentar.
+    /// </summary>
+    public async Task<Result<AiTaskOutcome>> SyncPairAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var loaded = await LoadAsync(id, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (target, targetDoc) = loaded.Value;
+        var pending = TextPairSync.ReadPending(target.PairPendingJson);
+        if (target.PairId is not { } pairId || pending.Count == 0)
+        {
+            return HuellaErrors.PairNothingPending;
+        }
+
+        var source = await db.CoverLetters.FirstOrDefaultAsync(l => l.ProfileId == target.ProfileId && l.PairId == pairId && l.Id != target.Id, cancellationToken);
+        var sourceDoc = source is null ? null : HuellaJson.Deserialize<LetterDoc>(source.ContentJson);
+        if (source is null || sourceDoc is null)
+        {
+            target.PairId = null;
+            target.PairPendingJson = null;
+            await db.SaveChangesAsync(cancellationToken);
+            return HuellaErrors.PairMissing;
+        }
+
+        var plan = TextPairSync.Plan(TextPairSpec.Letter, TextPairSync.SectionsOf(sourceDoc), TextPairSync.SectionsOf(targetDoc), pending, source.Language, target.Language);
+        string? raw = null;
+        if (plan.Prompt is not null)
+        {
+            var profile = await owners.GetOrCreateAsync(cancellationToken);
+            if (profile.IsFailure)
+            {
+                return profile.Error;
+            }
+
+            var answer = await ai.RunAsync(profile.Value, plan.Prompt, cancellationToken);
+            if (answer.IsFailure)
+            {
+                return answer.Error;
+            }
+
+            raw = answer.Value;
+        }
+
+        var result = TextPairSync.Apply(plan, raw);
+        if (result.Applied.Count == 0)
+        {
+            return new AiTaskOutcome("letter-sync", 0, result.Rejected, [], []);
+        }
+
+        TextPairSync.Write(targetDoc, result.Values);
+        var fit = LetterLayout.Fit(targetDoc, targetDoc.Font, await PaperAsync(cancellationToken));
+        if (!fit.Fits)
+        {
+            return new AiTaskOutcome("letter-sync", 0, [.. result.Rejected, $"La traducción no cabe en una página ({fit.Used:0.#} de {fit.Capacity} renglones). No se cambió nada: acorte el texto de la otra carta o edite esta a mano."], [], []);
+        }
+
+        target.ContentJson = HuellaJson.Serialize(targetDoc);
+        target.PairPendingJson = TextPairSync.WritePending(result.Remaining);
+        target.UpdatedAt = clock.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return new AiTaskOutcome("letter-sync", result.Applied.Count, result.Rejected, [target.Id], result.Applied);
+    }
 
     private static LetterSummary SummaryOf(CoverLetter l) =>
         new(l.Id, l.Name, l.Language, l.Tone, l.Source, l.SentAt, l.JobOfferId, l.CreatedAt, l.UpdatedAt);

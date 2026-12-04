@@ -248,6 +248,8 @@ internal sealed class HuellaDbContext(DbContextOptions<HuellaDbContext> options)
             e.Property(x => x.Tone).HasMaxLength(10).IsRequired();
             e.Property(x => x.ContentJson).HasColumnType("jsonb").IsRequired();
             e.Property(x => x.Source).HasMaxLength(24).IsRequired();
+            e.Property(x => x.PairPendingJson).HasColumnType("jsonb");
+            e.HasIndex(x => x.PairId);
             e.Property(x => x.Version).IsRowVersion();
             e.HasIndex(x => new { x.ProfileId, x.UpdatedAt });
             e.HasIndex(x => x.JobOfferId);
@@ -264,6 +266,8 @@ internal sealed class HuellaDbContext(DbContextOptions<HuellaDbContext> options)
             e.Property(x => x.Tone).HasMaxLength(10).IsRequired();
             e.Property(x => x.ContentJson).HasColumnType("jsonb").IsRequired();
             e.Property(x => x.Source).HasMaxLength(24).IsRequired();
+            e.Property(x => x.PairPendingJson).HasColumnType("jsonb");
+            e.HasIndex(x => x.PairId);
             e.Property(x => x.Version).IsRowVersion();
             e.HasIndex(x => new { x.ProfileId, x.UpdatedAt });
             e.HasIndex(x => x.JobOfferId);

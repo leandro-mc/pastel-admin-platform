@@ -19,7 +19,9 @@ import { gmailHref, isAddress, mailtoHref, wholeEmail } from "../lib/email";
 import { formatDateTime } from "../lib/format";
 import { strings } from "../strings";
 import { AiTaskPanel } from "./AiTaskPanel";
+import { PairBanner, PairNote } from "./PairBanner";
 import { SaveBar } from "./SaveBar";
+import { usePairSync } from "../lib/usePairSync";
 import { ErrorNotice, TextAreaField, fieldError } from "./Form";
 
 const t = strings.studio.email.editor;
@@ -38,7 +40,10 @@ function fileName(name: string) {
 /** Correo de postulación: texto editable (validado en el servidor), abrirlo ya escrito en el correo, envío y volver a redactar con IA. */
 export function EmailEditor({ email }: { email: Email }) {
   const { summary } = email;
+  const pair = usePairSync("email");
   return (
+    <>
+    <PairBanner pair={email.pair} self={summary} sync={pair} />
     <Tabs defaultSelectedKey="content">
       <TabList aria-label={t.tabs.label}>
         <Tab id="content">{t.tabs.content}</Tab>
@@ -47,7 +52,7 @@ export function EmailEditor({ email }: { email: Email }) {
       </TabList>
       <TabPanel id="content">
         {/* La clave reinicia el borrador cuando el texto cambia en el servidor (guardado o IA). */}
-        <ContentForm key={summary.updatedAt} email={email} />
+        <ContentForm key={summary.updatedAt} email={email} onSaved={pair.after} />
       </TabPanel>
       <TabPanel id="send">
         <SendPanel email={email} />
@@ -59,16 +64,19 @@ export function EmailEditor({ email }: { email: Email }) {
             title={t.redoBusy}
             fileBase={`huella-correo-${fileName(summary.name)}`}
             input={() => ({ versionId: summary.id })}
+            onDone={() => void pair.afterRedo(summary.id)}
             runLabel={(label, model) => t.redoRun(label, model)}
             externalHint={strings.studio.email.externalHint}
           />
         </Panel>
       </TabPanel>
     </Tabs>
+    {pair.dialog}
+    </>
   );
 }
 
-function ContentForm({ email }: { email: Email }) {
+function ContentForm({ email, onSaved }: { email: Email; onSaved: (saved: Email) => void }) {
   const notify = useNotify();
   const save = useSaveEmail();
   const rename = useRenameEmail();
@@ -215,13 +223,19 @@ function ContentForm({ email }: { email: Email }) {
         </div>
 
         <ErrorNotice error={save.error} />
+        <PairNote pair={email.pair} />
         <SaveBar
           dirty={dirty}
           saving={save.isPending}
           onSave={() =>
             save.mutate(
               { id: summary.id, vars: { to, subject, greeting, paragraphs, closing } },
-              { onSuccess: () => notify(strings.common.saved) },
+              {
+                onSuccess: (saved) => {
+                  notify(strings.common.saved);
+                  onSaved(saved);
+                },
+              },
             )
           }
           onDiscard={() => {
