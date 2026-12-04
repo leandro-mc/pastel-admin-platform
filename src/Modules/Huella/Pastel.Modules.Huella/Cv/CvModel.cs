@@ -225,7 +225,7 @@ internal sealed record CvLimits(
         var a4 = paper == "a4";
         var limits = level switch
         {
-            "junior" => new CvLimits("junior", 1, 300, 4, 95, 24, 3, [3, 5, 3], 170, 2, [2, 2], 2, 2, a4 ? 59 : 56, a4 ? 90 : 93, a4 ? 88 : 91),
+            "junior" => new CvLimits("junior", 1, 300, 4, 95, 24, 3, [4, 4, 3], 170, 2, [2, 2], 2, 2, a4 ? 59 : 56, a4 ? 90 : 93, a4 ? 88 : 91),
             "senior" => new CvLimits("senior", 2, 380, 6, 180, 36, 6, [11, 9, 7, 5, 3, 0], 180, 1, [3], 2, 5, a4 ? 118 : 111, a4 ? 95 : 98, a4 ? 92 : 95),
             _ => new CvLimits("mid", 2, 300, 5, 180, 30, 5, [9, 8, 6, 4, 2], 175, 2, [3, 3], 2, 4, a4 ? 114 : 107, a4 ? 90 : 93, a4 ? 88 : 91),
         };
@@ -238,7 +238,7 @@ internal sealed record CvLimits(
             // Las líneas que ocupaban los proyectos pasan a la experiencia: sin esto la página quedaba con un 15 % en blanco.
             return limits with
             {
-                EntryLines = level switch { "junior" => [5, 8, 5], "senior" => [13, 11, 8, 5, 3, 0], _ => [12, 10, 8, 4, 2] },
+                EntryLines = level switch { "junior" => [6, 6, 6], "senior" => [13, 11, 8, 5, 3, 0], _ => [12, 10, 8, 4, 2] },
                 ProjectCount = 0,
                 ProjectLines = [],
                 PersonalCompetencies = level == "junior" ? 5 : 6,
@@ -254,7 +254,7 @@ internal sealed record CvLimits(
         // Formato de competencias: sin proyectos ni habilidades sueltas; las competencias (personales y técnicas) ocupan su lugar.
         var (personal, technical) = level == "junior" ? (6, 6) : (8, 8);
         // Sin proyectos y con las competencias en dos renglones, la experiencia recibe las líneas que quedan libres.
-        IReadOnlyList<int> entryLines = level switch { "junior" => [6, 7, 5], "senior" => [14, 12, 8, 6, 3, 0], _ => [13, 12, 8, 5, 2] };
+        IReadOnlyList<int> entryLines = level switch { "junior" => [6, 6, 6], "senior" => [14, 12, 8, 6, 3, 0], _ => [13, 12, 8, 5, 2] };
         return limits with { EntryLines = entryLines, ProjectCount = 0, ProjectLines = [], SkillGroups = 0, SkillsTotal = 0, PersonalCompetencies = personal, TechnicalCompetencies = technical, CertificationCount = level == "junior" ? 1 : limits.CertificationCount };
     }
 
