@@ -55,7 +55,7 @@ Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar
 **CV**
 - El cargo vigente siempre aparece; solo se unen experiencias de la misma organización y continuas (≤ 3 meses).
 - `CvLayout.Fit` ajusta a la página sin volver a llamar a la IA; la fuente no se reduce.
-- Formatos `standard`, `competencies` (sin proyectos ni habilidades) y `combined` (un apartado «Habilidades»: competencias personales como primera categoría, `CvSkillGroup.Soft`, y luego las técnicas; sin proyectos). Los topes están en `CvLimits.For`.
+- Formatos `standard`, `competencies` (sin proyectos ni habilidades) y `combined` (un apartado «Habilidades»: competencias personales como primera categoría, `CvSkillGroup.Soft`, y luego las técnicas; sin proyectos). Los topes están en `CvLimits.For`; sin proyectos, sus líneas pasan a la experiencia. El prompt adapta titular, perfil y términos ATS al formato.
 - Leer documentos guardados con `CvDocument.FromJson` (funde los combinados antiguos). PDF, Word y texto ATS imprimen toda sección con contenido en el mismo orden.
 - Pareja es/en (`PairId`, `PairPendingJson`) en CV (los tres formatos), carta y correo: se emparejan los dos idiomas redactados juntos; al guardar o rehacer uno se anotan en el otro las secciones cambiadas. La sincronización solo pide esas secciones, exige la misma estructura y ninguna cifra nueva, y lo rechazado queda pendiente. Carta: además cabe en una página. Fecha y correo del destinatario se copian sin IA.
 

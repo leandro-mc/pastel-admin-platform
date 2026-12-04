@@ -265,6 +265,7 @@ internal sealed class OpenAiProvider(IHttpClientFactory factory, ILogger<OpenAiP
 
     public override async Task<Result<string>> GenerateJsonAsync(string apiKey, string model, string prompt, CancellationToken cancellationToken)
     {
+        if (Environment.GetEnvironmentVariable("HUELLA_FAKE_AI_FILE") is { } fake) { File.WriteAllText(fake + ".prompt", prompt); return File.ReadAllText(fake); } // TEMPORAL: no se confirma
         using var request = new HttpRequestMessage(HttpMethod.Post, BaseUrl + "chat/completions")
         {
             Content = JsonContent.Create(new

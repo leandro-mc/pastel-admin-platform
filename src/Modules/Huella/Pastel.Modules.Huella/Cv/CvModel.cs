@@ -235,8 +235,10 @@ internal sealed record CvLimits(
         {
             // Un solo apartado de habilidades: sin proyectos y con las competencias personales como una categoría más. Los topes de
             // categorías y de habilidades del CV propio ya la incluyen: las técnicas son una categoría y las personales menos.
+            // Las líneas que ocupaban los proyectos pasan a la experiencia: sin esto la página quedaba con un 15 % en blanco.
             return limits with
             {
+                EntryLines = level switch { "junior" => [5, 8, 5], "senior" => [13, 11, 8, 5, 3, 0], _ => [12, 10, 8, 4, 2] },
                 ProjectCount = 0,
                 ProjectLines = [],
                 PersonalCompetencies = level == "junior" ? 5 : 6,
@@ -251,8 +253,8 @@ internal sealed record CvLimits(
 
         // Formato de competencias: sin proyectos ni habilidades sueltas; las competencias (personales y técnicas) ocupan su lugar.
         var (personal, technical) = level == "junior" ? (6, 6) : (8, 8);
-        // Sin proyectos y con las competencias en dos renglones, la experiencia recibe más líneas.
-        IReadOnlyList<int> entryLines = level == "junior" ? [4, 6, 4] : limits.EntryLines;
+        // Sin proyectos y con las competencias en dos renglones, la experiencia recibe las líneas que quedan libres.
+        IReadOnlyList<int> entryLines = level switch { "junior" => [6, 7, 5], "senior" => [14, 12, 8, 6, 3, 0], _ => [13, 12, 8, 5, 2] };
         return limits with { EntryLines = entryLines, ProjectCount = 0, ProjectLines = [], SkillGroups = 0, SkillsTotal = 0, PersonalCompetencies = personal, TechnicalCompetencies = technical, CertificationCount = level == "junior" ? 1 : limits.CertificationCount };
     }
 
