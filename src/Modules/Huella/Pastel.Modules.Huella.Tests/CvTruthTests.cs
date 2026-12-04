@@ -20,6 +20,16 @@ public sealed class CvTruthTests
         Assert.NotNull(CvGuardian.ValidateBullet("Automaticé 140 pruebas con sinergia.", [source.Id], bank, limits));
     }
 
+    // Frases prohibidas: las siglas cortas se comparan como palabra completa; las demás admiten plurales.
+    [Theory]
+    [InlineData("migre el sistema sig", "sig", true)]
+    [InlineData("el paso siguiente y consiguiente", "sig", false)]
+    [InlineData("equipos proactivos", "proactivo", true)]
+    [InlineData("fui responsable del modulo", "responsable de", true)]
+    [InlineData("corresponsable de", "responsable de", false)]
+    public void BannedPhrasesMatchFromWordStart(string text, string phrase, bool expected) =>
+        Assert.Equal(expected, CvGuardian.ContainsPhrase(text, phrase));
+
     // Reglas del cv-spec: el CV generado cabe en su cupo y cumple todas las comprobaciones, en cada nivel y papel.
     [Fact]
     public void GeneratedCvFitsItsBudgetAndPassesEveryCheck()
