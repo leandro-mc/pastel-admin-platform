@@ -5,7 +5,7 @@
  *      `inline` mantiene el valor vivo: cambia con `data-theme` y con `data-module` (module-themes.css).
  * Base de Pastel Workspace: paleta «Acero y limón seco» del propietario (2026-12-05). Sus tokens se corresponden con los de aquí:
  * primary → --accent/--accent-strong (hover en --accent-hover), selected → --accent-soft, surface-alt → --surface-sunken,
- * secondary → --secondary, accent → --coral. Primario y tonos suaves con más cromía (petróleo) para que no se vea apagada. Cada módulo la redefine en module-themes.css.
+ * secondary → --secondary, accent → --coral. Rellenos (botón, fichas suaves) en petróleo; texto e íconos (--accent-strong) en el verde original. Cada módulo la redefine en module-themes.css.
  * Variables sin utilidad todavía (--sidebar-bg, --secondary*, --sand*, --coral*, --shadow*, --input, --focus,
  * --accent-subtle) se conservan para los módulos de producto; se exponen como utilidad cuando algo las use.
  */
@@ -21,7 +21,7 @@
   --border: #dadddf;
   --border-strong: #838789;
   --accent: #2b6b82;
-  --accent-strong: #2b6b82;
+  --accent-strong: #315b4a; /* verde original: texto e íconos; los rellenos usan --accent */
   --accent-hover: #1f566a;
   --accent-soft: #d9eaf1;
   --accent-subtle: #eaf3f7;
@@ -63,7 +63,7 @@
   --border: #323437;
   --border-strong: #6e7275;
   --accent: #6fb6ce;
-  --accent-strong: #8cc6da;
+  --accent-strong: #a6c5b2; /* verde original: texto e íconos; los rellenos usan --accent */
   --accent-hover: #9bd0e2;
   --accent-soft: #1b3641;
   --accent-subtle: #182830;
