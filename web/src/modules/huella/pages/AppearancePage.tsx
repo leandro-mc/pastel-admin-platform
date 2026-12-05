@@ -18,6 +18,7 @@ import {
 } from "../lib/appearance/store";
 import { chipClass } from "../lib/marker";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 const t = strings.appearance;
 
@@ -26,6 +27,7 @@ const t = strings.appearance;
  * este navegador y se aplica al instante; a la derecha, una muestra de la pantalla con la paleta en claro y en oscuro.
  */
 export function Component() {
+  usePageIdentity();
   const state = useAppearance();
   const { theme } = usePreferences();
   const notify = useNotify();

@@ -18,6 +18,7 @@ import {
   type ReadBackup,
 } from "../lib/backup";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 const t = strings.backup;
 const countKeys = Object.keys(t.counts) as (keyof BackupCounts)[];
@@ -33,6 +34,7 @@ const summarize = (counts: BackupCounts) =>
  * qué cambia, se ofrece una copia de lo actual antes y se pide confirmar.
  */
 export function Component() {
+  usePageIdentity();
   const bank = useBank();
   const notify = useNotify();
   const importer = useImportBank();

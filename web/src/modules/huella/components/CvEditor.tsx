@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNotify } from "@/core/notifications";
 import {
-  Alert,
   Badge,
   Button,
   Panel,
@@ -29,7 +28,8 @@ import { CvFreeEditor, LeaveGuard } from "./CvFreeEditor";
 import { EvidenceList } from "./OfferPanel";
 import { PdfPreview } from "./PdfPreview";
 import { useCvDraft } from "../lib/useCvDraft";
-import { languageName, usePairSync } from "../lib/usePairSync";
+import { usePairSync } from "../lib/usePairSync";
+import { PairBanner } from "./PairBanner";
 
 const t = strings.studio.editor;
 
@@ -206,27 +206,7 @@ export function CvEditor({ version }: { version: CvVersion }) {
 
   return (
     <>
-    {twin?.pending ? (
-      <div className="mb-4">
-        <Alert
-          variant="warning"
-          message={
-            <span className="flex flex-wrap items-center gap-3">
-              <span>{t.pair.stale(languageName(twin.twinLanguage), twin.twinName)}</span>
-              <Button
-                variant="tonal"
-                type="button"
-                loading={pair.running}
-                loadingLabel={strings.common.saving}
-                onClick={() => void pair.run({ id: summary.id, language: summary.language, name: summary.name })}
-              >
-                {t.pair.update}
-              </Button>
-            </span>
-          }
-        />
-      </div>
-    ) : null}
+    <PairBanner pair={twin} self={summary} sync={pair} />
     <Tabs defaultSelectedKey="content">
       <TabList aria-label={t.tabs.label}>
         <Tab id="content">{t.tabs.content}</Tab>
@@ -541,7 +521,7 @@ export function CvEditor({ version }: { version: CvVersion }) {
       </TabPanel>
 
       <TabPanel id="redo">
-        <AiRegenerate version={version} />
+        <AiRegenerate version={version} onRedone={() => void pair.afterRedo(summary.id)} />
       </TabPanel>
     </Tabs>
     <LeaveGuard blocker={free.blocker} />
@@ -612,7 +592,7 @@ function DownloadButtons({ version }: { version: CvVersion }) {
 }
 
 /** Vuelve a redactar esta versión con IA desde el banco (misma oferta, nivel, papel e idioma) y reemplaza su contenido. */
-function AiRegenerate({ version }: { version: CvVersion }) {
+function AiRegenerate({ version, onRedone }: { version: CvVersion; onRedone: () => void }) {
   const versionId = version.summary.id;
   return (
     <Panel
@@ -624,6 +604,7 @@ function AiRegenerate({ version }: { version: CvVersion }) {
         title={strings.studio.ai.busy}
         fileBase={`huella-cv-${fileName(version.summary.name)}`}
         input={() => ({ versionId })}
+        onDone={onRedone}
         runLabel={(label, model) => strings.studio.ai.run(label, model)}
         externalHint={strings.studio.generate.externalHint}
         after={

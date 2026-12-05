@@ -63,7 +63,7 @@ internal sealed record CvReport(
     IReadOnlyList<HardFilterRow> HardFilters);
 
 /// <summary>La otra versión de una pareja generada junta (español e inglés): <c>Pending</c> = esta versión no refleja aún cambios de la otra; <c>TwinPending</c> = la otra no refleja cambios de esta.</summary>
-internal sealed record CvPairView(Guid TwinId, string TwinLanguage, string TwinName, bool Pending, bool TwinPending);
+internal sealed record PairView(Guid TwinId, string TwinLanguage, string TwinName, bool Pending, bool TwinPending);
 
 internal sealed record CvVersionView(
     CvVersionSummary Summary,
@@ -71,7 +71,7 @@ internal sealed record CvVersionView(
     CvReport Report,
     string AtsText,
     bool PdfAvailable,
-    CvPairView? Pair);
+    PairView? Pair);
 
 /// <summary>Edición de una línea: <c>Target</c> es <c>summary</c> o <c>bullet</c> (con <c>Section</c> experience|projects, <c>Entry</c> e <c>Index</c>).</summary>
 internal sealed record EditLineInput(string? Target, string? Section, int? Entry, int? Index, string? Text, IReadOnlyList<Guid>? SourceIds);

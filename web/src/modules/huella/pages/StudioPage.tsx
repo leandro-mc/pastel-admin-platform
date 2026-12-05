@@ -1,4 +1,6 @@
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Button, PageHeader, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
+import { tonalButton } from "@/core/ui/styles";
 import { useEmail, useEmails, useLetter, useLetters, useVersion, useVersions } from "../api/hooks";
 import { CvEditor } from "../components/CvEditor";
 import { DocumentsList } from "../components/DocumentsList";
@@ -10,6 +12,7 @@ import { OfferList } from "../components/OfferList";
 import { StudioContextBar } from "../components/StudioContextBar";
 import { useStudioState, type DocKind, type StudioTab } from "../lib/studioState";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 const tabs = strings.studio.tabs;
 
@@ -19,6 +22,7 @@ const tabs = strings.studio.tabs;
  * volver atrás y llegar desde el historial directo a los documentos de una oferta.
  */
 export function Component() {
+  usePageIdentity();
   const { offerId, docId, docKind, tab, go } = useStudioState();
   const versions = useVersions();
   const letters = useLetters();
@@ -92,6 +96,32 @@ export function Component() {
   );
 }
 
+/**
+ * Barra de un documento abierto: «Volver a los documentos» a la izquierda (contorno y flecha) y, a la derecha y con relleno,
+ * «Abrir PDF en pestaña nueva» (el mismo visor que «Abrir PDF» de la lista). Está siempre a la vista, en todas las pestañas.
+ */
+function DocumentBar({ onBack, pdf }: { onBack: () => void; pdf: { tipo: "cv" | "carta"; id: string } | null }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Button variant="secondary" type="button" onClick={onBack}>
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {strings.studio.docs.back}
+      </Button>
+      {pdf ? (
+        <a
+          className={`${tonalButton} no-underline`}
+          href={`/huella/pdf/${pdf.tipo}/${pdf.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ExternalLink aria-hidden="true" className="size-4" />
+          {strings.studio.docs.openPdfTab}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
 /** Un documento abierto: reemplaza a la lista (no se apila debajo) y se vuelve con un botón. */
 function OpenDocument({
   kind,
@@ -104,27 +134,37 @@ function OpenDocument({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <Button variant="secondary" type="button" onClick={onBack}>
-          {strings.studio.docs.back}
-        </Button>
-      </div>
-      {kind === "carta" ? <OpenLetter id={id} /> : kind === "correo" ? <OpenEmail id={id} /> : <OpenCv id={id} />}
+      {kind === "carta" ? <OpenLetter id={id} onBack={onBack} /> : kind === "correo" ? <OpenEmail id={id} onBack={onBack} /> : <OpenCv id={id} onBack={onBack} />}
     </div>
   );
 }
 
-function OpenCv({ id }: { id: string }) {
+function OpenCv({ id, onBack }: { id: string; onBack: () => void }) {
   const version = useVersion(id);
-  return <Loaded query={version}>{(data) => <CvEditor key={data.summary.id} version={data} />}</Loaded>;
+  return (
+    <>
+      <DocumentBar onBack={onBack} pdf={version.data?.pdfAvailable ? { tipo: "cv", id } : null} />
+      <Loaded query={version}>{(data) => <CvEditor key={data.summary.id} version={data} />}</Loaded>
+    </>
+  );
 }
 
-function OpenEmail({ id }: { id: string }) {
+function OpenEmail({ id, onBack }: { id: string; onBack: () => void }) {
   const email = useEmail(id);
-  return <Loaded query={email}>{(data) => <EmailEditor email={data} />}</Loaded>;
+  return (
+    <>
+      <DocumentBar onBack={onBack} pdf={null} />
+      <Loaded query={email}>{(data) => <EmailEditor email={data} />}</Loaded>
+    </>
+  );
 }
 
-function OpenLetter({ id }: { id: string }) {
+function OpenLetter({ id, onBack }: { id: string; onBack: () => void }) {
   const letter = useLetter(id);
-  return <Loaded query={letter}>{(data) => <LetterEditor letter={data} />}</Loaded>;
+  return (
+    <>
+      <DocumentBar onBack={onBack} pdf={letter.data?.pdfAvailable ? { tipo: "carta", id } : null} />
+      <Loaded query={letter}>{(data) => <LetterEditor letter={data} />}</Loaded>
+    </>
+  );
 }

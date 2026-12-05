@@ -37,6 +37,7 @@ import {
 } from "../lib/tracking";
 import { usePaging } from "../lib/usePaging";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 const t = strings.history;
 const PAGE = 6;
@@ -73,6 +74,7 @@ const matchesFilter = (offer: OfferSummary, filter: Filter) =>
  * donde se actualiza cómo avanza cada proceso; los documentos se trabajan en «Crear CV».
  */
 export function Component() {
+  usePageIdentity();
   const offers = useOffers();
   const versions = useVersions();
   const letters = useLetters();

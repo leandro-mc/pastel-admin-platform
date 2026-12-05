@@ -7,6 +7,7 @@ import { useLang } from "../lib/useLang";
 import { useNoIndex } from "../lib/useNoIndex";
 import { strings } from "../strings";
 import "../components/public-profile.css";
+import { useHuellaIcon } from "../lib/usePageIdentity";
 
 const t = strings.publication.preview;
 
@@ -15,6 +16,7 @@ const t = strings.publication.preview;
  * componentes que el enlace público, incluido el botón del CV y la impresión; solo añade un aviso arriba que no se imprime.
  */
 export function Component() {
+  useHuellaIcon();
   useNoIndex();
   const preview = usePreview();
   const [showCv, setShowCv] = useState(false);

@@ -12,10 +12,12 @@ import {
   SkillSection,
 } from "../components/BankSections";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 const tabs = strings.bank.tabs;
 
 export function Component() {
+  usePageIdentity();
   const bank = useBank();
   return (
     <div
