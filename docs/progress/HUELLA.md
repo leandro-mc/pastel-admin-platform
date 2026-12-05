@@ -13,7 +13,7 @@ Estado actual (no es un diario). Actualizado: 2026-11-28.
 - Unitarias, HTTP (`HUELLA-E1-*`) y Vitest de Huella pasaron el 2026-11-29.
 - El prompt para la IA escribe las tildes del banco como códigos `\uXXXX`: funciona, pero se lee mal y gasta más.
 - Respuestas reales de Gemini, OpenAI y Anthropic con claves válidas (CV, sección, carta, correo, pareja ES/EN y perfil).
-- Pareja ES/EN de cartas y correos, y de «Volver a redactar» (migración `AddHuellaTextPair`): compilan backend, pruebas y `tsc`, pero no se ejecutaron las pruebas ni se probó con la base y la IA.
+- Pareja ES/EN de cartas y correos, y de «Volver a redactar» (migración `AddHuellaTextPair`): pasan las pruebas unitarias (11/11) y la prueba con PostgreSQL 17 e IA simulada (2026-12-04); falta probarlo con una IA real.
 - Recorrido en navegador de lo posterior al 2026-11-15 (Crear CV, edición libre, correo, cartas, historial, respaldo, apariencia, PDF), claro/oscuro, 320 px e impresión.
 - Reconstruir las imágenes `api` y `web` (varias migraciones se aplicaron a mano en la base de Docker; la CSP cambió).
 - Publicar de nuevo el perfil (las publicaciones anteriores al bilingüe responden 404).
