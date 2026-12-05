@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
+import { useCrumbLabel } from "@/core/crumbs";
 import { useNotify } from "@/core/notifications";
 import { Alert, Button, CheckboxField, ConfirmDialog, TextField } from "@/core/ui";
 import { useArchiveBuyer, useCreateBuyer, useUpdateBuyer } from "../api/mutations";
@@ -14,7 +14,7 @@ import { fieldMessage } from "../errors";
 import { formatPhone, parseDecimal, toFieldText } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { linkButton, pageClass, secondaryButton } from "../styles";
+import { pageClass, secondaryButton } from "../styles";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 
@@ -24,6 +24,7 @@ const GUID = /^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/;
 type ContactRow = { name: string; phone: string; roleTitle: string; isPrimary: boolean };
 
 function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
+  useCrumbLabel(buyer?.name);
   const navigate = useNavigate();
   const notify = useNotify();
   const { hasPermission } = useAuth();
@@ -116,10 +117,6 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
 
   return (
     <section data-module="cosecha" className={pageClass}>
-      <Link to={cosechaPaths.buyers} className={`${linkButton} self-start`}>
-        <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-        {t.back}
-      </Link>
       <PageHeader
         title={buyer ? buyer.name : t.newTitle}
         actions={

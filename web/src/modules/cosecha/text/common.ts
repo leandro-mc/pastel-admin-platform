@@ -7,7 +7,6 @@ export const common = {
   cancel: "Cancelar",
   close: "Cerrar",
   edit: "Editar",
-  back: "Volver",
   confirm: "Confirmar",
   create: "Crear",
   add: "Agregar",

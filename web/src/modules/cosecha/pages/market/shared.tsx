@@ -1,12 +1,12 @@
-import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, Info, XCircle, type LucideIcon } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Circle, Info, XCircle, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Link, NavLink, useLocation, useSearchParams } from "react-router";
+import { NavLink, useLocation, useSearchParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { Badge, Dialog, type BadgeVariant } from "@/core/ui";
 import { PageHeader } from "../../components/PageHeader";
 import { cosechaPaths, cosechaPermissions } from "../../paths";
 import { strings } from "../../strings";
-import { densityClass, linkButton, pageClass } from "../../styles";
+import { densityClass, pageClass } from "../../styles";
 
 const t = strings.market;
 
@@ -96,13 +96,9 @@ export function MarketShell({ title, description, actions, children }: ShellProp
 }
 
 /** Marco de una ficha (prospecto o cotización): enlace para volver en lugar de las secciones. */
-export function RecordShell({ back, backLabel, title, description, actions, children }: ShellProps & { back: string; backLabel: string }) {
+export function RecordShell({ title, description, actions, children }: ShellProps) {
   return (
     <section data-module="cosecha" className={pageClass}>
-      <Link to={back} className={`${linkButton} self-start print:hidden`}>
-        <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-        {backLabel}
-      </Link>
       <PageHeader title={title} description={description} actions={actions} />
       {children}
     </section>

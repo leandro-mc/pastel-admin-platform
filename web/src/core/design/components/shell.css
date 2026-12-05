@@ -14,13 +14,22 @@
   --shell-sidebar-width: 16rem;
   --shell-sidebar-rail-width: 4.5rem;
   --shell-topbar-height: 3.5rem;
+  --shell-locbar-height: 2.5rem;
   --shell-bottomnav-height: 4rem;
   --shell-radius: 0.5rem;
+}
+/* Con puntero táctil la barra de ubicación crece al objetivo de 44 px; con ratón se queda sutil. */
+@media (pointer: coarse) {
+  :where(:root) {
+    --shell-locbar-height: 2.75rem;
+  }
 }
 
 /* El documento es el que se desplaza; la barra superior fija y la inferior no pueden tapar el elemento enfocado (WCAG 2.4.11). */
 html {
-  scroll-padding-top: calc(var(--shell-topbar-height) + 0.75rem);
+  scroll-padding-top: calc(
+    var(--shell-topbar-height) + var(--shell-locbar-height) + 0.75rem
+  );
 }
 html:has(.shell[data-bottomnav]) {
   scroll-padding-bottom: calc(var(--shell-bottomnav-height) + 1rem);
@@ -128,26 +137,71 @@ html:has(.shell[data-bottomnav]) {
   gap: 0.25rem;
 }
 
+/* ---------- Barra de ubicación: volver, divisor y migas ---------- */
+
+.shell-locbar {
+  display: flex;
+  height: var(--shell-locbar-height);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem 0 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.shell-back {
+  display: inline-grid;
+  width: var(--shell-locbar-height);
+  height: var(--shell-locbar-height);
+  flex: none;
+  place-items: center;
+  border-radius: var(--shell-radius);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.shell-back:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.shell-back:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: -3px;
+}
+.shell-locbar-divider {
+  width: 1px;
+  height: 1.25rem;
+  flex: none;
+  background: var(--border-strong);
+}
+
+.shell-crumbs {
+  min-width: 0;
+}
 .shell-crumbs ol {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 .shell-crumbs li {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
+}
+.shell-crumbs a,
+.shell-crumbs [aria-current="page"] {
+  display: block;
+  max-width: 14rem;
+  overflow: hidden;
+  line-height: var(--shell-locbar-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .shell-crumbs a {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
+  padding-inline: 0.25rem;
   border-radius: var(--shell-radius);
   color: var(--text-secondary);
   text-decoration: none;
@@ -156,15 +210,37 @@ html:has(.shell[data-bottomnav]) {
   color: var(--text);
   text-decoration: underline;
 }
+.shell-crumbs a:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: -3px;
+}
 .shell-crumbs [aria-current="page"] {
-  overflow: hidden;
   color: var(--text);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .shell-crumbs-sep {
+  flex: none;
   color: var(--muted);
+}
+
+/* Pantallas estrechas: solo el padre y la página actual, con «…» si hay más; el resto sigue disponible para lectores de pantalla. */
+@media (max-width: 39.999rem) {
+  .shell-crumbs li:not(:nth-last-child(-n + 2)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .shell-crumbs ol:has(> li:nth-last-child(3))::before {
+    color: var(--muted);
+    content: "…" / "";
+  }
+  .shell-crumbs a,
+  .shell-crumbs [aria-current="page"] {
+    max-width: 9rem;
+  }
 }
 
 .shell-avatar::before {
@@ -252,6 +328,9 @@ html:has(.shell[data-bottomnav]) {
   }
   .shell-topbar {
     padding: 0 0.75rem 0 1.5rem;
+  }
+  .shell-locbar {
+    padding-inline: 1rem 1.5rem;
   }
   .shell-footer {
     padding-inline: 1.5rem;

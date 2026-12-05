@@ -1,13 +1,11 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { useMyOrder } from "../api/queries";
 import { QueryState } from "../components/QueryState";
 import { Stat } from "../components/Stat";
 import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
-import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
-import { linkButton, pageClass, statGrid, td, tdNumber, th, thNumber } from "../styles";
+import { pageClass, statGrid, td, tdNumber, th, thNumber } from "../styles";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { DataTable } from "../components/DataTable";
@@ -23,10 +21,6 @@ export function Component() {
     <QueryState query={order}>
       {(detail) => (
         <section data-module="cosecha" className={pageClass}>
-          <Link to={cosechaPaths.myOrders} className={`${linkButton} self-start`}>
-            <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-            {t.back}
-          </Link>
           <PageHeader
             title={`${detail.summary.buyerName} · ${formatDate(detail.summary.requiredOn)}`}
             description={<StatusBadge kind="progress" value={detail.summary.progress} />}

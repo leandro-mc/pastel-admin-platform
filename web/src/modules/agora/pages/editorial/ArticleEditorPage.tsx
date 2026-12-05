@@ -120,7 +120,6 @@ export function Component() {
     <EditorialShell
       permission={agoraPermissions.manage}
       title={id ? e.editTitle : e.newTitle}
-      back={agoraPaths.editorial}
     >
       <EditorLoader id={id} />
     </EditorialShell>

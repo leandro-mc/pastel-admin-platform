@@ -16,13 +16,11 @@ import LoadingScreen from "./pages/LoadingScreen";
 import NotFoundPage from "./pages/NotFoundPage";
 import RouteErrorPage from "./pages/RouteErrorPage";
 import { routes } from "./routes";
-import { shellStrings } from "./strings";
 
-/** Ruta de módulo del manifiesto → ruta de React Router (la miga de pan viaja en `handle`). */
+/** Ruta de módulo del manifiesto → ruta de React Router (su miga la lee el shell del manifiesto, no del router). */
 function toRoute(route: ModuleRoute): RouteObject {
-  const handle = route.crumb ? { crumb: route.crumb } : undefined;
-  if (route.index) return { index: true, handle, lazy: route.lazy };
-  return { path: route.path, handle, lazy: route.lazy };
+  if (route.index) return { index: true, lazy: route.lazy };
+  return { path: route.path, lazy: route.lazy };
 }
 
 /** Rutas de plataforma (absolutas) que aporta un módulo: públicas o con sesión. */
@@ -54,7 +52,6 @@ function accessRoute(module: ModuleManifest): RouteObject {
         children: [
           {
             path: "accesos",
-            handle: { crumb: shellStrings.appAccess.nav },
             element: <AppAccessPage code={module.code} />,
           },
         ],
@@ -65,14 +62,13 @@ function accessRoute(module: ModuleManifest): RouteObject {
 
 /**
  * Árbol de un módulo. De afuera hacia adentro: sesión (si no es público) → permiso (si lo exige) → marco del módulo
- * con su miga raíz → `errorElement` propio, para que un fallo del módulo conserve su navegación y la barra del shell.
+ * → `errorElement` propio, para que un fallo del módulo conserve su navegación y la barra del shell.
  * El comodín interno da 404 dentro del marco, pero solo a quien ya pasó las guardas (un anónimo va a `/ingresar`).
  */
 function moduleRoute(module: ModuleManifest): RouteObject {
   const frame: RouteObject = {
     path: module.basePath,
     element: <ModuleLayout manifest={module} />,
-    handle: { crumb: module.name },
     children: [
       {
         errorElement: <RouteErrorPage />,

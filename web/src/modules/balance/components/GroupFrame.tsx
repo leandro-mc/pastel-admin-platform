@@ -1,6 +1,7 @@
 import { ChartPie, Lock, LockOpen, Plus, ReceiptText, Settings, Table2, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useParams } from "react-router";
+import { useCrumbLabel } from "@/core/crumbs";
 import { StateView } from "@/core/ui";
 import { primaryButton, secondaryButton } from "@/core/ui/styles";
 import { useGroup, useParticipants } from "../api/queries";
@@ -37,6 +38,7 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
   const { pathname } = useLocation();
 
   const base = `/balance/grupos/${groupId}`;
+  useCrumbLabel(group.data?.name, base);
   const tabs: Tab[] = [
     { to: base, label: strings.tabs.summary, icon: ChartPie, end: true },
     { to: `${base}/gastos`, label: strings.tabs.expenses, icon: ReceiptText },
@@ -107,7 +109,7 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
       <Figures group={g} />
 
       {/* Al desplazarse, las pestañas se quedan fijas bajo la barra superior para no perder el acceso a las secciones. */}
-      <div className="sticky top-[var(--shell-topbar-height)] z-20 -mx-3 bg-[var(--app-bg)] px-3 py-1.5 sm:-mx-5 sm:px-5">
+      <div className="sticky top-[calc(var(--shell-topbar-height)+var(--shell-locbar-height))] z-20 -mx-3 bg-[var(--app-bg)] px-3 py-1.5 sm:-mx-5 sm:px-5">
         <nav aria-label={strings.group.navLabel} className="overflow-x-auto rounded-xl border border-line bg-surface-sunken p-1">
           <ul className="flex min-w-max gap-0.5">
             {tabs.map((tab) => (

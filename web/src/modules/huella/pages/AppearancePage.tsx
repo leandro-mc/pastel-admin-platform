@@ -110,7 +110,7 @@ export function Component() {
           <PaletteChecks built={shown} />
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-4">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--shell-topbar-height)+var(--shell-locbar-height)+1rem)]">
           <Panel
             title={t.preview.title}
             description={editor ? t.preview.editing : t.preview.description}

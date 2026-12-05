@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Users } from "lucide-react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { AuthContext, type AuthContextValue } from "../../src/core/auth";
@@ -9,11 +9,17 @@ import {
   DevModeContext,
   type DevModeValue,
 } from "../../src/core/devmode/context";
+import {
+  CrumbLabelsProvider,
+  useCrumbLabel,
+  useCrumbLabels,
+} from "../../src/core/crumbs";
 import { NO_ROLE } from "../../src/core/devmode";
 import type { ModuleManifest } from "../../src/core/modules/types";
 import BottomNav from "../../src/app/shell/BottomNav";
 import Breadcrumbs from "../../src/app/shell/Breadcrumbs";
 import DevRoleSelector from "../../src/app/shell/DevRoleSelector";
+import LocationBar from "../../src/app/shell/LocationBar";
 import NavList from "../../src/app/shell/NavList";
 import SimulationBanner from "../../src/app/shell/SimulationBanner";
 import { activeNavItem, buildTrail } from "../../src/app/shell/navigation";
@@ -33,7 +39,10 @@ const item = (to: string, label: string, extra: object = {}) => ({
   ...extra,
 });
 
-function moduleWith(nav: ModuleManifest["nav"]): ModuleManifest {
+function moduleWith(
+  nav: ModuleManifest["nav"],
+  routes: ModuleManifest["routes"] = [],
+): ModuleManifest {
   return {
     code: "brisa",
     name: "Brisa",
@@ -41,7 +50,7 @@ function moduleWith(nav: ModuleManifest["nav"]): ModuleManifest {
     basePath: "/brisa",
     icon: Users,
     nav,
-    routes: [],
+    routes,
     access: "permission",
   } as unknown as ModuleManifest;
 }
@@ -100,28 +109,61 @@ describe("shell — navegación", () => {
     expect(activeNavItem(mod, withHome, "/brisa/ajustes")).toBeUndefined();
   });
 
-  it("construye migas reales sin repetir el nombre de la app", () => {
-    const matches = (...crumbs: string[]) =>
-      crumbs.map((crumb) => ({ handle: { crumb } }));
+  const lazy = () => Promise.resolve({ Component: () => null });
+
+  it("construye las migas desde la URL: la app, cada tramo con nombre y la página actual sin enlace", () => {
+    const withRoutes = moduleWith(nav, [
+      { path: "accesos/rol/:roleId", crumb: "Editar accesos", lazy },
+    ]);
+    const base = { module: withRoutes, items: nav, labels: {} };
+    expect(buildTrail({ ...base, pathname: "/brisa/roles" })).toEqual([
+      { label: "Brisa", to: "/brisa" },
+      { label: "Roles" },
+    ]);
+    // El padre sale del ítem de navegación (`alsoActiveOn`) cuando la URL no lo contiene.
+    expect(buildTrail({ ...base, pathname: "/brisa/accesos/rol/7" })).toEqual([
+      { label: "Brisa", to: "/brisa" },
+      { label: "Roles", to: "/brisa/roles" },
+      { label: "Editar accesos" },
+    ]);
+    expect(buildTrail({ ...base, pathname: "/brisa" })).toEqual([
+      { label: "Brisa" },
+    ]);
+    expect(buildTrail({ ...base, pathname: "/cuenta" })).toEqual([
+      { label: "Mi cuenta" },
+    ]);
+    expect(
+      buildTrail({ ...base, module: null, pathname: "/desconocida" }),
+    ).toEqual([]);
+  });
+
+  it("usa el nombre real que aporta la página y la ruta fija gana a la dinámica", () => {
+    const grouped = moduleWith(
+      [item("", "Grupos")],
+      [
+        { path: "grupos/:groupId", crumb: "Grupo", lazy },
+        { path: "grupos/nuevo", crumb: "Nuevo grupo", lazy },
+        { path: "grupos/:groupId/gastos", crumb: "Gastos", lazy },
+      ],
+    );
+    const base = { module: grouped, items: [item("", "Grupos")] };
     expect(
       buildTrail({
-        pathname: "/brisa/roles",
-        module: mod,
-        items: nav,
-        matches: matches("Brisa", "Roles"),
+        ...base,
+        pathname: "/brisa/grupos/5/gastos",
+        labels: { "/brisa/grupos/5": "Casa" },
       }),
-    ).toEqual([{ label: "Roles", to: undefined }]);
+    ).toEqual([
+      { label: "Brisa", to: "/brisa" },
+      { label: "Casa", to: "/brisa/grupos/5" },
+      { label: "Gastos" },
+    ]);
     expect(
-      buildTrail({
-        pathname: "/brisa/accesos/rol/7",
-        module: mod,
-        items: nav,
-        matches: matches("Brisa", "Accesos"),
-      }),
-    ).toEqual([{ label: "Roles", to: "/brisa/roles" }, { label: "Accesos" }]);
+      buildTrail({ ...base, pathname: "/brisa/grupos/5", labels: {} }),
+    ).toEqual([{ label: "Brisa", to: "/brisa" }, { label: "Grupo" }]);
     expect(
-      buildTrail({ pathname: "/cuenta", module: mod, items: nav, matches: [] }),
-    ).toEqual([{ label: "Mi cuenta" }]);
+      buildTrail({ ...base, pathname: "/brisa/grupos/nuevo", labels: {} }),
+    ).toEqual([{ label: "Brisa", to: "/brisa" }, { label: "Nuevo grupo" }]);
   });
 });
 
@@ -223,6 +265,113 @@ describe("shell — migas", () => {
   it("sin migas no dibuja nada", () => {
     const { container } = render(<Breadcrumbs trail={[]} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+function Where() {
+  return <p data-testid="where">{useLocation().pathname}</p>;
+}
+
+describe("shell — barra de ubicación", () => {
+  const trail = [
+    { label: "Brisa", to: "/brisa" },
+    { label: "Mes", to: "/brisa/mes" },
+    { label: "Detalle" },
+  ];
+
+  it("no se dibuja en el inicio", () => {
+    const { container } = at("/", <LocationBar trail={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("muestra volver y las migas clicables, y cumple axe", async () => {
+    const { container } = at("/brisa/mes/x", <LocationBar trail={trail} />);
+    expect(screen.getByRole("button", { name: "Volver" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mes" })).toHaveAttribute(
+      "href",
+      "/brisa/mes",
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("si se llegó directo, volver sube un nivel por las migas; sin nivel superior va al inicio", async () => {
+    const user = userEvent.setup();
+    at(
+      "/brisa/mes/x",
+      <>
+        <LocationBar trail={trail} />
+        <Where />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Volver" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/brisa/mes");
+    cleanup();
+
+    at(
+      "/brisa",
+      <>
+        <LocationBar trail={[{ label: "Brisa" }]} />
+        <Where />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Volver" }));
+    expect(screen.getByTestId("where")).toHaveTextContent(/^\/$/);
+  });
+
+  it("tras navegar dentro de la app, volver retrocede en el historial", async () => {
+    const user = userEvent.setup();
+    at(
+      "/brisa/mes",
+      <>
+        <LocationBar trail={trail} />
+        <Where />
+        <a href="/brisa/vencidas">Ir</a>
+      </>,
+    );
+    await user.click(screen.getByRole("link", { name: "Brisa" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/brisa");
+    await user.click(screen.getByRole("button", { name: "Volver" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/brisa/mes");
+  });
+});
+
+describe("migas — nombres que aportan las páginas", () => {
+  function Page({ name }: { name?: string }) {
+    useCrumbLabel(name, "/brisa/grupos/5");
+    return null;
+  }
+  function Reader() {
+    return <p data-testid="labels">{JSON.stringify(useCrumbLabels())}</p>;
+  }
+  const authAs = (id: string): AuthContextValue => ({
+    ...auth(),
+    user: { id } as AuthContextValue["user"],
+  });
+  const tree = (id: string, page: React.ReactNode) => (
+    <MemoryRouter>
+      <AuthContext.Provider value={authAs(id)}>
+        <CrumbLabelsProvider>
+          {page}
+          <Reader />
+        </CrumbLabelsProvider>
+      </AuthContext.Provider>
+    </MemoryRouter>
+  );
+
+  it("registra el nombre de la ruta indicada y no registra un valor vacío", () => {
+    const { rerender } = render(tree("a", <Page />));
+    expect(screen.getByTestId("labels")).toHaveTextContent("{}");
+    rerender(tree("a", <Page name="Casa" />));
+    expect(screen.getByTestId("labels")).toHaveTextContent(
+      '{"/brisa/grupos/5":"Casa"}',
+    );
+  });
+
+  it("descarta los nombres al cambiar de cuenta (aislamiento entre usuarios)", () => {
+    const { rerender } = render(tree("a", <Page name="Casa" />));
+    expect(screen.getByTestId("labels")).toHaveTextContent("Casa");
+    rerender(tree("b", null));
+    expect(screen.getByTestId("labels")).toHaveTextContent("{}");
   });
 });
 

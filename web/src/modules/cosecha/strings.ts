@@ -12,6 +12,16 @@ import { today } from "./text/today";
 export const strings = {
   name: "Cosecha",
   tagline: "De la finca al comprador",
+  /** Nombre de cada pantalla de detalle en las migas, mientras la página no aporta el nombre real (`useCrumbLabel`). */
+  crumb: {
+    shipment: "Envío",
+    order: "Pedido",
+    buyer: "Comprador",
+    producer: "Productor",
+    statement: "Estado de cuenta",
+    lead: "Prospecto",
+    quote: "Cotización",
+  },
   nav: {
     operation: "Operación",
     people: "Personas",

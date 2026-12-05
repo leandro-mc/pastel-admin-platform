@@ -1,5 +1,4 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { Alert, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
 import { useShipment } from "../api/queries";
@@ -9,9 +8,9 @@ import { QueryState } from "../components/QueryState";
 import { Stat } from "../components/Stat";
 import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg, formatNumber } from "../format";
-import { cosechaPaths, cosechaPermissions } from "../paths";
+import { cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { linkButton, pageClass, statGrid } from "../styles";
+import { pageClass, statGrid } from "../styles";
 import { AllocationPanel } from "./shipments/AllocationPanel";
 import { DeliveryPanel } from "./shipments/DeliveryPanel";
 import { OrdersPanel } from "./shipments/OrdersPanel";
@@ -32,10 +31,6 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
 
   return (
     <section data-module="cosecha" className={pageClass}>
-      <Link to={cosechaPaths.shipments} className={`${linkButton} self-start`}>
-        <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-        {t.back}
-      </Link>
       <PageHeader
         title={`Envío del ${formatDate(summary.shipmentDate)}`}
         description={

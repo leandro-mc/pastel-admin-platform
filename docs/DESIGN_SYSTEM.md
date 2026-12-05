@@ -74,7 +74,8 @@ Código: `web/src/app/shell` y `web/src/core/design/components/shell*.css`. Deci
 | Marca | Arriba de la sidebar, a la altura de la barra superior; vuelve al inicio de la app activa | Se omite (el control de app ocupa su lugar) |
 | Control de app | Un solo control en la sidebar: icono, nombre y descripción de la app, con menú de aplicaciones | Mismo control, compacto, en el extremo inicial de la barra superior |
 | Navegación de la app | Sidebar de 16 rem (riel de 4,5 rem si se pliega; se recuerda), con el botón de plegar **arriba**, junto a la marca (plegada, justo debajo de ella). Un renglón de 44 px por destino | Barra inferior fija con etiqueta: hasta 5 destinos visibles; con más, 4 y «Más». Con menos de 2 no hay barra |
-| Barra superior | Migas reales, selector «Ver como» (solo modo desarrollador), Ayuda, cuenta | Selector «Ver como» (icono), Ayuda (icono) y cuenta (avatar) |
+| Barra superior | Selector «Ver como» (solo modo desarrollador), Ayuda, cuenta | Selector «Ver como» (icono), Ayuda (icono) y cuenta (avatar) |
+| Barra de ubicación | Justo debajo de la barra superior, fija y sutil: «volver», un divisor y las migas clicables (app › pantallas › página actual). No aparece en el inicio | Igual; de las migas solo se ven el padre y la página actual (con «…»), el resto sigue en el árbol de accesibilidad |
 | Pie | Una línea | Una línea |
 
 La barra superior contiene **solo acciones globales entre aplicaciones** (patrón de Atlassian: lo global arriba, lo propio de la app al lado). Las acciones de una página van en el encabezado de la propia página, nunca en el shell. El tema y el tamaño de texto se fijan una vez, por eso viven en el panel de cuenta (o en «Preferencias» para quien no ha iniciado sesión) y **son controles de icono, no listas de texto**: el tema es un único botón luna/sol, igual que en el inicio de sesión, y el tamaño es una fila de cuatro «A» de tamaño creciente con la elegida marcada. Cada botón muestra su nombre (Pequeño, Normal, Grande, Muy grande) al pasar el cursor o enfocarlo. El cierre de sesión es el último elemento del panel, separado y de ancho completo, con icono y texto.
@@ -84,12 +85,12 @@ La barra superior contiene **solo acciones globales entre aplicaciones** (patró
 |---|---|
 | Estructura, geometría, puntos de ruptura, plegado, barra inferior y menús | **Tokens de tema** claro y oscuro (`module-themes.css` o el archivo de la app), incluidos fondo, superficies, bordes y acentos |
 | Landmarks, enlace «Saltar al contenido», foco al `h1`, orden de teclado | Nombre, descripción corta, icono y orden en el manifiesto |
-| Control de app, ayuda, preferencias, cuenta, migas y modo desarrollador | Ítems de navegación: etiquetas, iconos, permisos y, si hay muchos, `group` |
+| Control de app, ayuda, preferencias, cuenta, barra de ubicación (volver y migas) y modo desarrollador | Ítems de navegación: etiquetas, iconos, permisos y, si hay muchos, `group` |
 | Aviso de vista previa y pie | Composición y contenido de sus páginas; tipografía autoalojada; radios mediante `--shell-radius` |
 
 ### 9.3 Tokens y geometría
 - El shell **solo lee** tokens semánticos: `--app-bg`, `--surface`, `--surface-raised`, `--sidebar-bg`, `--text`, `--text-secondary`, `--muted`, `--border`, `--border-strong`, `--accent`, `--accent-strong`, `--accent-soft`, `--on-accent`. No define ni impone ningún color: la identidad llega por `data-module` y `data-theme`. Una app puede redefinir cualquiera (incluidos `--app-bg` y `--sidebar-bg`) sin tocar el shell.
-- Geometría como variables con especificidad cero: `--shell-sidebar-width` (16 rem), `--shell-sidebar-rail-width` (4,5 rem), `--shell-topbar-height` (3,5 rem), `--shell-bottomnav-height` (4 rem), `--shell-radius` (0,5 rem). Se redefinen con el selector de la app (`[data-module="brisa"] { --shell-radius: … }`).
+- Geometría como variables con especificidad cero: `--shell-sidebar-width` (16 rem), `--shell-sidebar-rail-width` (4,5 rem), `--shell-topbar-height` (3,5 rem), `--shell-locbar-height` (2,5 rem; 2,75 rem con puntero táctil), `--shell-bottomnav-height` (4 rem), `--shell-radius` (0,5 rem). Se redefinen con el selector de la app (`[data-module="brisa"] { --shell-radius: … }`).
 - Los menús y descripciones emergentes se dibujan en un portal fuera del shell: reciben `data-module` con `useShell().moduleCode` para repetir el tema. Cualquier menú nuevo del shell debe hacerlo.
 - Sin degradados, vidrio ni sombras decorativas; la elevación es solo para superficies flotantes (menús, descripciones).
 
@@ -102,7 +103,7 @@ La barra superior contiene **solo acciones globales entre aplicaciones** (patró
 6. **Landmarks**: `aside` con nombre para la sidebar, `nav` con nombre por app, `header`, `main#contenido`, `footer`. Solo una navegación (sidebar o barra inferior) está en el árbol de accesibilidad a la vez.
 7. **Controles de preferencias con icono y nombre emergente**: el nombre accesible sale del propio botón (la «A» es un dibujo, no texto) y la opción elegida no depende solo del color (fondo, contorno y trazo más grueso). **Ayuda siempre en la misma posición** (WCAG 3.2.6). Sin indicadores de estado que no provengan de un dato real consultado.
 8. **El documento se desplaza** (no un contenedor interno); el pie queda al final del contenido.
-9. **Migas** solo con jerarquía real (`handle.crumb`); sin repetir el nombre de la app; en móvil se omiten.
+9. **Ubicación y volver** (heurística «visibilidad del estado del sistema» y «control y libertad»): una sola barra para todas las apps (`LocationBar`). Las migas salen de la **URL**: la app y cada tramo que es una pantalla con nombre (`crumb` de la ruta en el manifiesto, o el nombre real que la página aporta con `useCrumbLabel`); cada una enlaza a su ruta y la última es la página actual (`aria-current`, sin enlace). Una pantalla de detalle declara su `crumb` y, si tiene nombre real (un grupo, un comprador), lo aporta con `useCrumbLabel`; el padre por `alsoActiveOn` se añade si la URL no lo contiene. «Volver» retrocede en el historial; si se llegó directo (enlace, recarga) sube un nivel por las migas y, sin nivel, va al inicio. **Las páginas no dibujan su propio «Volver a…»**: lo da la barra (en una pantalla de error o un asistente, un botón es una acción, no navegación).
 
 ### 9.5 Prueba de eliminación (antes de añadir algo al shell)
 Responda por escrito: ¿qué pregunta de la persona contesta (dónde estoy, a dónde voy, qué puedo hacer globalmente)?, ¿ya existe en otro lugar de la pantalla?, ¿se basa en un dato real?, ¿sigue funcionando sin color? Sin respuesta a la primera, no entra. No sustituya una plantilla genérica por otra: el shell no impone paleta ni tipografía.
