@@ -27,8 +27,8 @@ The interface and the project documentation are in Spanish. Huella's public prof
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/balance.png" alt="Balance group summary with balances and suggested settlement">
-      <p><b>Balance</b> · Who paid, who owes and the suggested transfers.</p>
+      <img src="docs/images/balance.png" alt="Balance group summary with suggested settlement and per-person breakdown">
+      <p><b>Balance</b> · Who paid, who owes, the suggested transfers and a breakdown per person.</p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/cosecha.png" alt="Cosecha daily dashboard with open shipments">

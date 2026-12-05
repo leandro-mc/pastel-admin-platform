@@ -27,8 +27,8 @@ La interfaz y la documentación del proyecto están en español. El perfil públ
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/balance.png" alt="Resumen de un grupo en Balance con saldos y liquidación sugerida">
-      <p><b>Balance</b> · Quién pagó, quién debe y las transferencias sugeridas.</p>
+      <img src="docs/images/balance.png" alt="Resumen de un grupo en Balance con liquidación sugerida y desglose por persona">
+      <p><b>Balance</b> · Quién pagó, quién debe, las transferencias sugeridas y el desglose por persona.</p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/cosecha.png" alt="Panel del día de Cosecha con los envíos abiertos">
