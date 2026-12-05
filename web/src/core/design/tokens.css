@@ -5,7 +5,7 @@
  *      `inline` mantiene el valor vivo: cambia con `data-theme` y con `data-module` (module-themes.css).
  * Base de Pastel Workspace: paleta «Acero y limón seco» del propietario (2026-12-05). Sus tokens se corresponden con los de aquí:
  * primary → --accent/--accent-strong (hover en --accent-hover), selected → --accent-soft, surface-alt → --surface-sunken,
- * secondary → --secondary, accent → --coral. Cada módulo la redefine en module-themes.css.
+ * secondary → --secondary, accent → --coral. Primario y tonos suaves con más cromía (petróleo) para que no se vea apagada. Cada módulo la redefine en module-themes.css.
  * Variables sin utilidad todavía (--sidebar-bg, --secondary*, --sand*, --coral*, --shadow*, --input, --focus,
  * --accent-subtle) se conservan para los módulos de producto; se exponen como utilidad cuando algo las use.
  */
@@ -20,13 +20,13 @@
   --muted: #5e6468;
   --border: #dadddf;
   --border-strong: #838789;
-  --accent: #405a64;
-  --accent-strong: #405a64;
-  --accent-hover: #2f4852;
-  --accent-soft: #e3e7ea;
-  --accent-subtle: #eef1f3;
+  --accent: #2b6b82;
+  --accent-strong: #2b6b82;
+  --accent-hover: #1f566a;
+  --accent-soft: #d9eaf1;
+  --accent-subtle: #eaf3f7;
   --secondary: #988710;
-  --secondary-soft: #eeebd3;
+  --secondary-soft: #f1edcb;
   --sand: #8e5a14;
   --sand-soft: #f5ecdc;
   --coral: #ac603d;
@@ -37,10 +37,10 @@
   --shadow-soft: 0 4px 18px rgba(31, 35, 38, 0.045);
   --shadow-bottom-nav: 0 -6px 22px rgba(31, 35, 38, 0.06);
   --input: #fcfdfd;
-  --focus: #405a64;
+  --focus: #2b6b82;
   --on-accent: #ffffff;
   /* Estados (badges y avisos): texto ≥ 4,5:1 sobre su fondo suave; siempre con texto o icono, nunca solo color. */
-  --surface-sunken: #eaedef;
+  --surface-sunken: #e8eef1;
   --success: #327146;
   --success-soft: #e3efe7;
   --warning: #8e5a14;
@@ -62,11 +62,11 @@
   --muted: #a2a5a7;
   --border: #323437;
   --border-strong: #6e7275;
-  --accent: #97b7c4;
-  --accent-strong: #a0c1ce;
-  --accent-hover: #a8c7d4;
-  --accent-soft: #2b2e30;
-  --accent-subtle: #222527;
+  --accent: #6fb6ce;
+  --accent-strong: #8cc6da;
+  --accent-hover: #9bd0e2;
+  --accent-soft: #1b3641;
+  --accent-subtle: #182830;
   --secondary: #cfc37a;
   --secondary-soft: #33311f;
   --sand: #caa86f;
@@ -79,9 +79,9 @@
   --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.19);
   --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.3);
   --input: #121416;
-  --focus: #a0c1ce;
-  --on-accent: #101214;
-  --surface-sunken: #252829;
+  --focus: #8cc6da;
+  --on-accent: #0c1a20;
+  --surface-sunken: #1f2528;
   --success: #88bc99;
   --success-soft: #223228;
   --warning: #caa86f;
