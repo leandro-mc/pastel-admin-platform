@@ -117,7 +117,34 @@ internal static class CvGuardian
     private static string? BannedIn(string text, BankData bank)
     {
         var folded = TermMatcher.Fold(text);
-        return BannedPhrases(bank).FirstOrDefault(p => p.Length > 0 && folded.Contains(TermMatcher.Fold(p), StringComparison.Ordinal));
+        return BannedPhrases(bank).FirstOrDefault(p => ContainsPhrase(folded, TermMatcher.Fold(p)));
+    }
+
+    /// <summary>
+    /// La frase debe empezar en un inicio de palabra. Una sola palabra de hasta 5 letras (siglas como «SIG») exige
+    /// además fin de palabra, para no bloquear «siguiente»; las demás admiten plurales y derivados («proactivos»).
+    /// </summary>
+    internal static bool ContainsPhrase(string foldedText, string foldedPhrase)
+    {
+        if (foldedPhrase.Length == 0)
+        {
+            return false;
+        }
+
+        var wholeWord = foldedPhrase.Length <= 5 && !foldedPhrase.Contains(' ');
+        for (var index = foldedText.IndexOf(foldedPhrase, StringComparison.Ordinal); index >= 0;
+             index = foldedText.IndexOf(foldedPhrase, index + 1, StringComparison.Ordinal))
+        {
+            var end = index + foldedPhrase.Length;
+            var startsWord = index == 0 || !char.IsLetterOrDigit(foldedText[index - 1]);
+            var endsWord = !wholeWord || end == foldedText.Length || !char.IsLetterOrDigit(foldedText[end]);
+            if (startsWord && endsWord)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Texto plano en orden de lectura: lo que extrae un sistema de reclutamiento (vista «lo que ve el ATS»).</summary>

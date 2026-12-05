@@ -212,6 +212,12 @@ namespace Pastel.Modules.Huella.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<Guid?>("PairId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PairPendingJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<Guid>("ProfileId")
                         .HasColumnType("uuid");
 
@@ -240,6 +246,8 @@ namespace Pastel.Modules.Huella.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("JobOfferId");
+
+                    b.HasIndex("PairId");
 
                     b.HasIndex("ProfileId", "UpdatedAt");
 
@@ -390,6 +398,12 @@ namespace Pastel.Modules.Huella.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<Guid?>("PairId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PairPendingJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<Guid>("ProfileId")
                         .HasColumnType("uuid");
 
@@ -418,6 +432,8 @@ namespace Pastel.Modules.Huella.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("JobOfferId");
+
+                    b.HasIndex("PairId");
 
                     b.HasIndex("ProfileId", "UpdatedAt");
 

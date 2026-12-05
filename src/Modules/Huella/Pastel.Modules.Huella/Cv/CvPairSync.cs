@@ -400,7 +400,7 @@ internal static class CvPairSync
 
     // ───────────────────────────── Validación de cifras ─────────────────────────────
     /// <summary>Ninguna cifra del texto nuevo puede faltar en el origen (antes o después) ni en el destino actual: la IA traduce, no agrega.</summary>
-    private static string? NewNumbers(PairAiSection section, string produced)
+    internal static string? NewNumbers(PairAiSection section, string produced)
     {
         var known = new HashSet<string>(Digits(section.Before).Concat(Digits(section.After)).Concat(Digits(section.Current)), StringComparer.Ordinal);
         var unknown = Digits(produced).FirstOrDefault(n => !known.Contains(n));

@@ -110,4 +110,50 @@ public sealed class CvPairSyncTests
         Assert.Equal("Software engineer", result.Input.Header.Headline);
         Assert.Empty(result.Remaining);
     }
+
+    private static readonly Guid TeamworkId = Guid.NewGuid();
+
+    // Todos los tipos de CV: en el de competencias la IA traduce el grupo cambiado y cada competencia conserva su id y su tipo.
+    [Fact]
+    public void CompetenciesCvKeepsIdsAndKindsWhenANoteIsTranslated()
+    {
+        var es = Es();
+        es.Competencies = [new CvCompetencyGroup { Kind = "personal", Label = "Competencias personales", Items = [new CvCompetency { Id = TeamworkId, Name = "Trabajo en equipo", Note = "Coordiné a 4 personas" }] }];
+        var en = En();
+        en.Competencies = [new CvCompetencyGroup { Kind = "personal", Label = "Personal skills", Items = [new CvCompetency { Id = TeamworkId, Name = "Teamwork", Note = "Coordinated 4 people" }] }];
+        var after = Es();
+        after.Competencies = [new CvCompetencyGroup { Kind = "personal", Label = "Competencias personales", Items = [new CvCompetency { Id = TeamworkId, Name = "Trabajo en equipo", Note = "Coordiné a 4 personas en un proyecto" }] }];
+        var pending = CvPairSync.Record([], es, after);
+
+        var result = CvPairSync.Apply(
+            CvPairSync.Plan(after, en, pending, "es", "en"),
+            """{"sections":{"competencies":[{"kind":"personal","label":"Personal skills","items":[{"name":"Teamwork","note":"Coordinated 4 people on a project"}]}]}}""");
+
+        Assert.Equal(["Competencias"], result.Applied);
+        var group = result.Input.Competencies![0];
+        Assert.Equal("personal", group.Kind);
+        Assert.Equal(TeamworkId, group.Items![0].Id);
+        Assert.Equal("Coordinated 4 people on a project", group.Items[0].Note);
+    }
+
+    // En el combinado, la categoría de competencias personales sigue marcada como blanda aunque se renombre al traducir.
+    [Fact]
+    public void CombinedCvKeepsTheSoftSkillGroupMark()
+    {
+        var es = Es();
+        es.Skills = [new CvSkillGroup { Label = "Competencias personales", Soft = true, Items = ["Trabajo en equipo"] }, new CvSkillGroup { Label = "Lenguajes", Items = ["C#"] }];
+        var en = En();
+        en.Skills = [new CvSkillGroup { Label = "Soft skills", Soft = true, Items = ["Teamwork"] }, new CvSkillGroup { Label = "Languages", Items = ["C#"] }];
+        var after = Es();
+        after.Skills = [new CvSkillGroup { Label = "Competencias personales", Soft = true, Items = ["Comunicación"] }, new CvSkillGroup { Label = "Lenguajes", Items = ["C#"] }];
+
+        var result = CvPairSync.Apply(
+            CvPairSync.Plan(after, en, CvPairSync.Record([], es, after), "es", "en"),
+            """{"sections":{"skills":[{"label":"Soft skills","items":["Communication"]},{"label":"Languages","items":["C#"]}]}}""");
+
+        Assert.Equal(["Herramientas"], result.Applied);
+        Assert.True(result.Input.Skills![0].Soft);
+        Assert.False(result.Input.Skills[1].Soft);
+        Assert.Equal(["Communication"], result.Input.Skills[0].Items!);
+    }
 }

@@ -21,11 +21,14 @@ import {
 } from "../api/hooks";
 import type { Letter } from "../api/schemas";
 import { formatDateTime } from "../lib/format";
+import { usePairSync } from "../lib/usePairSync";
 import { inDays } from "../lib/tracking";
 import { strings } from "../strings";
 import { AiTaskPanel } from "./AiTaskPanel";
 import { ErrorNotice, TextAreaField, fieldError } from "./Form";
+import { PairBanner, PairNote } from "./PairBanner";
 import { PdfPreview } from "./PdfPreview";
+import { SaveBar } from "./SaveBar";
 
 const t = strings.studio.letter.editor;
 const MAX = { subject: 120, greeting: 120, closing: 60, paragraph: 800, paragraphs: 5, min: 2 } as const;
@@ -43,7 +46,10 @@ function fileName(name: string) {
 /** Carta de presentación: texto editable (validado en el servidor), envío y descarga, y volver a redactar con IA. */
 export function LetterEditor({ letter }: { letter: Letter }) {
   const { summary } = letter;
+  const pair = usePairSync("letter");
   return (
+    <>
+    <PairBanner pair={letter.pair} self={summary} sync={pair} />
     <Tabs defaultSelectedKey="content">
       <TabList aria-label={t.tabs.label}>
         <Tab id="content">{t.tabs.content}</Tab>
@@ -53,7 +59,7 @@ export function LetterEditor({ letter }: { letter: Letter }) {
       </TabList>
       <TabPanel id="content">
         {/* La clave reinicia el borrador cuando el texto cambia en el servidor (guardado o IA). */}
-        <ContentForm key={summary.updatedAt} letter={letter} />
+        <ContentForm key={summary.updatedAt} letter={letter} onSaved={pair.after} />
       </TabPanel>
       <TabPanel id="preview">
         <PdfPreview
@@ -73,16 +79,19 @@ export function LetterEditor({ letter }: { letter: Letter }) {
             title={t.redoBusy}
             fileBase={`huella-carta-${fileName(summary.name)}`}
             input={() => ({ versionId: summary.id })}
+            onDone={() => void pair.afterRedo(summary.id)}
             runLabel={(label, model) => t.redoRun(label, model)}
             externalHint={strings.studio.letter.externalHint}
           />
         </Panel>
       </TabPanel>
     </Tabs>
+    {pair.dialog}
+    </>
   );
 }
 
-function ContentForm({ letter }: { letter: Letter }) {
+function ContentForm({ letter, onSaved }: { letter: Letter; onSaved: (saved: Letter) => void }) {
   const notify = useNotify();
   const save = useSaveLetter();
   const rename = useRenameLetter();
@@ -263,38 +272,48 @@ function ContentForm({ letter }: { letter: Letter }) {
           error={err("closing")}
           onChange={(e) => setClosing(e.target.value)}
         />
-        <div>
-          <Button
-            variant="primary"
-            type="button"
-            disabled={!dirty}
-            loading={save.isPending}
-            loadingLabel={strings.common.saving}
-            onClick={() =>
-              save.mutate(
-                {
-                  id: summary.id,
-                  vars: {
-                    subject,
-                    greeting,
-                    paragraphs,
-                    closing,
-                    date,
-                    font,
-                    recipient: recipient
-                      .split("\n")
-                      .map((line) => line.trim())
-                      .filter(Boolean),
-                  },
-                },
-                { onSuccess: () => notify(strings.common.saved) },
-              )
-            }
-          >
-            {t.save}
-          </Button>
-        </div>
         <ErrorNotice error={save.error} />
+        <PairNote pair={letter.pair} />
+        <SaveBar
+          dirty={dirty}
+          saving={save.isPending}
+          onSave={() =>
+            save.mutate(
+              {
+                id: summary.id,
+                vars: {
+                  subject,
+                  greeting,
+                  paragraphs,
+                  closing,
+                  date,
+                  font,
+                  recipient: recipient
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter(Boolean),
+                },
+              },
+              {
+                onSuccess: (saved) => {
+                  notify(strings.common.saved);
+                  onSaved(saved);
+                },
+              },
+            )
+          }
+          onDiscard={() => {
+            setSubject(doc.subject);
+            setGreeting(doc.greeting);
+            setParagraphs(doc.paragraphs);
+            setClosing(doc.closing);
+            setDate(doc.date);
+            setRecipient(doc.recipient.join("\n"));
+            setFont(doc.font);
+            save.reset();
+          }}
+          discardMessage={t.discardMessage}
+        />
       </div>
       {remove !== null ? (
         <ConfirmDialog

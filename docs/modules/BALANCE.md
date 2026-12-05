@@ -18,7 +18,7 @@ La app pide `balance.access`; toda escritura, además, `balance.groups.manage` (
 Quien no es miembro recibe **404**; un miembro sin derecho, **403** con el motivo. En un grupo cerrado nadie escribe (409) hasta reabrirlo.
 
 ## 2. Alcance
-Mis grupos · resumen por persona · gastos con filtros · hoja de gestión (borrador y guardado atómico) · saldos · liquidación sugerida con «Copiar monto» y aviso de verificar el pago · personas e invitación · ajustes e historial · ayuda.
+Mis grupos · resumen (liquidación sugerida completa con «Copiar monto» y aviso de verificar el pago, desglose por integrante y comprobación de cuentas) · gastos con filtros (incluida la categoría) · hoja de gestión (borrador y guardado atómico) · categoría de cada gasto, de un catálogo en la base · personas e invitación · ajustes e historial · ayuda.
 
 ## 3. Invitación
 Toda persona participante **tiene cuenta de Pastel**. Entra con el **enlace y un código de 4 dígitos** (hacen falta ambos); no vencen salvo que se regeneren. Un enlace o código incorrectos responden igual; 5 fallos bloquean 15 minutos. Quien llega sin sesión ingresa o se registra (Balance marcada) y continúa en la invitación.
@@ -35,7 +35,7 @@ Toda persona participante **tiene cuenta de Pastel**. Entra con el **enlace y un
 - **D9 · Zona horaria** por grupo (`America/Costa_Rica` por defecto): instantes en UTC; la fecha del gasto es de calendario.
 
 ## 5. Identidad visual (prototipo aprobado, archivado)
-Papel gris azulado y tinta; verde azulado = le deben, **ámbar = debe** (nunca rojo); todo saldo con palabras. **Densidad compacta** (propietario, 2026-11-29: lo importante visible sin desplazarse y controles proporcionados). Trato de usted.
+«Papel mineral» (propietario, 2026-12-05): superficies minerales neutras, caoba como acento, **pizarra = le deben** y **rojo oscuro mate = debe**; en oscuro, grafito con caoba suave. Encabezado y pestañas sutiles (nombre, rol y tres cifras en poco alto); todo saldo con palabras. **Densidad compacta** (propietario, 2026-11-29: lo importante visible sin desplazarse y controles proporcionados). Trato de usted.
 
 ## 6. Fuera del MVP
 Pagos o banca, conversión de divisas, notificaciones o invitaciones por correo o WhatsApp, resumen compartible, participación parcial, varias monedas por grupo, aplicación móvil.

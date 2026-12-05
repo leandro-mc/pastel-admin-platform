@@ -44,6 +44,14 @@ public sealed class CvCombinedFormatTests
         Assert.Equal(2, CvLimits.For("mid", "letter", CvFormats.Standard).ProjectCount);
         Assert.Equal(0, CvLimits.For("mid", "letter", CvFormats.Competencies).SkillGroups);
         Assert.Contains(CvFormats.Combined, CvFormats.All);
+
+        // Sin proyectos, sus líneas pasan a la experiencia: la página no queda a medio llenar.
+        foreach (var level in new[] { "junior", "mid", "senior" })
+        {
+            var standardLines = CvLimits.For(level, "letter", CvFormats.Standard).EntryLines.Sum();
+            Assert.True(CvLimits.For(level, "letter", CvFormats.Combined).EntryLines.Sum() > standardLines);
+            Assert.True(CvLimits.For(level, "letter", CvFormats.Competencies).EntryLines.Sum() > standardLines);
+        }
     }
 
     // Integridad: las personales (del catálogo, por id) pasan a ser la primera categoría de las habilidades; las técnicas del catálogo

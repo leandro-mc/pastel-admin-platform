@@ -23,7 +23,7 @@
       112deg,
       color-mix(in srgb, var(--accent-soft) 88%, var(--surface)) 0%,
       var(--surface) 58%,
-      color-mix(in srgb, var(--secondary-soft) 76%, var(--surface)) 100%
+      color-mix(in srgb, var(--surface-sunken) 76%, var(--surface)) 100%
     );
   color: var(--text);
   box-shadow: var(--shadow-soft);

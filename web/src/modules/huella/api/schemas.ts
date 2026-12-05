@@ -342,6 +342,22 @@ export const letterDocSchema = z.object({
   closing: text,
 });
 
+/** La otra versión (español o inglés) redactada junta con esta; `null` si no tiene pareja. Igual para CV, carta y correo. */
+export const pairSchema = z
+  .object({
+    twinId: id,
+    twinLanguage: text,
+    twinName: text,
+    /** Esta versión no refleja aún cambios hechos en la otra. */
+    pending: z.boolean(),
+    /** La otra versión no refleja aún cambios hechos en esta. */
+    twinPending: z.boolean(),
+  })
+  .nullable()
+  .default(null);
+
+export type Pair = z.infer<typeof pairSchema>;
+
 export const letterSchema = z.object({
   summary: letterSummarySchema,
   document: letterDocSchema,
@@ -353,6 +369,7 @@ export const letterSchema = z.object({
     bodyChars: z.number(),
     bodyMax: z.number(),
   }),
+  pair: pairSchema,
 });
 
 /** Correo de postulación: el CV siempre va adjunto; `body` es el cuerpo completo en texto plano (saludo, párrafos, despedida y firma). */
@@ -384,6 +401,7 @@ export const emailSchema = z.object({
   summary: emailSummarySchema,
   document: emailDocSchema,
   body: text,
+  pair: pairSchema,
 });
 
 /** Una sección del CV regenerada con IA (no guardada): un documento con solo esa parte llena y lo que se descartó. */
@@ -406,19 +424,7 @@ export const versionSchema = z.object({
   }),
   atsText: text,
   pdfAvailable: z.boolean(),
-  /** La otra versión (español o inglés) generada junta con esta; `null` si no tiene pareja. */
-  pair: z
-    .object({
-      twinId: id,
-      twinLanguage: text,
-      twinName: text,
-      /** Esta versión no refleja aún cambios hechos en la otra. */
-      pending: z.boolean(),
-      /** La otra versión no refleja aún cambios hechos en esta. */
-      twinPending: z.boolean(),
-    })
-    .nullable()
-    .default(null),
+  pair: pairSchema,
 });
 
 // ── Tareas de IA (CV, perfil público, traducción) ──

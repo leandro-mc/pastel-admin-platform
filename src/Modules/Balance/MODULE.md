@@ -5,7 +5,7 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 ## Mapa
 | Carpeta | Qué hay |
 |---|---|
-| `Features/` | `Groups`, `Participants`, `Join`, `Expenses` (incluye la hoja), `Balances`, `Reference` (monedas) |
+| `Features/` | `Groups`, `Participants`, `Join`, `Expenses` (incluye la hoja), `Balances`, `Reference` (monedas y categorías) |
 | `Domain/` | Puro: `Money`, `Currency` (catálogo), `ShareCalculator` (D1), `SettlementCalculator` (D2), `GroupPolicy` (D3, D7), `Invitation`, `GroupTimeZone` (D9), entidades |
 | `Common/` | `GroupAccess` (pertenencia y rol), `LedgerReader`, `GroupJournal` (historial), DTO y validación |
 | `Security/` | `JoinAttemptLimiter`: 5 fallos por cuenta y enlace, o 20 por cuenta, bloquean 15 min (en memoria, un nodo) |
@@ -17,7 +17,7 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 ## Endpoints (`/api/balance`)
 | Ruta | Quién · nota |
 |---|---|
-| `GET /currencies` | `access` · catálogo |
+| `GET /currencies` · `GET /categories` | `access` · catálogos (la categoría se lee de `balance.expense_categories`) |
 | `GET/POST /groups` | Mis grupos paginados (con datos de tarjeta) · quien crea administra |
 | `GET /groups/{id}` · `/participants` · `/balances` · `/settlement` | Miembro · la liquidación no registra pagos |
 | `PATCH /groups/{id}` · `PUT …/currency` | Administra · `version`; moneda sin conversión |
@@ -26,7 +26,7 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 | `POST …/leave` | Miembro sin gastos pagados |
 | `GET …/invitation` · `POST …/invitation/regenerate` | Administra |
 | `POST /join` (`token`, `code`) | `access`, con límite de intentos · quien ya es miembro entra |
-| `GET …/expenses` (`page`, `pageSize` ≤ 100, `q`, `payerId`, `from`, `to`, `order`) | Miembro |
+| `GET …/expenses` (`page`, `pageSize` ≤ 100, `q`, `payerId`, `category`, `from`, `to`, `order`) | Miembro |
 | `POST …/expenses` · `PUT/DELETE …/expenses/{eid}` (`version`) | Administra, o quien pagó |
 | `GET/PUT …/expenses/sheet` | Administra todo; miembro lo suyo · atómico, borrados como lista de ids |
 
@@ -40,7 +40,9 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 - Cuentas solo como `account_id`: sin claves foráneas a otros esquemas. El nombre visible es una copia tomada al ingresar.
 - Cambiar el catálogo de monedas exige editar `CurrencyCatalog` y una migración de `balance.currencies`.
 
-Tablas: `currencies`, `groups`, `join_credentials`, `participants`, `expenses`, `group_events`.
+Categoría de un gasto: `category_code` (clave foránea a `expense_categories`, por omisión `otros`); si el pedido no la trae queda `otros` (al editar se conserva), y una que no existe da `rows.N.category` / `category`. Agregar una categoría es una migración con su `INSERT`.
+
+Tablas: `currencies`, `expense_categories`, `groups`, `join_credentials`, `participants`, `expenses`, `group_events`.
 
 ## Códigos de error (`Errors.cs` y validación)
 | Estado | Códigos |

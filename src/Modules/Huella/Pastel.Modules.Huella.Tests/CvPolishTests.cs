@@ -39,6 +39,12 @@ public sealed class CvPolishTests
         Assert.Equal(
             "Dirijo el desarrollo de una plataforma modular en React 19 y .NET 10.",
             CvPolish.WithoutAiAssistance("Dirijo con agentes de IA, bajo reglas escritas, el desarrollo de una plataforma modular en React 19 y .NET 10."));
+        // Las herramientas con que se desarrolla (Claude Code) siguen la misma regla: solo con una oferta que pide IA.
+        Assert.True(CvPolish.MentionsAi("Use Claude Code daily as your primary development tool."));
+        Assert.Equal(
+            "Dirijo una plataforma modular en .NET 10 y React 19.",
+            CvPolish.WithoutAiAssistance("Dirijo con Claude Code una plataforma modular en .NET 10 y React 19."));
+        Assert.True(CvPolish.IsAiSkill("Claude Code"));
         Assert.True(CvPolish.IsAiSkill("Prompt Engineering"));
         Assert.False(CvPolish.IsAiSkill("React"));
     }

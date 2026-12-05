@@ -12,7 +12,7 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
 {
     private const int MaxSheetRows = 500;
 
-    private sealed record Parsed(Guid PayerId, string Description, Int128 Units, DateOnly Date);
+    private sealed record Parsed(Guid PayerId, string Description, string Category, Int128 Units, DateOnly Date);
 
     // ── Lista ──
 
@@ -50,6 +50,12 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
         if (q.PayerId is { } payer)
         {
             query = query.Where(e => e.PayerParticipantId == payer);
+        }
+
+        if (!string.IsNullOrWhiteSpace(q.Category))
+        {
+            var category = q.Category.Trim();
+            query = query.Where(e => e.CategoryCode == category);
         }
 
         if (hasFrom)
@@ -108,7 +114,7 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
             return denied;
         }
 
-        var parsed = Parse(request.Description, request.Amount, request.Date, payerId, c, string.Empty);
+        var parsed = Parse(request.Description, request.Category, request.Amount, request.Date, payerId, c, await CategoryCodesAsync(cancellationToken), string.Empty);
         if (parsed.IsFailure)
         {
             return parsed.Error;
@@ -117,7 +123,7 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
         var now = clock.UtcNow;
         var expense = new Expense
         {
-            GroupId = groupId, PayerParticipantId = payerId, Description = parsed.Value.Description,
+            GroupId = groupId, PayerParticipantId = payerId, Description = parsed.Value.Description, CategoryCode = parsed.Value.Category,
             Amount = Money.ToDecimal(parsed.Value.Units, c.Currency), ExpenseDate = parsed.Value.Date,
             CreatedAt = now, CreatedBy = access.AccountId, UpdatedAt = now, UpdatedBy = access.AccountId,
         };
@@ -157,7 +163,7 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
             return payerDenied;
         }
 
-        var parsed = Parse(request.Description, request.Amount, request.Date, payerId, c, string.Empty);
+        var parsed = Parse(request.Description, request.Category ?? expense.CategoryCode, request.Amount, request.Date, payerId, c, await CategoryCodesAsync(cancellationToken), string.Empty);
         if (parsed.IsFailure)
         {
             return parsed.Error;
@@ -252,12 +258,13 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
         }
 
         var errors = new FieldErrors();
+        var categories = await CategoryCodesAsync(cancellationToken);
         var parsedRows = new List<(SheetRowRequest Row, Parsed Data)>();
         for (var i = 0; i < rows.Count; i++)
         {
             var row = rows[i];
             var payerId = row.PayerId ?? c.Me.Id;
-            var parsed = Parse(row.Description, row.Amount, row.Date, payerId, c, $"rows.{i}.");
+            var parsed = Parse(row.Description, row.Category, row.Amount, row.Date, payerId, c, categories, $"rows.{i}.");
             if (parsed.IsFailure)
             {
                 foreach (var (field, messages) in parsed.Error.Details ?? new Dictionary<string, string[]>())
@@ -319,7 +326,7 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
             {
                 var expense = new Expense
                 {
-                    GroupId = groupId, PayerParticipantId = data.PayerId, Description = data.Description,
+                    GroupId = groupId, PayerParticipantId = data.PayerId, Description = data.Description, CategoryCode = data.Category,
                     Amount = Money.ToDecimal(data.Units, c.Currency), ExpenseDate = data.Date,
                     CreatedAt = now, CreatedBy = access.AccountId, UpdatedAt = now, UpdatedBy = access.AccountId,
                 };
@@ -331,6 +338,7 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
 
             var current = byId[row.Id.Value];
             var changed = current.PayerParticipantId != data.PayerId || current.Description != data.Description
+                || current.CategoryCode != data.Category
                 || current.ExpenseDate != data.Date || Money.FromDecimal(current.Amount, c.Currency) != data.Units;
             if (!changed)
             {
@@ -366,8 +374,12 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
 
     // ── Comunes ──
 
+    private async Task<IReadOnlySet<string>> CategoryCodesAsync(CancellationToken cancellationToken) =>
+        (await db.ExpenseCategories.AsNoTracking().Select(x => x.Code).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
+
     /// <summary>Valida y convierte los datos de un gasto. <paramref name="prefix"/> antepone la fila a cada campo con error (hoja).</summary>
-    private static Result<Parsed> Parse(string? rawDescription, string? rawAmount, string? rawDate, Guid payerId, GroupContext c, string prefix)
+    private static Result<Parsed> Parse(
+        string? rawDescription, string? rawCategory, string? rawAmount, string? rawDate, Guid payerId, GroupContext c, IReadOnlySet<string> categories, string prefix)
     {
         var errors = new FieldErrors();
         if (c.Members.All(m => m.Id != payerId))
@@ -379,6 +391,12 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
         if (description.Length < Parsing.DescriptionMin || description.Length > Parsing.DescriptionMax)
         {
             errors.Add(prefix + "description", $"La descripción debe tener entre {Parsing.DescriptionMin} y {Parsing.DescriptionMax} caracteres.");
+        }
+
+        var category = string.IsNullOrWhiteSpace(rawCategory) ? ExpenseCategory.Other : rawCategory.Trim();
+        if (!categories.Contains(category))
+        {
+            errors.Add(prefix + "category", "Elija una categoría de la lista.");
         }
 
         Int128 units = 0;
@@ -397,13 +415,14 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
             errors.Add(prefix + "date", "Escriba una fecha válida.");
         }
 
-        return errors.Any ? errors.ToError() : new Parsed(payerId, description, units, date);
+        return errors.Any ? errors.ToError() : new Parsed(payerId, description, category, units, date);
     }
 
     private static void Apply(Expense expense, Parsed data, GroupContext c, Guid accountId, DateTimeOffset now)
     {
         expense.PayerParticipantId = data.PayerId;
         expense.Description = data.Description;
+        expense.CategoryCode = data.Category;
         expense.Amount = Money.ToDecimal(data.Units, c.Currency);
         expense.ExpenseDate = data.Date;
         expense.UpdatedAt = now;
@@ -415,6 +434,7 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
         expenseId = e.Id,
         payer = c.Members.FirstOrDefault(m => m.Id == e.PayerParticipantId)?.DisplayName,
         description = e.Description,
+        category = e.CategoryCode,
         amount = Money.Format(Money.FromDecimal(e.Amount, c.Currency), c.Currency),
         date = Parsing.DateText(e.ExpenseDate),
     };

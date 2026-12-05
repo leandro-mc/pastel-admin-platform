@@ -1,15 +1,18 @@
 # Progreso — Balance
 
-Estado actual (no es un diario). Actualizado: 2026-11-29.
+Estado actual (no es un diario). Actualizado: 2026-12-05.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 (PR #44). Prototipo y material inicial en `archive/modulos`.
 - Datos de demostración: solo en la base de Docker del propietario.
 
+- **Rediseño «papel mineral»** (rama `feat/balance-improvements`): paleta del prototipo del propietario, encabezado y pestañas sutiles, Resumen con la liquidación completa (Saldos y Liquidar pasaron al Resumen), categoría de gasto (tabla sembrada, columna, `GET /categories`, filtro). Sin fusionar a `dev`.
+
 ## Última validación
-2026-11-29: xUnit del módulo 54/54 y Vitest 103/103 antes de la interfaz compacta; las HTTP de la plataforma 73/73 (Balance no tiene propias). Lo posterior se verificó compilando, con `tsc` y a mano en Chrome y Firefox.
+2026-11-29: xUnit del módulo 54/54 y Vitest 103/103 antes de la interfaz compacta; las HTTP de la plataforma 73/73 (Balance no tiene propias). Lo posterior se verificó compilando, con `tsc` y a mano en Chrome y Firefox. 2026-12-05: `dotnet build` del módulo y `tsc` sin errores; migración aplicada en una base nueva y categorías, filtro, rechazo de una inexistente y guardado desde la hoja comprobados con la API real; capturas en claro, oscuro y teléfono.
 
 ## Por verificar
+- Pruebas del rediseño y de categorías (ninguna escrita ni ejecutada); la migración `AddExpenseCategories` no se probó sobre datos reales (los gastos existentes quedan en «Otros»).
 - Repetir Vitest tras la interfaz compacta; ESLint, Prettier y guardas de diseño y de fronteras sin ejecutar.
 - 320 px, texto «Muy grande», teclado y teléfono real.
 - Moneda, cierre y borrado de un grupo desde la pantalla; dos personas reales en dispositivos distintos.
@@ -21,7 +24,7 @@ Estado actual (no es un diario). Actualizado: 2026-11-29.
 - La consola muestra avisos de CSP ajenos al módulo, sin diagnosticar.
 
 ## Decisiones del propietario pendientes
-- ¿Columnas adicionales (categoría, notas) o importar un CSV en la hoja?
+- ¿Notas o importar un CSV en la hoja? (la categoría ya es una columna)
 - ¿Se muestra «Su parte será ₡…» al registrar un gasto?
 - ¿Una marca de «recibido»? (Reabriría D6.)
 - Confirmar: al reabrir se borra la fecha de cierre; no se ingresa a un grupo cerrado; el historial lo ve solo la administración.

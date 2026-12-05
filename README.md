@@ -6,7 +6,7 @@ A modular platform that hosts independent applications behind a single sign-in: 
 
 The interface and the project documentation are in Spanish. Huella's public profile and Cosecha's public sales kit are also available in English.
 
-> **Status:** `v1.0.1`, stable release. All five applications work end to end; the in-depth QA stage is still pending (see [`docs/PROGRESS.md`](docs/PROGRESS.md)). Before running it in production you need an independent security review, HTTPS, secret management, backups and observability.
+> **Status:** `v1.1.0`, stable release. All five applications work end to end; the in-depth QA stage is still pending (see [`docs/PROGRESS.md`](docs/PROGRESS.md)). Before running it in production you need an independent security review, HTTPS, secret management, backups and observability.
 
 ## Screenshots
 

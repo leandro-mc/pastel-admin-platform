@@ -1,5 +1,12 @@
 /** Textos de Identity (español de Costa Rica, trato de usted por defecto). */
 export const identityStrings = {
+  textSize: {
+    label: "Tamaño del texto",
+    small: "Pequeño",
+    normal: "Normal",
+    large: "Grande",
+    xlarge: "Muy grande",
+  },
   module: {
     name: "Pastel Workspace",
     tagline: "Administración global de la plataforma",

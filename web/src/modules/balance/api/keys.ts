@@ -2,6 +2,7 @@ export type ExpenseFilters = {
   page: number;
   q: string;
   payerId: string;
+  category: string;
   from: string;
   to: string;
   order: string;
@@ -11,6 +12,7 @@ export type ExpenseFilters = {
 export const balanceKeys = {
   all: ["balance"] as const,
   currencies: ["balance", "currencies"] as const,
+  categories: ["balance", "categories"] as const,
   groups: ["balance", "groups"] as const,
   groupList: () => ["balance", "groups", "list"] as const,
   group: (id: string) => ["balance", "groups", id] as const,

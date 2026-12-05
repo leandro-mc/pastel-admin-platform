@@ -21,7 +21,7 @@ internal sealed record EmailSummary(
     DateTimeOffset UpdatedAt);
 
 /// <summary><c>Body</c> es el cuerpo completo en texto plano (saludo, párrafos, despedida y firma), tal como se copia o se envía.</summary>
-internal sealed record EmailView(EmailSummary Summary, EmailDoc Document, string Body);
+internal sealed record EmailView(EmailSummary Summary, EmailDoc Document, string Body, PairView? Pair);
 
 /// <summary>Edición de un correo: destinatario (opcional), asunto, saludo, párrafos y despedida. La firma sale del banco.</summary>
 internal sealed record EmailEditInput(
@@ -35,7 +35,7 @@ internal sealed record EmailEditInput(
 /// Correos de postulación: redacción con IA desde el banco en crudo y la oferta (las mismas tres vías que el CV y la carta),
 /// edición validada por el guardián de verdad y envío (que actualiza el historial de la oferta). El CV siempre va adjunto.
 /// </summary>
-internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, OfferTracking tracking, IClock clock)
+internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, OfferTracking tracking, AiAssistant ai, IClock clock)
 {
     public const int MaxEmails = 150;
 
@@ -58,7 +58,7 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
     public async Task<Result<EmailView>> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var loaded = await LoadAsync(id, cancellationToken);
-        return loaded.IsFailure ? loaded.Error : ViewOf(loaded.Value.Email, loaded.Value.Document);
+        return loaded.IsFailure ? loaded.Error : await ViewOfAsync(loaded.Value.Email, loaded.Value.Document, cancellationToken);
     }
 
     public async Task<Result<EmailView>> SaveAsync(Guid id, EmailEditInput input, CancellationToken cancellationToken)
@@ -70,6 +70,7 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         }
 
         var (email, document) = loaded.Value;
+        var before = TextPairSync.SectionsOf(document);
         var errors = new FieldErrors();
         var subject = errors.RequiredLine("subject", input.Subject, EmailLimits.Subject);
         var greeting = errors.RequiredLine("greeting", input.Greeting, EmailLimits.Greeting);
@@ -130,8 +131,9 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         email.ContentJson = HuellaJson.Serialize(document);
         email.Source = "manual";
         email.UpdatedAt = clock.UtcNow;
+        await RecordPairAsync(email, before, TextPairSync.SectionsOf(document), cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        return ViewOf(email, document);
+        return await ViewOfAsync(email, document, cancellationToken);
     }
 
     public async Task<Result<EmailView>> RenameAsync(Guid id, RenameInput input, CancellationToken cancellationToken)
@@ -152,7 +154,7 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         loaded.Value.Email.Name = name;
         loaded.Value.Email.UpdatedAt = clock.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return ViewOf(loaded.Value.Email, loaded.Value.Document);
+        return await ViewOfAsync(loaded.Value.Email, loaded.Value.Document, cancellationToken);
     }
 
     /// <summary>Marca el correo como enviado (o lo desmarca). Enviarlo a una oferta guardada la pasa a «postulada».</summary>
@@ -173,7 +175,7 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        return ViewOf(email, loaded.Value.Document);
+        return await ViewOfAsync(email, loaded.Value.Document, cancellationToken);
     }
 
     public async Task<Result> DeleteAsync(Guid id, CancellationToken cancellationToken)
@@ -290,6 +292,8 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         var now = clock.UtcNow;
         var baseName = p.Name ?? $"Correo · {p.Offer.Title}{(p.Offer.Company is null ? string.Empty : " · " + p.Offer.Company)}";
         var ids = new List<Guid>();
+        // Los dos correos (español e inglés) que se redactan juntos quedan emparejados para mantenerse al día entre sí.
+        Guid? pairId = p.Existing is null && composed.Count == 2 ? Guid.CreateVersion7() : null;
         foreach (var item in composed)
         {
             var email = p.Existing;
@@ -299,6 +303,7 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
                 {
                     Id = Guid.CreateVersion7(),
                     ProfileId = p.Profile.Id,
+                    PairId = pairId,
                     JobOfferId = p.Offer.Id,
                     Name = Trim(composed.Count > 1 ? $"{baseName} · {item.Language.ToUpperInvariant()}" : baseName, EmailLimits.Name),
                     Language = item.Language,
@@ -306,6 +311,11 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
                     CreatedAt = now,
                 };
                 db.ApplicationEmails.Add(email);
+            }
+
+            if (p.Existing is not null && HuellaJson.Deserialize<EmailDoc>(email.ContentJson) is { } previous)
+            {
+                await RecordPairAsync(email, TextPairSync.SectionsOf(previous), TextPairSync.SectionsOf(item.Document), cancellationToken);
             }
 
             email.ContentJson = HuellaJson.Serialize(item.Document);
@@ -337,7 +347,110 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         return (email, document);
     }
 
-    private static EmailView ViewOf(ApplicationEmail email, EmailDoc document) => new(SummaryOf(email), document, EmailFormat.BodyText(document));
+    private async Task<EmailView> ViewOfAsync(ApplicationEmail email, EmailDoc document, CancellationToken cancellationToken)
+    {
+        PairView? pair = null;
+        if (email.PairId is { } pairId)
+        {
+            var twin = await db.ApplicationEmails.AsNoTracking()
+                .Where(e => e.ProfileId == email.ProfileId && e.PairId == pairId && e.Id != email.Id)
+                .Select(e => new { e.Id, e.Language, e.Name, e.PairPendingJson })
+                .FirstOrDefaultAsync(cancellationToken);
+            if (twin is not null)
+            {
+                pair = new PairView(twin.Id, twin.Language, twin.Name, !string.IsNullOrEmpty(email.PairPendingJson), !string.IsNullOrEmpty(twin.PairPendingJson));
+            }
+        }
+
+        return new(SummaryOf(email), document, EmailFormat.BodyText(document), pair);
+    }
+
+    // ───────────────────────────── Pareja es/en ─────────────────────────────
+    /// <summary>
+    /// Anota en el correo hermano (si lo hay) las secciones que esta edición cambió. Se guarda con el mismo
+    /// <c>SaveChanges</c> que el cambio; la IA las refleja después (<see cref="SyncPairAsync"/>).
+    /// </summary>
+    private async Task RecordPairAsync(ApplicationEmail email, IReadOnlyDictionary<string, string> before, IReadOnlyDictionary<string, string> after, CancellationToken cancellationToken)
+    {
+        if (email.PairId is not { } pairId)
+        {
+            return;
+        }
+
+        var twin = await db.ApplicationEmails.FirstOrDefaultAsync(e => e.ProfileId == email.ProfileId && e.PairId == pairId && e.Id != email.Id, cancellationToken);
+        if (twin is not null)
+        {
+            twin.PairPendingJson = TextPairSync.WritePending(TextPairSync.Record(TextPairSpec.Email, TextPairSync.ReadPending(twin.PairPendingJson), before, after));
+        }
+    }
+
+    /// <summary>
+    /// Pone al día este correo con lo que se cambió en su pareja (el redactado junto en el otro idioma): la IA configurada deja
+    /// las secciones afectadas como traducción fiel y conserva el resto tal cual. Se valida todo (mismo número de párrafos,
+    /// topes, ninguna cifra nueva); lo que no pasa se rechaza y queda pendiente para reintentar.
+    /// </summary>
+    public async Task<Result<AiTaskOutcome>> SyncPairAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var loaded = await LoadAsync(id, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (target, targetDoc) = loaded.Value;
+        var pending = TextPairSync.ReadPending(target.PairPendingJson);
+        if (target.PairId is not { } pairId || pending.Count == 0)
+        {
+            return HuellaErrors.PairNothingPending;
+        }
+
+        var source = await db.ApplicationEmails.FirstOrDefaultAsync(e => e.ProfileId == target.ProfileId && e.PairId == pairId && e.Id != target.Id, cancellationToken);
+        var sourceDoc = source is null ? null : HuellaJson.Deserialize<EmailDoc>(source.ContentJson);
+        if (source is null || sourceDoc is null)
+        {
+            target.PairId = null;
+            target.PairPendingJson = null;
+            await db.SaveChangesAsync(cancellationToken);
+            return HuellaErrors.PairMissing;
+        }
+
+        var plan = TextPairSync.Plan(TextPairSpec.Email, TextPairSync.SectionsOf(sourceDoc), TextPairSync.SectionsOf(targetDoc), pending, source.Language, target.Language);
+        string? raw = null;
+        if (plan.Prompt is not null)
+        {
+            var profile = await owners.GetOrCreateAsync(cancellationToken);
+            if (profile.IsFailure)
+            {
+                return profile.Error;
+            }
+
+            var answer = await ai.RunAsync(profile.Value, plan.Prompt, cancellationToken);
+            if (answer.IsFailure)
+            {
+                return answer.Error;
+            }
+
+            raw = answer.Value;
+        }
+
+        var result = TextPairSync.Apply(plan, raw);
+        if (result.Applied.Count == 0)
+        {
+            return new AiTaskOutcome("email-sync", 0, result.Rejected, [], []);
+        }
+
+        TextPairSync.Write(targetDoc, result.Values);
+        if (targetDoc.Paragraphs.Sum(p => p.Length) > HardTotal)
+        {
+            return new AiTaskOutcome("email-sync", 0, [.. result.Rejected, "La traducción es demasiado larga. No se cambió nada: acorte el texto del otro correo o edite este a mano."], [], []);
+        }
+
+        target.ContentJson = HuellaJson.Serialize(targetDoc);
+        target.PairPendingJson = TextPairSync.WritePending(result.Remaining);
+        target.UpdatedAt = clock.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return new AiTaskOutcome("email-sync", result.Applied.Count, result.Rejected, [target.Id], result.Applied);
+    }
 
     private static EmailSummary SummaryOf(ApplicationEmail e) =>
         new(e.Id, e.Name, e.Language, e.Tone, e.Source, e.SentAt, e.JobOfferId, e.CreatedAt, e.UpdatedAt);

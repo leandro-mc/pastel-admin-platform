@@ -102,6 +102,14 @@ export const useVersions = () =>
       }),
   });
 
+/** Lee una versión, una carta o un correo sin suscribirse (para releerlos tras una tarea de IA). */
+export const fetchVersion = (id: string, signal?: AbortSignal) =>
+  api.get(`${base}/studio/versions/${id}`, versionSchema, { signal });
+export const fetchLetter = (id: string, signal?: AbortSignal) =>
+  api.get(`${base}/studio/letters/${id}`, letterSchema, { signal });
+export const fetchEmail = (id: string, signal?: AbortSignal) =>
+  api.get(`${base}/studio/emails/${id}`, emailSchema, { signal });
+
 export const useVersion = (id: string | null) =>
   useQuery({
     queryKey: huellaKeys.version(id ?? ""),
@@ -419,6 +427,12 @@ export const importSection = (versionId: string, body: { section: string; draft:
 /** Pone al día una versión con lo que se cambió en su pareja (español/inglés) con la IA configurada (tarda: nginx da 150 s). */
 export const syncPair = (versionId: string) =>
   api.post(`${base}/studio/versions/${versionId}/sync/ai-run`, aiTaskOutcomeSchema, {}, { timeoutMs: AI_TIMEOUT_MS });
+
+/** Lo mismo para la carta y el correo que se redactaron juntos en español e inglés. */
+export const syncLetterPair = (letterId: string) =>
+  api.post(`${base}/studio/letters/${letterId}/sync/ai-run`, aiTaskOutcomeSchema, {}, { timeoutMs: AI_TIMEOUT_MS });
+export const syncEmailPair = (emailId: string) =>
+  api.post(`${base}/studio/emails/${emailId}/sync/ai-run`, aiTaskOutcomeSchema, {}, { timeoutMs: AI_TIMEOUT_MS });
 
 /** Importa la respuesta que devolvió una IA externa. */
 export const importAiTask = (

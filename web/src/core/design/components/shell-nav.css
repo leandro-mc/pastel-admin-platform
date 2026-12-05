@@ -50,7 +50,7 @@
 .shell-brand svg {
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .shell-sidebar-app {

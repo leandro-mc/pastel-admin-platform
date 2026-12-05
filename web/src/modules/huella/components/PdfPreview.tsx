@@ -54,17 +54,6 @@ export function PdfPreview({ title, load, version, available }: Props) {
     <Panel
       title={t.title}
       description={t.description}
-      actions={
-        url ? (
-          <Button
-            variant="secondary"
-            type="button"
-            onClick={() => window.open(url, "_blank", "noopener")}
-          >
-            {t.openTab}
-          </Button>
-        ) : null
-      }
     >
       {!available ? (
         <p className="text-sm text-muted">{t.unavailable}</p>

@@ -31,6 +31,7 @@ En cualquier tarea, solo cuando haga falta: validar → `docs/TESTING.md` §3; e
 
 ## 3. Flujo, ramas y commits
 - Una rama corta por tarea desde `dev` (`feat/<modulo>-<tema>`, `fix/`, `docs/`, `chore/`); un agente por rama; sincronice con `git pull --rebase`.
+- Nombres de rama en inglés (`feat/`, `fix/`, `docs/`, `chore/` + tema). Se borra la rama al fusionar, salvo `main`, `dev`, `archive/modulos`, `refactor/modular-foundation`, `feat/<modulo>-mvp` y `feat/huella-improvements`: rama larga de los cambios de Huella, que se sincroniza con `dev` antes de cada PR.
 - Un commit = una unidad completa y reversible (código + prueba + documentación). Prohibidos los commits de avance (`wip`, `checkpoint`). Sin validar por commit (§4): lo no verificado se declara en el cuerpo y en el progreso.
 - Mensaje: `tipo(ámbito): resumen en imperativo` (≤ 72 caracteres, español) y cuerpo corto con qué, por qué y cómo se verificó. Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `style`.
 - Entrega por PR hacia `dev`. **Nadie integra en `dev` ni `main`, ni abre o fusiona un PR, sin autorización expresa del propietario**; `main` solo por promoción. No reescriba historia compartida.

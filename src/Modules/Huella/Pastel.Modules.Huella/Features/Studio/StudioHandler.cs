@@ -629,6 +629,12 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
                 db.CvVersions.Add(version);
             }
 
+            if (c.Existing is not null && CvDocument.FromJson(version.ContentJson) is { } previous)
+            {
+                // Rehacer una versión con pareja: lo que cambió se anota en la otra para reflejarlo después.
+                await RecordPairAsync(version, previous, item.Document, cancellationToken);
+            }
+
             version.Source = "ai";
             version.UpdatedAt = now;
             Apply(version, item.Document, report, limits);
@@ -707,7 +713,7 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
 
     private async Task<CvVersionView> ViewAsync(CvVersion version, CvDocument document, CvReport report, CancellationToken cancellationToken)
     {
-        CvPairView? pair = null;
+        PairView? pair = null;
         if (version.PairId is { } pairId)
         {
             var twin = await db.CvVersions.AsNoTracking()
@@ -716,7 +722,7 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
                 .FirstOrDefaultAsync(cancellationToken);
             if (twin is not null)
             {
-                pair = new CvPairView(twin.Id, twin.Language, twin.Name, !string.IsNullOrEmpty(version.PairPendingJson), !string.IsNullOrEmpty(twin.PairPendingJson));
+                pair = new PairView(twin.Id, twin.Language, twin.Name, !string.IsNullOrEmpty(version.PairPendingJson), !string.IsNullOrEmpty(twin.PairPendingJson));
             }
         }
 

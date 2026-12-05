@@ -6,6 +6,7 @@ import {
   Modal,
   ModalOverlay,
 } from "react-aria-components";
+import { useModuleScope } from "./ModuleScope";
 import { uiStrings } from "./strings";
 import { iconButton } from "./styles";
 
@@ -31,8 +32,10 @@ export function Dialog({
   maxWidthClassName = "max-w-lg",
   className = "",
 }: DialogProps) {
+  const moduleCode = useModuleScope();
   return (
     <ModalOverlay
+      data-module={moduleCode}
       isOpen
       onOpenChange={(open) => {
         if (!open) onClose();

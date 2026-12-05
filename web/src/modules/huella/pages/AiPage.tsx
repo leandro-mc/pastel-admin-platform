@@ -19,6 +19,7 @@ import {
 import type { AiModel, AiProvider, AiSettings } from "../api/schemas";
 import { ErrorNotice, Loaded, fieldError } from "../components/Form";
 import { strings } from "../strings";
+import { usePageIdentity } from "../lib/usePageIdentity";
 
 const t = strings.aiSettings;
 
@@ -30,6 +31,7 @@ const KEY_PAGES: Record<string, string> = {
 };
 
 export function Component() {
+  usePageIdentity();
   const settings = useAiSettings();
   return (
     <div

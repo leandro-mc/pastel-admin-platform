@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNotify } from "@/core/notifications";
 import {
@@ -22,6 +22,7 @@ import {
 import type { OfferSummary } from "../api/schemas";
 import { formatDateTime } from "../lib/format";
 import { markedBadge, markedSurface, nestedCard } from "../lib/marker";
+import { secondaryButton } from "@/core/ui/styles";
 import { safeHref } from "../lib/safeHref";
 import {
   documentsOf,
@@ -135,6 +136,7 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
                   const { docs, sent } = documentsOf(offer.id, versions.data ?? [], letters.data ?? [], emails.data ?? []);
                   const follow = needsFollowUp(offer) ? followUpState(offer.followUpAt) : null;
                   const isSelected = selectedId === offer.id;
+                  const originalHref = offer.sourceUrl ? safeHref(offer.sourceUrl) : null;
                   return (
                     <li
                       key={offer.id}
@@ -213,6 +215,18 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
                         >
                           {t.read}
                         </Button>
+                        {originalHref ? (
+                          <a
+                            className={`${secondaryButton} no-underline`}
+                            href={originalHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${t.openOriginal}: ${offer.title}`}
+                          >
+                            <ExternalLink aria-hidden="true" className="size-4" />
+                            {t.openOriginal}
+                          </a>
+                        ) : null}
                         <Button
                           variant="quietDanger"
                           type="button"

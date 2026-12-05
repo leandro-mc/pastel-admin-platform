@@ -4,6 +4,7 @@ import { StateView } from "@/core/ui";
 import { fetchCvPdf, fetchLetterPdf } from "../api/hooks";
 import { useNoIndex } from "../lib/useNoIndex";
 import { strings } from "../strings";
+import { useHuellaIcon } from "../lib/usePageIdentity";
 
 const t = strings.studio.preview;
 
@@ -13,6 +14,7 @@ const t = strings.studio.preview;
  * pestaña se vuelve a pedir, así que el enlace sigue sirviendo mientras la sesión esté abierta.
  */
 export function Component() {
+  useHuellaIcon();
   useNoIndex();
   const { tipo = "", id = "" } = useParams();
   const [url, setUrl] = useState<string | null>(null);
