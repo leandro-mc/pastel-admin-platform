@@ -62,9 +62,10 @@
 }
 
 /*
- * Balance: paleta «papel mineral» del prototipo del propietario (2026-12-05). Superficies minerales neutras, terracota
- * quemado como acento, pizarra para lo que le deben y óxido para lo que debe; en oscuro, grafito con terracota satinado.
- * Todo saldo lleva palabras, nunca solo color.
+ * Balance: paleta «papel mineral» del prototipo del propietario (2026-12-05). Superficies minerales neutras, caoba como
+ * acento (tabla del propietario: relleno, hover, texto, fondo suave y enfoque), pizarra para lo que le deben y óxido
+ * para lo que debe; en oscuro, grafito con caoba suave. Todo saldo lleva palabras, nunca solo color.
+ * --accent-hover separa el hover del relleno cuando el texto de acento (--accent-strong) es otro tono, como en oscuro.
  */
 [data-module="balance"] {
   --app-bg: #f1f5f5;
@@ -78,10 +79,11 @@
   --border: #d8dede;
   --border-strong: #7a8282;
   --input: #ffffff;
-  --accent: #b84a27;
-  --accent-strong: #993a1c;
-  --accent-soft: #f9e5de;
-  --accent-subtle: #fbf1ed;
+  --accent: #682f21;
+  --accent-strong: #682f21;
+  --accent-hover: #541e10;
+  --accent-soft: #f9e4df;
+  --accent-subtle: #fcf1ee;
   --on-accent: #ffffff;
   --danger: #a32d1f;
   --danger-soft: #fbe3df;
@@ -89,9 +91,9 @@
   --success-soft: #ebf2f7;
   --warning: #b43e37;
   --warning-soft: #fbece6;
-  --info: #2d5a7b;
-  --info-soft: #ebf2f7;
-  --focus: rgba(184, 74, 39, 0.45);
+  --info: #682f21;
+  --info-soft: #f9e4df;
+  --focus: #682f21;
   --shadow: 0 16px 40px rgba(31, 36, 36, 0.08);
   --shadow-soft: 0 1px 2px rgba(31, 36, 36, 0.06);
   --shadow-bottom-nav: 0 -6px 20px rgba(31, 36, 36, 0.06);
@@ -110,20 +112,21 @@
   --border: #2b2e35;
   --border-strong: #6b7280;
   --input: #121316;
-  --accent: #c46a4d;
-  --accent-strong: #d8856a;
-  --accent-soft: #2f2525;
-  --accent-subtle: #261f1f;
-  --on-accent: #121316;
+  --accent: #804b3a;
+  --accent-strong: #d0a38c;
+  --accent-hover: #8d5645;
+  --accent-soft: #242f31;
+  --accent-subtle: #1e2729;
+  --on-accent: #ffffff;
   --danger: #ff9d90;
   --danger-soft: #43201b;
   --success: #699bc0;
   --success-soft: #232a32;
   --warning: #d98555;
   --warning-soft: #302825;
-  --info: #699bc0;
-  --info-soft: #232a32;
-  --focus: rgba(216, 133, 106, 0.55);
+  --info: #d0a38c;
+  --info-soft: #242f31;
+  --focus: #d0a38c;
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
   --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
   --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);

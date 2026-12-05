@@ -11,7 +11,7 @@ export const selectClass = `min-h-11 w-full rounded-xl border border-line-strong
 export const checkboxClass =
   "size-5 shrink-0 accent-accent-strong focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
 
-export const primaryButton = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60 ${focusClass}`;
+export const primaryButton = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 ${focusClass}`;
 
 export const secondaryButton = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-sm font-medium text-fg hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-60 ${focusClass}`;
 

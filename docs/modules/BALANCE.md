@@ -35,7 +35,7 @@ Toda persona participante **tiene cuenta de Pastel**. Entra con el **enlace y un
 - **D9 · Zona horaria** por grupo (`America/Costa_Rica` por defecto): instantes en UTC; la fecha del gasto es de calendario.
 
 ## 5. Identidad visual (prototipo aprobado, archivado)
-«Papel mineral» (propietario, 2026-12-05): superficies minerales neutras, terracota quemado como acento, **pizarra = le deben** y **óxido = debe**; en oscuro, grafito con terracota satinado. Encabezado y pestañas sutiles (nombre, rol y tres cifras en poco alto); todo saldo con palabras. **Densidad compacta** (propietario, 2026-11-29: lo importante visible sin desplazarse y controles proporcionados). Trato de usted.
+«Papel mineral» (propietario, 2026-12-05): superficies minerales neutras, caoba como acento, **pizarra = le deben** y **óxido = debe**; en oscuro, grafito con caoba suave. Encabezado y pestañas sutiles (nombre, rol y tres cifras en poco alto); todo saldo con palabras. **Densidad compacta** (propietario, 2026-11-29: lo importante visible sin desplazarse y controles proporcionados). Trato de usted.
 
 ## 6. Fuera del MVP
 Pagos o banca, conversión de divisas, notificaciones o invitaciones por correo o WhatsApp, resumen compartible, participación parcial, varias monedas por grupo, aplicación móvil.
