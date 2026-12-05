@@ -385,3 +385,42 @@
 .auth-footer-note svg {
   color: var(--accent-strong);
 }
+
+/* Tamaño del texto en ingreso y registro: cuatro «A» en una cápsula, la elegida con fondo y contorno. */
+.auth-size-group {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.auth-size-button {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.auth-size-button:hover {
+  background: var(--surface-sunken);
+}
+
+.auth-size-button[aria-pressed="true"] {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.auth-size-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

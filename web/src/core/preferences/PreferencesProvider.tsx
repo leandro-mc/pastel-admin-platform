@@ -29,6 +29,8 @@ type PreferencesValue = {
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   setTextSize: (size: TextSize) => void;
+  /** Verdadero mientras la persona no ha elegido un tamaño: las pantallas de ingreso usan entonces uno menor. */
+  textSizeIsDefault: boolean;
 };
 
 const PreferencesContext = createContext<PreferencesValue | null>(null);
@@ -69,6 +71,7 @@ function initialTextSize(): TextSize {
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
   const [textSize, setTextSizeState] = useState<TextSize>(initialTextSize);
+  const [textSizeChosen, setTextSizeChosen] = useState(() => read(TEXT_SIZE_KEY) !== null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -95,12 +98,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const setTextSize = useCallback((next: TextSize) => {
     setTextSizeState(next);
+    setTextSizeChosen(true);
     write(TEXT_SIZE_KEY, next);
   }, []);
 
   const value = useMemo(
-    () => ({ theme, textSize, setTheme, toggleTheme, setTextSize }),
-    [theme, textSize, setTheme, toggleTheme, setTextSize],
+    () => ({ theme, textSize, setTheme, toggleTheme, setTextSize, textSizeIsDefault: !textSizeChosen }),
+    [theme, textSize, setTheme, toggleTheme, setTextSize, textSizeChosen],
   );
   return (
     <PreferencesContext.Provider value={value}>

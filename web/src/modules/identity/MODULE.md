@@ -9,7 +9,7 @@ Estado: **implementación completa; validada en lo esencial** (Vitest, guardas y
 
 ## Rutas actuales
 
-- `/ingresar`: ingreso/registro según `GET /api/auth/options`, contraseña o Google si está configurado.
+- `/ingresar`: ingreso/registro según `GET /api/auth/options`, contraseña o Google si está configurado. Tiene su propio control de tamaño del texto (`TextSizeControl`); mientras nadie elija uno (`textSizeIsDefault` en `core/preferences`) la página usa 90 % y al salir vuelve la escala de la app.
 - `/cuenta` y `/cuenta/contrasena`: perfil/seguridad y cambio de contraseña.
 - `/configuracion`: resumen de Workspace; requiere `platform.workspace.access`.
 - `/configuracion/usuarios`, `/configuracion/roles`, `/configuracion/modulos`, `/configuracion/auditoria`.
