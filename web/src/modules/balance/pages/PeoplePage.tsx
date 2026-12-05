@@ -8,7 +8,7 @@ import type { Participant } from "../api/schemas";
 import { Avatar } from "../components/Avatar";
 import { Card } from "../components/Card";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
-import { iconButtonClass, textLinkClass } from "../components/styles";
+import { iconButtonClass, roleChipClass, textLinkClass } from "../components/styles";
 import { useCanWrite } from "../components/useCanWrite";
 import { useCopy } from "../components/useCopy";
 import { messageFor } from "../lib/errors";
@@ -63,8 +63,11 @@ function Content({ groupId }: { groupId: string }) {
             <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
               <Avatar name={p.displayName} />
               <div className="min-w-40 flex-1">
-                <p className="font-semibold text-fg">
-                  {p.displayName} {p.isMe ? strings.people.you : ""}
+                <p className="flex flex-wrap items-center gap-x-2 font-semibold text-fg">
+                  <span>
+                    {p.displayName} {p.isMe ? strings.people.you : ""}
+                  </span>
+                  {p.role === "admin" ? <span className={roleChipClass}>{strings.summary.adminRole}</span> : null}
                 </p>
                 <p className="text-xs text-muted">
                   {[`#${p.joinOrder}`, p.role === "admin" ? strings.people.admin : strings.people.member].join(" · ")}
@@ -184,7 +187,7 @@ function Invitation({ groupId, canWrite }: { groupId: string; canWrite: boolean 
               {copyIcon("link")}
             </button>
           </span>
-          <span className="flex items-center gap-1 rounded-lg border border-dashed border-line-strong pl-3">
+          <span className="flex items-center gap-1 rounded-lg border border-dashed border-accent/50 bg-accent-subtle pl-3">
             <span
               aria-label={strings.people.code(code.split("").join(" "))}
               className="text-lg font-bold tracking-[0.25em] text-fg tabular-nums"

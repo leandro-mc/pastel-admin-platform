@@ -46,7 +46,7 @@ internal sealed record TransferDto(Guid FromId, string FromName, Guid ToId, stri
 internal sealed record SettlementDto(string CurrencyCode, bool IsSettled, IReadOnlyList<TransferDto> Transfers);
 
 internal sealed record ExpenseDto(
-    Guid Id, Guid PayerId, string PayerName, string Description, string Amount, string Date, uint Version, DateTimeOffset UpdatedAt, bool CanEdit);
+    Guid Id, Guid PayerId, string PayerName, string Description, string Category, string Amount, string Date, uint Version, DateTimeOffset UpdatedAt, bool CanEdit);
 
 internal sealed record ExpensePageDto(IReadOnlyList<ExpenseDto> Items, int Page, int PageSize, int Total, string TotalAmount);
 
@@ -57,6 +57,8 @@ internal sealed record SheetResultDto(int Created, int Updated, int Deleted);
 internal sealed record GroupEventDto(long Id, DateTimeOffset OccurredAt, string ActorName, string Kind, string? DetailsJson);
 
 internal sealed record GroupEventPageDto(IReadOnlyList<GroupEventDto> Items, int Page, int PageSize, int Total);
+
+internal sealed record CategoryDto(string Code, string Name);
 
 internal sealed record CurrencyDto(string Code, string Name, string Symbol, int Decimals, bool Featured);
 
@@ -93,6 +95,7 @@ internal static class DtoMapping
         e.PayerParticipantId,
         c.Members.FirstOrDefault(m => m.Id == e.PayerParticipantId)?.DisplayName ?? string.Empty,
         e.Description,
+        e.CategoryCode,
         Money.Format(Money.FromDecimal(e.Amount, c.Currency), c.Currency),
         Parsing.DateText(e.ExpenseDate),
         e.Version,

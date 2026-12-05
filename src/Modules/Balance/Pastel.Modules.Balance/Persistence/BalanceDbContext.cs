@@ -14,6 +14,7 @@ internal sealed class BalanceDbContext(DbContextOptions<BalanceDbContext> option
     public const string Schema = "balance";
 
     public DbSet<CurrencyDefinition> Currencies => Set<CurrencyDefinition>();
+    public DbSet<ExpenseCategory> ExpenseCategories => Set<ExpenseCategory>();
     public DbSet<BalanceGroup> Groups => Set<BalanceGroup>();
     public DbSet<JoinCredential> JoinCredentials => Set<JoinCredential>();
     public DbSet<Participant> Participants => Set<Participant>();
@@ -40,6 +41,15 @@ internal sealed class BalanceDbContext(DbContextOptions<BalanceDbContext> option
             e.Property(x => x.Decimals).HasColumnName("decimals");
             e.Property(x => x.SortOrder).HasColumnName("sort_order");
             e.HasIndex(x => x.NumericCode).IsUnique();
+        });
+
+        modelBuilder.Entity<ExpenseCategory>(e =>
+        {
+            e.ToTable("expense_categories", t => t.HasCheckConstraint("ck_expense_categories_code_format", "code ~ '^[a-z]{3,24}$'"));
+            e.HasKey(x => x.Code);
+            e.Property(x => x.Code).HasColumnName("code").HasMaxLength(24).IsRequired();
+            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(60).IsRequired();
+            e.Property(x => x.SortOrder).HasColumnName("sort_order");
         });
 
         modelBuilder.Entity<BalanceGroup>(e =>
@@ -115,6 +125,7 @@ internal sealed class BalanceDbContext(DbContextOptions<BalanceDbContext> option
             e.Property(x => x.GroupId).HasColumnName("group_id");
             e.Property(x => x.PayerParticipantId).HasColumnName("payer_participant_id");
             e.Property(x => x.Description).HasColumnName("description").HasMaxLength(500).IsRequired();
+            e.Property(x => x.CategoryCode).HasColumnName("category_code").HasMaxLength(24).HasDefaultValue(ExpenseCategory.Other).IsRequired();
             e.Property(x => x.Amount).HasColumnName("amount").HasPrecision(18, 2);
             e.Property(x => x.ExpenseDate).HasColumnName("expense_date");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
@@ -126,6 +137,7 @@ internal sealed class BalanceDbContext(DbContextOptions<BalanceDbContext> option
             e.HasIndex(x => new { x.GroupId, x.PayerParticipantId });
             // Un grupo con gastos no se borra y una persona que pagó no se elimina: lo impone la base, no solo la aplicación.
             e.HasOne<BalanceGroup>().WithMany().HasForeignKey(x => x.GroupId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ExpenseCategory>().WithMany().HasForeignKey(x => x.CategoryCode).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Participant>().WithMany()
                 .HasForeignKey(x => new { x.GroupId, x.PayerParticipantId })
                 .HasPrincipalKey(x => new { x.GroupId, x.Id })

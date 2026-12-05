@@ -27,11 +27,11 @@ export function Amount({
   return <span className="whitespace-nowrap tabular-nums">{formatAmount(value, currency, { sign, code: withCode })}</span>;
 }
 
-/** Color de refuerzo del saldo: verde azulado si le deben, ámbar si debe (la deuda no es un error). */
+/** Color de refuerzo del saldo: pizarra si le deben, óxido si debe. Nunca es lo único que lo dice: siempre va con palabras. */
 export function balanceTone(value: string): string {
   const kind = balanceSign(value);
   if (kind === "zero") return "text-muted";
-  return kind === "credit" ? "text-accent-strong" : "text-warning";
+  return kind === "credit" ? "text-success" : "text-warning";
 }
 
 /** «Le deben ₡10,00», «Debe ₡5,00» (o «Usted debe», si es el propio) o «Está al día». */

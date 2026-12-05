@@ -98,6 +98,8 @@
   --color-line-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  /* El hover del botón principal; sin --accent-hover usa --accent-strong. */
+  --color-accent-hover: var(--accent-hover, var(--accent-strong));
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);

@@ -51,6 +51,7 @@ internal sealed class BalanceModule : IPastelModule
     public void MapEndpoints(IEndpointRouteBuilder api)
     {
         CurrenciesEndpoint.Map(api);
+        CategoriesEndpoint.Map(api);
         GroupsEndpoint.Map(api);
         ParticipantsEndpoint.Map(api);
         JoinEndpoint.Map(api);

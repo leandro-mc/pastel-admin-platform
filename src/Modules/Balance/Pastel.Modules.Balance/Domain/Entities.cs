@@ -16,6 +16,18 @@ internal sealed class CurrencyDefinition
     public short SortOrder { get; set; }
 }
 
+/// <summary>Categoría de un gasto (<c>balance.expense_categories</c>). Datos de referencia sembrados por migración; <see cref="ExpenseCategory.Other"/> es la categoría por omisión.</summary>
+internal sealed class ExpenseCategory
+{
+    public const string Other = "otros";
+
+    public required string Code { get; set; }
+
+    public required string Name { get; set; }
+
+    public short SortOrder { get; set; }
+}
+
 /// <summary>Grupo de gasto compartido (<c>balance.groups</c>). Sin secretos: el enlace y el código viven en <see cref="JoinCredential"/>.</summary>
 internal sealed class BalanceGroup
 {
@@ -99,6 +111,8 @@ internal sealed class Expense
     public Guid PayerParticipantId { get; set; }
 
     public required string Description { get; set; }
+
+    public string CategoryCode { get; set; } = ExpenseCategory.Other;
 
     public decimal Amount { get; set; }
 

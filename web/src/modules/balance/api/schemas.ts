@@ -11,6 +11,9 @@ export const currencySchema = z.object({
 });
 export type Currency = z.infer<typeof currencySchema>;
 
+export const categorySchema = z.object({ code: z.string(), name: z.string() });
+export type Category = z.infer<typeof categorySchema>;
+
 export const groupSummarySchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -112,6 +115,7 @@ export const expenseSchema = z.object({
   payerId: z.string(),
   payerName: z.string(),
   description: z.string(),
+  category: z.string(),
   amount: z.string(),
   date: z.string(),
   version: z.number(),

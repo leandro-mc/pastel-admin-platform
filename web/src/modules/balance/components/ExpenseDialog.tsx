@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Dialog, SelectField, TextField } from "@/core/ui";
 import { isApiError } from "@/core/api";
 import { useSaveExpense } from "../api/mutations";
+import { useCategories } from "../api/queries";
 import type { Expense, Group, Participant } from "../api/schemas";
 import { fieldError, messageFor } from "../lib/errors";
 import { parseAmount } from "../lib/money";
@@ -23,7 +24,9 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
   const mutation = useSaveExpense(groupId, expense?.id ?? null);
   const isAdmin = group.myRole === "admin";
   const [payerId, setPayerId] = useState(expense?.payerId ?? group.myParticipantId);
+  const categories = useCategories();
   const [description, setDescription] = useState(expense?.description ?? "");
+  const [category, setCategory] = useState(expense?.category ?? "otros");
   const [amount, setAmount] = useState(expense ? expense.amount.replace(".", ",") : "");
   const [date, setDate] = useState(expense?.date ?? group.today);
   const [local, setLocal] = useState<Record<string, string>>({});
@@ -39,7 +42,7 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
     setLocal(errors);
     if (Object.keys(errors).length > 0 || !parsed.ok) return;
     mutation.mutate(
-      { payerId, description: text, amount: parsed.value, date, version: expense?.version ?? 0 },
+      { payerId, description: text, category, amount: parsed.value, date, version: expense?.version ?? 0 },
       { onSuccess: onClose },
     );
   }
@@ -70,6 +73,13 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
           onChange={(event) => setDescription(event.target.value)}
           maxLength={500}
           error={local.description ?? fieldError(mutation.error, "description")}
+        />
+        <SelectField
+          label={strings.expense.category}
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          error={fieldError(mutation.error, "category")}
+          options={(categories.data ?? [{ code: category, name: category }]).map((c) => ({ value: c.code, label: c.name }))}
         />
         <TextField
           label={strings.expense.amount(currency.symbol)}
