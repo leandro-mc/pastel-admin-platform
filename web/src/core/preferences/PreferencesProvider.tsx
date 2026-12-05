@@ -11,9 +11,10 @@ import { log } from "@/core/log";
 
 export type Theme = "light" | "dark";
 export type TextSize = "small" | "normal" | "large" | "xlarge";
+export type TextScale = Record<TextSize, number>;
 
 /** Escala global del texto y de las medidas expresadas en rem; Normal sigue siendo el valor recomendado. */
-export const TEXT_SIZE_PERCENT: Record<TextSize, number> = {
+export const TEXT_SIZE_PERCENT: TextScale = {
   small: 90,
   normal: 100,
   large: 115,
@@ -29,8 +30,8 @@ type PreferencesValue = {
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   setTextSize: (size: TextSize) => void;
-  /** Verdadero mientras la persona no ha elegido un tamaño: las pantallas de ingreso usan entonces uno menor. */
-  textSizeIsDefault: boolean;
+  /** Escala propia de una pantalla (p. ej. el ingreso); null usa TEXT_SIZE_PERCENT. Ver `useTextScale`. */
+  setTextScale: (scale: TextScale | null) => void;
 };
 
 const PreferencesContext = createContext<PreferencesValue | null>(null);
@@ -71,7 +72,7 @@ function initialTextSize(): TextSize {
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
   const [textSize, setTextSizeState] = useState<TextSize>(initialTextSize);
-  const [textSizeChosen, setTextSizeChosen] = useState(() => read(TEXT_SIZE_KEY) !== null);
+  const [scale, setTextScale] = useState<TextScale | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -80,8 +81,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Toda la interfaz usa rem: cambiar el tamaño de la raíz escala todo.
-    document.documentElement.style.fontSize = `${TEXT_SIZE_PERCENT[textSize]}%`;
-  }, [textSize]);
+    document.documentElement.style.fontSize = `${(scale ?? TEXT_SIZE_PERCENT)[textSize]}%`;
+  }, [textSize, scale]);
 
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next);
@@ -98,13 +99,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const setTextSize = useCallback((next: TextSize) => {
     setTextSizeState(next);
-    setTextSizeChosen(true);
     write(TEXT_SIZE_KEY, next);
   }, []);
 
   const value = useMemo(
-    () => ({ theme, textSize, setTheme, toggleTheme, setTextSize, textSizeIsDefault: !textSizeChosen }),
-    [theme, textSize, setTheme, toggleTheme, setTextSize, textSizeChosen],
+    () => ({ theme, textSize, setTheme, toggleTheme, setTextSize, setTextScale }),
+    [theme, textSize, setTheme, toggleTheme, setTextSize],
   );
   return (
     <PreferencesContext.Provider value={value}>
@@ -120,4 +120,16 @@ export function usePreferences(): PreferencesValue {
       "usePreferences debe usarse dentro de PreferencesProvider.",
     );
   return value;
+}
+
+/**
+ * Una pantalla puede usar otra escala para los mismos cuatro tamaños (mismas preferencias, otros porcentajes);
+ * al desmontarse vuelve la escala general. Pasar siempre una constante de módulo.
+ */
+export function useTextScale(scale: TextScale): void {
+  const { setTextScale } = usePreferences();
+  useEffect(() => {
+    setTextScale(scale);
+    return () => setTextScale(null);
+  }, [scale, setTextScale]);
 }

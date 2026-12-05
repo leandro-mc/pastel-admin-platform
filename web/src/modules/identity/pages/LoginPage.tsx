@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Flower2,
   KeyRound,
@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAuth, useAuthOptions } from "@/core/auth";
-import { TEXT_SIZE_PERCENT, usePreferences, type TextSize } from "@/core/preferences";
+import { usePreferences, useTextScale } from "@/core/preferences";
 import { routes } from "@/core/routes";
 import {
   getRememberedAppPath,
@@ -20,15 +20,13 @@ import { GoogleButton } from "../components/GoogleButton";
 import { PasswordLoginForm } from "../components/PasswordLoginForm";
 import { RegisterForm } from "../components/RegisterForm";
 import { TextSizeControl } from "../components/TextSizeControl";
+import { AUTH_TEXT_SCALE } from "../textScale";
 import { describeError } from "../errors";
 import { isSafeReturnUrl, safeReturnUrl } from "../returnUrl";
 import { googleErrorMessage, identityStrings } from "../strings";
 import { card, errorAlert, linkButton, secondaryButton } from "../styles";
 
 const t = identityStrings;
-
-/** Mientras nadie elija otro, ingreso y registro usan el texto pequeño para que todo entre en pantalla. */
-const AUTH_DEFAULT_TEXT_SIZE: TextSize = "small";
 
 const benefits = [
   {
@@ -60,16 +58,8 @@ export function Component() {
   const accessibleProductPaths = accessibleModules
     .filter((module) => module.code !== "identity")
     .map((module) => module.basePath);
-  const { theme, toggleTheme, textSize, textSizeIsDefault } = usePreferences();
-  useEffect(() => {
-    if (!textSizeIsDefault) return;
-    const root = document.documentElement;
-    root.style.fontSize = `${TEXT_SIZE_PERCENT[AUTH_DEFAULT_TEXT_SIZE]}%`;
-    // Al salir (p. ej. tras ingresar) vuelve la escala normal de la aplicación.
-    return () => {
-      root.style.fontSize = `${TEXT_SIZE_PERCENT[textSize]}%`;
-    };
-  }, [textSizeIsDefault, textSize]);
+  const { theme, toggleTheme, textSize } = usePreferences();
+  useTextScale(AUTH_TEXT_SCALE);
   const requestedReturnUrl = params.get("returnUrl");
   const explicitReturnUrl = isSafeReturnUrl(requestedReturnUrl)
     ? safeReturnUrl(requestedReturnUrl)
@@ -120,7 +110,7 @@ export function Component() {
           </span>
         </Link>
         <div className="flex items-center gap-2">
-        <TextSizeControl selected={textSizeIsDefault ? AUTH_DEFAULT_TEXT_SIZE : textSize} />
+        <TextSizeControl selected={textSize} />
         <button
           type="button"
           className="auth-theme-button grid size-11 place-items-center"
