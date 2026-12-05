@@ -424,3 +424,14 @@
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Ingreso y registro: botones y detalles de relleno en el verde de la marca (el resto de la app usa el petróleo). */
+.auth-page {
+  --accent: var(--accent-strong);
+  --accent-hover: #243d34;
+  --focus: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .auth-page {
+  --accent-hover: #bcd3c4;
+}
