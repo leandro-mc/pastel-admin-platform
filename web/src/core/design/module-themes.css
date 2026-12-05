@@ -63,8 +63,8 @@
 
 /*
  * Balance: paleta «papel mineral» del prototipo del propietario (2026-12-05). Superficies minerales neutras, caoba como
- * acento (tabla del propietario: relleno, hover, texto, fondo suave y enfoque), pizarra para lo que le deben y óxido
- * para lo que debe; en oscuro, grafito con caoba suave. Todo saldo lleva palabras, nunca solo color.
+ * acento (tabla del propietario: relleno, hover, texto y enfoque; los fondos suaves, más mate), pizarra para lo que le
+ * deben y rojo oscuro mate para lo que debe; en oscuro, grafito con caoba suave. Todo saldo lleva palabras, nunca solo color.
  * --accent-hover separa el hover del relleno cuando el texto de acento (--accent-strong) es otro tono, como en oscuro.
  */
 [data-module="balance"] {
@@ -82,17 +82,17 @@
   --accent: #682f21;
   --accent-strong: #682f21;
   --accent-hover: #541e10;
-  --accent-soft: #f9e4df;
-  --accent-subtle: #fcf1ee;
+  --accent-soft: #ede6e4;
+  --accent-subtle: #f5f1f0;
   --on-accent: #ffffff;
-  --danger: #a32d1f;
-  --danger-soft: #fbe3df;
+  --danger: #9b2c2c;
+  --danger-soft: #f4e5e5;
   --success: #2d5a7b;
   --success-soft: #ebf2f7;
-  --warning: #b43e37;
-  --warning-soft: #fbece6;
+  --warning: #8a2f2f;
+  --warning-soft: #f2e8e8;
   --info: #682f21;
-  --info-soft: #f9e4df;
+  --info-soft: #ede6e4;
   --focus: #682f21;
   --shadow: 0 16px 40px rgba(31, 36, 36, 0.08);
   --shadow-soft: 0 1px 2px rgba(31, 36, 36, 0.06);
@@ -118,12 +118,12 @@
   --accent-soft: #242f31;
   --accent-subtle: #1e2729;
   --on-accent: #ffffff;
-  --danger: #ff9d90;
-  --danger-soft: #43201b;
+  --danger: #e8908c;
+  --danger-soft: #3a2426;
   --success: #699bc0;
   --success-soft: #232a32;
-  --warning: #d98555;
-  --warning-soft: #302825;
+  --warning: #d07a78;
+  --warning-soft: #2d2527;
   --info: #d0a38c;
   --info-soft: #242f31;
   --focus: #d0a38c;

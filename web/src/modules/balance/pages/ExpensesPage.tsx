@@ -48,18 +48,21 @@ function Content({ groupId }: { groupId: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <section aria-label={strings.expenses.filters} className={cardClass}>
+      <section
+        aria-label={strings.expenses.filters}
+        className={`${cardClass} max-sm:p-2 max-sm:[&_label]:text-xs max-sm:[&_label]:font-normal max-sm:[&_label]:text-muted max-sm:[&_input]:min-h-9! max-sm:[&_select]:min-h-9!`}
+      >
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_1fr]">
           <div className="flex items-end gap-2">
             <div className="min-w-0 flex-1">
               <TextField label={strings.expenses.search} type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} />
             </div>
-            <Button variant="secondary" className="sm:hidden" aria-expanded={filtersOpen} onClick={() => setShowFilters((open) => !open)}>
+            <Button variant="ghost" className="sm:hidden" aria-expanded={filtersOpen} onClick={() => setShowFilters((open) => !open)}>
               <SlidersHorizontal aria-hidden="true" className="size-4" />
               {strings.expenses.moreFilters}
             </Button>
           </div>
-          <div className={`${filtersOpen ? "grid" : "hidden"} grid-cols-2 gap-2 sm:contents`}>
+          <div className={`${filtersOpen ? "grid" : "hidden"} grid-cols-2 gap-x-2 gap-y-1.5 sm:contents`}>
           <SelectField
             label={strings.expenses.payer}
             value={filters.payerId}
@@ -119,7 +122,7 @@ function Content({ groupId }: { groupId: string }) {
               </strong>
             </p>
             {canWrite ? (
-              <Link to={`/balance/grupos/${groupId}/gestion`} className={textLinkClass}>
+              <Link to={`/balance/grupos/${groupId}/gestion`} className={`${textLinkClass} max-sm:hidden`}>
                 {strings.expenses.sheetLink}
               </Link>
             ) : null}

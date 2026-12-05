@@ -159,6 +159,7 @@ function Content({ groupId }: { groupId: string }) {
   }
 
   const cell = "px-1 py-1 align-top";
+  // El contenedor de la tabla es `relative` y `overscroll-x-contain`: lo oculto (sr-only) no debe ensanchar la página ni arrastrarla al deslizar.
   const categoryOptions = categories.data ?? [];
 
   return (
@@ -192,7 +193,7 @@ function Content({ groupId }: { groupId: string }) {
         {draft.length === 0 ? (
           <p className="text-sm text-muted">{strings.sheet.empty}</p>
         ) : (
-          <div className="-mx-3 overflow-x-auto sm:-mx-4">
+          <div className="relative -mx-3 overflow-x-auto overscroll-x-contain sm:-mx-4">
             <table className="w-full min-w-[56rem] text-left text-sm">
               <caption className="sr-only">{strings.sheet.caption}</caption>
               <thead>

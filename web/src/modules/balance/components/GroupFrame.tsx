@@ -91,11 +91,11 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
       </header>
 
       {g.isClosed ? (
-        <p className="flex flex-wrap items-center gap-2 rounded-lg bg-warning-soft px-3 py-2 text-warning">
-          <Lock aria-hidden="true" className="size-4 shrink-0" />
+        <p className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface-sunken px-3 py-2 text-fg">
+          <Lock aria-hidden="true" className="size-4 shrink-0 text-muted" />
           <span>{strings.group.closedNotice}</span>
           {g.myRole === "admin" ? (
-            <Link to={`${base}/ajustes`} className="font-bold underline underline-offset-4">
+            <Link to={`${base}/ajustes`} className="font-bold text-accent-strong underline underline-offset-4">
               {strings.group.reopenInSettings}
             </Link>
           ) : (
@@ -106,18 +106,21 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
 
       <Figures group={g} />
 
-      <nav aria-label={strings.group.navLabel} className="overflow-x-auto rounded-xl border border-line bg-surface-sunken p-1">
-        <ul className="flex min-w-max gap-0.5">
-          {tabs.map((tab) => (
-            <li key={tab.to} className="flex">
-              <NavLink to={tab.to} end={tab.end} className={tabLink}>
-                <tab.icon aria-hidden="true" className="size-4" />
-                {tab.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* Al desplazarse, las pestañas se quedan fijas bajo la barra superior para no perder el acceso a las secciones. */}
+      <div className="sticky top-[var(--shell-topbar-height)] z-20 -mx-3 bg-[var(--app-bg)] px-3 py-1.5 sm:-mx-5 sm:px-5">
+        <nav aria-label={strings.group.navLabel} className="overflow-x-auto rounded-xl border border-line bg-surface-sunken p-1">
+          <ul className="flex min-w-max gap-0.5">
+            {tabs.map((tab) => (
+              <li key={tab.to} className="flex">
+                <NavLink to={tab.to} end={tab.end} className={tabLink}>
+                  <tab.icon aria-hidden="true" className="size-4" />
+                  {tab.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
       {children}
 
