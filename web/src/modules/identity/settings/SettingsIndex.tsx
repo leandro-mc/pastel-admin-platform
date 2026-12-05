@@ -106,7 +106,7 @@ export function Component() {
             {sections.length > 0 ? (
               <Link
                 to={firstDestination}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent-strong px-4 py-2.5 text-sm font-semibold text-on-accent shadow-sm transition hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-strong"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent shadow-sm transition hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-strong"
               >
                 Administrar espacio
                 <ArrowRight aria-hidden="true" size={16} />

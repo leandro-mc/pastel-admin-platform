@@ -50,7 +50,7 @@ export default function StatusPage({
           <button
             type="button"
             onClick={onRetry}
-            className="min-h-11 rounded-xl bg-accent-strong px-5 font-medium text-on-accent"
+            className="min-h-11 rounded-xl bg-accent px-5 font-medium text-on-accent"
           >
             {strings.retry}
           </button>

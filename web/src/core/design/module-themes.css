@@ -15,6 +15,7 @@
  * tarjetas no cambian.
  */
 [data-module="brisa"] {
+  --accent-hover: var(--accent-strong); /* sin hover propio: el de la base no se hereda */
   --app-bg: #edf1f3;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -138,6 +139,7 @@
  * con icono y texto.
  */
 [data-module="agora"] {
+  --accent-hover: var(--accent-strong); /* sin hover propio: el de la base no se hereda */
   --app-bg: #edf0f4;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -205,6 +207,7 @@
  * campo» sube el contraste y el tamaño de letra para usarla al sol o en el acopio.
  */
 [data-module="cosecha"] {
+  --accent-hover: var(--accent-strong); /* sin hover propio: el de la base no se hereda */
   --app-bg: #f3f5f1;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -326,6 +329,7 @@ html[data-campo="on"][data-theme="dark"] [data-module="cosecha"][data-module] {
  * tres superficies.
  */
 [data-module="huella"] {
+  --accent-hover: var(--accent-strong); /* sin hover propio: el de la base no se hereda */
   --app-bg: #eaecf0;
   --surface: #ffffff;
   --surface-raised: #ffffff;

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAuth, useAuthOptions } from "@/core/auth";
-import { usePreferences } from "@/core/preferences";
+import { usePreferences, useTextScale } from "@/core/preferences";
 import { routes } from "@/core/routes";
 import {
   getRememberedAppPath,
@@ -19,6 +19,8 @@ import { FormAlert } from "../components/FormAlert";
 import { GoogleButton } from "../components/GoogleButton";
 import { PasswordLoginForm } from "../components/PasswordLoginForm";
 import { RegisterForm } from "../components/RegisterForm";
+import { TextSizeControl } from "../components/TextSizeControl";
+import { AUTH_TEXT_SCALE } from "../textScale";
 import { describeError } from "../errors";
 import { isSafeReturnUrl, safeReturnUrl } from "../returnUrl";
 import { googleErrorMessage, identityStrings } from "../strings";
@@ -56,7 +58,8 @@ export function Component() {
   const accessibleProductPaths = accessibleModules
     .filter((module) => module.code !== "identity")
     .map((module) => module.basePath);
-  const { theme, toggleTheme } = usePreferences();
+  const { theme, toggleTheme, textSize } = usePreferences();
+  useTextScale(AUTH_TEXT_SCALE);
   const requestedReturnUrl = params.get("returnUrl");
   const explicitReturnUrl = isSafeReturnUrl(requestedReturnUrl)
     ? safeReturnUrl(requestedReturnUrl)
@@ -106,6 +109,8 @@ export function Component() {
             <small>WORKSPACE</small>
           </span>
         </Link>
+        <div className="flex items-center gap-2">
+        <TextSizeControl selected={textSize} />
         <button
           type="button"
           className="auth-theme-button grid size-11 place-items-center"
@@ -123,6 +128,7 @@ export function Component() {
             <Sun aria-hidden="true" size={19} />
           )}
         </button>
+        </div>
       </header>
 
       <main className="auth-main mx-auto grid w-full gap-8">
