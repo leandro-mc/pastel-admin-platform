@@ -1,8 +1,8 @@
-import { Lock, LockOpen, Plus } from "lucide-react";
+import { ChartPie, Lock, LockOpen, Plus, ReceiptText, Settings, Table2, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useParams } from "react-router";
 import { StateView } from "@/core/ui";
-import { primaryButton } from "@/core/ui/styles";
+import { primaryButton, secondaryButton } from "@/core/ui/styles";
 import { useGroup, useParticipants } from "../api/queries";
 import type { Group } from "../api/schemas";
 import { messageFor } from "../lib/errors";
@@ -12,7 +12,7 @@ import { usePageIdentity } from "../lib/usePageIdentity";
 import { strings } from "../strings";
 import { Amount, BalanceText, useCurrencyInfo } from "./Amount";
 import { ExpenseDialog } from "./ExpenseDialog";
-import { closedChipClass, openChipClass, pageClass, textLinkClass, titleClass } from "./styles";
+import { closedChipClass, pageClass, roleChipClass, textLinkClass, titleClass } from "./styles";
 import { useCanWrite } from "./useCanWrite";
 
 export function useGroupId(): string {
@@ -21,11 +21,13 @@ export function useGroupId(): string {
 }
 
 const tabLink =
-  "inline-flex items-center whitespace-nowrap border-b-2 border-transparent px-2.5 text-sm font-semibold text-muted hover:text-fg aria-[current=page]:border-accent aria-[current=page]:text-accent-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-strong";
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold text-muted hover:text-fg aria-[current=page]:bg-surface aria-[current=page]:text-accent-strong aria-[current=page]:ring-1 aria-[current=page]:ring-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-strong";
+
+type Tab = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 /**
- * Marco común de un grupo, bajo para que el contenido se vea sin desplazarse: nombre y datos, «su situación» en una
- * línea, pestañas y «Registrar gasto». Quien no es miembro recibe 404 y ve «no encontrado».
+ * Marco común de un grupo, bajo para que el contenido se vea sin desplazarse: nombre, rol y acciones en una línea, tres
+ * cifras (total, cuota y su balance) en una franja y las pestañas. Quien no es miembro recibe 404 y ve «no encontrado».
  */
 export function GroupFrame({ groupId, children }: { groupId: string; children: ReactNode }) {
   const group = useGroup(groupId);
@@ -35,14 +37,12 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
   const { pathname } = useLocation();
 
   const base = `/balance/grupos/${groupId}`;
-  const tabs = [
-    { to: base, label: strings.tabs.summary, end: true },
-    { to: `${base}/gastos`, label: strings.tabs.expenses },
-    { to: `${base}/saldos`, label: strings.tabs.balances },
-    { to: `${base}/liquidar`, label: strings.tabs.settle },
-    { to: `${base}/personas`, label: strings.tabs.people },
-    { to: `${base}/gestion`, label: strings.tabs.sheet },
-    ...(group.data?.myRole === "admin" ? [{ to: `${base}/ajustes`, label: strings.tabs.settings }] : []),
+  const tabs: Tab[] = [
+    { to: base, label: strings.tabs.summary, icon: ChartPie, end: true },
+    { to: `${base}/gastos`, label: strings.tabs.expenses, icon: ReceiptText },
+    { to: `${base}/gestion`, label: strings.tabs.sheet, icon: Table2 },
+    { to: `${base}/personas`, label: strings.tabs.people, icon: Users },
+    ...(group.data?.myRole === "admin" ? [{ to: `${base}/ajustes`, label: strings.tabs.settings, icon: Settings }] : []),
   ];
   usePageIdentity(tabs.find((tab) => tab.to === pathname.replace(/\/$/, ""))?.label ?? strings.group.eyebrow);
 
@@ -72,14 +72,22 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
 
   return (
     <div className={`${pageClass} ${floating ? "max-sm:pb-20" : ""}`}>
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <GroupHeading group={g} />
-        {showAdd ? (
-          <button type="button" className={`${primaryButton} max-sm:hidden`} onClick={() => setAdding(true)}>
-            <Plus aria-hidden="true" className="size-4" />
-            {strings.expenses.add}
-          </button>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {g.myRole === "admin" && !g.isClosed ? (
+            <Link to={`${base}/personas`} className={`${secondaryButton} max-sm:hidden`}>
+              <UserPlus aria-hidden="true" className="size-4 text-accent-strong" />
+              {strings.group.invite}
+            </Link>
+          ) : null}
+          {showAdd ? (
+            <button type="button" className={`${primaryButton} max-sm:hidden`} onClick={() => setAdding(true)}>
+              <Plus aria-hidden="true" className="size-4" />
+              {strings.expenses.add}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       {g.isClosed ? (
@@ -96,13 +104,14 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
         </p>
       ) : null}
 
-      <Situation group={g} />
+      <Figures group={g} />
 
-      <nav aria-label={strings.group.navLabel} className="overflow-x-auto border-b border-line">
+      <nav aria-label={strings.group.navLabel} className="overflow-x-auto rounded-xl border border-line bg-surface-sunken p-1">
         <ul className="flex min-w-max gap-0.5">
           {tabs.map((tab) => (
             <li key={tab.to} className="flex">
               <NavLink to={tab.to} end={tab.end} className={tabLink}>
+                <tab.icon aria-hidden="true" className="size-4" />
                 {tab.label}
               </NavLink>
             </li>
@@ -129,27 +138,29 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
   );
 }
 
-/** Nombre y estado en una línea; los demás datos, en una segunda línea discreta. */
+/** Nombre, rol y estado en una línea; los demás datos, en una segunda línea discreta. */
 function GroupHeading({ group: g }: { group: Group }) {
   const currency = useCurrencyInfo(g.currencyCode);
   const State = g.isClosed ? Lock : LockOpen;
   const facts = [
+    strings.groups.people(g.participantCount),
     `${g.currencyCode} · ${currency.symbol}`,
     zoneLabel(g.timeZone),
     strings.group.starts(formatDay(g.startDate)),
     ...(g.isClosed && g.closedDate ? [strings.group.ends(formatDay(g.closedDate))] : []),
-    strings.groups.people(g.participantCount),
-    g.myRole === "admin" ? strings.group.youAdmin : strings.group.youMember,
     ...(g.description ? [g.description] : []),
   ].join(" · ");
   return (
     <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <h1 className={`${titleClass} break-words`}>{g.name}</h1>
-        <span className={g.isClosed ? closedChipClass : openChipClass}>
-          <State aria-hidden="true" className="size-3.5" />
-          {g.isClosed ? strings.group.closedBadge : strings.group.openBadge}
-        </span>
+        <span className={roleChipClass}>{g.myRole === "admin" ? strings.group.roleAdmin : strings.group.roleMember}</span>
+        {g.isClosed ? (
+          <span className={closedChipClass}>
+            <State aria-hidden="true" className="size-3.5" />
+            {strings.group.closedBadge}
+          </span>
+        ) : null}
       </div>
       <p className="line-clamp-2 text-xs text-muted sm:line-clamp-1" title={facts}>
         {facts}
@@ -158,33 +169,38 @@ function GroupHeading({ group: g }: { group: Group }) {
   );
 }
 
-/** Lo primero que importa: cuánto le deben o cuánto debe, y de dónde sale. */
-function Situation({ group: g }: { group: Group }) {
+/** Lo primero que importa, en una franja baja: cuánto se gastó, la cuota y cuánto le deben o debe a la persona. */
+function Figures({ group: g }: { group: Group }) {
   const kind = balanceSign(g.myBalance);
-  const edge = kind === "credit" ? "border-l-accent" : kind === "debit" ? "border-l-warning" : "border-l-line-strong";
-  const figures = [
-    { label: strings.group.total, value: g.total },
-    { label: strings.group.share, value: g.myShare },
-    { label: strings.group.paid, value: g.myPaid },
+  const tone = kind === "credit" ? "text-success" : kind === "debit" ? "text-warning" : "text-fg";
+  const cells = [
+    { label: strings.group.kpiTotal, value: <Amount value={g.total} code={g.currencyCode} />, sub: strings.group.kpiTotalSub(g.expenseCount), tone: "text-fg" },
+    { label: strings.group.kpiQuota, short: strings.group.kpiQuotaShort, value: <Amount value={g.myShare} code={g.currencyCode} />, sub: strings.group.kpiQuotaSub(g.participantCount), tone: "text-fg" },
+    {
+      label: strings.group.kpiBalance,
+      value: <Amount value={g.myBalance} code={g.currencyCode} sign />,
+      sub: (
+        <>
+          <BalanceText value={g.myBalance} code={g.currencyCode} self />
+          {" · "}
+          {strings.group.kpiPaid} <Amount value={g.myPaid} code={g.currencyCode} />
+        </>
+      ),
+      tone,
+    },
   ];
   return (
-    <section
-      aria-label={strings.group.situation}
-      className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-lg border border-l-4 border-line bg-surface px-3 py-2 ${edge}`}
-    >
-      <p className="text-lg font-bold tracking-tight">
-        <BalanceText value={g.myBalance} code={g.currencyCode} self />
-      </p>
-      <dl className="flex flex-wrap gap-x-5 gap-y-1">
-        {figures.map((figure) => (
-          <div key={figure.label} className="flex items-baseline gap-1.5">
-            <dt className="text-xs text-muted">{figure.label}</dt>
-            <dd className="font-semibold text-fg">
-              <Amount value={figure.value} code={g.currencyCode} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+    <section aria-label={strings.group.situation} className="grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface">
+      {cells.map((cell) => (
+        <div key={cell.label} className="min-w-0 px-3 py-2 sm:px-4">
+          <p className="truncate text-[0.68rem] font-bold tracking-wider text-muted uppercase">
+            <span className={cell.short ? "max-sm:hidden" : undefined}>{cell.label}</span>
+            {cell.short ? <span className="sm:hidden">{cell.short}</span> : null}
+          </p>
+          <p className={`truncate text-base font-extrabold tracking-tight sm:text-lg ${cell.tone}`}>{cell.value}</p>
+          <p className="truncate text-xs text-muted max-sm:hidden">{cell.sub}</p>
+        </div>
+      ))}
     </section>
   );
 }

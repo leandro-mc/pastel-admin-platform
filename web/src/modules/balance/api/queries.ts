@@ -4,6 +4,7 @@ import { api } from "@/core/api";
 import { balanceKeys, toQuery, type ExpenseFilters } from "./keys";
 import {
   balancesSchema,
+  categorySchema,
   currencySchema,
   eventPageSchema,
   expensePageSchema,
@@ -22,6 +23,15 @@ export function useCurrencies() {
   return useQuery({
     queryKey: balanceKeys.currencies,
     queryFn: ({ signal }) => api.get(`${base}/currencies`, z.array(currencySchema), { signal }),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+/** Las categorías vienen de la base de datos (`GET /categories`); no cambian durante la sesión. */
+export function useCategories() {
+  return useQuery({
+    queryKey: balanceKeys.categories,
+    queryFn: ({ signal }) => api.get(`${base}/categories`, z.array(categorySchema), { signal }),
     staleTime: Number.POSITIVE_INFINITY,
   });
 }
@@ -80,6 +90,7 @@ export function useExpenses(id: string, filters: ExpenseFilters) {
           pageSize: 25,
           q: filters.q,
           payerId: filters.payerId,
+          category: filters.category,
           from: filters.from,
           to: filters.to,
           order: filters.order,

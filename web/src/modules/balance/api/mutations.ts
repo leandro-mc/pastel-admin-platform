@@ -21,11 +21,19 @@ export type NewGroup = {
   timeZone: string;
 };
 export type GroupChanges = { name: string; description: string; timeZone: string; version: number };
-export type ExpenseInput = { payerId: string; description: string; amount: string; date: string; version: number };
+export type ExpenseInput = {
+  payerId: string;
+  description: string;
+  category: string;
+  amount: string;
+  date: string;
+  version: number;
+};
 export type SheetRowInput = {
   id: string | null;
   payerId: string;
   description: string;
+  category: string;
   amount: string;
   date: string;
   version: number;

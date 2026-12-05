@@ -6,15 +6,15 @@ using Pastel.Platform.Security;
 
 namespace Pastel.Modules.Balance.Features.Expenses;
 
-internal sealed record ExpenseQuery(int? Page, int? PageSize, string? Q, Guid? PayerId, string? From, string? To, string? Order);
+internal sealed record ExpenseQuery(int? Page, int? PageSize, string? Q, Guid? PayerId, string? Category, string? From, string? To, string? Order);
 
 /// <param name="PayerId">Quién pagó; si se omite, quien registra. Un miembro solo puede registrar gastos que él pagó.</param>
 /// <param name="Amount">Cadena decimal con punto («12.50»); nunca un número JSON.</param>
 /// <param name="Date">Fecha de calendario <c>yyyy-MM-dd</c>.</param>
 /// <param name="Version">Versión que la persona vio al editar; si cambió, la respuesta es 409.</param>
-internal sealed record ExpenseRequest(Guid? PayerId, string? Description, string? Amount, string? Date, uint Version);
+internal sealed record ExpenseRequest(Guid? PayerId, string? Description, string? Category, string? Amount, string? Date, uint Version);
 
-internal sealed record SheetRowRequest(Guid? Id, Guid? PayerId, string? Description, string? Amount, string? Date, uint Version);
+internal sealed record SheetRowRequest(Guid? Id, Guid? PayerId, string? Description, string? Category, string? Amount, string? Date, uint Version);
 
 internal sealed record SheetRequest(IReadOnlyList<SheetRowRequest>? Rows, IReadOnlyList<Guid>? DeletedIds);
 

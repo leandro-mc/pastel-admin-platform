@@ -30,40 +30,9 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("name");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
-                    b.Property<string>("CurrencyCode")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)")
-                        .HasColumnName("currency_code");
-
-                    b.Property<string>("TimeZone")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("time_zone");
-
-                    b.Property<DateOnly>("StartDate")
-                        .HasColumnType("date")
-                        .HasColumnName("start_date");
-
                     b.Property<DateTimeOffset?>("ClosedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
-
-                    b.Property<int>("ParticipantSeq")
-                        .HasColumnType("integer")
-                        .HasColumnName("participant_seq");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -72,6 +41,37 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency_code");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("ParticipantSeq")
+                        .HasColumnType("integer")
+                        .HasColumnName("participant_seq");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("time_zone");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -90,22 +90,23 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                     b.ToTable("groups", "balance", t =>
                         {
                             t.HasCheckConstraint("ck_groups_name_not_blank", "btrim(name) <> ''");
-                            t.HasCheckConstraint("ck_groups_time_zone_not_blank", "btrim(time_zone) <> ''");
+
                             t.HasCheckConstraint("ck_groups_participant_seq", "participant_seq >= 0");
+
+                            t.HasCheckConstraint("ck_groups_time_zone_not_blank", "btrim(time_zone) <> ''");
                         });
                 });
 
             modelBuilder.Entity("Pastel.Modules.Balance.Domain.CurrencyDefinition", b =>
                 {
                     b.Property<string>("Code")
-                        .IsRequired()
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)")
                         .HasColumnName("code");
 
-                    b.Property<short>("NumericCode")
+                    b.Property<short>("Decimals")
                         .HasColumnType("smallint")
-                        .HasColumnName("numeric_code");
+                        .HasColumnName("decimals");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -113,19 +114,19 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<short>("NumericCode")
+                        .HasColumnType("smallint")
+                        .HasColumnName("numeric_code");
+
+                    b.Property<short>("SortOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("sort_order");
+
                     b.Property<string>("Symbol")
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)")
                         .HasColumnName("symbol");
-
-                    b.Property<short>("Decimals")
-                        .HasColumnType("smallint")
-                        .HasColumnName("decimals");
-
-                    b.Property<short>("SortOrder")
-                        .HasColumnType("smallint")
-                        .HasColumnName("sort_order");
 
                     b.HasKey("Code");
 
@@ -135,6 +136,7 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                     b.ToTable("currencies", "balance", t =>
                         {
                             t.HasCheckConstraint("ck_currencies_code_format", "code ~ '^[A-Z]{3}$'");
+
                             t.HasCheckConstraint("ck_currencies_decimals", "decimals IN (0, 2)");
                         });
                 });
@@ -146,28 +148,18 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("GroupId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("group_id");
-
-                    b.Property<Guid>("PayerParticipantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("payer_participant_id");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("description");
-
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("amount");
 
-                    b.Property<DateOnly>("ExpenseDate")
-                        .HasColumnType("date")
-                        .HasColumnName("expense_date");
+                    b.Property<string>("CategoryCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasDefaultValue("otros")
+                        .HasColumnName("category_code");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -176,6 +168,24 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("ExpenseDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expense_date");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<Guid>("PayerParticipantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payer_participant_id");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -193,14 +203,42 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("GroupId", "ExpenseDate", "Id");
+                    b.HasIndex("CategoryCode");
 
                     b.HasIndex("GroupId", "PayerParticipantId");
+
+                    b.HasIndex("GroupId", "ExpenseDate", "Id");
 
                     b.ToTable("expenses", "balance", t =>
                         {
                             t.HasCheckConstraint("ck_expenses_amount_positive", "amount > 0");
+
                             t.HasCheckConstraint("ck_expenses_description_length", "char_length(btrim(description)) BETWEEN 4 AND 500");
+                        });
+                });
+
+            modelBuilder.Entity("Pastel.Modules.Balance.Domain.ExpenseCategory", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<short>("SortOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("expense_categories", "balance", t =>
+                        {
+                            t.HasCheckConstraint("ck_expense_categories_code_format", "code ~ '^[a-z]{3,24}$'");
                         });
                 });
 
@@ -213,14 +251,6 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<Guid>("GroupId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("group_id");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("occurred_at");
-
                     b.Property<Guid>("ActorAccountId")
                         .HasColumnType("uuid")
                         .HasColumnName("actor_account_id");
@@ -231,15 +261,23 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("actor_name");
 
+                    b.Property<string>("DetailsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("details");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(48)
                         .HasColumnType("character varying(48)")
                         .HasColumnName("kind");
 
-                    b.Property<string>("DetailsJson")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("details");
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
 
                     b.HasKey("Id");
 
@@ -257,12 +295,6 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("group_id");
 
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("token");
-
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(4)
@@ -276,6 +308,12 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                     b.Property<Guid>("RotatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("rotated_by");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token");
 
                     b.HasKey("GroupId");
 
@@ -295,10 +333,6 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("GroupId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("group_id");
-
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
@@ -309,11 +343,9 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("display_name");
 
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasColumnName("role");
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
 
                     b.Property<int>("JoinOrder")
                         .HasColumnType("integer")
@@ -323,9 +355,13 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("joined_at");
 
-                    b.HasKey("Id");
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("role");
 
-                    b.HasAlternateKey("GroupId", "Id");
+                    b.HasKey("Id");
 
                     b.HasIndex("AccountId");
 
@@ -337,9 +373,11 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
 
                     b.ToTable("participants", "balance", t =>
                         {
-                            t.HasCheckConstraint("ck_participants_role", "role IN ('admin', 'member')");
-                            t.HasCheckConstraint("ck_participants_join_order", "join_order > 0");
                             t.HasCheckConstraint("ck_participants_display_name_not_blank", "btrim(display_name) <> ''");
+
+                            t.HasCheckConstraint("ck_participants_join_order", "join_order > 0");
+
+                            t.HasCheckConstraint("ck_participants_role", "role IN ('admin', 'member')");
                         });
                 });
 
@@ -354,15 +392,18 @@ namespace Pastel.Modules.Balance.Persistence.Migrations
 
             modelBuilder.Entity("Pastel.Modules.Balance.Domain.Expense", b =>
                 {
+                    b.HasOne("Pastel.Modules.Balance.Domain.ExpenseCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Pastel.Modules.Balance.Domain.BalanceGroup", null)
                         .WithMany()
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-                });
 
-            modelBuilder.Entity("Pastel.Modules.Balance.Domain.Expense", b =>
-                {
                     b.HasOne("Pastel.Modules.Balance.Domain.Participant", null)
                         .WithMany()
                         .HasForeignKey("GroupId", "PayerParticipantId")

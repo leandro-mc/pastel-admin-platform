@@ -62,67 +62,68 @@
 }
 
 /*
- * Balance: paleta del prototipo aprobado (archivado en la rama archive/modulos). Papel frío y tinta; verde azulado para lo que
- * le deben y ámbar para lo que debe (la deuda no es un error: sin rojo). Todo saldo lleva palabras, nunca solo color.
+ * Balance: paleta «papel mineral» del prototipo del propietario (2026-12-05). Superficies minerales neutras, terracota
+ * quemado como acento, pizarra para lo que le deben y óxido para lo que debe; en oscuro, grafito con terracota satinado.
+ * Todo saldo lleva palabras, nunca solo color.
  */
 [data-module="balance"] {
-  --app-bg: #eef1f3;
-  --surface: #ffffff;
+  --app-bg: #f1f5f5;
+  --surface: #fcfdfd;
   --surface-raised: #ffffff;
-  --surface-sunken: #f4f6f7;
-  --sidebar-bg: #ffffff;
-  --text: #14212b;
-  --text-secondary: #2b3b47;
-  --muted: #4a5b69;
-  --border: #d3dbe1;
-  --border-strong: #76858f;
+  --surface-sunken: #e9eeee;
+  --sidebar-bg: #fcfdfd;
+  --text: #1f2424;
+  --text-secondary: #343b3b;
+  --muted: #5d6565;
+  --border: #d8dede;
+  --border-strong: #7a8282;
   --input: #ffffff;
-  --accent: #0b6a6f;
-  --accent-strong: #0b6a6f;
-  --accent-soft: #dcf0ef;
-  --accent-subtle: #eef8f7;
+  --accent: #b84a27;
+  --accent-strong: #993a1c;
+  --accent-soft: #f9e5de;
+  --accent-subtle: #fbf1ed;
   --on-accent: #ffffff;
   --danger: #a32d1f;
   --danger-soft: #fbe3df;
-  --success: #0b6a6f;
-  --success-soft: #dcf0ef;
-  --warning: #8a4a00;
-  --warning-soft: #fdebd0;
-  --info: #0b6a6f;
-  --info-soft: #dcf0ef;
-  --focus: rgba(11, 106, 111, 0.45);
-  --shadow: 0 16px 40px rgba(20, 33, 43, 0.08);
-  --shadow-soft: 0 1px 2px rgba(20, 33, 43, 0.06);
-  --shadow-bottom-nav: 0 -6px 20px rgba(20, 33, 43, 0.06);
+  --success: #2d5a7b;
+  --success-soft: #ebf2f7;
+  --warning: #b43e37;
+  --warning-soft: #fbece6;
+  --info: #2d5a7b;
+  --info-soft: #ebf2f7;
+  --focus: rgba(184, 74, 39, 0.45);
+  --shadow: 0 16px 40px rgba(31, 36, 36, 0.08);
+  --shadow-soft: 0 1px 2px rgba(31, 36, 36, 0.06);
+  --shadow-bottom-nav: 0 -6px 20px rgba(31, 36, 36, 0.06);
 }
 
 [data-theme="dark"] [data-module="balance"],
 [data-theme="dark"][data-module="balance"] {
-  --app-bg: #0e151a;
-  --surface: #16202a;
-  --surface-raised: #1c2933;
-  --surface-sunken: #1c2933;
-  --sidebar-bg: #16202a;
-  --text: #e7eef3;
-  --text-secondary: #c8d5de;
-  --muted: #a9b8c4;
-  --border: #2b3a46;
-  --border-strong: #677b8a;
-  --input: #0e151a;
-  --accent: #5cc3c6;
-  --accent-strong: #5cc3c6;
-  --accent-soft: #12383b;
-  --accent-subtle: #102a2e;
-  --on-accent: #05191b;
+  --app-bg: #121316;
+  --surface: #191b1f;
+  --surface-raised: #212429;
+  --surface-sunken: #212429;
+  --sidebar-bg: #191b1f;
+  --text: #eaecef;
+  --text-secondary: #cdd1d7;
+  --muted: #9ca3af;
+  --border: #2b2e35;
+  --border-strong: #6b7280;
+  --input: #121316;
+  --accent: #c46a4d;
+  --accent-strong: #d8856a;
+  --accent-soft: #2f2525;
+  --accent-subtle: #261f1f;
+  --on-accent: #121316;
   --danger: #ff9d90;
   --danger-soft: #43201b;
-  --success: #5cc3c6;
-  --success-soft: #12383b;
-  --warning: #f2b866;
-  --warning-soft: #3a2a11;
-  --info: #5cc3c6;
-  --info-soft: #12383b;
-  --focus: rgba(92, 195, 198, 0.5);
+  --success: #699bc0;
+  --success-soft: #232a32;
+  --warning: #d98555;
+  --warning-soft: #302825;
+  --info: #699bc0;
+  --info-soft: #232a32;
+  --focus: rgba(216, 133, 106, 0.55);
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
   --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.22);
   --shadow-bottom-nav: 0 -6px 22px rgba(0, 0, 0, 0.35);
