@@ -49,7 +49,7 @@ Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar
 
 **Verdad (CV, carta, correo, sección)**
 - Empresa, fechas, ubicación y contacto salen del banco. Cifras solo de la experiencia o proyecto citado (en carta y correo, del banco o la oferta); habilidades visibles del banco; competencias del catálogo por id; sin frases prohibidas (desde inicio de palabra; siglas de hasta 5 letras, palabra completa) ni conteos de commits.
-- La asistencia de IA solo se destaca si la oferta o el enfoque la mencionan (`CvPolish.MentionsAi`).
+- La asistencia de IA y sus herramientas (Claude Code, Copilot) solo se destacan si la oferta o el enfoque mencionan IA (`CvPolish.MentionsAi`).
 - La edición libre es la excepción: la persona decide. La edición por línea, la carta y los párrafos del correo sí pasan por el guardián.
 
 **CV**
