@@ -6,7 +6,7 @@ Plataforma modular que reúne aplicaciones independientes bajo un mismo ingreso:
 
 La interfaz y la documentación del proyecto están en español. El perfil público de Huella y el kit comercial público de Cosecha también están disponibles en inglés.
 
-> **Estado:** `v1.1.0`, versión estable. Las cinco aplicaciones funcionan de punta a punta; la etapa de QA profundo sigue pendiente (ver [`docs/PROGRESS.md`](docs/PROGRESS.md)). Antes de usarla en producción se requieren revisión de seguridad independiente, HTTPS, gestión de secretos, copias de seguridad y observabilidad.
+> **Estado:** `v1.1.1`, versión estable. Las cinco aplicaciones funcionan de punta a punta; la etapa de QA profundo sigue pendiente (ver [`docs/PROGRESS.md`](docs/PROGRESS.md)). Antes de usarla en producción se requieren revisión de seguridad independiente, HTTPS, gestión de secretos, copias de seguridad y observabilidad.
 
 ## Capturas
 
@@ -27,8 +27,8 @@ La interfaz y la documentación del proyecto están en español. El perfil públ
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/balance.png" alt="Resumen de un grupo en Balance con saldos y liquidación sugerida">
-      <p><b>Balance</b> · Quién pagó, quién debe y las transferencias sugeridas.</p>
+      <img src="docs/images/balance.png" alt="Resumen de un grupo en Balance con liquidación sugerida y desglose por persona">
+      <p><b>Balance</b> · Quién pagó, quién debe, las transferencias sugeridas y el desglose por persona.</p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/cosecha.png" alt="Panel del día de Cosecha con los envíos abiertos">
