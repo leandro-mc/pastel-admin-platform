@@ -92,3 +92,6 @@ Documents live in [`docs/`](docs/), one per topic, written in Spanish.
 | Security | [`docs/SECURITY.md`](docs/SECURITY.md) |
 | Design system | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) |
 | Guide for coding agents | [`AGENTS.md`](AGENTS.md) |
+
+## License
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE): you may read, run and modify the code for any noncommercial purpose. Commercial use needs the owner's written permission. Copyright (c) 2026 Leandro Mora.
