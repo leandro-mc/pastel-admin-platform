@@ -1,6 +1,5 @@
-import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useNotify } from "@/core/notifications";
 import { Button, SelectField, StateView, TextField } from "@/core/ui";
 import { useCreateShipment } from "../api/mutations";
@@ -11,7 +10,7 @@ import { fieldMessage } from "../errors";
 import { formatDate, formatKg, nextThursdayIso, parseDecimal, toFieldText } from "../format";
 import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
-import { checkboxClass, inputClass, linkButton, pageClass, td, tdNumber, th, thNumber } from "../styles";
+import { checkboxClass, inputClass, pageClass, td, tdNumber, th, thNumber } from "../styles";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { DataTable } from "../components/DataTable";
@@ -69,10 +68,6 @@ export function Component() {
 
   return (
     <section data-module="cosecha" className={pageClass}>
-      <Link to={cosechaPaths.shipments} className={`${linkButton} self-start`}>
-        <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-        {t.back}
-      </Link>
       <PageHeader title={t.title} />
       <form onSubmit={submit} noValidate className="flex flex-col gap-6">
         <Panel>

@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useNotify } from "@/core/notifications";
@@ -8,7 +7,7 @@ import type { Permission, Role } from "../api/schemas";
 import { FormAlert } from "../components/FormAlert";
 import { describeError, type ShownError } from "../errors";
 import { settingsPaths } from "../paths";
-import { linkButton, primaryButton, secondaryButton } from "../styles";
+import { primaryButton, secondaryButton } from "../styles";
 import { PermissionPicker } from "./PermissionPicker";
 import { QueryState } from "./QueryState";
 import { settingsStrings } from "./strings";
@@ -31,10 +30,6 @@ export function Component() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6">
-      <Link to={settingsPaths.roles} className={`${linkButton} self-start`}>
-        <ArrowLeft aria-hidden="true" size={16} className="mr-1 inline" />
-        {t.back}
-      </Link>
       <QueryState
         isPending={roles.isPending || catalog.isPending}
         error={roles.error ?? catalog.error}

@@ -1,12 +1,12 @@
 import { ExternalLink } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { isApiError } from "@/core/api";
+import { useCrumbLabel } from "@/core/crumbs";
 import { Badge, StateView } from "@/core/ui";
 import { secondaryButton } from "@/core/ui/styles";
 import { useArticle } from "../api/queries";
 import type { ArticleDetail } from "../api/schemas";
 import { ArticleActions } from "../components/ArticleActions";
-import { BackButton } from "../components/BackButton";
 import { ContentTypeBadge, VideoChip } from "../components/ContentTypeBadge";
 import { AgoraPage, LoadError, LoadingState } from "../components/Feedback";
 import { SealBar, SealExplanation } from "../components/SealBadge";
@@ -26,10 +26,10 @@ export function Component() {
   const { slug = "" } = useParams();
   const query = useArticle(slug);
   useDocumentTitle(strings.article.tabTitle);
+  useCrumbLabel(query.data?.card.title);
 
   return (
     <AgoraPage rail={<Rail />}>
-      <BackButton fallback={agoraPaths.home} />
       {query.isPending ? <LoadingState /> : null}
       {query.isError ? (
         isApiError(query.error) && query.error.isNotFound ? (

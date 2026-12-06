@@ -32,8 +32,6 @@ function LeadView({ lead }: { lead: LeadDetail }) {
 
   return (
     <RecordShell
-      back={cosechaPaths.leads}
-      backLabel={f.back}
       title={lead.organization}
       description={
         <span className="inline-flex flex-wrap items-center gap-2">
@@ -104,7 +102,7 @@ function NewLead() {
   const navigate = useNavigate();
   const notify = useNotify();
   return (
-    <RecordShell back={cosechaPaths.leads} backLabel={f.back} title={t.leads.new}>
+    <RecordShell title={t.leads.new}>
       <Panel>
         <LeadForm
           canManage={canManage}

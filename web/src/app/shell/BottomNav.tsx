@@ -20,6 +20,7 @@ import {
 } from "./navigation";
 import { useShell } from "./ShellContext";
 import { menuItem, popover } from "./styles";
+import { SECTION_SWITCH } from "./journey";
 
 /**
  * Navegación inferior para pantallas estrechas: visible, con etiqueta y sin desplazamiento. Hasta 5 destinos se muestran
@@ -56,6 +57,7 @@ export default function BottomNav({
           <li key={item.to || "root"}>
             <Link
               href={itemHref(module, item)}
+              routerOptions={{ state: SECTION_SWITCH }}
               className="shell-bottomnav-item"
               aria-current={item === active ? "page" : undefined}
             >
@@ -89,6 +91,7 @@ export default function BottomNav({
                       key={item.to || "root"}
                       id={item.to || "root"}
                       href={itemHref(module, item)}
+                      routerOptions={{ state: SECTION_SWITCH }}
                       textValue={item.label}
                       aria-current={item === active ? "page" : undefined}
                       className={menuItem}

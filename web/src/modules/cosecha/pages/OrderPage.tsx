@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
@@ -16,7 +15,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { linkButton, pageClass, statGrid, td, tdNumber, th, thNumber, densityClass } from "../styles";
+import { pageClass, statGrid, td, tdNumber, th, thNumber, densityClass } from "../styles";
 import { OrderForm } from "./orders/OrderForm";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
@@ -37,10 +36,6 @@ function OrderView({ detail }: { detail: OrderDetail }) {
 
   return (
     <section data-module="cosecha" className={pageClass}>
-      <Link to={cosechaPaths.orders} className={`${linkButton} self-start`}>
-        <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-        {t.back}
-      </Link>
       <PageHeader
         title={`${summary.buyerName} · ${formatDate(summary.requiredOn)}`}
         description={

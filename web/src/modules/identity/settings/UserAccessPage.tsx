@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
@@ -14,7 +13,7 @@ import type { Permission, Role, User } from "../api/schemas";
 import { FormAlert } from "../components/FormAlert";
 import { describeError, type ShownError } from "../errors";
 import { settingsPaths } from "../paths";
-import { linkButton, primaryButton, secondaryButton } from "../styles";
+import { primaryButton, secondaryButton } from "../styles";
 import { OverridePicker, type OverrideValue } from "./OverridePicker";
 import { QueryState } from "./QueryState";
 import { settingsStrings } from "./strings";
@@ -76,7 +75,6 @@ export function Component() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6">
-      <BackLink />
       <QueryState isPending={isPending} error={error} onRetry={retry}>
         {user.data && roles.data && catalog.data ? (
           <UserAccessForm
@@ -91,15 +89,6 @@ export function Component() {
         ) : null}
       </QueryState>
     </div>
-  );
-}
-
-function BackLink() {
-  return (
-    <Link to={settingsPaths.users} className={`${linkButton} self-start`}>
-      <ArrowLeft aria-hidden="true" size={16} className="mr-1 inline" />
-      {t.back}
-    </Link>
   );
 }
 

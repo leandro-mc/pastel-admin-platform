@@ -20,6 +20,6 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 - `localStorage` solo guarda el modo calma y los temas seguidos de quien no tiene sesión (`lib/preferences.ts`).
 - **Markdown propio sin HTML** (`lib/markdown.ts`, `MarkdownView.tsx`); `react-markdown` no está instalado.
 - **Video** (`lib/video.ts`, `VideoFacade`): nada del proveedor se carga hasta pulsar; el identificador se valida; YouTube sin cookies; TikTok en vertical. Uno a la vez por `postMessage` (`lib/videoPlayers.ts`). Un proveedor nuevo exige también el servidor (`VideoLink`) y `frame-src` en `deploy/nginx/security-headers.conf`.
-- **Diseño:** paleta en `module-themes.css` (zona compartida); estilos comunes en `components/styles.ts`; páginas con `AgoraPage` y la columna `Rail`, con desplazamiento propio. Sin títulos grandes (`h1` solo para lectores de pantalla), `BackButton` en las interiores y, en el teléfono, borde a borde (`flushClass`). Sin CSS propio.
+- **Diseño:** paleta en `module-themes.css` (zona compartida); estilos comunes en `components/styles.ts`; páginas con `AgoraPage` y la columna `Rail`, con desplazamiento propio. Sin títulos grandes (`h1` solo para lectores de pantalla), el «volver» lo da la barra de ubicación del shell y, en el teléfono, borde a borde (`flushClass`). Sin CSS propio.
 - **Pestaña:** `useDocumentTitle` con el nombre de la sección, nunca el titular; `AgoraPage` pone el logo.
 - El inicio es finito: sin «cargar más» ni desplazamiento infinito.

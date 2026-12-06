@@ -78,7 +78,7 @@ export function Component() {
     run.mutate({ rows: toImportRows(sheet, columns), source: orUndefined(source), basis, defaultCountry: country, language: "es", checkMx, dryRun });
 
   return (
-    <RecordShell back={cosechaPaths.leads} backLabel={strings.market.lead.back} title={t.title} description={t.description}>
+    <RecordShell title={t.title} description={t.description}>
       <Panel>
         <label className="flex flex-col gap-1 text-sm font-medium text-fg">
           {t.file}

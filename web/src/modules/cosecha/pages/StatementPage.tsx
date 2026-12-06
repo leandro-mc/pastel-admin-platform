@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
+import { useCrumbLabel } from "@/core/crumbs";
 import { useNotify } from "@/core/notifications";
 import { Badge, Button, StateView } from "@/core/ui";
 import { useVoidPayment } from "../api/mutations";
@@ -13,7 +13,7 @@ import { StatusBadge, statusLabel } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg, formatPhone } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { checkboxClass, linkButton, pageClass, statGrid, td, tdNumber, th, thNumber } from "../styles";
+import { checkboxClass, pageClass, statGrid, td, tdNumber, th, thNumber } from "../styles";
 import { PaymentDialog } from "./settlements/PaymentDialog";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
@@ -28,6 +28,7 @@ export function Component() {
   const canManage = hasPermission(cosechaPermissions.settlementsManage);
   const notify = useNotify();
   const statement = useStatement(producerId, "");
+  useCrumbLabel(statement.data?.balance.producerName);
   const voidPayment = useVoidPayment();
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const [paying, setPaying] = useState(false);
@@ -41,10 +42,6 @@ export function Component() {
         const suggested = target.reduce((sum, delivery) => sum + delivery.outstandingCrc, 0);
         return (
           <section data-module="cosecha" className={pageClass}>
-            <Link to={cosechaPaths.settlements} className={`${linkButton} self-start`}>
-              <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-              {t.back}
-            </Link>
             <PageHeader
               title={data.balance.producerName}
               description={data.balance.primaryPhone ? formatPhone(data.balance.primaryPhone) : undefined}
