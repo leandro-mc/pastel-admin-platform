@@ -3,13 +3,13 @@ import {
   ClipboardList,
   DatabaseBackup,
   FileText,
-  Footprints,
   Globe,
   KeyRound,
   MessagesSquare,
   Palette,
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
+import { HuellaIcon } from "./components/HuellaIcon";
 import "./lib/appearance/boot";
 import { strings } from "./strings";
 
@@ -21,7 +21,7 @@ export default {
   code: "huella",
   name: strings.name,
   tagline: strings.tagline,
-  icon: Footprints,
+  icon: HuellaIcon,
   order: 50,
   basePath: "/huella",
   access: "permission",

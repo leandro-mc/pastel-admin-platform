@@ -22,7 +22,6 @@ export const shipments = {
   emptyFirst: "Todavía no hay envíos. Planifique el primero.",
   plan: {
     title: "Planificar envío",
-    back: "Volver a envíos",
     season: "Temporada",
     date: "Fecha del envío",
     dateHint: "Por defecto, el próximo jueves.",
@@ -46,7 +45,6 @@ export const shipments = {
     noSeason: "Cree una temporada para planificar un envío.",
   },
   detail: {
-    back: "Volver a envíos",
     season: "Temporada",
     notes: "Notas",
     closedNotice: (reason: string | null) =>

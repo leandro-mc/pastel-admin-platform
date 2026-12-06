@@ -1,6 +1,7 @@
 import { ChartPie, Lock, LockOpen, Plus, ReceiptText, Settings, Table2, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useParams } from "react-router";
+import { useCrumbLabel } from "@/core/crumbs";
 import { StateView } from "@/core/ui";
 import { primaryButton, secondaryButton } from "@/core/ui/styles";
 import { useGroup, useParticipants } from "../api/queries";
@@ -37,6 +38,7 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
   const { pathname } = useLocation();
 
   const base = `/balance/grupos/${groupId}`;
+  useCrumbLabel(group.data?.name, base);
   const tabs: Tab[] = [
     { to: base, label: strings.tabs.summary, icon: ChartPie, end: true },
     { to: `${base}/gastos`, label: strings.tabs.expenses, icon: ReceiptText },
@@ -112,7 +114,7 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
           <ul className="flex min-w-max gap-0.5">
             {tabs.map((tab) => (
               <li key={tab.to} className="flex">
-                <NavLink to={tab.to} end={tab.end} className={tabLink}>
+                <NavLink to={tab.to} replace end={tab.end} className={tabLink}>
                   <tab.icon aria-hidden="true" className="size-4" />
                   {tab.label}
                 </NavLink>

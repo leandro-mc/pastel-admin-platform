@@ -10,6 +10,7 @@ import {
   visibleNavItems,
 } from "./navigation";
 import { useShell } from "./ShellContext";
+import { SECTION_SWITCH } from "./journey";
 
 type Group = { label: string | undefined; items: ModuleNavItem[] };
 
@@ -60,6 +61,7 @@ export default function NavList({
               const link = (
                 <Link
                   href={itemHref(module, item)}
+                  routerOptions={{ state: SECTION_SWITCH }}
                   className="shell-nav-item"
                   aria-current={item === active ? "page" : undefined}
                 >

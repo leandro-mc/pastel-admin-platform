@@ -1,3 +1,4 @@
+import { CrumbLabelsProvider } from "@/core/crumbs";
 import { DevModeProvider, appCodeForPath } from "@/core/devmode";
 import Shell from "../shell/Shell";
 import { allModules } from "../modules";
@@ -11,7 +12,9 @@ const resolveApp = (pathname: string) => appCodeForPath(pathname, allModules);
 export default function RootLayout() {
   return (
     <DevModeProvider resolveApp={resolveApp}>
-      <Shell />
+      <CrumbLabelsProvider>
+        <Shell />
+      </CrumbLabelsProvider>
     </DevModeProvider>
   );
 }

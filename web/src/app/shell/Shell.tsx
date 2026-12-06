@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { RouterProvider } from "react-aria-components";
 import { useAuth } from "@/core/auth";
+import { useCrumbLabels } from "@/core/crumbs";
 import { useDevMode } from "@/core/devmode";
 import {
   allModules,
@@ -18,7 +19,9 @@ import Footer from "./Footer";
 import { buildTrail, matchesPath, visibleNavItems } from "./navigation";
 import { ShellContext } from "./ShellContext";
 import Sidebar from "./Sidebar";
-import TopBar from "./TopBar";
+import LocationBar from "./LocationBar";
+import ShellHeader from "./ShellHeader";
+import { useBackNavigation } from "./useBackNavigation";
 
 const COLLAPSED_KEY = "pastel-sidebar-collapsed";
 
@@ -104,7 +107,13 @@ export default function Shell() {
         ]
       : ownItems;
   const hasBottomNav = items.length >= 2;
-  const trail = buildTrail({ pathname, module: currentModule, items, matches });
+  const trail = buildTrail({
+    pathname,
+    module: currentModule,
+    items,
+    labels: useCrumbLabels(),
+  });
+  const back = useBackNavigation(trail);
   const context = useMemo(
     () => ({ moduleCode: currentModule?.code }),
     [currentModule?.code],
@@ -180,7 +189,8 @@ export default function Shell() {
             />
           </aside>
           <div className="shell-main">
-            <TopBar trail={trail} module={currentModule} />
+            <ShellHeader module={currentModule} back={back} />
+            <LocationBar trail={trail} back={back} />
             <main id="contenido" className="shell-content">
               <Outlet />
             </main>

@@ -7,7 +7,6 @@ import { primaryButton } from "@/core/ui/styles";
 import { agoraPaths } from "../paths";
 import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
-import { BackButton } from "./BackButton";
 import { AgoraPage, LoadingState } from "./Feedback";
 
 const navItems = [
@@ -28,7 +27,6 @@ export function EditorialShell({
   title,
   description,
   actions,
-  back,
   children,
 }: {
   permission: string;
@@ -36,7 +34,6 @@ export function EditorialShell({
   description?: ReactNode;
   actions?: ReactNode;
   /** Pantallas de detalle: a dónde volver si se entró directo. */
-  back?: string;
   children: ReactNode;
 }) {
   const auth = useAuth();
@@ -80,7 +77,6 @@ export function EditorialShell({
 
   return (
     <AgoraPage>
-      {back ? <BackButton fallback={back} /> : null}
       <h1 className="sr-only">{title}</h1>
       {description || actions ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -96,6 +92,7 @@ export function EditorialShell({
               <li key={item.to}>
                 <NavLink
                   to={item.to}
+                  replace
                   end={item.end}
                   className={({ isActive }) =>
                     `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none ${

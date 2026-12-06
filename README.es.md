@@ -6,7 +6,7 @@ Plataforma modular que reúne aplicaciones independientes bajo un mismo ingreso:
 
 La interfaz y la documentación del proyecto están en español. El perfil público de Huella y el kit comercial público de Cosecha también están disponibles en inglés.
 
-> **Estado:** `v1.1.1`, versión estable. Las cinco aplicaciones funcionan de punta a punta; la etapa de QA profundo sigue pendiente (ver [`docs/PROGRESS.md`](docs/PROGRESS.md)). Antes de usarla en producción se requieren revisión de seguridad independiente, HTTPS, gestión de secretos, copias de seguridad y observabilidad.
+> **Estado:** `v1.2.0`, versión estable. Las cinco aplicaciones funcionan de punta a punta; la etapa de QA profundo sigue pendiente (ver [`docs/PROGRESS.md`](docs/PROGRESS.md)). Antes de usarla en producción se requieren revisión de seguridad independiente, HTTPS, gestión de secretos, copias de seguridad y observabilidad.
 
 ## Capturas
 

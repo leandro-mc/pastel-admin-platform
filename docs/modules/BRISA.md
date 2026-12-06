@@ -1,6 +1,6 @@
 # Brisa — ficha de producto
 
-Pendientes del día a día, con calma. Icono `ListChecks` y logo propio · esquema `brisa` · ruta `/brisa` · API `/api/brisa`. Lleva a la web el comportamiento de una app Android de Brisa, que **sigue sin conectarse** a Pastel.
+Pendientes del día a día, con calma. Icono propio (`BrisaIcon`) y logo · esquema `brisa` · ruta `/brisa` · API `/api/brisa`. Lleva a la web el comportamiento de una app Android de Brisa, que **sigue sin conectarse** a Pastel.
 
 Los códigos `V…`, `AC…`, `C…` y `N…` de las pruebas remiten al inventario archivado; las reglas vigentes son las de esta ficha.
 

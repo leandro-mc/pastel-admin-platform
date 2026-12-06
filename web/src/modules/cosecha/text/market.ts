@@ -118,7 +118,6 @@ export const market = {
   },
 
   lead: {
-    back: "Volver a prospectos",
     tabsLabel: "Secciones del prospecto",
     tabs: { follow: "Seguimiento", data: "Datos" },
     firstContact: "Primer contacto (opcional)",
@@ -350,7 +349,6 @@ export const market = {
     belowMinimumNotice: "Hay líneas por debajo del precio mínimo.",
     validHint: "Vacío: 15 días.",
     minimumAfterSave: "El precio mínimo se muestra al guardar.",
-    back: "Volver a cotizaciones",
     number: (n: number) => `Cotización N.º ${n}`,
     lead: "Prospecto",
     pickLead: "Elija el prospecto",

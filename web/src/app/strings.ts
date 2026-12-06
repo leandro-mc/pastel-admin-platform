@@ -107,6 +107,7 @@ export const shellStrings = {
     signIn: "Ingresar",
   },
   breadcrumbs: "Migas de pan",
+  back: "Volver",
   moduleNav: (name: string) => `Navegación de ${name}`,
   hub: {
     title: "Inicio",

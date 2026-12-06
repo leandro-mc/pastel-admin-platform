@@ -1,3 +1,4 @@
+import { matchPath } from "react-router";
 import type { ModuleManifest, ModuleNavItem } from "@/core/modules/types";
 import { routes } from "../routes";
 import { shellStrings } from "../strings";
@@ -65,19 +66,46 @@ export function activeNavItem(
 }
 
 export type Crumb = { label: string; to?: string };
-type CrumbHandle = { crumb?: string };
+
+/** Segmentos de `pathname` bajo `basePath` (`/brisa/mes` → `["mes"]`). */
+function segmentsUnder(pathname: string, basePath: string): string[] {
+  return pathname.slice(basePath.length).split("/").filter(Boolean);
+}
 
 /**
- * Migas reales de la ruta: la sección activa y, si la página es un detalle, su miga. No repite el nombre de la app
- * (ya está en el selector). En un nivel plano queda solo la sección actual, sin enlace.
+ * Nombre de la pantalla en `path` (ruta absoluta): el que aportó la página (`useCrumbLabel`), el `crumb` de la ruta del
+ * manifiesto que la sirve o, si es un destino de la navegación, su etiqueta. Sin ninguno, esa ruta no aporta miga.
+ */
+function labelAt(
+  module: ModuleManifest,
+  items: readonly ModuleNavItem[],
+  path: string,
+  labels: Readonly<Record<string, string>>,
+): string | undefined {
+  if (labels[path]) return labels[path];
+  const serving = module.routes.filter(
+    (r) => r.path && matchPath({ path: `${module.basePath}/${r.path}`, end: true }, path),
+  );
+  // Como el router: la ruta fija (`grupos/nuevo`) gana a la dinámica (`grupos/:groupId`).
+  const route = serving.find((r) => !r.path?.includes(":")) ?? serving[0];
+  if (route?.crumb) return route.crumb;
+  if (path === `${module.basePath}/accesos`) return shellStrings.appAccess.nav;
+  return items.find((item) => item.to && itemHref(module, item) === path)?.label;
+}
+
+/**
+ * Migas de la ubicación: la app y, por cada tramo de la URL que es una pantalla con nombre, esa pantalla (cada una
+ * enlaza a su ruta; la última es la página actual y no es enlace). La jerarquía sale de la URL, así que un módulo solo
+ * declara el `crumb` de sus rutas. Si la pantalla cuelga de un destino de la navegación que la URL no contiene
+ * (`alsoActiveOn`), ese destino va como padre.
  */
 export function buildTrail(input: {
   pathname: string;
   module: ModuleManifest | null;
   items: readonly ModuleNavItem[];
-  matches: readonly { handle?: unknown }[];
+  labels: Readonly<Record<string, string>>;
 }): Crumb[] {
-  const { pathname, module, items, matches } = input;
+  const { pathname, module, items, labels } = input;
   const account = shellStrings.account;
   if (pathname === routes.account) return [{ label: account.mine }];
   if (pathname === routes.password)
@@ -87,20 +115,27 @@ export function buildTrail(input: {
     ];
   if (!module) return [];
 
-  const active = activeNavItem(module, items, pathname);
-  const crumbs = matches
-    .map((match) => (match.handle as CrumbHandle | undefined)?.crumb)
-    .filter((label): label is string => Boolean(label))
-    .filter((label) => label !== module.name && label !== active?.label);
+  const trail: Crumb[] = [{ label: appName(module), to: module.basePath }];
+  let path = module.basePath;
+  for (const segment of segmentsUnder(pathname, module.basePath)) {
+    path += `/${segment}`;
+    const label = labelAt(module, items, path, labels);
+    if (label) trail.push({ label, to: path });
+  }
 
-  const trail: Crumb[] = [];
-  if (active)
-    trail.push({
-      label: active.label,
-      to: crumbs.length > 0 ? itemHref(module, active) : undefined,
-    });
-  for (const label of crumbs) trail.push({ label });
-  return trail;
+  // En la raíz de la app la página es la portada, aunque un destino de la navegación la marque activa.
+  const active =
+    pathname === module.basePath
+      ? undefined
+      : activeNavItem(module, items, pathname);
+  const activeHref = active ? itemHref(module, active) : undefined;
+  if (active && activeHref && !trail.some((crumb) => crumb.to === activeHref))
+    trail.splice(1, 0, { label: active.label, to: activeHref });
+
+  // La última miga es la página actual: no es un enlace.
+  return trail.map((crumb, index) =>
+    index === trail.length - 1 ? { label: crumb.label } : crumb,
+  );
 }
 
 /** Cuántos destinos caben visibles en la barra inferior; con más, el resto va en «Más» (navegación mixta). */

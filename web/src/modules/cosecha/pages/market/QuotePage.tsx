@@ -107,8 +107,6 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
 
   return (
     <RecordShell
-      back={cosechaPaths.quotes}
-      backLabel={t.back}
       title={quote ? t.number(quote.number) : t.new}
       description={
         quote ? (

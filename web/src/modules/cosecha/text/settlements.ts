@@ -13,7 +13,6 @@ export const settlements = {
   empty: "Todavía no hay entregas recibidas para liquidar.",
   emptyBalance: "Ningún productor tiene saldo pendiente.",
   statement: {
-    back: "Volver a liquidación",
     total: "Total recibido",
     paid: "Pagado",
     balance: "Saldo por pagar",

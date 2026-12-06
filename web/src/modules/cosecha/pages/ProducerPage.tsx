@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
+import { useCrumbLabel } from "@/core/crumbs";
 import { useNotify } from "@/core/notifications";
 import { Alert, Button, CheckboxField, ConfirmDialog, TextField } from "@/core/ui";
 import {
@@ -18,7 +18,7 @@ import { fieldMessage } from "../errors";
 import { formatPhone, parseDecimal, toFieldText } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { linkButton, pageClass, secondaryButton } from "../styles";
+import { pageClass, secondaryButton } from "../styles";
 import { CapacityPanel } from "./producers/CapacityPanel";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
@@ -28,6 +28,7 @@ const t = strings.people.producers;
 type PhoneRow = { phone: string; label: string; isPrimary: boolean };
 
 function ProducerForm({ producer }: { producer?: ProducerDetail }) {
+  useCrumbLabel(producer?.name);
   const navigate = useNavigate();
   const notify = useNotify();
   const { hasPermission } = useAuth();
@@ -120,10 +121,6 @@ function ProducerForm({ producer }: { producer?: ProducerDetail }) {
 
   return (
     <section data-module="cosecha" className={pageClass}>
-      <Link to={cosechaPaths.producers} className={`${linkButton} self-start`}>
-        <ArrowLeft aria-hidden="true" className="mr-1 size-4" />
-        {t.back}
-      </Link>
       <PageHeader
         title={producer ? producer.name : t.newTitle}
         actions={

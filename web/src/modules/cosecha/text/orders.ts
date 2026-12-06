@@ -44,7 +44,6 @@ export const orders = {
     saved: "Pedido guardado.",
   },
   detail: {
-    back: "Volver a pedidos",
     summary: "Resumen",
     ordered: "Pedido",
     delivered: "Entregado",
@@ -87,7 +86,6 @@ export const orders = {
     ordered: "Pedido",
     delivered: "Entregado",
     total: "Total",
-    back: "Volver a mis pedidos",
     lines: "Productos",
     shipments: "Estado de sus envíos",
     shipmentsEmpty: "Todavía no hay envíos programados para este pedido.",

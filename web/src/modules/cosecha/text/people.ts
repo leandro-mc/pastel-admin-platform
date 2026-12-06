@@ -57,7 +57,6 @@ export const people = {
     capacitySaved: "Capacidad guardada.",
     noSeasons: "Cree una temporada para registrar capacidades.",
     statement: "Ver estado de cuenta",
-    back: "Volver a productores",
   },
   buyers: {
     title: "Compradores",
@@ -103,6 +102,5 @@ export const people = {
     restored: "Comprador restaurado.",
     archivedNotice: "Este comprador está archivado.",
     orders: "Ver sus pedidos",
-    back: "Volver a compradores",
   },
 } as const;
