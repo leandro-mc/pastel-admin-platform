@@ -2,7 +2,7 @@
 # Respaldo cifrado de la base de producción (docs/OPERATIONS.md §8). Lo usan los flujos `Backup` (diario) y `Deploy` (antes de desplegar).
 #   Uso: scripts/backup-db.sh <etiqueta>      p. ej. diario | pre-deploy
 # Variables: DATABASE_URL (URI de Neon, conexión directa), BACKUP_AGE_RECIPIENT (clave pública age), BACKUP_REPO (owner/repo
-# privado), GH_TOKEN (token con permiso de escritura en ese repositorio). Requiere docker, age y gh.
+# privado), GH_TOKEN (token con permiso de escritura en ese repositorio). Requiere docker, jq, gh y age >= 1.3 (scripts/install-age.sh).
 # El volcado se cifra antes de salir de esta máquina y se guarda como adjunto de un release del repositorio privado;
 # se conservan 30 días de respaldos y, de los meses anteriores, el último de cada uno.
 set -euo pipefail
