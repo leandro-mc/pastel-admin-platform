@@ -1,0 +1,30 @@
+name: Backup
+# Respaldo diario cifrado de la base de producción (scripts/backup-db.sh; docs/OPERATIONS.md §8).
+# Autorizado por el propietario: corre solo por calendario o a mano, nunca por commit ni PR.
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Instalar age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Respaldar
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: ./scripts/backup-db.sh diario

@@ -102,7 +102,11 @@ En el entorno `Production`, `ProductionSecurityValidationTask` impide continuar 
 
 ## Retención de datos de sesión y auditoría
 
-`IdentityRetentionService` ejecuta limpieza periódica (24 horas por defecto): elimina refresh tokens expirados hace más del plazo configurado, borra el ciphertext del sucesor cuando vence su ventana de gracia y aplica la retención configurada de auditoría. `Identity:Retention:AuditLogRetentionDays` tiene un valor predeterminado de 365 días y admite entre 30 y 3650 días. Ajuste la retención según las necesidades de seguridad, soporte y cumplimiento del responsable de la plataforma.
+`IdentityRetentionService` borra el ciphertext del sucesor justo al vencer su ventana de gracia (lo avisa `GraceCleanupSignal` al rotar; al iniciar recoge lo que haya quedado) y, al iniciar y cada 24 horas por defecto, elimina refresh tokens expirados hace más del plazo configurado y aplica la retención configurada de auditoría. Sin uso no consulta la base. `Identity:Retention:AuditLogRetentionDays` tiene un valor predeterminado de 365 días y admite entre 30 y 3650 días. Ajuste la retención según las necesidades de seguridad, soporte y cumplimiento del responsable de la plataforma.
+
+## Borde público en producción gratuita
+
+Con `ReverseProxy:EdgeSecret` (≥ 32 caracteres; el mismo valor que el secreto `EDGE_SECRET` del Worker de Cloudflare) la API solo atiende `/api` si la petición trae `X-Pastel-Edge-Secret` (comparación en tiempo constante) y toma de ella la IP real (`X-Pastel-Client-Ip`) y el esquema HTTPS; una petición directa al origen recibe 403 y no puede suplantar una IP. `/health/*` queda abierto para el sondeo de la plataforma. El Worker descarta las cabeceras `X-Pastel-*` y `X-Forwarded-*` de la persona. Rotar el secreto: cambiarlo en GitHub (`EDGE_SECRET`) y en Render, y volver a desplegar la web. Sin el secreto (Docker Compose con nginx) no cambia nada. Código: `Pastel.Platform/Security/EdgeProxy.cs` y `deploy/cloudflare/worker.mjs`.
 
 ## Ingreso con Google (OAuth 2.0 / OIDC)
 
