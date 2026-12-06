@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Pastel.Modules.Identity;
 using Pastel.Modules.Identity.Catalog;
 using Pastel.Modules.Identity.Domain;
+using Pastel.Modules.Identity.Email;
 using Pastel.Modules.Identity.Features;
 using Pastel.Modules.Identity.Persistence;
 using Pastel.Modules.Identity.Security;
@@ -64,6 +66,25 @@ internal sealed class IdentityModule : IPastelModule
             .Validate(x => x.Refresh.ReuseGraceSeconds is >= 0 and <= 60, "Auth:Refresh:ReuseGraceSeconds debe estar entre 0 y 60.")
             .ValidateOnStart();
 
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            // Sin proveedor explícito: Log fuera de Production (para probar el flujo) y None en Production (función desactivada).
+            .PostConfigure<IHostEnvironment>((options, environment) =>
+            {
+                if (string.IsNullOrWhiteSpace(options.Provider))
+                {
+                    options.Provider = environment.IsProduction() ? EmailOptions.ProviderNone : EmailOptions.ProviderLog;
+                }
+            })
+            .Validate(
+                x => x.IsProvider(EmailOptions.ProviderNone) || x.IsProvider(EmailOptions.ProviderLog) || x.IsProvider(EmailOptions.ProviderBrevo),
+                "Email:Provider debe ser None, Log o Brevo.")
+            .Validate(
+                x => !x.IsProvider(EmailOptions.ProviderBrevo)
+                    || (!string.IsNullOrWhiteSpace(x.Brevo.ApiKey) && System.Net.Mail.MailAddress.TryCreate(x.FromAddress, out _)),
+                "Con Email:Provider=Brevo hacen falta Email:Brevo:ApiKey y un Email:FromAddress válido.")
+            .ValidateOnStart();
+
         services.AddOptions<IdentityRetentionOptions>()
             .Bind(configuration.GetSection(IdentityRetentionOptions.SectionName))
             .Validate(x => x.ExpiredRefreshTokenDays is >= 30 and <= 3650, "Identity:Retention:ExpiredRefreshTokenDays debe estar entre 30 y 3650.")
@@ -78,6 +99,17 @@ internal sealed class IdentityModule : IPastelModule
         services.AddSingleton<RefreshGraceProtector>();
         services.AddSingleton<GraceCleanupSignal>();
         services.AddSingleton<LoginAccountRateLimiter>();
+        services.AddSingleton<PasswordResetRequestLimiter>();
+        services.AddSingleton<EmailOutbox>();
+        services.AddHttpClient(BrevoEmailSender.ClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://api.brevo.com/v3/");
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
+        services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<IOptions<EmailOptions>>().Value.IsProvider(EmailOptions.ProviderBrevo)
+            ? ActivatorUtilities.CreateInstance<BrevoEmailSender>(sp)
+            : ActivatorUtilities.CreateInstance<LogEmailSender>(sp));
+        services.AddHostedService<EmailDispatchService>();
         services.AddScoped<IPermissionEvaluator, PermissionEvaluator>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IAuditTrail, AuditTrail>();

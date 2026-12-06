@@ -56,6 +56,11 @@ internal sealed class ProductionSecurityValidationTask(
             problems.Add("Jwt:PreviousSigningKey no puede ser una clave de ejemplo");
         }
 
+        if (string.Equals(configuration["Email:Provider"]?.Trim(), "Log", StringComparison.OrdinalIgnoreCase))
+        {
+            problems.Add("Email:Provider no puede ser Log en Production: escribiría en el registro los enlaces de recuperación de contraseña");
+        }
+
         if (problems.Count > 0)
         {
             // Nunca incluir valores de las credenciales o claves en logs ni mensajes de excepción.

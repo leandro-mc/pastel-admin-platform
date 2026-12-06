@@ -81,11 +81,22 @@ GitHub avisa de vulnerabilidades conocidas en las librerías (alertas de Dependa
 
 ## Límites conocidos
 
-No incluye confirmación de correo, recuperación de contraseña por email, MFA ni notificaciones administrativas. Google OAuth 2.0/OIDC ya está implementado de forma opcional, conforme a la sección «Ingreso con Google»; requiere configurar las credenciales en el entorno. La verificación de bloqueo/versionado de usuario se hace por petición; cualquier optimización debe mantener el mismo modelo de permisos. Antes de producción, agregar pruebas de integración completas de los flujos de seguridad, evaluación de dependencias y revisión independiente.
+No incluye confirmación de correo, MFA ni notificaciones administrativas (la recuperación de contraseña por correo existe solo con proveedor de correo configurado, sección siguiente). Google OAuth 2.0/OIDC ya está implementado de forma opcional, conforme a la sección «Ingreso con Google»; requiere configurar las credenciales en el entorno. La verificación de bloqueo/versionado de usuario se hace por petición; cualquier optimización debe mantener el mismo modelo de permisos. Antes de producción, agregar pruebas de integración completas de los flujos de seguridad, evaluación de dependencias y revisión independiente.
 
 ## Contraseñas
 
 La política única del backend es de 12 a 128 caracteres; permite frases largas y espacios y no impone reglas de composición de mayúsculas, minúsculas, números o símbolos. Se rechazan contraseñas incluidas en la lista común embebida. Los mensajes y requisitos se derivan de `PasswordPolicy`; `GET /api/auth/options` publica las opciones actuales para que el frontend adapte los formularios sin duplicar la política. Las comprobaciones de Build deben confirmar que las opciones servidas y la política efectiva siguen alineadas.
+
+## Recuperación de contraseña por correo
+
+`POST /api/auth/forgot-password` y `POST /api/auth/reset-password`: anónimas, con CSRF y el límite por IP de las rutas de acceso. Existen solo si el ingreso con contraseña está activo, hay proveedor de correo y se conoce `App:PublicBaseUrl`; `GET /api/auth/options` lo publica en `passwordReset` y, si no, ambas responden 403.
+
+- **Sin enumeración:** `forgot-password` responde `202` vacío en todos los casos (cuenta inexistente, inactiva, sin contraseña, límite o enfriamiento); solo un correo mal escrito da 400. El correo se encola y sale aparte, para que el tiempo de respuesta tampoco delate nada.
+- **Enlace:** 32 bytes aleatorios; en la base solo su hash SHA-256 (`identity.password_reset_tokens`). Viaja en el fragmento de la URL (`/restablecer-contrasena#<secreto>`), que el navegador no envía al servidor ni reenvía por `Referer`, y la pantalla lo quita de la barra al cargar. Sirve una vez (consumo atómico en la base), vence a los 30 min y uno nuevo reemplaza a los anteriores. Se arma solo con `App:PublicBaseUrl`, nunca con el `Host` de la petición.
+- **Límites:** 3 solicitudes por correo y hora (en memoria; si se excede, misma respuesta sin envío) y un enlace nuevo cada 60 s por cuenta, además del límite por IP.
+- **Al restablecer:** una contraseña débil da 400 sin gastar el enlace; un enlace desconocido, vencido, usado o de cuenta inactiva da un único error (`identity.password_reset.invalid`) y el motivo solo queda en el registro técnico. Se cierran todas las sesiones, se quita el bloqueo por intentos, se audita (`auth.password-reset.requested` y `.completed`), se avisa por correo y **no se abre sesión**. Una cuenta que solo ingresa con Google recibe un aviso en vez de un enlace.
+- **Proveedor** (`Email:Provider`): `Brevo` por API HTTPS (Render bloquea SMTP; ver `docs/OPERATIONS.md` §8), `Log` (solo desarrollo: escribe el correo con el enlace en el registro) o `None` (por omisión en Production: función apagada). `ProductionSecurityValidationTask` rechaza `Log` en Production. La clave de Brevo va solo en variables de entorno; con Brevo los registros no incluyen destinatario ni cuerpo.
+- **Límites conocidos:** el contador por correo vive en memoria (se reinicia con la API y no se comparte entre instancias); quien controle el buzón controla la cuenta, y sin MFA no hay segundo factor.
 
 ## Rotación de claves JWT
 
