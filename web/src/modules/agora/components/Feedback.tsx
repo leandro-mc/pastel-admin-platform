@@ -108,7 +108,7 @@ export function AgoraPage({ children, rail }: { children: ReactNode; rail?: Reac
     >
       <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">{children}</div>
       {/* En escritorio la columna lateral se queda fija y se desplaza por su cuenta, sin esperar al final del flujo. */}
-      <div className="mx-auto w-full max-w-2xl xl:sticky xl:top-[calc(var(--shell-topbar-height)+var(--shell-locbar-height)+1.5rem)] xl:max-h-[calc(100dvh-var(--shell-topbar-height)-var(--shell-locbar-height)-3rem)] xl:overflow-y-auto xl:overscroll-contain xl:[scrollbar-width:thin]">
+      <div className="mx-auto w-full max-w-2xl xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:overscroll-contain xl:[scrollbar-width:thin]">
         {rail}
       </div>
     </div>

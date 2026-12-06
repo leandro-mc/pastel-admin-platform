@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Users } from "lucide-react";
-import { MemoryRouter, useLocation } from "react-router";
+import { Link, MemoryRouter, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { AuthContext, type AuthContextValue } from "../../src/core/auth";
@@ -20,13 +20,24 @@ import BottomNav from "../../src/app/shell/BottomNav";
 import Breadcrumbs from "../../src/app/shell/Breadcrumbs";
 import DevRoleSelector from "../../src/app/shell/DevRoleSelector";
 import LocationBar from "../../src/app/shell/LocationBar";
+import {
+  GLOBAL_SCOPE,
+  SECTION_SWITCH,
+  advance,
+  planBack,
+  startJourney,
+} from "../../src/app/shell/journey";
+import { useBackNavigation } from "../../src/app/shell/useBackNavigation";
 import NavList from "../../src/app/shell/NavList";
 import SimulationBanner from "../../src/app/shell/SimulationBanner";
 import { activeNavItem, buildTrail } from "../../src/app/shell/navigation";
 
 // El catálogo real depende del módulo virtual de Vite; el banner solo necesita el nombre de la app.
 vi.mock("../../src/app/modules", () => ({
-  allModules: [{ code: "brisa", name: "Brisa", basePath: "/brisa" }],
+  allModules: [
+    { code: "brisa", name: "Brisa", basePath: "/brisa" },
+    { code: "balance", name: "Balance", basePath: "/balance" },
+  ],
   useAccessibleModules: () => [],
 }));
 
@@ -272,66 +283,112 @@ function Where() {
   return <p data-testid="where">{useLocation().pathname}</p>;
 }
 
-describe("shell — barra de ubicación", () => {
-  const trail = [
-    { label: "Brisa", to: "/brisa" },
-    { label: "Mes", to: "/brisa/mes" },
-    { label: "Detalle" },
-  ];
+/** Barra de ubicación con su «volver» real, más enlaces de prueba para navegar. */
+function Bar({ trail }: { trail: React.ComponentProps<typeof LocationBar>["trail"] }) {
+  const back = useBackNavigation(trail);
+  return (
+    <>
+      <LocationBar trail={trail} back={back} />
+      <Where />
+      <Link to="/brisa/vencidas/1">dentro</Link>
+      <Link to="/brisa/mes" state={SECTION_SWITCH}>
+        menú
+      </Link>
+      <Link to="/balance/grupos/1">otra app</Link>
+    </>
+  );
+}
 
-  it("no se dibuja en el inicio", () => {
-    const { container } = at("/", <LocationBar trail={[]} />);
-    expect(container).toBeEmptyDOMElement();
+const deep = [
+  { label: "Brisa", to: "/brisa" },
+  { label: "Mes", to: "/brisa/mes" },
+  { label: "Detalle" },
+];
+
+describe("shell — recorrido y «volver»", () => {
+  const key = (n: number) => `k${n}`;
+  const push = (j: ReturnType<typeof startJourney>, n: number, scope = "brisa", sectionSwitch = false) =>
+    advance(j, { key: key(n), type: "PUSH", scope, sectionSwitch });
+
+  it("retrocede dentro de la sección y empieza otra al cambiar de app o con el menú", () => {
+    let j = startJourney(key(0), "brisa");
+    j = push(j, 1);
+    j = push(j, 2);
+    expect(j.position - j.start).toBe(2);
+    expect(planBack({ journey: j, scope: "brisa", pathname: "/brisa/a", parent: "/brisa" })).toEqual({ kind: "history" });
+    // el menú reinicia: volver ya no regresa a la sección anterior
+    j = push(j, 3, "brisa", true);
+    expect(planBack({ journey: j, scope: "brisa", pathname: "/brisa/b", parent: "/brisa" })).toEqual({ kind: "path", to: "/brisa" });
+    // otra app: nunca se vuelve a la anterior
+    j = push(j, 4, "balance");
+    expect(planBack({ journey: j, scope: "balance", pathname: "/balance/x", parent: "/balance/g" })).toEqual({ kind: "path", to: "/balance/g" });
+  });
+
+  it("la raíz de una app no muestra volver; las pantallas de plataforma vuelven a donde se estaba", () => {
+    const j = startJourney(key(0), "brisa");
+    expect(planBack({ journey: j, scope: "brisa", pathname: "/brisa", parent: undefined })).toBeNull();
+    expect(planBack({ journey: j, scope: GLOBAL_SCOPE, pathname: "/", parent: undefined })).toBeNull();
+    // /cuenta alcanzada desde una app: vuelve al historial
+    const account = push(startJourney(key(0), "brisa"), 1, GLOBAL_SCOPE);
+    expect(planBack({ journey: account, scope: GLOBAL_SCOPE, pathname: "/cuenta", parent: undefined })).toEqual({ kind: "history" });
+    // /cuenta abierta directo: al inicio
+    expect(planBack({ journey: startJourney(key(0), GLOBAL_SCOPE), scope: GLOBAL_SCOPE, pathname: "/cuenta", parent: undefined })).toEqual({ kind: "path", to: "/" });
+  });
+
+  it("un POP a una ubicación desconocida o anterior al inicio de la sección reinicia el recorrido", () => {
+    let j = push(startJourney(key(0), "brisa"), 1);
+    j = advance(j, { key: "ajena", type: "POP", scope: "brisa", sectionSwitch: false });
+    expect(j.position).toBe(j.start);
+  });
+});
+
+describe("shell — barra de ubicación", () => {
+  it("no se dibuja en la raíz de una app ni en el inicio", () => {
+    const { container } = at("/brisa", <Bar trail={[{ label: "Brisa" }]} />);
+    expect(container.querySelector(".shell-locbar")).toBeNull();
+    cleanup();
+    const home = at("/", <Bar trail={[]} />);
+    expect(home.container.querySelector(".shell-locbar")).toBeNull();
   });
 
   it("muestra volver y las migas clicables, y cumple axe", async () => {
-    const { container } = at("/brisa/mes/x", <LocationBar trail={trail} />);
+    const { container } = at("/brisa/mes/x", <Bar trail={deep} />);
     expect(screen.getByRole("button", { name: "Volver" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Mes" })).toHaveAttribute(
-      "href",
-      "/brisa/mes",
-    );
+    expect(screen.getByRole("link", { name: "Mes" })).toHaveAttribute("href", "/brisa/mes");
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("si se llegó directo, volver sube un nivel por las migas; sin nivel superior va al inicio", async () => {
+  it("si se llegó directo, volver sube un nivel por las migas", async () => {
     const user = userEvent.setup();
-    at(
-      "/brisa/mes/x",
-      <>
-        <LocationBar trail={trail} />
-        <Where />
-      </>,
-    );
+    at("/brisa/mes/x", <Bar trail={deep} />);
     await user.click(screen.getByRole("button", { name: "Volver" }));
     expect(screen.getByTestId("where")).toHaveTextContent("/brisa/mes");
-    cleanup();
-
-    at(
-      "/brisa",
-      <>
-        <LocationBar trail={[{ label: "Brisa" }]} />
-        <Where />
-      </>,
-    );
-    await user.click(screen.getByRole("button", { name: "Volver" }));
-    expect(screen.getByTestId("where")).toHaveTextContent(/^\/$/);
   });
 
-  it("tras navegar dentro de la app, volver retrocede en el historial", async () => {
+  it("tras navegar dentro de la sección, volver retrocede en el historial", async () => {
     const user = userEvent.setup();
-    at(
-      "/brisa/mes",
-      <>
-        <LocationBar trail={trail} />
-        <Where />
-        <a href="/brisa/vencidas">Ir</a>
-      </>,
-    );
-    await user.click(screen.getByRole("link", { name: "Brisa" }));
-    expect(screen.getByTestId("where")).toHaveTextContent("/brisa");
+    at("/brisa/mes/x", <Bar trail={deep} />);
+    await user.click(screen.getByRole("link", { name: "dentro" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/brisa/vencidas/1");
+    await user.click(screen.getByRole("button", { name: "Volver" }));
+    expect(screen.getByTestId("where")).toHaveTextContent("/brisa/mes/x");
+  });
+
+  it("tras cambiar de sección con el menú, volver no regresa a la sección anterior", async () => {
+    const user = userEvent.setup();
+    at("/brisa/mes/x", <Bar trail={deep} />);
+    await user.click(screen.getByRole("link", { name: "menú" }));
     await user.click(screen.getByRole("button", { name: "Volver" }));
     expect(screen.getByTestId("where")).toHaveTextContent("/brisa/mes");
+    expect(screen.getByTestId("where")).not.toHaveTextContent("/brisa/mes/x");
+  });
+
+  it("nunca vuelve a otra app", async () => {
+    const user = userEvent.setup();
+    at("/brisa/mes/x", <Bar trail={deep} />);
+    await user.click(screen.getByRole("link", { name: "otra app" }));
+    await user.click(screen.getByRole("button", { name: "Volver" }));
+    expect(screen.getByTestId("where").textContent).not.toContain("/brisa/mes/x");
   });
 });
 

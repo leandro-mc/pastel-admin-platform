@@ -109,12 +109,12 @@ export function GroupFrame({ groupId, children }: { groupId: string; children: R
       <Figures group={g} />
 
       {/* Al desplazarse, las pestañas se quedan fijas bajo la barra superior para no perder el acceso a las secciones. */}
-      <div className="sticky top-[calc(var(--shell-topbar-height)+var(--shell-locbar-height))] z-20 -mx-3 bg-[var(--app-bg)] px-3 py-1.5 sm:-mx-5 sm:px-5">
+      <div className="sticky top-[var(--shell-topbar-height)] z-20 -mx-3 bg-[var(--app-bg)] px-3 py-1.5 sm:-mx-5 sm:px-5">
         <nav aria-label={strings.group.navLabel} className="overflow-x-auto rounded-xl border border-line bg-surface-sunken p-1">
           <ul className="flex min-w-max gap-0.5">
             {tabs.map((tab) => (
               <li key={tab.to} className="flex">
-                <NavLink to={tab.to} end={tab.end} className={tabLink}>
+                <NavLink to={tab.to} replace end={tab.end} className={tabLink}>
                   <tab.icon aria-hidden="true" className="size-4" />
                   {tab.label}
                 </NavLink>

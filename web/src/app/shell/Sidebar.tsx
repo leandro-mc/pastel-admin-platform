@@ -7,6 +7,7 @@ import AppSwitcher from "./AppSwitcher";
 import NavList from "./NavList";
 import { useShell } from "./ShellContext";
 import { barButton } from "./styles";
+import { SECTION_SWITCH } from "./journey";
 
 type Props = {
   module: ModuleManifest | null;
@@ -59,6 +60,7 @@ export default function Sidebar({
       <div className="shell-sidebar-head">
         <Link
           href={module?.basePath ?? routes.home}
+          routerOptions={{ state: SECTION_SWITCH }}
           className="shell-brand"
           aria-label={shellStrings.brandHome}
         >

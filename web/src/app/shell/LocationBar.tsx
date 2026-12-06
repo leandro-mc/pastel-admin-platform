@@ -1,38 +1,24 @@
-import { ArrowLeft } from "lucide-react";
-import { useLocation, useNavigate } from "react-router";
-import { routes } from "../routes";
-import { shellStrings } from "../strings";
+import BackButton from "./BackButton";
 import Breadcrumbs from "./Breadcrumbs";
 import type { Crumb } from "./navigation";
+import type { BackNavigation } from "./useBackNavigation";
 
 /**
- * Barra de ubicación, justo debajo de la barra superior y común a todas las apps: «volver» y, tras un divisor, las migas
- * clicables. Responde «¿dónde estoy y cómo regreso?» (visibilidad del estado del sistema y control del usuario). No se
- * dibuja en el inicio, que es la raíz.
- *
- * «Volver» retrocede en el historial; si la persona llegó directo a esta pantalla (enlace, recarga), sube un nivel por
- * las migas y, sin nivel superior, va al inicio.
+ * Barra de ubicación, al inicio del contenido y común a todas las apps: «volver» y, tras un divisor, las migas
+ * clicables. Responde «¿dónde estoy y cómo regreso?». No es fija (orienta al llegar, no mientras se lee) y se dibuja
+ * solo donde hay algo a donde volver; en el teléfono la flecha pasa a la barra superior y la franja se oculta.
  */
-export default function LocationBar({ trail }: { trail: readonly Crumb[] }) {
-  const navigate = useNavigate();
-  const { pathname, key } = useLocation();
-  if (pathname === routes.home) return null;
-
-  const parent = trail.length > 1 ? trail[trail.length - 2].to : undefined;
-  const goBack = () =>
-    void (key !== "default" ? navigate(-1) : navigate(parent ?? routes.home));
-
+export default function LocationBar({
+  trail,
+  back,
+}: {
+  trail: readonly Crumb[];
+  back: BackNavigation;
+}) {
+  if (!back.visible) return null;
   return (
     <div className="shell-locbar">
-      <button
-        type="button"
-        className="shell-back"
-        onClick={goBack}
-        aria-label={shellStrings.back}
-        title={shellStrings.back}
-      >
-        <ArrowLeft aria-hidden="true" className="size-5" />
-      </button>
+      <BackButton back={back} className="shell-back" />
       {trail.length > 0 ? (
         <>
           <span aria-hidden="true" className="shell-locbar-divider" />

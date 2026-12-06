@@ -19,7 +19,9 @@ import Footer from "./Footer";
 import { buildTrail, matchesPath, visibleNavItems } from "./navigation";
 import { ShellContext } from "./ShellContext";
 import Sidebar from "./Sidebar";
+import LocationBar from "./LocationBar";
 import ShellHeader from "./ShellHeader";
+import { useBackNavigation } from "./useBackNavigation";
 
 const COLLAPSED_KEY = "pastel-sidebar-collapsed";
 
@@ -111,6 +113,7 @@ export default function Shell() {
     items,
     labels: useCrumbLabels(),
   });
+  const back = useBackNavigation(trail);
   const context = useMemo(
     () => ({ moduleCode: currentModule?.code }),
     [currentModule?.code],
@@ -186,7 +189,8 @@ export default function Shell() {
             />
           </aside>
           <div className="shell-main">
-            <ShellHeader trail={trail} module={currentModule} />
+            <ShellHeader module={currentModule} back={back} />
+            <LocationBar trail={trail} back={back} />
             <main id="contenido" className="shell-content">
               <Outlet />
             </main>

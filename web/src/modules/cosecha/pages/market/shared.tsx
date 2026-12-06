@@ -68,6 +68,7 @@ function Sections() {
         <NavLink
           key={section.to}
           to={section.to}
+          replace
           end={section.to === cosechaPaths.market}
           className={({ isActive }) =>
             `inline-flex shrink-0 items-center px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-accent ${

@@ -92,6 +92,7 @@ export function EditorialShell({
               <li key={item.to}>
                 <NavLink
                   to={item.to}
+                  replace
                   end={item.end}
                   className={({ isActive }) =>
                     `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none ${
