@@ -7,6 +7,7 @@ import { useAuth, type AuthOptions } from "@/core/auth";
 import { CheckboxField } from "@/core/ui";
 import { labelClass } from "@/core/ui/styles";
 import { describeError, type ShownError } from "../errors";
+import { termsPath } from "../paths";
 import { identityStrings } from "../strings";
 import { primaryButton } from "../styles";
 import { FormAlert } from "./FormAlert";
@@ -14,7 +15,12 @@ import { TextField } from "./TextField";
 
 const v = identityStrings.validation;
 
-type Values = { displayName: string; email: string; password: string };
+type Values = {
+  displayName: string;
+  email: string;
+  password: string;
+  accepted: boolean;
+};
 
 function buildSchema(policy: AuthOptions["passwordPolicy"]) {
   return z.object({
@@ -30,6 +36,7 @@ function buildSchema(policy: AuthOptions["passwordPolicy"]) {
         policy.maxLength,
         v.passwordLength(policy.minLength, policy.maxLength),
       ),
+    accepted: z.boolean().refine((value) => value, v.termsRequired),
   });
 }
 
@@ -57,7 +64,10 @@ export function RegisterForm({
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({ resolver: zodResolver(buildSchema(policy)) });
+  } = useForm<Values>({
+    resolver: zodResolver(buildSchema(policy)),
+    defaultValues: { accepted: false },
+  });
 
   const submit = handleSubmit(async (values) => {
     setFailure(null);
@@ -136,6 +146,24 @@ export function RegisterForm({
           ))}
         </fieldset>
       ) : null}
+      <CheckboxField
+        label={
+          <>
+            {t.terms.before}
+            <a
+              href={termsPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-strong underline underline-offset-2"
+            >
+              {t.terms.link}
+              <span className="sr-only">{t.terms.newTab}</span>
+            </a>
+          </>
+        }
+        error={errors.accepted?.message}
+        {...register("accepted")}
+      />
       <button type="submit" disabled={isSubmitting} className={primaryButton}>
         {isSubmitting ? t.submitting : t.submit}
       </button>

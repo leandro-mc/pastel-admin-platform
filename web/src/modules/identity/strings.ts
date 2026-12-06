@@ -21,6 +21,8 @@ export const identityStrings = {
     nameLength: "El nombre debe tener entre 2 y 100 caracteres.",
     passwordLength: (min: number, max: number) =>
       `La contraseña debe tener entre ${min} y ${max} caracteres.`,
+    termsRequired:
+      "Debe aceptar los términos y condiciones para crear la cuenta.",
   },
   login: {
     title: "Iniciar sesión",
@@ -60,6 +62,11 @@ export const identityStrings = {
     submitting: "Creando cuenta…",
     toLoginPrompt: "¿Ya tiene cuenta?",
     toLogin: "Iniciar sesión",
+    terms: {
+      before: "Acepto los ",
+      link: "términos y condiciones",
+      newTab: " (se abre en una pestaña nueva)",
+    },
     unexpected:
       "No se pudo crear la cuenta. Intente de nuevo; si continúa, comparta el código de soporte.",
   },

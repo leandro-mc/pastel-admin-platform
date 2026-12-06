@@ -28,6 +28,7 @@ import { RegisterForm } from "../components/RegisterForm";
 import { TextSizeControl } from "../components/TextSizeControl";
 import { AUTH_TEXT_SCALE } from "../textScale";
 import { describeError } from "../errors";
+import { termsPath } from "../paths";
 import { isSafeReturnUrl, safeReturnUrl } from "../returnUrl";
 import { googleErrorMessage, identityStrings } from "../strings";
 import { card, errorAlert, linkButton, secondaryButton } from "../styles";
@@ -314,8 +315,16 @@ export function Component() {
               </>
             )}
             <div className="auth-card-foot">
-              Al continuar, acepta usar este espacio de forma responsable y
-              segura.
+              Al continuar, acepta los{" "}
+              <a
+                href={termsPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-accent-strong underline underline-offset-2"
+              >
+                términos y condiciones
+              </a>{" "}
+              y usar este espacio de forma responsable y segura.
             </div>
           </div>
           <div className="auth-privacy-note">
@@ -329,7 +338,15 @@ export function Component() {
       </main>
 
       <footer className="auth-footer flex flex-wrap items-center justify-between gap-3 border-t py-4 text-sm">
-        <span>© {new Date().getFullYear()} Pastel Workspace</span>
+        <span>
+          © {new Date().getFullYear()} Pastel Workspace ·{" "}
+          <a
+            href={termsPath}
+            className="text-accent-strong underline underline-offset-2"
+          >
+            Términos y condiciones
+          </a>
+        </span>
         <span className="auth-footer-note inline-flex items-center gap-2">
           Su seguridad es parte de todo
           <Flower2 aria-hidden="true" size={15} />
