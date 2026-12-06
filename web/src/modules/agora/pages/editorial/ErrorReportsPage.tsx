@@ -36,7 +36,10 @@ function ReportList() {
   const [page, setPage] = useState(1);
   const reports = useErrorReports(status, page);
   const resolve = useResolveReport();
-  const [target, setTarget] = useState<{ report: ErrorReport; outcome: "resolved" | "dismissed" } | null>(null);
+  const [target, setTarget] = useState<{
+    report: ErrorReport;
+    outcome: "resolved" | "dismissed";
+  } | null>(null);
 
   return (
     <>
@@ -57,25 +60,47 @@ function ReportList() {
       </div>
 
       {reports.isPending ? <LoadingState /> : null}
-      {reports.isError ? <LoadError error={reports.error} onRetry={() => void reports.refetch()} /> : null}
-      {reports.data && reports.data.items.length === 0 ? <StateView status="empty" title={r.empty} /> : null}
+      {reports.isError ? (
+        <LoadError
+          error={reports.error}
+          onRetry={() => void reports.refetch()}
+        />
+      ) : null}
+      {reports.data && reports.data.items.length === 0 ? (
+        <StateView status="empty" title={r.empty} />
+      ) : null}
       {reports.data && reports.data.items.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {reports.data.items.map((report) => (
-            <li key={report.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
+            <li
+              key={report.id}
+              className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4"
+            >
               <div className="flex flex-wrap items-center gap-2">
-                <Link to={agoraPaths.article(report.articleSlug)} className="font-semibold text-fg hover:underline">
+                <Link
+                  to={agoraPaths.article(report.articleSlug)}
+                  className="font-semibold text-fg hover:underline"
+                >
                   {report.articleTitle}
                 </Link>
-                <Badge variant={report.status === "received" ? "warning" : "neutral"}>
-                  {report.status === "received" ? r.received : report.status === "resolved" ? r.resolved : r.dismissed}
+                <Badge
+                  variant={report.status === "received" ? "warning" : "neutral"}
+                >
+                  {report.status === "received"
+                    ? r.received
+                    : report.status === "resolved"
+                      ? r.resolved
+                      : r.dismissed}
                 </Badge>
               </div>
               <p className="leading-relaxed text-fg">{report.text}</p>
-              <p className="text-xs text-muted">{r.reportedOn(formatDate(report.createdAt))}</p>
+              <p className="text-xs text-muted">
+                {r.reportedOn(formatDate(report.createdAt))}
+              </p>
               {report.resolutionNote ? (
                 <p className="text-sm text-fg-secondary">
-                  <span className="font-semibold">{r.resolution}:</span> {report.resolutionNote}
+                  <span className="font-semibold">{r.resolution}:</span>{" "}
+                  {report.resolutionNote}
                 </p>
               ) : null}
               {report.status === "received" ? (
@@ -104,21 +129,39 @@ function ReportList() {
         </ul>
       ) : null}
       {reports.data ? (
-        <Pager page={reports.data.page} totalPages={reports.data.totalPages} onPage={setPage} />
+        <Pager
+          page={reports.data.page}
+          totalPages={reports.data.totalPages}
+          onPage={setPage}
+        />
       ) : null}
 
       {target ? (
         <PromptDialog
-          title={target.outcome === "resolved" ? r.resolveTitle : r.dismissTitle}
+          title={
+            target.outcome === "resolved" ? r.resolveTitle : r.dismissTitle
+          }
           description={target.report.articleTitle}
-          fields={[{ name: "note", label: `${r.noteLabel} ${strings.editorial.common.optional}`, hint: r.noteHint, minLength: 0, maxLength: 300 }]}
+          fields={[
+            {
+              name: "note",
+              label: `${r.noteLabel} ${strings.editorial.common.optional}`,
+              hint: r.noteHint,
+              minLength: 0,
+              maxLength: 300,
+            },
+          ]}
           confirmLabel={target.outcome === "resolved" ? r.resolve : r.dismiss}
           pending={resolve.isPending}
           error={resolve.error}
           onClose={() => setTarget(null)}
           onSubmit={(values) =>
             resolve.mutate(
-              { id: target.report.id, outcome: target.outcome, note: values.note ?? "" },
+              {
+                id: target.report.id,
+                outcome: target.outcome,
+                note: values.note ?? "",
+              },
               {
                 onSuccess: () => {
                   notify(r.done);

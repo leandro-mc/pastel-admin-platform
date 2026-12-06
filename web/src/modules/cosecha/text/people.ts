@@ -14,7 +14,8 @@ export const people = {
   },
   producers: {
     title: "Productores",
-    description: "Quiénes entregan fruta, cómo llamarlos y cuánto pueden aportar.",
+    description:
+      "Quiénes entregan fruta, cómo llamarlos y cuánto pueden aportar.",
     newButton: "Nuevo productor",
     newTitle: "Nuevo productor",
     searchLabel: "Buscar por nombre o teléfono",
@@ -30,7 +31,8 @@ export const people = {
     emptyFirst: "Todavía no hay productores. Cree el primero.",
     notes: "Notas",
     phonesTitle: "Teléfonos",
-    phonesHint: "Al menos uno. Use 8 dígitos de Costa Rica (por ejemplo 8888 1234).",
+    phonesHint:
+      "Al menos uno. Use 8 dígitos de Costa Rica (por ejemplo 8888 1234).",
     phone: "Teléfono",
     phoneLabel: "Etiqueta (opcional)",
     phoneLabelHint: "Por ejemplo: esposa, finca.",

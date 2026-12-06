@@ -5,7 +5,13 @@ import { useRegisterPayment } from "../../api/mutations";
 import { FormAlert } from "../../components/FormAlert";
 import { statusLabel } from "../../components/StatusBadge";
 import { fieldMessage } from "../../errors";
-import { formatCrc, formatDate, parseDecimal, toFieldText, todayIso } from "../../format";
+import {
+  formatCrc,
+  formatDate,
+  parseDecimal,
+  toFieldText,
+  todayIso,
+} from "../../format";
 import { strings } from "../../strings";
 import { densityClass } from "../../styles";
 
@@ -22,7 +28,13 @@ type Props = {
 };
 
 /** Registrar un pago en dos pasos: llenar los datos y luego confirmar con un resumen (un pago equivocado se corrige anulándolo). */
-export function PaymentDialog({ producerId, producerName, deliveryIds, suggestedCrc, onClose }: Props) {
+export function PaymentDialog({
+  producerId,
+  producerName,
+  deliveryIds,
+  suggestedCrc,
+  onClose,
+}: Props) {
   const notify = useNotify();
   const register = useRegisterPayment();
   const [paidOn, setPaidOn] = useState(todayIso());
@@ -70,16 +82,29 @@ export function PaymentDialog({ producerId, producerName, deliveryIds, suggested
 
   if (confirming) {
     return (
-      <Dialog className={densityClass} title={t.confirmTitle} description={t.confirmSummary} onClose={onClose}>
+      <Dialog
+        className={densityClass}
+        title={t.confirmTitle}
+        description={t.confirmSummary}
+        onClose={onClose}
+      >
         <dl className="grid gap-2 text-sm">
           {[
             [t.producer, producerName],
             [t.amount, formatCrc(value)],
             [t.paidOn, formatDate(paidOn)],
             [t.method, statusLabel("method", method)],
-            [t.appliedTo, deliveryIds.length > 0 ? t.appliedChosen(deliveryIds.length) : t.appliedOldest],
+            [
+              t.appliedTo,
+              deliveryIds.length > 0
+                ? t.appliedChosen(deliveryIds.length)
+                : t.appliedOldest,
+            ],
           ].map(([label, text]) => (
-            <div key={label} className="flex justify-between gap-4 border-b border-line py-1.5">
+            <div
+              key={label}
+              className="flex justify-between gap-4 border-b border-line py-1.5"
+            >
               <dt className="text-muted">{label}</dt>
               <dd className="text-right font-medium text-fg">{text}</dd>
             </div>
@@ -90,7 +115,11 @@ export function PaymentDialog({ producerId, producerName, deliveryIds, suggested
           <Button variant="secondary" onClick={() => setConfirming(false)}>
             {t.back}
           </Button>
-          <Button onClick={send} loading={register.isPending} loadingLabel={strings.common.saving}>
+          <Button
+            onClick={send}
+            loading={register.isPending}
+            loadingLabel={strings.common.saving}
+          >
             {t.submit}
           </Button>
         </div>
@@ -123,7 +152,9 @@ export function PaymentDialog({ producerId, producerName, deliveryIds, suggested
           label={t.method}
           value={method}
           onChange={(event) => setMethod(event.target.value)}
-          options={Object.entries(strings.status.method).map(([methodValue, label]) => ({ value: methodValue, label }))}
+          options={Object.entries(strings.status.method).map(
+            ([methodValue, label]) => ({ value: methodValue, label }),
+          )}
           error={fieldMessage(register.error, "method")}
         />
         <TextField

@@ -78,9 +78,7 @@ export function advance(
   };
 }
 
-export type BackPlan =
-  | { kind: "history" }
-  | { kind: "path"; to: string };
+export type BackPlan = { kind: "history" } | { kind: "path"; to: string };
 
 /**
  * A dónde lleva «volver», o `null` si no corresponde mostrarlo. Dentro de una app solo se muestra en una pantalla con

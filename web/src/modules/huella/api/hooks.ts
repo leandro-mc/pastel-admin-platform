@@ -394,10 +394,13 @@ export type AiTaskInput = {
 };
 
 /** Tareas: `cv` (redacta el CV desde el banco), `profile` (redacta secciones del perfil) y `profile-translate` (reescribe el inglés). */
-export type AiTaskKind = "cv" | "letter" | "email" | "profile" | "profile-translate";
+export type AiTaskKind =
+  "cv" | "letter" | "email" | "profile" | "profile-translate";
 
-const taskPath = (kind: AiTaskKind, action: "ai-package" | "ai-run" | "ai-result") =>
-  `${base}/tasks/${kind}/${action}`;
+const taskPath = (
+  kind: AiTaskKind,
+  action: "ai-package" | "ai-run" | "ai-result",
+) => `${base}/tasks/${kind}/${action}`;
 
 /** El prompt completo de la tarea: el mismo texto que recibe el proveedor configurado. */
 export const fetchAiTaskPackage = (kind: AiTaskKind, input: AiTaskInput) =>
@@ -413,33 +416,74 @@ export const runAiTask = (kind: AiTaskKind, input: AiTaskInput) =>
  * Regenera UNA sección del CV con la IA configurada, contra su oferta (o su enfoque) y el banco. No guarda: devuelve la
  * sección y el borrador decide si la usa. `draft` (el borrador actual) solo da contexto para no repetir lo de las demás secciones.
  */
-export const regenerateSection = (versionId: string, body: { section: string; draft: unknown }) =>
-  api.post(`${base}/studio/versions/${versionId}/section/ai-run`, cvSectionSchema, body, { timeoutMs: AI_TIMEOUT_MS });
+export const regenerateSection = (
+  versionId: string,
+  body: { section: string; draft: unknown },
+) =>
+  api.post(
+    `${base}/studio/versions/${versionId}/section/ai-run`,
+    cvSectionSchema,
+    body,
+    { timeoutMs: AI_TIMEOUT_MS },
+  );
 
 /** El prompt de una sección para una IA externa (mismo texto que recibe el proveedor configurado). */
-export const fetchSectionPackage = (versionId: string, body: { section: string; draft: unknown }) =>
-  api.post(`${base}/studio/versions/${versionId}/section/ai-package`, aiTaskPackageSchema, body);
+export const fetchSectionPackage = (
+  versionId: string,
+  body: { section: string; draft: unknown },
+) =>
+  api.post(
+    `${base}/studio/versions/${versionId}/section/ai-package`,
+    aiTaskPackageSchema,
+    body,
+  );
 
 /** Aplica la respuesta de una IA externa a una sección, con las mismas validaciones. No guarda. */
-export const importSection = (versionId: string, body: { section: string; draft: unknown; json: string }) =>
-  api.post(`${base}/studio/versions/${versionId}/section/ai-result`, cvSectionSchema, body);
+export const importSection = (
+  versionId: string,
+  body: { section: string; draft: unknown; json: string },
+) =>
+  api.post(
+    `${base}/studio/versions/${versionId}/section/ai-result`,
+    cvSectionSchema,
+    body,
+  );
 
 /** Pone al día una versión con lo que se cambió en su pareja (español/inglés) con la IA configurada (tarda: nginx da 150 s). */
 export const syncPair = (versionId: string) =>
-  api.post(`${base}/studio/versions/${versionId}/sync/ai-run`, aiTaskOutcomeSchema, {}, { timeoutMs: AI_TIMEOUT_MS });
+  api.post(
+    `${base}/studio/versions/${versionId}/sync/ai-run`,
+    aiTaskOutcomeSchema,
+    {},
+    { timeoutMs: AI_TIMEOUT_MS },
+  );
 
 /** Lo mismo para la carta y el correo que se redactaron juntos en español e inglés. */
 export const syncLetterPair = (letterId: string) =>
-  api.post(`${base}/studio/letters/${letterId}/sync/ai-run`, aiTaskOutcomeSchema, {}, { timeoutMs: AI_TIMEOUT_MS });
+  api.post(
+    `${base}/studio/letters/${letterId}/sync/ai-run`,
+    aiTaskOutcomeSchema,
+    {},
+    { timeoutMs: AI_TIMEOUT_MS },
+  );
 export const syncEmailPair = (emailId: string) =>
-  api.post(`${base}/studio/emails/${emailId}/sync/ai-run`, aiTaskOutcomeSchema, {}, { timeoutMs: AI_TIMEOUT_MS });
+  api.post(
+    `${base}/studio/emails/${emailId}/sync/ai-run`,
+    aiTaskOutcomeSchema,
+    {},
+    { timeoutMs: AI_TIMEOUT_MS },
+  );
 
 /** Importa la respuesta que devolvió una IA externa. */
 export const importAiTask = (
   kind: AiTaskKind,
   input: AiTaskInput,
   json: string,
-) => api.post(taskPath(kind, "ai-result"), aiTaskOutcomeSchema, { ...input, json });
+) =>
+  api.post(taskPath(kind, "ai-result"), aiTaskOutcomeSchema, {
+    ...input,
+    json,
+  });
 
 /** Tras una tarea de IA se refrescan los CV y el contenido del perfil. */
 export function refreshAfterAiTask(client: QueryClient) {
@@ -478,7 +522,9 @@ export const useLetters = () =>
   useQuery({
     queryKey: huellaKeys.letters,
     queryFn: ({ signal }) =>
-      api.get(`${base}/studio/letters`, z.array(letterSummarySchema), { signal }),
+      api.get(`${base}/studio/letters`, z.array(letterSummarySchema), {
+        signal,
+      }),
   });
 
 export const useLetter = (id: string | null) =>
@@ -495,7 +541,8 @@ function useLetterMutation<TVars>(
 ) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, vars }: { id: string; vars: TVars }) => request(id, vars),
+    mutationFn: ({ id, vars }: { id: string; vars: TVars }) =>
+      request(id, vars),
     onSuccess: (data) => {
       client.setQueryData(huellaKeys.letter(data.summary.id), data);
       void client.invalidateQueries({ queryKey: huellaKeys.letters });
@@ -569,7 +616,8 @@ function useEmailMutation<TVars>(
 ) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, vars }: { id: string; vars: TVars }) => request(id, vars),
+    mutationFn: ({ id, vars }: { id: string; vars: TVars }) =>
+      request(id, vars),
     onSuccess: (data) => {
       client.setQueryData(huellaKeys.email(data.summary.id), data);
       void client.invalidateQueries({ queryKey: huellaKeys.emails });
@@ -648,7 +696,8 @@ export async function downloadBankBackup(fileName: string) {
 export function useImportBank() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (document: unknown) => api.post(`${base}/bank/import`, bankImportResultSchema, document),
+    mutationFn: (document: unknown) =>
+      api.post(`${base}/bank/import`, bankImportResultSchema, document),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: huellaKeys.all });
     },

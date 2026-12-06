@@ -65,7 +65,8 @@ export function ErrorNotice({
     (error.status < 500 || error.status === 503) &&
     !error.isNetwork;
   // Si es una validación, el motivo concreto por campo (p. ej. el tope de versiones) en vez de «Revise los campos marcados».
-  const fields = known && isApiError(error) ? Object.values(error.errors).flat() : [];
+  const fields =
+    known && isApiError(error) ? Object.values(error.errors).flat() : [];
   const message =
     known && isApiError(error)
       ? fields.length > 0

@@ -42,17 +42,32 @@ export function UndoBar({ bar, busy, onUndo, onDismiss }: UndoBarProps) {
       className="fixed inset-x-3 bottom-[calc(var(--shell-bottomnav-height)+5rem)] z-40 mx-auto flex max-w-sm items-center gap-2 rounded-xl border border-line bg-surface-raised py-1.5 pr-1.5 pl-3 text-sm text-fg shadow-lg md:inset-x-auto md:right-5 md:bottom-5 md:w-96"
     >
       {bar.kind === "error" ? (
-        <CircleAlert aria-hidden="true" className="size-4 shrink-0 text-danger" />
+        <CircleAlert
+          aria-hidden="true"
+          className="size-4 shrink-0 text-danger"
+        />
       ) : (
-        <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
+        <CircleCheck
+          aria-hidden="true"
+          className="size-4 shrink-0 text-success"
+        />
       )}
       <span className="min-w-0 flex-1">{bar.message}</span>
       {bar.kind === "undo" ? (
-        <Button variant="link" onClick={() => onUndo(bar.undoId)} disabled={busy}>
+        <Button
+          variant="link"
+          onClick={() => onUndo(bar.undoId)}
+          disabled={busy}
+        >
           {strings.undo.action}
         </Button>
       ) : null}
-      <button type="button" onClick={onDismiss} aria-label={strings.undo.dismiss} className={iconButtonClass}>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label={strings.undo.dismiss}
+        className={iconButtonClass}
+      >
         <X aria-hidden="true" className="size-4" />
       </button>
     </div>

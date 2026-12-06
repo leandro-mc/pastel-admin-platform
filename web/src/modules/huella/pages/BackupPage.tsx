@@ -26,7 +26,9 @@ type Picked = Extract<ReadBackup, { ok: true }> & { name: string };
 
 /** «3 experiencias, 31 logros…» a partir de los conteos, en el orden de la pantalla. */
 const summarize = (counts: BackupCounts) =>
-  countKeys.map((key) => `${counts[key]} ${t.counts[key].toLowerCase()}`).join(", ");
+  countKeys
+    .map((key) => `${counts[key]} ${t.counts[key].toLowerCase()}`)
+    .join(", ");
 
 /**
  * Respaldo del banco: descargar el perfil y el banco completo como JSON e importarlo en esta u otra computadora. Importar
@@ -42,7 +44,9 @@ export function Component() {
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<unknown>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
-  const [problem, setProblem] = useState<keyof typeof t.import.reasons | null>(null);
+  const [problem, setProblem] = useState<keyof typeof t.import.reasons | null>(
+    null,
+  );
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<BankImportResult | null>(null);
 
@@ -50,7 +54,9 @@ export function Component() {
     setDownloadError(null);
     setDownloading(true);
     try {
-      await downloadBankBackup(t.export.fileName(new Date().toLocaleDateString("sv-SE")));
+      await downloadBankBackup(
+        t.export.fileName(new Date().toLocaleDateString("sv-SE")),
+      );
       notify(t.export.done, "success");
     } catch (error) {
       setDownloadError(error);
@@ -63,7 +69,10 @@ export function Component() {
     setResult(null);
     importer.reset();
     if (!file) return;
-    const read = readBackup(file.size > MAX_BACKUP_BYTES ? "" : await file.text(), file.size);
+    const read = readBackup(
+      file.size > MAX_BACKUP_BYTES ? "" : await file.text(),
+      file.size,
+    );
     if (read.ok) {
       setPicked({ ...read, name: file.name });
       setProblem(null);
@@ -92,16 +101,27 @@ export function Component() {
               <Panel title={t.export.title} description={t.export.description}>
                 <div className="flex flex-col gap-4">
                   <p className="text-sm text-fg-secondary">
-                    <span className="font-medium text-fg">{t.export.today}</span> {summarize(current)}.
+                    <span className="font-medium text-fg">
+                      {t.export.today}
+                    </span>{" "}
+                    {summarize(current)}.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className={`rounded-xl border p-3 ${nestedCard}`}>
-                      <p className="text-sm font-semibold text-fg">{t.export.includesTitle}</p>
-                      <p className="mt-1 text-sm text-fg-secondary">{t.export.includes}</p>
+                      <p className="text-sm font-semibold text-fg">
+                        {t.export.includesTitle}
+                      </p>
+                      <p className="mt-1 text-sm text-fg-secondary">
+                        {t.export.includes}
+                      </p>
                     </div>
                     <div className={`rounded-xl border p-3 ${nestedCard}`}>
-                      <p className="text-sm font-semibold text-fg">{t.export.excludesTitle}</p>
-                      <p className="mt-1 text-sm text-fg-secondary">{t.export.excludes}</p>
+                      <p className="text-sm font-semibold text-fg">
+                        {t.export.excludesTitle}
+                      </p>
+                      <p className="mt-1 text-sm text-fg-secondary">
+                        {t.export.excludes}
+                      </p>
                     </div>
                   </div>
                   <Alert variant="warning" message={t.export.privacy} />
@@ -130,8 +150,10 @@ export function Component() {
                       variant="success"
                       message={
                         <>
-                          <span className="font-semibold">{t.import.success}</span> {t.import.successDetail}{" "}
-                          {summarize(result)}.
+                          <span className="font-semibold">
+                            {t.import.success}
+                          </span>{" "}
+                          {t.import.successDetail} {summarize(result)}.
                         </>
                       }
                     />
@@ -155,30 +177,49 @@ export function Component() {
                     />
                   </div>
 
-                  {problem ? <Alert variant="error" message={t.import.reasons[problem]} /> : null}
+                  {problem ? (
+                    <Alert
+                      variant="error"
+                      message={t.import.reasons[problem]}
+                    />
+                  ) : null}
 
                   {picked ? (
-                    <div className={`flex flex-col gap-3 rounded-xl border p-4 ${nestedCard}`}>
+                    <div
+                      className={`flex flex-col gap-3 rounded-xl border p-4 ${nestedCard}`}
+                    >
                       <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
-                        <FileUp aria-hidden="true" className="size-4 text-accent-strong" />
+                        <FileUp
+                          aria-hidden="true"
+                          className="size-4 text-accent-strong"
+                        />
                         <span className="break-all">{picked.name}</span>
                         {picked.exportedAt ? (
                           <span className="text-xs font-normal text-muted">
-                            {t.import.exportedOn} {formatDateTime(picked.exportedAt)}
+                            {t.import.exportedOn}{" "}
+                            {formatDateTime(picked.exportedAt)}
                           </span>
                         ) : null}
                       </p>
                       <table className="w-full text-sm">
-                        <caption className="mb-1 text-left text-xs font-semibold text-muted">{t.import.compare}</caption>
+                        <caption className="mb-1 text-left text-xs font-semibold text-muted">
+                          {t.import.compare}
+                        </caption>
                         <thead>
                           <tr className="text-left text-xs text-muted">
                             <th scope="col" className="py-1 font-medium">
                               <span className="sr-only">Sección</span>
                             </th>
-                            <th scope="col" className="py-1 text-right font-medium">
+                            <th
+                              scope="col"
+                              className="py-1 text-right font-medium"
+                            >
                               {t.import.fileColumn}
                             </th>
-                            <th scope="col" className="py-1 text-right font-medium">
+                            <th
+                              scope="col"
+                              className="py-1 text-right font-medium"
+                            >
                               {t.import.todayColumn}
                             </th>
                           </tr>
@@ -186,7 +227,10 @@ export function Component() {
                         <tbody className="divide-y divide-line">
                           {countKeys.map((key) => (
                             <tr key={key}>
-                              <th scope="row" className="py-1.5 text-left font-normal text-fg-secondary">
+                              <th
+                                scope="row"
+                                className="py-1.5 text-left font-normal text-fg-secondary"
+                              >
                                 {t.counts[key]}
                               </th>
                               <td
@@ -194,12 +238,18 @@ export function Component() {
                               >
                                 {picked.counts[key]}
                               </td>
-                              <td className="py-1.5 text-right text-muted tabular-nums">{current[key]}</td>
+                              <td className="py-1.5 text-right text-muted tabular-nums">
+                                {current[key]}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
-                      <p className="text-sm text-fg-secondary">{picked.hasProfile ? t.import.profile : t.import.noProfile}</p>
+                      <p className="text-sm text-fg-secondary">
+                        {picked.hasProfile
+                          ? t.import.profile
+                          : t.import.noProfile}
+                      </p>
 
                       <div className="flex flex-col gap-2 border-t border-line pt-3">
                         <div className="flex flex-wrap items-center gap-3">
@@ -212,10 +262,16 @@ export function Component() {
                           >
                             {t.import.saveFirst}
                           </Button>
-                          <span className="text-sm text-muted">{t.import.saveFirstHint}</span>
+                          <span className="text-sm text-muted">
+                            {t.import.saveFirstHint}
+                          </span>
                         </div>
                         <div className="flex flex-wrap gap-3">
-                          <Button variant="danger" type="button" onClick={() => setConfirming(true)}>
+                          <Button
+                            variant="danger"
+                            type="button"
+                            onClick={() => setConfirming(true)}
+                          >
                             {t.import.replace}
                           </Button>
                           <Button variant="ghost" type="button" onClick={reset}>
@@ -263,7 +319,8 @@ export function Component() {
 /** Los problemas del archivo, uno por línea y con su lugar (sección, elemento y campo), o el aviso general si no hay detalle. */
 function ImportProblems({ error }: { error: unknown }) {
   if (!error) return null;
-  const details = isApiError(error) && !error.isNetwork ? Object.entries(error.errors) : [];
+  const details =
+    isApiError(error) && !error.isNetwork ? Object.entries(error.errors) : [];
   if (details.length === 0) return <ErrorNotice error={error} />;
   return (
     <Alert
@@ -274,7 +331,8 @@ function ImportProblems({ error }: { error: unknown }) {
           <ul className="list-disc pl-5">
             {details.map(([path, messages]) => (
               <li key={path}>
-                <span className="font-medium">{describeBackupPath(path)}</span>: {messages.join(" ")}
+                <span className="font-medium">{describeBackupPath(path)}</span>:{" "}
+                {messages.join(" ")}
               </li>
             ))}
           </ul>

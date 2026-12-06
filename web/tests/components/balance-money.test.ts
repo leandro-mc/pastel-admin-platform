@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { balanceSign, formatAmount, fromUnits, parseAmount, toUnits } from "../../src/modules/balance/lib/money";
+import {
+  balanceSign,
+  formatAmount,
+  fromUnits,
+  parseAmount,
+  toUnits,
+} from "../../src/modules/balance/lib/money";
 
 const crc = { code: "CRC", symbol: "₡", decimals: 2 };
 const jpy = { code: "JPY", symbol: "¥", decimals: 0 };
@@ -31,7 +37,10 @@ describe("Balance: validación de montos (D4)", () => {
 
   it("las monedas sin decimales no admiten decimales", () => {
     expect(parseAmount("1500", 0)).toEqual({ ok: true, value: "1500" });
-    expect(parseAmount("1500,5", 0)).toEqual({ ok: false, code: "too_many_decimals" });
+    expect(parseAmount("1500,5", 0)).toEqual({
+      ok: false,
+      code: "too_many_decimals",
+    });
   });
 });
 
@@ -42,7 +51,9 @@ describe("Balance: formato de montos", () => {
   });
 
   it("escribe el signo y el código cuando se piden", () => {
-    expect(formatAmount("66.66", crc, { sign: true, code: true })).toBe("+₡66,66 CRC");
+    expect(formatAmount("66.66", crc, { sign: true, code: true })).toBe(
+      "+₡66,66 CRC",
+    );
     expect(formatAmount("-33.33", crc)).toBe("\u2212₡33,33");
     expect(formatAmount("0.00", crc, { sign: true })).toBe("₡0,00");
   });
@@ -59,8 +70,11 @@ describe("Balance: sumas en pantalla sin coma flotante", () => {
     ["-0.05", 2, -5n],
     ["9999999999999999.99", 2, 999999999999999999n],
     ["-15220", 0, -15220n],
-  ] as const)("convierte %s a unidades mínimas y de vuelta", (value, decimals, units) => {
-    expect(toUnits(value, decimals)).toBe(units);
-    expect(fromUnits(units, decimals)).toBe(value);
-  });
+  ] as const)(
+    "convierte %s a unidades mínimas y de vuelta",
+    (value, decimals, units) => {
+      expect(toUnits(value, decimals)).toBe(units);
+      expect(fromUnits(units, decimals)).toBe(value);
+    },
+  );
 });

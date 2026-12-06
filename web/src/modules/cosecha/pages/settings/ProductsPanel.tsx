@@ -1,6 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import { Badge, Button, CheckboxField, Dialog, StateView, TextField } from "@/core/ui";
+import {
+  Badge,
+  Button,
+  CheckboxField,
+  Dialog,
+  StateView,
+  TextField,
+} from "@/core/ui";
 import { useCreateProduct, useUpdateProduct } from "../../api/mutations";
 import { useProducts } from "../../api/queries";
 import type { Product } from "../../api/schemas";
@@ -40,7 +47,11 @@ function ProductDialog({
   };
 
   return (
-    <Dialog className={densityClass} title={product ? t.editTitle : t.newTitle} onClose={onClose}>
+    <Dialog
+      className={densityClass}
+      title={product ? t.editTitle : t.newTitle}
+      onClose={onClose}
+    >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField
           label={t.name}
@@ -102,38 +113,38 @@ export function ProductsPanel({ canManage }: { canManage: boolean }) {
             <StateView status="empty" title={t.empty} />
           ) : (
             <DataTable>
-                <thead>
-                  <tr>
-                    <th className={th}>{t.name}</th>
-                    <th className={th}>{t.unit}</th>
-                    <th className={th}>{t.status}</th>
-                    {canManage ? <th className={th}>{t.actions}</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((product) => (
-                    <tr key={product.id}>
-                      <td className={td}>{product.name}</td>
-                      <td className={td}>{product.unit}</td>
+              <thead>
+                <tr>
+                  <th className={th}>{t.name}</th>
+                  <th className={th}>{t.unit}</th>
+                  <th className={th}>{t.status}</th>
+                  {canManage ? <th className={th}>{t.actions}</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((product) => (
+                  <tr key={product.id}>
+                    <td className={td}>{product.name}</td>
+                    <td className={td}>{product.unit}</td>
+                    <td className={td}>
+                      <Badge variant={product.isActive ? "success" : "neutral"}>
+                        {product.isActive ? t.activeBadge : t.inactiveBadge}
+                      </Badge>
+                    </td>
+                    {canManage ? (
                       <td className={td}>
-                        <Badge variant={product.isActive ? "success" : "neutral"}>
-                          {product.isActive ? t.activeBadge : t.inactiveBadge}
-                        </Badge>
+                        <Button
+                          variant="link"
+                          onClick={() => setEditing(product)}
+                        >
+                          {strings.common.edit}
+                        </Button>
                       </td>
-                      {canManage ? (
-                        <td className={td}>
-                          <Button
-                            variant="link"
-                            onClick={() => setEditing(product)}
-                          >
-                            {strings.common.edit}
-                          </Button>
-                        </td>
-                      ) : null}
-                    </tr>
-                  ))}
-                </tbody>
-              </DataTable>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
           )
         }
       </QueryState>

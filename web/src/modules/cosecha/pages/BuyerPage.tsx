@@ -3,8 +3,18 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useCrumbLabel } from "@/core/crumbs";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button, CheckboxField, ConfirmDialog, TextField } from "@/core/ui";
-import { useArchiveBuyer, useCreateBuyer, useUpdateBuyer } from "../api/mutations";
+import {
+  Alert,
+  Button,
+  CheckboxField,
+  ConfirmDialog,
+  TextField,
+} from "@/core/ui";
+import {
+  useArchiveBuyer,
+  useCreateBuyer,
+  useUpdateBuyer,
+} from "../api/mutations";
 import { useBuyer } from "../api/queries";
 import type { BuyerDetail } from "../api/schemas";
 import { FormAlert } from "../components/FormAlert";
@@ -21,7 +31,12 @@ import { Panel } from "../components/Panel";
 const t = strings.people.buyers;
 const GUID = /^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/;
 
-type ContactRow = { name: string; phone: string; roleTitle: string; isPrimary: boolean };
+type ContactRow = {
+  name: string;
+  phone: string;
+  roleTitle: string;
+  isPrimary: boolean;
+};
 
 function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
   useCrumbLabel(buyer?.name);
@@ -58,16 +73,24 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
   const [archiving, setArchiving] = useState(false);
 
   const setContact = (index: number, patch: Partial<ContactRow>) =>
-    setContacts((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+    setContacts((rows) =>
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
   const makePrimary = (index: number) =>
-    setContacts((rows) => rows.map((row, i) => ({ ...row, isPrimary: i === index })));
+    setContacts((rows) =>
+      rows.map((row, i) => ({ ...row, isPrimary: i === index })),
+    );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const coords = parseCoordinates(latitude, longitude, parseDecimal);
     const linked = userId.trim();
-    setCoordinatesError(coords.invalid ? strings.common.invalidNumber : undefined);
-    setUserIdError(linked !== "" && !GUID.test(linked) ? t.userIdInvalid : undefined);
+    setCoordinatesError(
+      coords.invalid ? strings.common.invalidNumber : undefined,
+    );
+    setUserIdError(
+      linked !== "" && !GUID.test(linked) ? t.userIdInvalid : undefined,
+    );
     if (coords.invalid || (linked !== "" && !GUID.test(linked))) return;
     const body = {
       name,
@@ -90,7 +113,10 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
       version: buyer?.version,
     };
     if (buyer) {
-      update.mutate({ id: buyer.id, body }, { onSuccess: () => notify(t.saved) });
+      update.mutate(
+        { id: buyer.id, body },
+        { onSuccess: () => notify(t.saved) },
+      );
     } else {
       create.mutate(body, {
         onSuccess: (created) => {
@@ -122,7 +148,10 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
         actions={
           buyer ? (
             <div className="flex flex-wrap gap-2">
-              <Link to={`${cosechaPaths.orders}?buyerId=${buyer.id}`} className={secondaryButton}>
+              <Link
+                to={`${cosechaPaths.orders}?buyerId=${buyer.id}`}
+                className={secondaryButton}
+              >
                 {t.orders}
               </Link>
               {canManage ? (
@@ -134,7 +163,9 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
           ) : undefined
         }
       />
-      {buyer?.isArchived ? <Alert variant="info" message={t.archivedNotice} /> : null}
+      {buyer?.isArchived ? (
+        <Alert variant="info" message={t.archivedNotice} />
+      ) : null}
       <Panel>
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">
           <TextField
@@ -174,7 +205,9 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
             disabled={!canManage}
           />
           <fieldset className="flex flex-col gap-3">
-            <legend className="text-sm font-semibold text-fg">{t.contactsTitle}</legend>
+            <legend className="text-sm font-semibold text-fg">
+              {t.contactsTitle}
+            </legend>
             <p className="text-sm text-muted">{t.contactsHint}</p>
             {contacts.map((row, index) => (
               <div
@@ -184,22 +217,34 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
                 <TextField
                   label={t.contactName}
                   value={row.name}
-                  onChange={(event) => setContact(index, { name: event.target.value })}
-                  error={fieldMessage(mutation.error, `contacts[${index}].name`)}
+                  onChange={(event) =>
+                    setContact(index, { name: event.target.value })
+                  }
+                  error={fieldMessage(
+                    mutation.error,
+                    `contacts[${index}].name`,
+                  )}
                   disabled={!canManage}
                 />
                 <TextField
                   label={t.contactPhone}
                   inputMode="tel"
                   value={row.phone}
-                  onChange={(event) => setContact(index, { phone: event.target.value })}
-                  error={fieldMessage(mutation.error, `contacts[${index}].phone`)}
+                  onChange={(event) =>
+                    setContact(index, { phone: event.target.value })
+                  }
+                  error={fieldMessage(
+                    mutation.error,
+                    `contacts[${index}].phone`,
+                  )}
                   disabled={!canManage}
                 />
                 <TextField
                   label={t.contactRole}
                   value={row.roleTitle}
-                  onChange={(event) => setContact(index, { roleTitle: event.target.value })}
+                  onChange={(event) =>
+                    setContact(index, { roleTitle: event.target.value })
+                  }
                   maxLength={100}
                   disabled={!canManage}
                 />
@@ -214,7 +259,9 @@ function BuyerForm({ buyer }: { buyer?: BuyerDetail }) {
                     variant="ghost"
                     type="button"
                     aria-label={t.removeContact}
-                    onClick={() => setContacts((rows) => rows.filter((_, i) => i !== index))}
+                    onClick={() =>
+                      setContacts((rows) => rows.filter((_, i) => i !== index))
+                    }
                   >
                     {strings.common.remove}
                   </Button>
@@ -307,7 +354,9 @@ export function Component() {
   if (!id) return <BuyerForm />;
   return (
     <QueryState query={detail}>
-      {(buyer) => <BuyerForm key={`${buyer.id}-${buyer.version}`} buyer={buyer} />}
+      {(buyer) => (
+        <BuyerForm key={`${buyer.id}-${buyer.version}`} buyer={buyer} />
+      )}
     </QueryState>
   );
 }

@@ -1,7 +1,14 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Button, PageHeader, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
 import { tonalButton } from "@/core/ui/styles";
-import { useEmail, useEmails, useLetter, useLetters, useVersion, useVersions } from "../api/hooks";
+import {
+  useEmail,
+  useEmails,
+  useLetter,
+  useLetters,
+  useVersion,
+  useVersions,
+} from "../api/hooks";
 import { CvEditor } from "../components/CvEditor";
 import { DocumentsList } from "../components/DocumentsList";
 import { EmailEditor } from "../components/EmailEditor";
@@ -10,7 +17,11 @@ import { GenerateWorkspace } from "../components/GenerateWorkspace";
 import { LetterEditor } from "../components/LetterEditor";
 import { OfferList } from "../components/OfferList";
 import { StudioContextBar } from "../components/StudioContextBar";
-import { useStudioState, type DocKind, type StudioTab } from "../lib/studioState";
+import {
+  useStudioState,
+  type DocKind,
+  type StudioTab,
+} from "../lib/studioState";
 import { strings } from "../strings";
 import { usePageIdentity } from "../lib/usePageIdentity";
 
@@ -48,7 +59,10 @@ export function Component() {
       <Tabs
         selectedKey={tab}
         onSelectionChange={(key) =>
-          go({ vista: key as StudioTab, doc: key === "documentos" ? docId : null })
+          go({
+            vista: key as StudioTab,
+            doc: key === "documentos" ? docId : null,
+          })
         }
       >
         <TabList aria-label={tabs.label}>
@@ -63,7 +77,9 @@ export function Component() {
           <OfferList
             selectedId={offerId}
             onUse={(id) => go({ oferta: id, vista: "generar", doc: null })}
-            onDocuments={(id) => go({ oferta: id, vista: "documentos", doc: null })}
+            onDocuments={(id) =>
+              go({ oferta: id, vista: "documentos", doc: null })
+            }
             onClear={() => go({ oferta: null, doc: null })}
           />
         </TabPanel>
@@ -71,7 +87,9 @@ export function Component() {
           <GenerateWorkspace
             offerId={offerId}
             onPickOffer={() => go({ vista: "ofertas" })}
-            onGenerated={(kind, id) => go({ vista: "documentos", doc: id, tipo: kind })}
+            onGenerated={(kind, id) =>
+              go({ vista: "documentos", doc: id, tipo: kind })
+            }
           />
         </TabPanel>
         <TabPanel id="documentos">
@@ -100,7 +118,13 @@ export function Component() {
  * Barra de un documento abierto: «Volver a los documentos» a la izquierda (contorno y flecha) y, a la derecha y con relleno,
  * «Abrir PDF en pestaña nueva» (el mismo visor que «Abrir PDF» de la lista). Está siempre a la vista, en todas las pestañas.
  */
-function DocumentBar({ onBack, pdf }: { onBack: () => void; pdf: { tipo: "cv" | "carta"; id: string } | null }) {
+function DocumentBar({
+  onBack,
+  pdf,
+}: {
+  onBack: () => void;
+  pdf: { tipo: "cv" | "carta"; id: string } | null;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="secondary" type="button" onClick={onBack}>
@@ -134,7 +158,13 @@ function OpenDocument({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      {kind === "carta" ? <OpenLetter id={id} onBack={onBack} /> : kind === "correo" ? <OpenEmail id={id} onBack={onBack} /> : <OpenCv id={id} onBack={onBack} />}
+      {kind === "carta" ? (
+        <OpenLetter id={id} onBack={onBack} />
+      ) : kind === "correo" ? (
+        <OpenEmail id={id} onBack={onBack} />
+      ) : (
+        <OpenCv id={id} onBack={onBack} />
+      )}
     </div>
   );
 }
@@ -143,8 +173,13 @@ function OpenCv({ id, onBack }: { id: string; onBack: () => void }) {
   const version = useVersion(id);
   return (
     <>
-      <DocumentBar onBack={onBack} pdf={version.data?.pdfAvailable ? { tipo: "cv", id } : null} />
-      <Loaded query={version}>{(data) => <CvEditor key={data.summary.id} version={data} />}</Loaded>
+      <DocumentBar
+        onBack={onBack}
+        pdf={version.data?.pdfAvailable ? { tipo: "cv", id } : null}
+      />
+      <Loaded query={version}>
+        {(data) => <CvEditor key={data.summary.id} version={data} />}
+      </Loaded>
     </>
   );
 }
@@ -163,7 +198,10 @@ function OpenLetter({ id, onBack }: { id: string; onBack: () => void }) {
   const letter = useLetter(id);
   return (
     <>
-      <DocumentBar onBack={onBack} pdf={letter.data?.pdfAvailable ? { tipo: "carta", id } : null} />
+      <DocumentBar
+        onBack={onBack}
+        pdf={letter.data?.pdfAvailable ? { tipo: "carta", id } : null}
+      />
       <Loaded query={letter}>{(data) => <LetterEditor letter={data} />}</Loaded>
     </>
   );

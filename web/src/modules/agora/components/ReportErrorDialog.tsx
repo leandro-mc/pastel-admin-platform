@@ -26,7 +26,9 @@ export function ReportErrorDialog({
     isApiError(report.error) && report.error.errors.text?.[0]
       ? report.error.errors.text[0]
       : undefined;
-  const fieldError = tooShort ? strings.article.reportTooShort(MIN) : serverError;
+  const fieldError = tooShort
+    ? strings.article.reportTooShort(MIN)
+    : serverError;
 
   return (
     <Dialog

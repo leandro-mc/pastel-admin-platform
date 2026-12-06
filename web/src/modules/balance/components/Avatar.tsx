@@ -1,5 +1,11 @@
 /** Inicial de una persona en un círculo; el nombre siempre se escribe al lado o en el título. */
-export function Avatar({ name, small = false }: { name: string; small?: boolean }) {
+export function Avatar({
+  name,
+  small = false,
+}: {
+  name: string;
+  small?: boolean;
+}) {
   return (
     <span
       aria-hidden="true"

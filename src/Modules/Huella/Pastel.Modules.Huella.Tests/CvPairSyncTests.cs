@@ -30,7 +30,9 @@ public sealed class CvPairSyncTests
         };
         doc.Experience.Add(new CvEntry
         {
-            Title = "Developer", Subtitle = "UCR", Dates = "Aug 2026 - Present",
+            Title = "Developer",
+            Subtitle = "UCR",
+            Dates = "Aug 2026 - Present",
             Bullets = [new CvBullet { Text = "Led the module with 5 experts." }, new CvBullet { Text = "Documented the engine." }],
         });
         return doc;

@@ -14,7 +14,10 @@ export function useStudioState() {
   const offerId = params.get("oferta");
   const docId = params.get("doc");
   const requestedKind = params.get("tipo");
-  const docKind: DocKind = requestedKind === "carta" || requestedKind === "correo" ? requestedKind : "cv";
+  const docKind: DocKind =
+    requestedKind === "carta" || requestedKind === "correo"
+      ? requestedKind
+      : "cv";
   const requested = params.get("vista");
   const tab: StudioTab = tabs.find((t) => t === requested) ?? "ofertas";
 

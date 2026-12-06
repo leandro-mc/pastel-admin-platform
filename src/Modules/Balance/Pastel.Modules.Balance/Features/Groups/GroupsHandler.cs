@@ -45,18 +45,33 @@ internal sealed class GroupsHandler(BalanceDbContext db, GroupAccess access, Led
         var now = clock.UtcNow;
         var group = new BalanceGroup
         {
-            Name = name, Description = description, CurrencyCode = currency.Code, TimeZone = zoneId, StartDate = start,
-            ParticipantSeq = 1, CreatedAt = now, CreatedBy = access.AccountId, UpdatedAt = now,
+            Name = name,
+            Description = description,
+            CurrencyCode = currency.Code,
+            TimeZone = zoneId,
+            StartDate = start,
+            ParticipantSeq = 1,
+            CreatedAt = now,
+            CreatedBy = access.AccountId,
+            UpdatedAt = now,
         };
         db.Groups.Add(group);
         db.Participants.Add(new Participant
         {
-            GroupId = group.Id, AccountId = access.AccountId, DisplayName = access.DisplayName,
-            Role = ParticipantRoles.Admin, JoinOrder = 1, JoinedAt = now,
+            GroupId = group.Id,
+            AccountId = access.AccountId,
+            DisplayName = access.DisplayName,
+            Role = ParticipantRoles.Admin,
+            JoinOrder = 1,
+            JoinedAt = now,
         });
         db.JoinCredentials.Add(new JoinCredential
         {
-            GroupId = group.Id, Token = Invitation.NewToken(), Code = Invitation.NewCode(), RotatedAt = now, RotatedBy = access.AccountId,
+            GroupId = group.Id,
+            Token = Invitation.NewToken(),
+            Code = Invitation.NewCode(),
+            RotatedAt = now,
+            RotatedBy = access.AccountId,
         });
         journal.Record(group.Id, GroupEventKinds.GroupCreated, new { name, currency = currency.Code });
         await db.SaveChangesAsync(cancellationToken);

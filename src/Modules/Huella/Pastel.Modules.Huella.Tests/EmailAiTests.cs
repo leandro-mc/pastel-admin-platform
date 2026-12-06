@@ -18,7 +18,12 @@ public sealed class EmailAiTests
         var profile = new Profile { Id = profileId, DisplayName = "Ana Pérez", Headline = "Ingeniera", ContactEmail = "ana@correo.com", ContactPhone = "+506 8888 8888" };
         var current = new Experience
         {
-            Id = Guid.CreateVersion7(), ProfileId = profileId, Role = "Desarrolladora", Company = "Universidad X", StartDate = new(2026, 8, 1), IsVisible = true,
+            Id = Guid.CreateVersion7(),
+            ProfileId = profileId,
+            Role = "Desarrolladora",
+            Company = "Universidad X",
+            StartDate = new(2026, 8, 1),
+            IsVisible = true,
             Narrative = "Lideré el módulo de ensamblaje con 5 expertos.",
         };
         var skill = new Skill { Id = Guid.CreateVersion7(), ProfileId = profileId, Name = "Java", Category = "Lenguajes", IsVisible = true };

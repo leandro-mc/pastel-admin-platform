@@ -5,7 +5,12 @@ import { StateView } from "@/core/ui";
 import { useArticles, useTaxonomy } from "../api/queries";
 import { ArticleCard } from "../components/ArticleCard";
 import { ExploreFilters as FilterPanel } from "../components/ExploreFilters";
-import { AgoraPage, LoadError, LoadingState, Pager } from "../components/Feedback";
+import {
+  AgoraPage,
+  LoadError,
+  LoadingState,
+  Pager,
+} from "../components/Feedback";
 import { SearchBox } from "../components/SearchBox";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { exploreUrl, type ExploreFilters } from "../paths";
@@ -35,16 +40,46 @@ export function Component() {
     page: filters.pagina ?? 1,
   });
   const go = (patch: ExploreFilters) =>
-    setParams(new URL(exploreUrl({ ...filters, pagina: 1, ...patch }), window.location.origin).searchParams);
+    setParams(
+      new URL(
+        exploreUrl({ ...filters, pagina: 1, ...patch }),
+        window.location.origin,
+      ).searchParams,
+    );
 
   const data = taxonomy.data;
-  const named = (list: readonly { slug: string; name: string }[] | undefined, slug: string) =>
-    list?.find((x) => x.slug === slug)?.name ?? slug;
+  const named = (
+    list: readonly { slug: string; name: string }[] | undefined,
+    slug: string,
+  ) => list?.find((x) => x.slug === slug)?.name ?? slug;
   const applied: { label: string; remove: ExploreFilters }[] = [
-    ...(filters.categoria ? [{ label: named(data?.categories, filters.categoria), remove: { categoria: undefined } }] : []),
-    ...(filters.serie ? [{ label: named(data?.series, filters.serie), remove: { serie: undefined } }] : []),
-    ...(filters.etiqueta ? [{ label: named(data?.tags, filters.etiqueta), remove: { etiqueta: undefined } }] : []),
-    ...(filters.q ? [{ label: `«${filters.q}»`, remove: { q: undefined } }] : []),
+    ...(filters.categoria
+      ? [
+          {
+            label: named(data?.categories, filters.categoria),
+            remove: { categoria: undefined },
+          },
+        ]
+      : []),
+    ...(filters.serie
+      ? [
+          {
+            label: named(data?.series, filters.serie),
+            remove: { serie: undefined },
+          },
+        ]
+      : []),
+    ...(filters.etiqueta
+      ? [
+          {
+            label: named(data?.tags, filters.etiqueta),
+            remove: { etiqueta: undefined },
+          },
+        ]
+      : []),
+    ...(filters.q
+      ? [{ label: `«${filters.q}»`, remove: { q: undefined } }]
+      : []),
   ];
 
   return (
@@ -56,7 +91,11 @@ export function Component() {
       }
     >
       <h1 className="sr-only">{strings.explore.title}</h1>
-      <SearchBox key={filters.q ?? ""} initial={filters.q ?? ""} onSearch={(q) => go({ q: q || undefined })} />
+      <SearchBox
+        key={filters.q ?? ""}
+        initial={filters.q ?? ""}
+        onSearch={(q) => go({ q: q || undefined })}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -81,7 +120,10 @@ export function Component() {
           </button>
         ))}
         {applied.length > 0 ? (
-          <Link to={exploreUrl()} className="text-sm font-medium text-accent-strong underline underline-offset-4 hover:no-underline">
+          <Link
+            to={exploreUrl()}
+            className="text-sm font-medium text-accent-strong underline underline-offset-4 hover:no-underline"
+          >
             {strings.explore.clear}
           </Link>
         ) : null}
@@ -96,7 +138,10 @@ export function Component() {
       <section aria-live="polite" className="flex flex-col gap-4">
         {articles.isPending ? <LoadingState /> : null}
         {articles.isError ? (
-          <LoadError error={articles.error} onRetry={() => void articles.refetch()} />
+          <LoadError
+            error={articles.error}
+            onRetry={() => void articles.refetch()}
+          />
         ) : null}
         {articles.data ? (
           <>
@@ -146,8 +191,10 @@ function PagerLinks({
       totalPages={totalPages}
       onPage={(next) =>
         setParams(
-          new URL(exploreUrl({ ...filters, pagina: next }), window.location.origin)
-            .searchParams,
+          new URL(
+            exploreUrl({ ...filters, pagina: next }),
+            window.location.origin,
+          ).searchParams,
         )
       }
     />

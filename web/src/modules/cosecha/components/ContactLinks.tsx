@@ -2,7 +2,8 @@ import { MessageCircle, Phone } from "lucide-react";
 import { formatPhone, whatsAppChat } from "../format";
 import { strings } from "../strings";
 
-const link = "inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-accent-strong underline-offset-2 hover:underline";
+const link =
+  "inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-accent-strong underline-offset-2 hover:underline";
 
 /** Llamar (`tel:`) y WhatsApp de un contacto: cada teléfono ofrece las dos acciones. */
 export function ContactLinks({ name, phone }: { name: string; phone: string }) {

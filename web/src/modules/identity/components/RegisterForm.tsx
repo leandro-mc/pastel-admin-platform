@@ -47,7 +47,9 @@ export function RegisterForm({
 }) {
   const auth = useAuth();
   const [chosen, setChosen] = useState<readonly string[]>(() =>
-    apps.filter((app) => !app.included && app.code === suggested).map((app) => app.code),
+    apps
+      .filter((app) => !app.included && app.code === suggested)
+      .map((app) => app.code),
   );
   const [failure, setFailure] = useState<ShownError | null>(null);
   const {
@@ -60,7 +62,12 @@ export function RegisterForm({
   const submit = handleSubmit(async (values) => {
     setFailure(null);
     try {
-      await auth.register(values.email, values.displayName, values.password, chosen);
+      await auth.register(
+        values.email,
+        values.displayName,
+        values.password,
+        chosen,
+      );
       onSuccess();
     } catch (error) {
       if (isApiError(error) && error.isValidation) {
@@ -120,7 +127,9 @@ export function RegisterForm({
               checked={app.included || chosen.includes(app.code)}
               onChange={(event) =>
                 setChosen((current) =>
-                  event.target.checked ? [...current, app.code] : current.filter((code) => code !== app.code),
+                  event.target.checked
+                    ? [...current, app.code]
+                    : current.filter((code) => code !== app.code),
                 )
               }
             />

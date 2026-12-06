@@ -131,10 +131,12 @@ describe("shell — navegación", () => {
       { label: "Brisa", to: "/brisa" },
       { label: "Roles" },
     ]);
-    // El padre sale del ítem de navegación (`alsoActiveOn`) cuando la URL no lo contiene.
+    // El padre sale del ítem de navegación (`alsoActiveOn`) cuando la URL no lo contiene; `/accesos` es una pantalla
+    // real de toda app y el tramo de la URL que pasa por ella aporta su miga.
     expect(buildTrail({ ...base, pathname: "/brisa/accesos/rol/7" })).toEqual([
       { label: "Brisa", to: "/brisa" },
       { label: "Roles", to: "/brisa/roles" },
+      { label: "Accesos", to: "/brisa/accesos" },
       { label: "Editar accesos" },
     ]);
     expect(buildTrail({ ...base, pathname: "/brisa" })).toEqual([
@@ -284,7 +286,11 @@ function Where() {
 }
 
 /** Barra de ubicación con su «volver» real, más enlaces de prueba para navegar. */
-function Bar({ trail }: { trail: React.ComponentProps<typeof LocationBar>["trail"] }) {
+function Bar({
+  trail,
+}: {
+  trail: React.ComponentProps<typeof LocationBar>["trail"];
+}) {
   const back = useBackNavigation(trail);
   return (
     <>
@@ -307,37 +313,95 @@ const deep = [
 
 describe("shell — recorrido y «volver»", () => {
   const key = (n: number) => `k${n}`;
-  const push = (j: ReturnType<typeof startJourney>, n: number, scope = "brisa", sectionSwitch = false) =>
-    advance(j, { key: key(n), type: "PUSH", scope, sectionSwitch });
+  const push = (
+    j: ReturnType<typeof startJourney>,
+    n: number,
+    scope = "brisa",
+    sectionSwitch = false,
+  ) => advance(j, { key: key(n), type: "PUSH", scope, sectionSwitch });
 
   it("retrocede dentro de la sección y empieza otra al cambiar de app o con el menú", () => {
     let j = startJourney(key(0), "brisa");
     j = push(j, 1);
     j = push(j, 2);
     expect(j.position - j.start).toBe(2);
-    expect(planBack({ journey: j, scope: "brisa", pathname: "/brisa/a", parent: "/brisa" })).toEqual({ kind: "history" });
+    expect(
+      planBack({
+        journey: j,
+        scope: "brisa",
+        pathname: "/brisa/a",
+        parent: "/brisa",
+      }),
+    ).toEqual({ kind: "history" });
     // el menú reinicia: volver ya no regresa a la sección anterior
     j = push(j, 3, "brisa", true);
-    expect(planBack({ journey: j, scope: "brisa", pathname: "/brisa/b", parent: "/brisa" })).toEqual({ kind: "path", to: "/brisa" });
+    expect(
+      planBack({
+        journey: j,
+        scope: "brisa",
+        pathname: "/brisa/b",
+        parent: "/brisa",
+      }),
+    ).toEqual({ kind: "path", to: "/brisa" });
     // otra app: nunca se vuelve a la anterior
     j = push(j, 4, "balance");
-    expect(planBack({ journey: j, scope: "balance", pathname: "/balance/x", parent: "/balance/g" })).toEqual({ kind: "path", to: "/balance/g" });
+    expect(
+      planBack({
+        journey: j,
+        scope: "balance",
+        pathname: "/balance/x",
+        parent: "/balance/g",
+      }),
+    ).toEqual({ kind: "path", to: "/balance/g" });
   });
 
   it("la raíz de una app no muestra volver; las pantallas de plataforma vuelven a donde se estaba", () => {
     const j = startJourney(key(0), "brisa");
-    expect(planBack({ journey: j, scope: "brisa", pathname: "/brisa", parent: undefined })).toBeNull();
-    expect(planBack({ journey: j, scope: GLOBAL_SCOPE, pathname: "/", parent: undefined })).toBeNull();
+    expect(
+      planBack({
+        journey: j,
+        scope: "brisa",
+        pathname: "/brisa",
+        parent: undefined,
+      }),
+    ).toBeNull();
+    expect(
+      planBack({
+        journey: j,
+        scope: GLOBAL_SCOPE,
+        pathname: "/",
+        parent: undefined,
+      }),
+    ).toBeNull();
     // /cuenta alcanzada desde una app: vuelve al historial
     const account = push(startJourney(key(0), "brisa"), 1, GLOBAL_SCOPE);
-    expect(planBack({ journey: account, scope: GLOBAL_SCOPE, pathname: "/cuenta", parent: undefined })).toEqual({ kind: "history" });
+    expect(
+      planBack({
+        journey: account,
+        scope: GLOBAL_SCOPE,
+        pathname: "/cuenta",
+        parent: undefined,
+      }),
+    ).toEqual({ kind: "history" });
     // /cuenta abierta directo: al inicio
-    expect(planBack({ journey: startJourney(key(0), GLOBAL_SCOPE), scope: GLOBAL_SCOPE, pathname: "/cuenta", parent: undefined })).toEqual({ kind: "path", to: "/" });
+    expect(
+      planBack({
+        journey: startJourney(key(0), GLOBAL_SCOPE),
+        scope: GLOBAL_SCOPE,
+        pathname: "/cuenta",
+        parent: undefined,
+      }),
+    ).toEqual({ kind: "path", to: "/" });
   });
 
   it("un POP a una ubicación desconocida o anterior al inicio de la sección reinicia el recorrido", () => {
     let j = push(startJourney(key(0), "brisa"), 1);
-    j = advance(j, { key: "ajena", type: "POP", scope: "brisa", sectionSwitch: false });
+    j = advance(j, {
+      key: "ajena",
+      type: "POP",
+      scope: "brisa",
+      sectionSwitch: false,
+    });
     expect(j.position).toBe(j.start);
   });
 });
@@ -354,7 +418,10 @@ describe("shell — barra de ubicación", () => {
   it("muestra volver y las migas clicables, y cumple axe", async () => {
     const { container } = at("/brisa/mes/x", <Bar trail={deep} />);
     expect(screen.getByRole("button", { name: "Volver" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Mes" })).toHaveAttribute("href", "/brisa/mes");
+    expect(screen.getByRole("link", { name: "Mes" })).toHaveAttribute(
+      "href",
+      "/brisa/mes",
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -388,7 +455,9 @@ describe("shell — barra de ubicación", () => {
     at("/brisa/mes/x", <Bar trail={deep} />);
     await user.click(screen.getByRole("link", { name: "otra app" }));
     await user.click(screen.getByRole("button", { name: "Volver" }));
-    expect(screen.getByTestId("where").textContent).not.toContain("/brisa/mes/x");
+    expect(screen.getByTestId("where").textContent).not.toContain(
+      "/brisa/mes/x",
+    );
   });
 });
 

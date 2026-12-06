@@ -7,7 +7,15 @@ import { densityClass } from "../../styles";
  * Marco de las páginas públicas (sin sesión): paleta de Cosecha, sin indexar y sin enviar la dirección —que lleva el
  * token— como referente. El servidor repite ambas cosas en las cabeceras de su API.
  */
-export function PublicShell({ title, lang = "es", children }: { title: string; lang?: string; children: ReactNode }) {
+export function PublicShell({
+  title,
+  lang = "es",
+  children,
+}: {
+  title: string;
+  lang?: string;
+  children: ReactNode;
+}) {
   useEffect(() => {
     const created: HTMLElement[] = [];
     for (const [name, content] of [
@@ -41,7 +49,11 @@ export function PublicShell({ title, lang = "es", children }: { title: string; l
   }, [title]);
 
   return (
-    <div data-module="cosecha" lang={lang} className={`min-h-dvh bg-app text-fg ${densityClass}`}>
+    <div
+      data-module="cosecha"
+      lang={lang}
+      className={`min-h-dvh bg-app text-fg ${densityClass}`}
+    >
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 sm:py-8">
         <p className="flex items-center gap-2 text-sm font-bold text-accent-strong">
           <img src={logo} alt="" className="size-7" />

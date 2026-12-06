@@ -28,7 +28,7 @@ export const titleClass = "text-xl font-bold tracking-tight text-fg";
 export const cardTitleClass = "text-base font-bold text-fg";
 export const textLinkClass =
   "inline-flex items-center text-sm font-semibold text-accent-strong underline-offset-4 hover:underline";
-/** Botón de solo icono; siempre con `aria-label` y `title`. */
+/** Control de solo icono; siempre con `aria-label` y `title`. */
 export const iconButtonClass = `inline-grid size-9 shrink-0 place-items-center rounded-lg text-fg-secondary hover:bg-accent-soft hover:text-fg pointer-coarse:size-11 ${focusClass}`;
 export const thClass = "px-2 py-1.5 text-left text-xs font-semibold text-muted";
 export const tdClass = "px-2 py-1.5 align-middle";

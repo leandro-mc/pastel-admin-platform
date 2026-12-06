@@ -7,7 +7,13 @@ import {
   ShieldCheck,
   Sun,
 } from "lucide-react";
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { useAuth, useAuthOptions } from "@/core/auth";
 import { usePreferences, useTextScale } from "@/core/preferences";
 import { routes } from "@/core/routes";
@@ -77,13 +83,16 @@ export function Component() {
   const [showPassword, setShowPassword] = useState(false);
 
   if (auth.status === "authenticated") {
-    return <Navigate to={explicitReturnUrl ? returnUrl + hash : returnUrl} replace />;
+    return (
+      <Navigate to={explicitReturnUrl ? returnUrl + hash : returnUrl} replace />
+    );
   }
 
   const done = () => {
     // Con returnUrl explícito podemos navegar inmediatamente. Sin él, dejar que la
     // sesión autenticada resuelva la app recordada por usuario en el siguiente render.
-    if (explicitReturnUrl) void navigate(explicitReturnUrl + hash, { replace: true });
+    if (explicitReturnUrl)
+      void navigate(explicitReturnUrl + hash, { replace: true });
   };
   const setMode = (mode: "ingreso" | "registro") => {
     const next = new URLSearchParams(params);
@@ -110,24 +119,26 @@ export function Component() {
           </span>
         </Link>
         <div className="flex items-center gap-2">
-        <TextSizeControl selected={textSize} />
-        <button
-          type="button"
-          className="auth-theme-button grid size-11 place-items-center"
-          aria-label={
-            theme === "light" ? "Activar modo oscuro" : "Activar modo claro"
-          }
-          title={
-            theme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo claro"
-          }
-          onClick={toggleTheme}
-        >
-          {theme === "light" ? (
-            <Moon aria-hidden="true" size={19} />
-          ) : (
-            <Sun aria-hidden="true" size={19} />
-          )}
-        </button>
+          <TextSizeControl selected={textSize} />
+          <button
+            type="button"
+            className="auth-theme-button grid size-11 place-items-center"
+            aria-label={
+              theme === "light" ? "Activar modo oscuro" : "Activar modo claro"
+            }
+            title={
+              theme === "light"
+                ? "Cambiar a modo oscuro"
+                : "Cambiar a modo claro"
+            }
+            onClick={toggleTheme}
+          >
+            {theme === "light" ? (
+              <Moon aria-hidden="true" size={19} />
+            ) : (
+              <Sun aria-hidden="true" size={19} />
+            )}
+          </button>
         </div>
       </header>
 
@@ -263,7 +274,10 @@ export function Component() {
             ) : (
               <>
                 {options.data.google ? (
-                  <GoogleButton returnUrl={explicitReturnUrl ?? undefined} fragment={hash || undefined} />
+                  <GoogleButton
+                    returnUrl={explicitReturnUrl ?? undefined}
+                    fragment={hash || undefined}
+                  />
                 ) : null}
                 {options.data.localLogin ? (
                   options.data.google && !showPassword ? (

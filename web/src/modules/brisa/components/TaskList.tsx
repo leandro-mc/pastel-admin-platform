@@ -23,7 +23,13 @@ type TaskListProps = {
  * Lista de Vencidas y Fechas límite: barra del color de la tarea, fecha que la ordena, detalle y acciones. En teléfono toda
  * la fila abre el editor y solo queda, a la derecha, un círculo para marcarla.
  */
-export function TaskList({ title, description, tag, rows, empty }: TaskListProps) {
+export function TaskList({
+  title,
+  description,
+  tag,
+  rows,
+  empty,
+}: TaskListProps) {
   const { today, zone, edit, toggle, busyIds } = useBrisa();
   const EmptyIcon = empty.icon;
 
@@ -50,7 +56,10 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
       ) : (
         <ul className="divide-y divide-line">
           {rows.map(({ task, kicker, date }) => (
-            <li key={task.id} className="relative flex items-stretch gap-x-3 px-4 py-2.5 max-md:gap-x-2.5 max-md:pr-1.5 max-md:pl-3">
+            <li
+              key={task.id}
+              className="relative flex items-stretch gap-x-3 px-4 py-2.5 max-md:gap-x-2.5 max-md:pr-1.5 max-md:pl-3"
+            >
               <span
                 aria-hidden="true"
                 style={{ "--task-color": task.colorHex } as CSSProperties}
@@ -59,7 +68,9 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className={kickerClass}>{kicker}</span>
-                  <span className="text-xs font-semibold text-fg-secondary">{date}</span>
+                  <span className="text-xs font-semibold text-fg-secondary">
+                    {date}
+                  </span>
                 </p>
                 <button
                   type="button"
@@ -70,15 +81,24 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
                   {task.title}
                 </button>
                 {task.notes ? (
-                  <p className="line-clamp-2 text-xs wrap-anywhere whitespace-pre-wrap text-fg-secondary">{task.notes}</p>
+                  <p className="line-clamp-2 text-xs wrap-anywhere whitespace-pre-wrap text-fg-secondary">
+                    {task.notes}
+                  </p>
                 ) : null}
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-secondary">
                   <span className="inline-flex items-center gap-1.5">
                     <PriorityDot priority={task.priority} />
                     {strings.task.priority(task.priority)}
                   </span>
-                  {task.dueDate ? <span>· {strings.task.deadline(formatShort(task.dueDate))}</span> : null}
-                  <StateBadge done={task.completed} overdue={isOverdue(task, today, zone)} />
+                  {task.dueDate ? (
+                    <span>
+                      · {strings.task.deadline(formatShort(task.dueDate))}
+                    </span>
+                  ) : null}
+                  <StateBadge
+                    done={task.completed}
+                    overdue={isOverdue(task, today, zone)}
+                  />
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -86,8 +106,16 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
                   type="button"
                   onClick={() => toggle(task)}
                   disabled={busyIds.has(task.id)}
-                  aria-label={task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title)}
-                  title={task.completed ? strings.editor.markOpen : strings.editor.markDone}
+                  aria-label={
+                    task.completed
+                      ? strings.task.markOpen(task.title)
+                      : strings.task.markDone(task.title)
+                  }
+                  title={
+                    task.completed
+                      ? strings.editor.markOpen
+                      : strings.editor.markDone
+                  }
                   className={`relative z-10 inline-flex items-center justify-center gap-1.5 border px-2.5 text-xs font-bold disabled:opacity-60 max-md:size-11 max-md:border-0 max-md:bg-transparent max-md:p-0 ${focusRing} ${
                     task.completed
                       ? "border-line-strong bg-surface text-fg hover:bg-accent-soft max-md:text-accent-strong"
@@ -95,11 +123,21 @@ export function TaskList({ title, description, tag, rows, empty }: TaskListProps
                   }`}
                 >
                   {task.completed ? (
-                    <RotateCcw aria-hidden="true" className="size-3.5 max-md:hidden" />
+                    <RotateCcw
+                      aria-hidden="true"
+                      className="size-3.5 max-md:hidden"
+                    />
                   ) : (
-                    <CircleCheck aria-hidden="true" className="size-3.5 max-md:hidden" />
+                    <CircleCheck
+                      aria-hidden="true"
+                      className="size-3.5 max-md:hidden"
+                    />
                   )}
-                  <span className="max-md:hidden">{task.completed ? strings.task.reopen : strings.task.complete}</span>
+                  <span className="max-md:hidden">
+                    {task.completed
+                      ? strings.task.reopen
+                      : strings.task.complete}
+                  </span>
                   <DoneMark done={task.completed} />
                 </button>
                 <button

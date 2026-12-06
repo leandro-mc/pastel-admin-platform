@@ -25,7 +25,8 @@ export function Component() {
 
   useEffect(() => {
     const previous = document.title;
-    if (preview.data) document.title = `${preview.data.profile.name} · ${t.title}`;
+    if (preview.data)
+      document.title = `${preview.data.profile.name} · ${t.title}`;
     return () => {
       document.title = previous;
     };

@@ -10,12 +10,18 @@ const patterns: Record<VideoProvider, RegExp> = {
   tikTok: /^\d{15,21}$/,
 };
 
-export function isValidVideoId(provider: VideoProvider, videoId: string): boolean {
+export function isValidVideoId(
+  provider: VideoProvider,
+  videoId: string,
+): boolean {
   return patterns[provider].test(videoId);
 }
 
 /** Dirección del reproductor incrustado, en el modo más discreto que ofrece cada proveedor. */
-export function embedUrl(provider: VideoProvider, videoId: string): string | null {
+export function embedUrl(
+  provider: VideoProvider,
+  videoId: string,
+): string | null {
   if (!isValidVideoId(provider, videoId)) return null;
   switch (provider) {
     case "youTube":
@@ -28,7 +34,10 @@ export function embedUrl(provider: VideoProvider, videoId: string): string | nul
 }
 
 /** Dirección para ver el video en su sitio. De TikTok solo se guarda el identificador: se abre su reproductor. */
-export function watchUrl(provider: VideoProvider, videoId: string): string | null {
+export function watchUrl(
+  provider: VideoProvider,
+  videoId: string,
+): string | null {
   if (!isValidVideoId(provider, videoId)) return null;
   switch (provider) {
     case "youTube":

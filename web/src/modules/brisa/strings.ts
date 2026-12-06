@@ -28,7 +28,8 @@ export const strings = {
 
   week: {
     title: "Tu semana",
-    description: "Un día a la vez. Aquí tienes tus pendientes para avanzar a tu ritmo.",
+    description:
+      "Un día a la vez. Aquí tienes tus pendientes para avanzar a tu ritmo.",
     toDo: "por hacer",
     doneCount: (n: number) => (n === 1 ? "hecha" : "hechas"),
     total: "en total",
@@ -36,7 +37,8 @@ export const strings = {
     dayBack: "Un día atrás",
     dayForward: "Un día adelante",
     carousel: "Carrusel de días",
-    summary: (open: number, done: number) => `${open} por hacer · ${plural(done, "hecha", "hechas")}`,
+    summary: (open: number, done: number) =>
+      `${open} por hacer · ${plural(done, "hecha", "hechas")}`,
     swipe: "Desliza para explorar cada día",
     hint: "Arrastra, usa el trackpad o Shift + rueda para recorrer los días. También puedes usar las flechas o tocar «+» para crear una tarea en esa fecha.",
     today: "HOY",
@@ -55,13 +57,16 @@ export const strings = {
     total: (n: number) => `${plural(n, "tarea", "tareas")} este mes`,
     footer: "Elige un día para abrir su semana.",
     today: "HOY",
-    openDay: (date: string, count: string) => `${date}: ${count}. Ver en Semana`,
+    openDay: (date: string, count: string) =>
+      `${date}: ${count}. Ver en Semana`,
   },
 
   overdue: {
     title: "Pendientes atrasados",
-    description: "Puedes mover cualquier tarea a otro día sin perder sus detalles.",
-    count: (n: number) => (n === 0 ? "Todo al día" : plural(n, "tarea", "tareas")),
+    description:
+      "Puedes mover cualquier tarea a otro día sin perder sus detalles.",
+    count: (n: number) =>
+      n === 0 ? "Todo al día" : plural(n, "tarea", "tareas"),
     order: "Ordenadas por vencimiento y prioridad.",
     tag: "VENCIDAS",
     emptyTitle: "Vas al día",
@@ -76,7 +81,8 @@ export const strings = {
     order: "Pendientes primero; las hechas quedan al final.",
     tag: "POR FECHA",
     emptyTitle: "Sin fechas límite",
-    emptyDescription: "Cuando una tarea tenga fecha límite, aparecerá aquí en orden de vencimiento.",
+    emptyDescription:
+      "Cuando una tarea tenga fecha límite, aparecerá aquí en orden de vencimiento.",
     label: "FECHA LÍMITE",
     overdueLabel: "VENCIDA",
   },
@@ -104,12 +110,14 @@ export const strings = {
     subtitleEdit: "Ajusta los detalles a tu ritmo.",
     titleLabel: "¿Qué necesitas hacer?",
     titlePlaceholder: "Ej. Preparar la presentación",
-    titleHint: "Solo el título es obligatorio. Guarda una cosa pequeña para empezar.",
+    titleHint:
+      "Solo el título es obligatorio. Guarda una cosa pequeña para empezar.",
     notesLabel: "Notas (opcional)",
     notesPlaceholder: "Añade un poco más de contexto…",
     counter: (used: number, max: number) => `${used}/${max}`,
     dayLabel: "Día de la tarea",
-    dayHint: (date: string) => `${date}. No puede quedar después de la fecha límite.`,
+    dayHint: (date: string) =>
+      `${date}. No puede quedar después de la fecha límite.`,
     priorityLabel: "Prioridad",
     colorLabel: "Color de la tarjeta",
     colorHint: "Tonos suaves que puedes cambiar cuando quieras.",
@@ -166,17 +174,30 @@ export const strings = {
     title: "Importar tareas",
     description: "Trae tus tareas de Brisa sin duplicarlas ni perder datos.",
     sourceTitle: "Importa un archivo JSON",
-    sourceHint: "Acepta la lista de tareas de la app o un archivo «brisa-export». Primero se revisa todo: nada se guarda hasta que lo confirmes.",
+    sourceHint:
+      "Acepta la lista de tareas de la app o un archivo «brisa-export». Primero se revisa todo: nada se guarda hasta que lo confirmes.",
     drop: "Selecciona o arrastra el archivo de tus tareas",
     choose: "Elegir archivo",
     paste: "O pega aquí el contenido JSON",
     check: "Revisar y ver resumen",
     rulesTitle: "Importación segura",
     rules: [
-      ["Todo o nada", "con una sola fecha o registro inválido no se importa ninguno."],
-      ["Sin duplicados", "se conserva el identificador original; volver a importar no crea copias."],
-      ["Sin sobrescribir", "una tarea que ya existe con otro contenido se omite y se informa."],
-      ["Reversible", "puedes revertir una importación; las tareas que editaste se conservan."],
+      [
+        "Todo o nada",
+        "con una sola fecha o registro inválido no se importa ninguno.",
+      ],
+      [
+        "Sin duplicados",
+        "se conserva el identificador original; volver a importar no crea copias.",
+      ],
+      [
+        "Sin sobrescribir",
+        "una tarea que ya existe con otro contenido se omite y se informa.",
+      ],
+      [
+        "Reversible",
+        "puedes revertir una importación; las tareas que editaste se conservan.",
+      ],
     ],
     reading: "Revisando tu archivo…",
     readError: "No pudimos leer ese archivo. Elige otro e inténtalo de nuevo.",
@@ -189,8 +210,10 @@ export const strings = {
     statOpen: "Abiertas",
     statDone: "Hechas",
     statDeadline: "Con fecha límite",
-    range: (from: string, to: string) => `Días asignados: del ${from} al ${to}.`,
-    toCreate: (n: number) => `${plural(n, "tarea nueva", "tareas nuevas")} para importar.`,
+    range: (from: string, to: string) =>
+      `Días asignados: del ${from} al ${to}.`,
+    toCreate: (n: number) =>
+      `${plural(n, "tarea nueva", "tareas nuevas")} para importar.`,
     existing: (n: number) =>
       `${plural(n, "tarea ya existía", "tareas ya existían")} con el mismo contenido y no cambiará.`,
     differences: (n: number) =>
@@ -202,8 +225,10 @@ export const strings = {
     skippedTitle: "Omitidas",
     errorsTitle: "Qué corregir",
     row: (n: number) => `Fila ${n}`,
-    doneTitle: (n: number) => `Listo, importamos ${plural(n, "tarea", "tareas")}.`,
-    doneDescription: "Ya las ves en tu semana. Si algo no era lo que esperabas, puedes revertir la importación.",
+    doneTitle: (n: number) =>
+      `Listo, importamos ${plural(n, "tarea", "tareas")}.`,
+    doneDescription:
+      "Ya las ves en tu semana. Si algo no era lo que esperabas, puedes revertir la importación.",
     revert: "Revertir esta importación",
     revertShort: "Revertir",
     reverting: "Revirtiendo…",
@@ -218,23 +243,27 @@ export const strings = {
         : `Listo, quitamos ${plural(reverted, "tarea", "tareas")}. ${plural(kept, "se conservó", "se conservaron")} porque las editaste.`,
     recentTitle: "Importaciones recientes",
     recentEmpty: "Todavía no has importado nada.",
-    recentItem: (date: string, count: number) => `${date} · ${plural(count, "tarea", "tareas")}`,
+    recentItem: (date: string, count: number) =>
+      `${date} · ${plural(count, "tarea", "tareas")}`,
     recentReverted: "Revertida",
   },
 
   settings: {
     title: "Configuración",
-    description: "Ajusta Brisa para que acompañe tu ritmo y tu forma de organizarte.",
+    description:
+      "Ajusta Brisa para que acompañe tu ritmo y tu forma de organizarte.",
     timeZoneTitle: "Fecha y zona horaria",
     timeZoneDescription:
       "Brisa trabaja con días completos. Tu zona horaria define cuándo empieza «hoy» y cuándo avanzan las tareas con fecha límite.",
     timeZoneLabel: "Tu zona horaria",
-    timeZoneNow: (date: string) => `Para ti hoy es ${date}. Cambiar la zona no modifica las fechas guardadas.`,
+    timeZoneNow: (date: string) =>
+      `Para ti hoy es ${date}. Cambiar la zona no modifica las fechas guardadas.`,
     save: "Guardar zona horaria",
     saving: "Guardando…",
     saved: "Listo, guardamos tu zona horaria.",
     appearanceTitle: "Lectura y apariencia",
-    appearanceDescription: "Elige un tamaño de texto cómodo y cómo quieres ver Brisa. Se aplica al momento.",
+    appearanceDescription:
+      "Elige un tamaño de texto cómodo y cómo quieres ver Brisa. Se aplica al momento.",
     themeTitle: "Tema",
     themeLight: "Claro",
     themeDark: "Oscuro",
@@ -246,7 +275,8 @@ export const strings = {
       xlarge: "Muy grande",
     },
     aboutTitle: "Sobre Brisa",
-    about: "Un pendiente a la vez, con calma. Brisa no maneja horas del día, tareas repetidas, recordatorios ni notificaciones.",
+    about:
+      "Un pendiente a la vez, con calma. Brisa no maneja horas del día, tareas repetidas, recordatorios ni notificaciones.",
   },
 
   errors: {

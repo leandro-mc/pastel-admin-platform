@@ -84,13 +84,16 @@ function labelAt(
 ): string | undefined {
   if (labels[path]) return labels[path];
   const serving = module.routes.filter(
-    (r) => r.path && matchPath({ path: `${module.basePath}/${r.path}`, end: true }, path),
+    (r) =>
+      r.path &&
+      matchPath({ path: `${module.basePath}/${r.path}`, end: true }, path),
   );
   // Como el router: la ruta fija (`grupos/nuevo`) gana a la dinámica (`grupos/:groupId`).
   const route = serving.find((r) => !r.path?.includes(":")) ?? serving[0];
   if (route?.crumb) return route.crumb;
   if (path === `${module.basePath}/accesos`) return shellStrings.appAccess.nav;
-  return items.find((item) => item.to && itemHref(module, item) === path)?.label;
+  return items.find((item) => item.to && itemHref(module, item) === path)
+    ?.label;
 }
 
 /**

@@ -1,5 +1,11 @@
 import { CircleCheck, RotateCcw, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Dialog } from "@/core/ui";
 import { inputClass } from "@/core/ui/styles";
 import { formatLong, formatShort } from "../domain/calendar";
@@ -63,7 +69,9 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
           className={inputClass}
         />
         <p aria-live="polite" className="text-xs text-muted">
-          {searching ? strings.search.results(results.length) : strings.search.hint}
+          {searching
+            ? strings.search.results(results.length)
+            : strings.search.hint}
         </p>
         {searching && results.length === 0 ? (
           <p className="py-3 text-center text-muted">{strings.search.none}</p>
@@ -71,7 +79,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         {searching && results.length > 0 ? (
           <ul className="flex max-h-[50vh] flex-col gap-1.5 overflow-y-auto">
             {results.map((task) => (
-              <li key={task.id} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5">
+              <li
+                key={task.id}
+                className="flex items-center gap-2 rounded-xl border border-line bg-surface px-2.5 py-1.5"
+              >
                 <span
                   aria-hidden="true"
                   style={{ "--task-color": task.colorHex } as CSSProperties}
@@ -85,12 +96,17 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                   }}
                   className={`min-w-0 flex-1 text-left ${focusRing}`}
                 >
-                  <span className={`block text-sm font-bold wrap-anywhere text-fg ${task.completed ? "line-through" : ""}`}>
+                  <span
+                    className={`block text-sm font-bold wrap-anywhere text-fg ${task.completed ? "line-through" : ""}`}
+                  >
                     {task.title}
                   </span>
                   <span className="block text-xs text-muted">
-                    {formatLong(effectiveDate(task, today, zone))} · {task.completed ? strings.task.done : strings.task.open}
-                    {task.dueDate ? ` · ${strings.task.deadline(formatShort(task.dueDate))}` : ""}
+                    {formatLong(effectiveDate(task, today, zone))} ·{" "}
+                    {task.completed ? strings.task.done : strings.task.open}
+                    {task.dueDate
+                      ? ` · ${strings.task.deadline(formatShort(task.dueDate))}`
+                      : ""}
                   </span>
                 </button>
                 <button
@@ -98,8 +114,16 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                   className={iconButtonClass}
                   onClick={() => toggle(task)}
                   disabled={busyIds.has(task.id)}
-                  aria-label={task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title)}
-                  title={task.completed ? strings.editor.markOpen : strings.editor.markDone}
+                  aria-label={
+                    task.completed
+                      ? strings.task.markOpen(task.title)
+                      : strings.task.markDone(task.title)
+                  }
+                  title={
+                    task.completed
+                      ? strings.editor.markOpen
+                      : strings.editor.markDone
+                  }
                 >
                   {task.completed ? (
                     <RotateCcw aria-hidden="true" className="size-4" />

@@ -3,7 +3,13 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useCrumbLabel } from "@/core/crumbs";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button, CheckboxField, ConfirmDialog, TextField } from "@/core/ui";
+import {
+  Alert,
+  Button,
+  CheckboxField,
+  ConfirmDialog,
+  TextField,
+} from "@/core/ui";
 import {
   useArchiveProducer,
   useCreateProducer,
@@ -61,7 +67,9 @@ function ProducerForm({ producer }: { producer?: ProducerDetail }) {
       rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
     );
   const makePrimary = (index: number) =>
-    setPhones((rows) => rows.map((row, i) => ({ ...row, isPrimary: i === index })));
+    setPhones((rows) =>
+      rows.map((row, i) => ({ ...row, isPrimary: i === index })),
+    );
   const removePhone = (index: number) =>
     setPhones((rows) => rows.filter((_, i) => i !== index));
 
@@ -127,7 +135,10 @@ function ProducerForm({ producer }: { producer?: ProducerDetail }) {
           producer ? (
             <div className="flex flex-wrap gap-2">
               {hasPermission(cosechaPermissions.settlementsRead) ? (
-                <Link to={cosechaPaths.settlement(producer.id)} className={secondaryButton}>
+                <Link
+                  to={cosechaPaths.settlement(producer.id)}
+                  className={secondaryButton}
+                >
                   {t.statement}
                 </Link>
               ) : null}
@@ -163,7 +174,9 @@ function ProducerForm({ producer }: { producer?: ProducerDetail }) {
             disabled={!canManage}
           />
           <fieldset className="flex flex-col gap-3">
-            <legend className="text-sm font-semibold text-fg">{t.phonesTitle}</legend>
+            <legend className="text-sm font-semibold text-fg">
+              {t.phonesTitle}
+            </legend>
             <p className="text-sm text-muted">{t.phonesHint}</p>
             {phones.map((row, index) => (
               <div
@@ -174,14 +187,18 @@ function ProducerForm({ producer }: { producer?: ProducerDetail }) {
                   label={t.phone}
                   inputMode="tel"
                   value={row.phone}
-                  onChange={(event) => setPhone(index, { phone: event.target.value })}
+                  onChange={(event) =>
+                    setPhone(index, { phone: event.target.value })
+                  }
                   error={fieldMessage(mutation.error, `phones[${index}]`)}
                   disabled={!canManage}
                 />
                 <TextField
                   label={t.phoneLabel}
                   value={row.label}
-                  onChange={(event) => setPhone(index, { label: event.target.value })}
+                  onChange={(event) =>
+                    setPhone(index, { label: event.target.value })
+                  }
                   maxLength={40}
                   disabled={!canManage}
                 />
@@ -214,7 +231,10 @@ function ProducerForm({ producer }: { producer?: ProducerDetail }) {
                 type="button"
                 className="self-start"
                 onClick={() =>
-                  setPhones((rows) => [...rows, { phone: "", label: "", isPrimary: false }])
+                  setPhones((rows) => [
+                    ...rows,
+                    { phone: "", label: "", isPrimary: false },
+                  ])
                 }
               >
                 {t.addPhone}
@@ -280,7 +300,10 @@ export function Component() {
   return (
     <QueryState query={detail}>
       {(producer) => (
-        <ProducerForm key={`${producer.id}-${producer.version}`} producer={producer} />
+        <ProducerForm
+          key={`${producer.id}-${producer.version}`}
+          producer={producer}
+        />
       )}
     </QueryState>
   );

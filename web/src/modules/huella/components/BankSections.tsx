@@ -31,10 +31,12 @@ const options = (map: Record<string, string>) =>
 // ───────────────────────── Notas privadas ─────────────────────────
 export function NotesSection({ notes }: { notes: Notes }) {
   const save = useSaveNotes();
-  const { value: draft, set, state, error } = useAutosaveValue<Notes>(
-    notes,
-    (value) => save.mutateAsync(value),
-  );
+  const {
+    value: draft,
+    set,
+    state,
+    error,
+  } = useAutosaveValue<Notes>(notes, (value) => save.mutateAsync(value));
   const err = (field: string) => fieldError(error, field);
   return (
     <Panel
@@ -859,7 +861,9 @@ export function CompetencySection({ bank }: { bank: Bank }) {
       isReady={(r) => filled(r.name)}
       save={(items) => save.mutateAsync(items).then((b) => b.competencies)}
       heading={(r) =>
-        r.name ? `${r.name} · ${t.competency.kinds[r.kind as "personal" | "technical"] ?? r.kind}` : ""
+        r.name
+          ? `${r.name} · ${t.competency.kinds[r.kind as "personal" | "technical"] ?? r.kind}`
+          : ""
       }
       searchText={(r) => `${r.description} ${r.evidence}`}
       fields={(r, set, err) => (

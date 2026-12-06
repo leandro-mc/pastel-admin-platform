@@ -52,7 +52,8 @@ export function useAiJob() {
   const resolveRef = useRef<((outcomes: AiTaskOutcome[]) => void) | null>(null);
 
   const patch = useCallback(
-    (update: (current: Job) => Job) => setJob((current) => (current ? update(current) : current)),
+    (update: (current: Job) => Job) =>
+      setJob((current) => (current ? update(current) : current)),
     [],
   );
 
@@ -63,7 +64,9 @@ export function useAiJob() {
         patch((j) => ({
           ...j,
           failedAt: null,
-          steps: j.steps.map((s, i) => (i === index ? { ...s, status: "running", detail: undefined } : s)),
+          steps: j.steps.map((s, i) =>
+            i === index ? { ...s, status: "running", detail: undefined } : s,
+          ),
         }));
         try {
           const outcome = await steps[index]!.run();
@@ -74,7 +77,9 @@ export function useAiJob() {
             patch((j) => ({
               ...j,
               rejected: [...j.rejected, ...outcome.rejected],
-              steps: j.steps.map((s, i) => (i === index ? { ...s, status: "error", detail: reason } : s)),
+              steps: j.steps.map((s, i) =>
+                i === index ? { ...s, status: "error", detail: reason } : s,
+              ),
               failedAt: index,
               finished: true,
             }));
@@ -85,12 +90,18 @@ export function useAiJob() {
           patch((j) => ({
             ...j,
             rejected: [...j.rejected, ...outcome.rejected],
-            steps: j.steps.map((s, i) => (i === index ? { ...s, status: "done" } : s)),
+            steps: j.steps.map((s, i) =>
+              i === index ? { ...s, status: "done" } : s,
+            ),
           }));
         } catch (error) {
           patch((j) => ({
             ...j,
-            steps: j.steps.map((s, i) => (i === index ? { ...s, status: "error", detail: messageOf(error) } : s)),
+            steps: j.steps.map((s, i) =>
+              i === index
+                ? { ...s, status: "error", detail: messageOf(error) }
+                : s,
+            ),
             failedAt: index,
             finished: true,
           }));
@@ -148,11 +159,22 @@ export function useAiJob() {
   return { start, running: job !== null && !job.finished, dialog };
 }
 
-function JobDialog({ job, onClose, onRetry }: { job: Job; onClose: () => void; onRetry: () => void }) {
+function JobDialog({
+  job,
+  onClose,
+  onRetry,
+}: {
+  job: Job;
+  onClose: () => void;
+  onRetry: () => void;
+}) {
   const total = job.steps.length;
   const done = job.steps.filter((s) => s.status === "done").length;
   const running = job.steps.some((s) => s.status === "running");
-  const percent = job.finished && job.failedAt === null ? 100 : Math.round(((done + (running ? 0.5 : 0)) / total) * 100);
+  const percent =
+    job.finished && job.failedAt === null
+      ? 100
+      : Math.round(((done + (running ? 0.5 : 0)) / total) * 100);
   const failed = job.failedAt !== null;
   return (
     <Dialog
@@ -179,15 +201,23 @@ function JobDialog({ job, onClose, onRetry }: { job: Job; onClose: () => void; o
           <li key={index} className="flex items-start gap-2 text-sm">
             <StepIcon status={step.status} />
             <span className="flex flex-col">
-              <span className={step.status === "pending" ? "text-muted" : "text-fg"}>{step.label}</span>
-              {step.detail ? <span className="text-danger">{step.detail}</span> : null}
+              <span
+                className={step.status === "pending" ? "text-muted" : "text-fg"}
+              >
+                {step.label}
+              </span>
+              {step.detail ? (
+                <span className="text-danger">{step.detail}</span>
+              ) : null}
             </span>
           </li>
         ))}
       </ol>
       {job.finished && job.rejected.length > 0 ? (
         <details className="text-sm text-muted">
-          <summary className="cursor-pointer font-medium text-fg">{t.rejected(job.rejected.length)}</summary>
+          <summary className="cursor-pointer font-medium text-fg">
+            {t.rejected(job.rejected.length)}
+          </summary>
           <ul className="mt-2 list-disc pl-5">
             {job.rejected.map((r, i) => (
               <li key={i}>{r}</li>
@@ -201,7 +231,11 @@ function JobDialog({ job, onClose, onRetry }: { job: Job; onClose: () => void; o
             {t.retry}
           </Button>
         ) : null}
-        <Button variant={failed ? "secondary" : "primary"} type="button" onClick={onClose}>
+        <Button
+          variant={failed ? "secondary" : "primary"}
+          type="button"
+          onClick={onClose}
+        >
           {job.finished ? t.close : t.hide}
         </Button>
       </div>
@@ -210,17 +244,40 @@ function JobDialog({ job, onClose, onRetry }: { job: Job; onClose: () => void; o
 }
 
 function StepIcon({ status }: { status: StepStatus }) {
-  const common = { "aria-hidden": true, size: 18, className: "mt-0.5 shrink-0" } as const;
-  if (status === "done") return <Check {...common} className="mt-0.5 shrink-0 text-accent-strong" />;
-  if (status === "running") return <LoaderCircle {...common} className="mt-0.5 shrink-0 animate-spin text-accent-strong" />;
-  if (status === "error") return <OctagonAlert {...common} className="mt-0.5 shrink-0 text-danger" />;
+  const common = {
+    "aria-hidden": true,
+    size: 18,
+    className: "mt-0.5 shrink-0",
+  } as const;
+  if (status === "done")
+    return <Check {...common} className="mt-0.5 shrink-0 text-accent-strong" />;
+  if (status === "running")
+    return (
+      <LoaderCircle
+        {...common}
+        className="mt-0.5 shrink-0 animate-spin text-accent-strong"
+      />
+    );
+  if (status === "error")
+    return <OctagonAlert {...common} className="mt-0.5 shrink-0 text-danger" />;
   return <Circle {...common} className="mt-0.5 shrink-0 text-muted" />;
 }
 
 /** Ventana simple de «la IA está trabajando» para acciones de un solo paso que ya manejan su propio estado. */
-export function AiBusyDialog({ title, onClose }: { title: string; onClose: () => void }) {
+export function AiBusyDialog({
+  title,
+  onClose,
+}: {
+  title: string;
+  onClose: () => void;
+}) {
   return (
-    <Dialog title={title} description={t.working} onClose={onClose} closeLabel={t.hide}>
+    <Dialog
+      title={title}
+      description={t.working}
+      onClose={onClose}
+      closeLabel={t.hide}
+    >
       <div
         role="progressbar"
         aria-label={title}

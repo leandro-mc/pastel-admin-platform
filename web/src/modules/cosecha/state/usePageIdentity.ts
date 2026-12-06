@@ -36,7 +36,10 @@ const marketSections: Record<string, string> = {
 export function usePageIdentity(fieldMode: boolean) {
   const { pathname } = useLocation();
   const [, , area = "", sub = ""] = pathname.split("/");
-  const section = (area === "mercado" ? marketSections[sub] : undefined) ?? sections[area] ?? strings.name;
+  const section =
+    (area === "mercado" ? marketSections[sub] : undefined) ??
+    sections[area] ??
+    strings.name;
 
   useEffect(() => {
     const previous = document.title;

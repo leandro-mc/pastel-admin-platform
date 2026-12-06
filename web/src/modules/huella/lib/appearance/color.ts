@@ -19,7 +19,10 @@ function toRgb(hex: string): [number, number, number] {
 }
 
 function fromRgb(r: number, g: number, b: number): string {
-  const part = (v: number) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0");
+  const part = (v: number) =>
+    Math.round(Math.min(255, Math.max(0, v)))
+      .toString(16)
+      .padStart(2, "0");
   return `#${part(r)}${part(g)}${part(b)}`;
 }
 
@@ -43,7 +46,17 @@ export function hslToHex({ h, s, l }: Hsl): string {
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = l - c / 2;
   const [r, g, b] =
-    h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    h < 60
+      ? [c, x, 0]
+      : h < 120
+        ? [x, c, 0]
+        : h < 180
+          ? [0, c, x]
+          : h < 240
+            ? [0, x, c]
+            : h < 300
+              ? [x, 0, c]
+              : [c, 0, x];
   return fromRgb((r + m) * 255, (g + m) * 255, (b + m) * 255);
 }
 
@@ -68,7 +81,10 @@ function luminance(hex: string): number {
 
 /** Razón de contraste WCAG entre dos colores (1 a 21). */
 export function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [
+    number,
+    number,
+  ];
   return (hi + 0.05) / (lo + 0.05);
 }
 
@@ -76,7 +92,12 @@ export function contrast(a: string, b: string): number {
  * Mueve la luminosidad de `fg` (hacia lo oscuro o lo claro) hasta que su contraste con todos los fondos llegue a `min`.
  * Conserva el tono y la saturación: solo cambia cuán claro u oscuro es.
  */
-export function ensureContrast(fg: string, backgrounds: readonly string[], min: number, direction: "darker" | "lighter"): string {
+export function ensureContrast(
+  fg: string,
+  backgrounds: readonly string[],
+  min: number,
+  direction: "darker" | "lighter",
+): string {
   const step = direction === "darker" ? -0.005 : 0.005;
   let color = fg;
   for (let i = 0; i < 200; i += 1) {
@@ -107,4 +128,5 @@ export function rgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+export const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));

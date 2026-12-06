@@ -20,7 +20,12 @@ export type NewGroup = {
   startDate: string;
   timeZone: string;
 };
-export type GroupChanges = { name: string; description: string; timeZone: string; version: number };
+export type GroupChanges = {
+  name: string;
+  description: string;
+  timeZone: string;
+  version: number;
+};
 export type ExpenseInput = {
   payerId: string;
   description: string;
@@ -43,13 +48,16 @@ export type SheetRowInput = {
 function useInvalidate() {
   const client = useQueryClient();
   return (groupId?: string) =>
-    client.invalidateQueries({ queryKey: groupId ? balanceKeys.group(groupId) : balanceKeys.groups });
+    client.invalidateQueries({
+      queryKey: groupId ? balanceKeys.group(groupId) : balanceKeys.groups,
+    });
 }
 
 export function useCreateGroup() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: (group: NewGroup) => api.post(`${base}/groups`, createdGroupSchema, group),
+    mutationFn: (group: NewGroup) =>
+      api.post(`${base}/groups`, createdGroupSchema, group),
     onSuccess: () => invalidate(),
   });
 }
@@ -57,7 +65,8 @@ export function useCreateGroup() {
 export function useJoinGroup() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: (input: { token: string; code: string }) => api.post(`${base}/join`, joinedGroupSchema, input),
+    mutationFn: (input: { token: string; code: string }) =>
+      api.post(`${base}/join`, joinedGroupSchema, input),
     onSuccess: () => invalidate(),
   });
 }
@@ -65,7 +74,8 @@ export function useJoinGroup() {
 export function useUpdateGroup(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: (changes: GroupChanges) => api.patch(`${base}/groups/${groupId}`, groupSchema, changes),
+    mutationFn: (changes: GroupChanges) =>
+      api.patch(`${base}/groups/${groupId}`, groupSchema, changes),
     onSuccess: () => invalidate(groupId),
   });
 }
@@ -74,7 +84,9 @@ export function useChangeCurrency(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (currencyCode: string) =>
-      api.put(`${base}/groups/${groupId}/currency`, groupSchema, { currencyCode }),
+      api.put(`${base}/groups/${groupId}/currency`, groupSchema, {
+        currencyCode,
+      }),
     onSuccess: () => invalidate(groupId),
   });
 }
@@ -83,7 +95,10 @@ export function useSetClosed(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (close: boolean) =>
-      api.post(`${base}/groups/${groupId}/${close ? "close" : "reopen"}`, groupSchema),
+      api.post(
+        `${base}/groups/${groupId}/${close ? "close" : "reopen"}`,
+        groupSchema,
+      ),
     onSuccess: () => invalidate(groupId),
   });
 }
@@ -100,9 +115,13 @@ export function useSetRole(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (input: { participantId: string; role: "admin" | "member" }) =>
-      api.put(`${base}/groups/${groupId}/participants/${input.participantId}/role`, participantSchema, {
-        role: input.role,
-      }),
+      api.put(
+        `${base}/groups/${groupId}/participants/${input.participantId}/role`,
+        participantSchema,
+        {
+          role: input.role,
+        },
+      ),
     onSuccess: () => invalidate(groupId),
   });
 }
@@ -111,7 +130,10 @@ export function useRemoveParticipant(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (participantId: string) =>
-      api.send("DELETE", `${base}/groups/${groupId}/participants/${participantId}`),
+      api.send(
+        "DELETE",
+        `${base}/groups/${groupId}/participants/${participantId}`,
+      ),
     onSuccess: () => invalidate(groupId),
   });
 }
@@ -127,7 +149,11 @@ export function useLeaveGroup(groupId: string) {
 export function useRegenerateInvitation(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: () => api.post(`${base}/groups/${groupId}/invitation/regenerate`, invitationSchema),
+    mutationFn: () =>
+      api.post(
+        `${base}/groups/${groupId}/invitation/regenerate`,
+        invitationSchema,
+      ),
     onSuccess: () => invalidate(groupId),
   });
 }
@@ -137,7 +163,11 @@ export function useSaveExpense(groupId: string, expenseId: string | null) {
   return useMutation({
     mutationFn: (input: ExpenseInput) =>
       expenseId
-        ? api.put(`${base}/groups/${groupId}/expenses/${expenseId}`, expenseSchema, input)
+        ? api.put(
+            `${base}/groups/${groupId}/expenses/${expenseId}`,
+            expenseSchema,
+            input,
+          )
         : api.post(`${base}/groups/${groupId}/expenses`, expenseSchema, input),
     onSuccess: () => invalidate(groupId),
   });
@@ -147,7 +177,10 @@ export function useDeleteExpense(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (input: { id: string; version: number }) =>
-      api.send("DELETE", `${base}/groups/${groupId}/expenses/${input.id}?version=${input.version}`),
+      api.send(
+        "DELETE",
+        `${base}/groups/${groupId}/expenses/${input.id}?version=${input.version}`,
+      ),
     onSuccess: () => invalidate(groupId),
   });
 }
@@ -156,7 +189,11 @@ export function useSaveSheet(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (input: { rows: SheetRowInput[]; deletedIds: string[] }) =>
-      api.put(`${base}/groups/${groupId}/expenses/sheet`, sheetResultSchema, input),
+      api.put(
+        `${base}/groups/${groupId}/expenses/sheet`,
+        sheetResultSchema,
+        input,
+      ),
     onSuccess: () => invalidate(groupId),
   });
 }

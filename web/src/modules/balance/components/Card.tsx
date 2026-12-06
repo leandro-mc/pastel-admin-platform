@@ -24,7 +24,9 @@ export function Card({
           <h2 id={id} className={cardTitleClass}>
             {title}
           </h2>
-          {description ? <p className="text-xs text-muted">{description}</p> : null}
+          {description ? (
+            <p className="text-xs text-muted">{description}</p>
+          ) : null}
         </div>
         {actions}
       </header>

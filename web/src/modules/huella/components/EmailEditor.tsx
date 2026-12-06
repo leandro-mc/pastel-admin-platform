@@ -25,7 +25,16 @@ import { usePairSync } from "../lib/usePairSync";
 import { ErrorNotice, TextAreaField, fieldError } from "./Form";
 
 const t = strings.studio.email.editor;
-const MAX = { subject: 150, greeting: 120, closing: 60, paragraph: 500, paragraphs: 4, min: 2, total: 1000, to: 254 } as const;
+const MAX = {
+  subject: 150,
+  greeting: 120,
+  closing: 60,
+  paragraph: 500,
+  paragraphs: 4,
+  min: 2,
+  total: 1000,
+  to: 254,
+} as const;
 
 function fileName(name: string) {
   const safe = name
@@ -43,40 +52,50 @@ export function EmailEditor({ email }: { email: Email }) {
   const pair = usePairSync("email");
   return (
     <>
-    <PairBanner pair={email.pair} self={summary} sync={pair} />
-    <Tabs defaultSelectedKey="content">
-      <TabList aria-label={t.tabs.label}>
-        <Tab id="content">{t.tabs.content}</Tab>
-        <Tab id="send">{t.tabs.send}</Tab>
-        <Tab id="redo">{t.tabs.redo}</Tab>
-      </TabList>
-      <TabPanel id="content">
-        {/* La clave reinicia el borrador cuando el texto cambia en el servidor (guardado o IA). */}
-        <ContentForm key={summary.updatedAt} email={email} onSaved={pair.after} />
-      </TabPanel>
-      <TabPanel id="send">
-        <SendPanel email={email} />
-      </TabPanel>
-      <TabPanel id="redo">
-        <Panel title={t.redoTitle} description={t.redoDescription}>
-          <AiTaskPanel
-            kind="email"
-            title={t.redoBusy}
-            fileBase={`huella-correo-${fileName(summary.name)}`}
-            input={() => ({ versionId: summary.id })}
-            onDone={() => void pair.afterRedo(summary.id)}
-            runLabel={(label, model) => t.redoRun(label, model)}
-            externalHint={strings.studio.email.externalHint}
+      <PairBanner pair={email.pair} self={summary} sync={pair} />
+      <Tabs defaultSelectedKey="content">
+        <TabList aria-label={t.tabs.label}>
+          <Tab id="content">{t.tabs.content}</Tab>
+          <Tab id="send">{t.tabs.send}</Tab>
+          <Tab id="redo">{t.tabs.redo}</Tab>
+        </TabList>
+        <TabPanel id="content">
+          {/* La clave reinicia el borrador cuando el texto cambia en el servidor (guardado o IA). */}
+          <ContentForm
+            key={summary.updatedAt}
+            email={email}
+            onSaved={pair.after}
           />
-        </Panel>
-      </TabPanel>
-    </Tabs>
-    {pair.dialog}
+        </TabPanel>
+        <TabPanel id="send">
+          <SendPanel email={email} />
+        </TabPanel>
+        <TabPanel id="redo">
+          <Panel title={t.redoTitle} description={t.redoDescription}>
+            <AiTaskPanel
+              kind="email"
+              title={t.redoBusy}
+              fileBase={`huella-correo-${fileName(summary.name)}`}
+              input={() => ({ versionId: summary.id })}
+              onDone={() => void pair.afterRedo(summary.id)}
+              runLabel={(label, model) => t.redoRun(label, model)}
+              externalHint={strings.studio.email.externalHint}
+            />
+          </Panel>
+        </TabPanel>
+      </Tabs>
+      {pair.dialog}
     </>
   );
 }
 
-function ContentForm({ email, onSaved }: { email: Email; onSaved: (saved: Email) => void }) {
+function ContentForm({
+  email,
+  onSaved,
+}: {
+  email: Email;
+  onSaved: (saved: Email) => void;
+}) {
   const notify = useNotify();
   const save = useSaveEmail();
   const rename = useRenameEmail();
@@ -173,7 +192,9 @@ function ContentForm({ email, onSaved }: { email: Email; onSaved: (saved: Email)
                 hint={t.counter(p.length, MAX.paragraph)}
                 error={err(`paragraphs[${i}]`)}
                 onChange={(e) =>
-                  setParagraphs(paragraphs.map((x, j) => (j === i ? e.target.value : x)))
+                  setParagraphs(
+                    paragraphs.map((x, j) => (j === i ? e.target.value : x)),
+                  )
                 }
               />
             </div>
@@ -199,11 +220,15 @@ function ContentForm({ email, onSaved }: { email: Email; onSaved: (saved: Email)
           >
             {t.addParagraph}
           </Button>
-          <span className={`text-sm ${total > MAX.total ? "font-semibold text-fg" : "text-muted"}`}>
+          <span
+            className={`text-sm ${total > MAX.total ? "font-semibold text-fg" : "text-muted"}`}
+          >
             {t.total(total, MAX.total)}
           </span>
         </div>
-        {err("paragraphs") ? <p className="text-sm text-danger">{err("paragraphs")}</p> : null}
+        {err("paragraphs") ? (
+          <p className="text-sm text-danger">{err("paragraphs")}</p>
+        ) : null}
         <TextField
           label={t.closing}
           value={closing}
@@ -229,7 +254,10 @@ function ContentForm({ email, onSaved }: { email: Email; onSaved: (saved: Email)
           saving={save.isPending}
           onSave={() =>
             save.mutate(
-              { id: summary.id, vars: { to, subject, greeting, paragraphs, closing } },
+              {
+                id: summary.id,
+                vars: { to, subject, greeting, paragraphs, closing },
+              },
               {
                 onSuccess: (saved) => {
                   notify(strings.common.saved);
@@ -280,7 +308,8 @@ function SendPanel({ email }: { email: Email }) {
           variant="info"
           message={
             <>
-              <strong className="font-semibold">{t.attachTitle}.</strong> {t.attachBody}
+              <strong className="font-semibold">{t.attachTitle}.</strong>{" "}
+              {t.attachBody}
             </>
           }
         />
@@ -290,16 +319,25 @@ function SendPanel({ email }: { email: Email }) {
           <dl className="grid gap-x-3 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
             <dt className="text-muted">{t.to}</dt>
             <dd className="break-words text-fg">
-              {isAddress(doc.to) ? doc.to : <span className="text-muted">{t.noRecipient}</span>}
+              {isAddress(doc.to) ? (
+                doc.to
+              ) : (
+                <span className="text-muted">{t.noRecipient}</span>
+              )}
             </dd>
             <dt className="text-muted">{t.subject}</dt>
-            <dd className="break-words font-medium text-fg">{doc.subject}</dd>
+            <dd className="font-medium break-words text-fg">{doc.subject}</dd>
           </dl>
-          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-fg">{body}</p>
+          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-fg">
+            {body}
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <a className={`${secondaryButton} no-underline`} href={mailtoHref(doc.to, doc.subject, body)}>
+          <a
+            className={`${secondaryButton} no-underline`}
+            href={mailtoHref(doc.to, doc.subject, body)}
+          >
             {t.openMail}
           </a>
           <a
@@ -310,13 +348,25 @@ function SendPanel({ email }: { email: Email }) {
           >
             {t.openGmail}
           </a>
-          <Button variant="secondary" type="button" onClick={() => copy(doc.subject, t.copiedSubject)}>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => copy(doc.subject, t.copiedSubject)}
+          >
             {t.copySubject}
           </Button>
-          <Button variant="secondary" type="button" onClick={() => copy(body, t.copiedBody)}>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => copy(body, t.copiedBody)}
+          >
             {t.copyBody}
           </Button>
-          <Button variant="secondary" type="button" onClick={() => copy(wholeEmail(doc.subject, body), t.copiedAll)}>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => copy(wholeEmail(doc.subject, body), t.copiedAll)}
+          >
             {t.copyAll}
           </Button>
         </div>
@@ -337,12 +387,18 @@ function SendPanel({ email }: { email: Email }) {
                   { id: summary.id, vars: summary.sentAt === null },
                   {
                     onSuccess: () =>
-                      notify(summary.sentAt === null ? strings.studio.docs.markedSent : strings.common.saved),
+                      notify(
+                        summary.sentAt === null
+                          ? strings.studio.docs.markedSent
+                          : strings.common.saved,
+                      ),
                   },
                 )
               }
             >
-              {summary.sentAt ? strings.studio.docs.unmarkSent : strings.studio.docs.markSent}
+              {summary.sentAt
+                ? strings.studio.docs.unmarkSent
+                : strings.studio.docs.markSent}
             </Button>
           </div>
           <ErrorNotice error={sent.error} />

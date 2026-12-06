@@ -7,7 +7,12 @@ import { strings } from "../../../strings";
 import { ghostButton, secondaryButton } from "../../../styles";
 import { FormDialog } from "../shared";
 
-export type EditorField<T> = { key: keyof T & string; label: string; area?: boolean; options?: SelectOption[] };
+export type EditorField<T> = {
+  key: keyof T & string;
+  label: string;
+  area?: boolean;
+  options?: SelectOption[];
+};
 
 type Props<T> = {
   title: string;
@@ -21,7 +26,16 @@ type Props<T> = {
 };
 
 /** Edita una lista de conocimiento (tareas, fuentes o guiones) y la guarda completa. */
-export function ListEditor<T extends { id: string; title: string }>({ title, items, fields, blank, pending, error, onSave, onClose }: Props<T>) {
+export function ListEditor<T extends { id: string; title: string }>({
+  title,
+  items,
+  fields,
+  blank,
+  pending,
+  error,
+  onSave,
+  onClose,
+}: Props<T>) {
   const [list, setList] = useState(items);
   const [open, setOpen] = useState<string>();
   const submit = (event: FormEvent) => {
@@ -35,10 +49,21 @@ export function ListEditor<T extends { id: string; title: string }>({ title, ite
         {list.map((item, index) => (
           <div key={item.id} className="rounded-lg border border-line p-2">
             <div className="flex items-center justify-between gap-2">
-              <button type="button" aria-expanded={open === item.id} onClick={() => setOpen(open === item.id ? undefined : item.id)} className="min-w-0 flex-1 text-left text-sm font-medium text-fg">
+              <button
+                type="button"
+                aria-expanded={open === item.id}
+                onClick={() => setOpen(open === item.id ? undefined : item.id)}
+                className="min-w-0 flex-1 text-left text-sm font-medium text-fg"
+              >
                 {item.title || strings.market.route.untitled}
               </button>
-              <button type="button" onClick={() => setList((current) => current.filter((_, i) => i !== index))} className={`${ghostButton} px-2!`}>
+              <button
+                type="button"
+                onClick={() =>
+                  setList((current) => current.filter((_, i) => i !== index))
+                }
+                className={`${ghostButton} px-2!`}
+              >
                 {strings.common.remove}
               </button>
             </div>
@@ -46,9 +71,43 @@ export function ListEditor<T extends { id: string; title: string }>({ title, ite
               <div className="flex flex-col gap-2 pt-2">
                 {fields.map((field) => {
                   const value = String(item[field.key] ?? "");
-                  const change = (event: { target: { value: string } }) => setList((current) => current.map((other, i) => (i === index ? { ...other, [field.key]: event.target.value || null } : other)));
-                  if (field.options) return <SelectField key={field.key} label={field.label} value={value} options={field.options} onChange={change} />;
-                  return field.area ? <TextArea key={field.key} label={field.label} value={value} onChange={change} rows={4} /> : <TextField key={field.key} label={field.label} value={value} onChange={change} />;
+                  const change = (event: { target: { value: string } }) =>
+                    setList((current) =>
+                      current.map((other, i) =>
+                        i === index
+                          ? {
+                              ...other,
+                              [field.key]: event.target.value || null,
+                            }
+                          : other,
+                      ),
+                    );
+                  if (field.options)
+                    return (
+                      <SelectField
+                        key={field.key}
+                        label={field.label}
+                        value={value}
+                        options={field.options}
+                        onChange={change}
+                      />
+                    );
+                  return field.area ? (
+                    <TextArea
+                      key={field.key}
+                      label={field.label}
+                      value={value}
+                      onChange={change}
+                      rows={4}
+                    />
+                  ) : (
+                    <TextField
+                      key={field.key}
+                      label={field.label}
+                      value={value}
+                      onChange={change}
+                    />
+                  );
                 })}
               </div>
             ) : null}
@@ -67,7 +126,12 @@ export function ListEditor<T extends { id: string; title: string }>({ title, ite
           {strings.common.add}
         </button>
         <FormAlert error={error} />
-        <Button type="submit" className="self-end" loading={pending} loadingLabel={strings.common.saving}>
+        <Button
+          type="submit"
+          className="self-end"
+          loading={pending}
+          loadingLabel={strings.common.saving}
+        >
           {strings.common.save}
         </Button>
       </form>

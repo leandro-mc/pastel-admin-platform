@@ -36,13 +36,18 @@ const open = (scheduled: number, due?: number): DatedTask => ({
   completed: false,
   completedAt: null,
 });
-const done = (scheduled: number, due: number | undefined, completedAt: string | null): DatedTask => ({
+const done = (
+  scheduled: number,
+  due: number | undefined,
+  completedAt: string | null,
+): DatedTask => ({
   scheduledDate: d(scheduled),
   dueDate: due === undefined ? null : d(due),
   completed: true,
   completedAt,
 });
-const effective = (task: DatedTask, today: number) => effectiveDate(task, d(today), CR);
+const effective = (task: DatedTask, today: number) =>
+  effectiveDate(task, d(today), CR);
 
 describe("día efectivo (ficha §3)", () => {
   it.each([
@@ -63,9 +68,9 @@ describe("día efectivo (ficha §3)", () => {
 
   it("AC1/AC2: una abierta avanza cada día hasta su fecha límite", () => {
     const task = open(15, 20);
-    expect([15, 16, 17, 18, 19, 20].map((today) => effective(task, today))).toEqual(
-      [15, 16, 17, 18, 19, 20].map(d),
-    );
+    expect(
+      [15, 16, 17, 18, 19, 20].map((today) => effective(task, today)),
+    ).toEqual([15, 16, 17, 18, 19, 20].map(d));
   });
 
   it("AC3: pasada la fecha límite deja de moverse y está vencida", () => {
@@ -76,7 +81,11 @@ describe("día efectivo (ficha §3)", () => {
   });
 
   it("AC4: sin fecha límite nunca se mueve", () => {
-    expect([15, 18, 25].map((today) => effective(open(15), today))).toEqual([d(15), d(15), d(15)]);
+    expect([15, 18, 25].map((today) => effective(open(15), today))).toEqual([
+      d(15),
+      d(15),
+      d(15),
+    ]);
   });
 
   it("AC5: barrido, nunca se pierde en un día pasado mientras su fecha límite sea hoy o posterior", () => {
@@ -84,13 +93,20 @@ describe("día efectivo (ficha §3)", () => {
       for (let due = scheduled; due <= 30; due++)
         for (let today = 1; today <= 30; today++)
           if (due >= today)
-            expect(effective(open(scheduled, due), today) >= d(today) || scheduled >= today).toBe(true);
+            expect(
+              effective(open(scheduled, due), today) >= d(today) ||
+                scheduled >= today,
+            ).toBe(true);
   });
 
   it("AC6/AC7: tras días fuera muestra hoy; una hecha se queda en el día que se completó", () => {
     expect(effective(open(15, 20), 19)).toBe(d(19));
     const finished = done(15, 20, "2026-10-18T20:00:00Z");
-    expect([18, 19, 21].map((today) => effective(finished, today))).toEqual([d(18), d(18), d(18)]);
+    expect([18, 19, 21].map((today) => effective(finished, today))).toEqual([
+      d(18),
+      d(18),
+      d(18),
+    ]);
   });
 
   it("C03/C04/C07/C10: vencidas y reapertura", () => {
@@ -105,7 +121,11 @@ describe("día efectivo (ficha §3)", () => {
 
   it("N07: cambiar el día al futuro lo sostiene hasta ese día y luego vuelve a moverse", () => {
     const task = open(22, 25);
-    expect([21, 22, 23].map((today) => effective(task, today))).toEqual([d(22), d(22), d(23)]);
+    expect([21, 22, 23].map((today) => effective(task, today))).toEqual([
+      d(22),
+      d(22),
+      d(23),
+    ]);
   });
 
   it("es determinista y no reescribe el día asignado", () => {
@@ -133,8 +153,12 @@ describe("zona horaria de la persona (ficha §3)", () => {
 
   it("una zona con horario de verano conserva su medianoche al cambiar la hora", () => {
     // El 1 de noviembre de 2026 termina el horario de verano de Nueva York: la medianoche local pasa a 05:00 UTC.
-    expect(todayInZone("America/New_York", new Date("2026-11-02T04:59:00Z"))).toBe("2026-11-01");
-    expect(todayInZone("America/New_York", new Date("2026-11-02T05:00:00Z"))).toBe("2026-11-02");
+    expect(
+      todayInZone("America/New_York", new Date("2026-11-02T04:59:00Z")),
+    ).toBe("2026-11-01");
+    expect(
+      todayInZone("America/New_York", new Date("2026-11-02T05:00:00Z")),
+    ).toBe("2026-11-02");
   });
 
   it("una hecha usa el día local de su cierre en la zona de la persona", () => {
@@ -144,9 +168,17 @@ describe("zona horaria de la persona (ficha §3)", () => {
 });
 
 describe("órdenes de Vencidas y Fechas límite (ficha §4)", () => {
-  const make = (id: string, scheduled: number, due: number | undefined, priority: RankedTask["priority"], completed = false): RankedTask & { id: string } => ({
+  const make = (
+    id: string,
+    scheduled: number,
+    due: number | undefined,
+    priority: RankedTask["priority"],
+    completed = false,
+  ): RankedTask & { id: string } => ({
     id,
-    ...(completed ? done(scheduled, due, "2026-10-17T12:00:00Z") : open(scheduled, due)),
+    ...(completed
+      ? done(scheduled, due, "2026-10-17T12:00:00Z")
+      : open(scheduled, due)),
     priority,
   });
 
@@ -174,46 +206,79 @@ describe("órdenes de Vencidas y Fechas límite (ficha §4)", () => {
       make("hecha-vencida", 10, 16, "HIGH", true),
       make("sin-limite", 10, undefined, "HIGH"),
     ];
-    expect(deadlineTasks(tasks, TODAY).map((t) => t.id)).toEqual(["abierta-20", "abierta-25", "hecha-vigente"]);
+    expect(deadlineTasks(tasks, TODAY).map((t) => t.id)).toEqual([
+      "abierta-20",
+      "abierta-25",
+      "hecha-vigente",
+    ]);
   });
 });
 
 describe("validación (ficha §3)", () => {
-  const base = { title: "Tarea", notes: "", scheduledDate: TODAY, dueDate: null as string | null };
+  const base = {
+    title: "Tarea",
+    notes: "",
+    scheduledDate: TODAY,
+    dueDate: null as string | null,
+  };
 
   it.each([
     ["N08/N26", "2026-10-18", "2026-10-17"],
     ["N28", "2026-10-18", "2026-10-16"],
     ["N27 (día 26 con límite 25)", "2026-10-26", "2026-10-25"],
-  ])("%s: el día posterior a la fecha límite se rechaza con el mensaje de Brisa", (_name, day, due) => {
-    expect(validateTask({ ...base, scheduledDate: day, dueDate: due })).toEqual({
-      ok: false,
-      code: "brisa.task.day_after_deadline",
-      field: "dueDate",
-      message: DAY_AFTER_DEADLINE_MESSAGE,
-    });
-  });
+  ])(
+    "%s: el día posterior a la fecha límite se rechaza con el mensaje de Brisa",
+    (_name, day, due) => {
+      expect(
+        validateTask({ ...base, scheduledDate: day, dueDate: due }),
+      ).toEqual({
+        ok: false,
+        code: "brisa.task.day_after_deadline",
+        field: "dueDate",
+        message: DAY_AFTER_DEADLINE_MESSAGE,
+      });
+    },
+  );
 
   it("N27: mover la fecha límite antes del día efectivo es válido si el día guardado no la pasa", () => {
-    expect(validateTask({ ...base, scheduledDate: "2026-10-15", dueDate: "2026-10-17" }).ok).toBe(true);
+    expect(
+      validateTask({
+        ...base,
+        scheduledDate: "2026-10-15",
+        dueDate: "2026-10-17",
+      }).ok,
+    ).toBe(true);
   });
 
   it("título vacío se rechaza y el alta mínima (solo título) es válida", () => {
-    expect(validateTask({ ...base, title: "   " })).toMatchObject({ ok: false, code: "brisa.task.title_required" });
+    expect(validateTask({ ...base, title: "   " })).toMatchObject({
+      ok: false,
+      code: "brisa.task.title_required",
+    });
     expect(validateTask({ ...base, title: "Comprar pan" }).ok).toBe(true);
   });
 
   it("N18: límites de 150 y 2000 caracteres tras recortar, sin truncar", () => {
     expect(validateTask({ ...base, title: "a".repeat(150) }).ok).toBe(true);
-    expect(validateTask({ ...base, title: "a".repeat(151) })).toMatchObject({ code: "brisa.task.title_too_long" });
+    expect(validateTask({ ...base, title: "a".repeat(151) })).toMatchObject({
+      code: "brisa.task.title_too_long",
+    });
     expect(validateTask({ ...base, notes: "b".repeat(2000) }).ok).toBe(true);
-    expect(validateTask({ ...base, notes: "b".repeat(2001) })).toMatchObject({ code: "brisa.task.notes_too_long" });
+    expect(validateTask({ ...base, notes: "b".repeat(2001) })).toMatchObject({
+      code: "brisa.task.notes_too_long",
+    });
   });
 
   it("fechas y color con formato inválido se rechazan", () => {
-    expect(validateTask({ ...base, scheduledDate: "2026-02-30" })).toMatchObject({ code: "brisa.task.date_invalid" });
-    expect(validateTask({ ...base, dueDate: "18/10/2026" })).toMatchObject({ code: "brisa.task.due_invalid" });
-    expect(validateTask({ ...base, colorHex: "rojo" })).toMatchObject({ code: "brisa.task.color_invalid" });
+    expect(
+      validateTask({ ...base, scheduledDate: "2026-02-30" }),
+    ).toMatchObject({ code: "brisa.task.date_invalid" });
+    expect(validateTask({ ...base, dueDate: "18/10/2026" })).toMatchObject({
+      code: "brisa.task.due_invalid",
+    });
+    expect(validateTask({ ...base, colorHex: "rojo" })).toMatchObject({
+      code: "brisa.task.color_invalid",
+    });
   });
 });
 
@@ -221,7 +286,12 @@ describe("búsqueda y plurales", () => {
   const items = [
     { id: "1", title: "Preparar la presentación", notes: "", deletedAt: null },
     { id: "2", title: "Comprar pan", notes: "Añadir CAFÉ", deletedAt: null },
-    { id: "3", title: "Pan eliminado", notes: "", deletedAt: "2026-10-10T00:00:00Z" },
+    {
+      id: "3",
+      title: "Pan eliminado",
+      notes: "",
+      deletedAt: "2026-10-10T00:00:00Z",
+    },
   ];
 
   it("N17: sin distinguir tildes ni mayúsculas, en título y notas, sin eliminadas", () => {
@@ -246,7 +316,15 @@ describe("calendario y formato", () => {
   });
 
   it("el carrusel va de dos días antes del enfocado a cuatro después (ficha §4)", () => {
-    expect(carouselDates("2026-10-18")).toEqual(["2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22"]);
+    expect(carouselDates("2026-10-18")).toEqual([
+      "2026-10-16",
+      "2026-10-17",
+      "2026-10-18",
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22",
+    ]);
   });
 
   it("la cuadrícula de octubre de 2026 tiene 5 semanas de lunes a domingo", () => {

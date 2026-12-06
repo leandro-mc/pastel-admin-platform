@@ -126,7 +126,9 @@ export function toArticleBody(input: ArticleInput, version?: number) {
     categoryId: input.categoryId === "" ? null : input.categoryId,
     seriesId: input.seriesId === "" ? null : input.seriesId,
     seriesOrder:
-      input.seriesId !== "" && Number.isFinite(seriesOrder) ? seriesOrder : null,
+      input.seriesId !== "" && Number.isFinite(seriesOrder)
+        ? seriesOrder
+        : null,
     periodLabel: orNull(input.periodLabel),
     tags: input.tags,
     sources: input.sources.map((source) => ({
@@ -211,11 +213,9 @@ export function useReplaceDailyPicks() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (articleIds: string[]) =>
-      api.put(
-        "/api/agora/editorial/daily-picks",
-        z.array(articleCardSchema),
-        { articleIds },
-      ),
+      api.put("/api/agora/editorial/daily-picks", z.array(articleCardSchema), {
+        articleIds,
+      }),
     onSuccess: () => invalidate(agoraKeys.all),
   });
 }
@@ -246,7 +246,11 @@ export function useSaveTaxonomy() {
       };
       return id === undefined
         ? api.post(`/api/agora/editorial/${kind}`, taxonomyItemSchema, body)
-        : api.put(`/api/agora/editorial/${kind}/${id}`, taxonomyItemSchema, body);
+        : api.put(
+            `/api/agora/editorial/${kind}/${id}`,
+            taxonomyItemSchema,
+            body,
+          );
     },
     onSuccess: () => invalidate(agoraKeys.all),
   });

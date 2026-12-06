@@ -14,5 +14,7 @@ const variants: Record<OfferStatus, BadgeVariant> = {
 
 /** Estado de una oferta en su seguimiento. */
 export function StatusBadge({ status }: { status: OfferStatus }) {
-  return <Badge variant={variants[status]}>{strings.studio.status[status]}</Badge>;
+  return (
+    <Badge variant={variants[status]}>{strings.studio.status[status]}</Badge>
+  );
 }

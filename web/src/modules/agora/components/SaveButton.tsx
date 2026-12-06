@@ -6,7 +6,15 @@ import { describeError } from "../lib/format";
 import { strings } from "../strings";
 
 /** Guarda o quita una pieza desde su tarjeta, sin salir de la pantalla. Solo para quien puede guardar. */
-export function SaveButton({ slug, title, className }: { slug: string; title: string; className: string }) {
+export function SaveButton({
+  slug,
+  title,
+  className,
+}: {
+  slug: string;
+  title: string;
+  className: string;
+}) {
   const notify = useNotify();
   const savedSlugs = useSavedSlugs();
   const setSaved = useSetSaved();
@@ -17,7 +25,9 @@ export function SaveButton({ slug, title, className }: { slug: string; title: st
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? strings.card.unsave(title) : strings.card.saveNamed(title)}
+      aria-label={
+        saved ? strings.card.unsave(title) : strings.card.saveNamed(title)
+      }
       disabled={savedSlugs.isPending || setSaved.isPending}
       onClick={() =>
         setSaved.mutate(

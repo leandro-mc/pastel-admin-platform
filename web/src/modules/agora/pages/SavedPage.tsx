@@ -6,7 +6,12 @@ import { useAuth } from "@/core/auth";
 import { loginPath } from "@/core/routes";
 import { useSaved } from "../api/queries";
 import { ArticleCard } from "../components/ArticleCard";
-import { AgoraPage, LoadError, LoadingState, Pager } from "../components/Feedback";
+import {
+  AgoraPage,
+  LoadError,
+  LoadingState,
+  Pager,
+} from "../components/Feedback";
 import { Rail } from "../components/Rail";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { agoraPaths } from "../paths";
@@ -19,10 +24,12 @@ export function Component() {
   const auth = useAuth();
   const [page, setPage] = useState(1);
   const allowed =
-    auth.status === "authenticated" && auth.hasPermission(agoraPermissions.saved);
+    auth.status === "authenticated" &&
+    auth.hasPermission(agoraPermissions.saved);
   const saved = useSaved(page, { enabled: allowed });
   // Quitar la última pieza de una página deja esa página vacía: se vuelve a la anterior.
-  if (page > 1 && saved.data && saved.data.items.length === 0) setPage(page - 1);
+  if (page > 1 && saved.data && saved.data.items.length === 0)
+    setPage(page - 1);
 
   return (
     <AgoraPage rail={<Rail />}>
@@ -68,7 +75,11 @@ export function Component() {
         </ul>
       ) : null}
       {saved.data ? (
-        <Pager page={saved.data.page} totalPages={saved.data.totalPages} onPage={setPage} />
+        <Pager
+          page={saved.data.page}
+          totalPages={saved.data.totalPages}
+          onPage={setPage}
+        />
       ) : null}
     </AgoraPage>
   );

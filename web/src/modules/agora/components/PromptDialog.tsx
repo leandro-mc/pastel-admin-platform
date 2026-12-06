@@ -56,7 +56,10 @@ export function PromptDialog({
           event.preventDefault();
           onSubmit(
             Object.fromEntries(
-              fields.map((field) => [field.name, (values[field.name] ?? "").trim()]),
+              fields.map((field) => [
+                field.name,
+                (values[field.name] ?? "").trim(),
+              ]),
             ),
           );
         }}
@@ -72,7 +75,10 @@ export function PromptDialog({
             rows={4}
             error={serverErrors[field.serverField ?? field.name]?.[0]}
             onChange={(event) =>
-              setValues((current) => ({ ...current, [field.name]: event.target.value }))
+              setValues((current) => ({
+                ...current,
+                [field.name]: event.target.value,
+              }))
             }
           />
         ))}

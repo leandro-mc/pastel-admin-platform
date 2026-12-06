@@ -22,13 +22,21 @@ export function PairBanner({
         variant="warning"
         message={
           <span className="flex flex-wrap items-center gap-3">
-            <span>{t.stale(languageName(pair.twinLanguage), pair.twinName)}</span>
+            <span>
+              {t.stale(languageName(pair.twinLanguage), pair.twinName)}
+            </span>
             <Button
               variant="tonal"
               type="button"
               loading={sync.running}
               loadingLabel={strings.common.saving}
-              onClick={() => void sync.run({ id: self.id, language: self.language, name: self.name })}
+              onClick={() =>
+                void sync.run({
+                  id: self.id,
+                  language: self.language,
+                  name: self.name,
+                })
+              }
             >
               {t.update}
             </Button>
@@ -41,5 +49,9 @@ export function PairBanner({
 
 /** Nota bajo un editor: este documento tiene pareja y al guardar se actualiza la otra. */
 export function PairNote({ pair }: { pair: Pair }) {
-  return pair ? <p className="text-xs text-fg-secondary">{t.freeNote(languageName(pair.twinLanguage))}</p> : null;
+  return pair ? (
+    <p className="text-xs text-fg-secondary">
+      {t.freeNote(languageName(pair.twinLanguage))}
+    </p>
+  ) : null;
 }

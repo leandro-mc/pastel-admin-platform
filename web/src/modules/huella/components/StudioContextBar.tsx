@@ -43,7 +43,12 @@ export function StudioContextBar({ offerId, onPick, onClear }: Props) {
     );
   }
 
-  const { docs, sent } = documentsOf(offer.id, versions.data ?? [], letters.data ?? [], emails.data ?? []);
+  const { docs, sent } = documentsOf(
+    offer.id,
+    versions.data ?? [],
+    letters.data ?? [],
+    emails.data ?? [],
+  );
   return (
     <div
       role="status"

@@ -932,7 +932,7 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         var built = CvFreeEdit.Build(result.Input, targetDoc);
         if (built.IsFailure)
         {
-            return new AiTaskOutcome("cv-sync", 0, [..result.Rejected, "El resultado no pasó la limpieza del texto."], [], []);
+            return new AiTaskOutcome("cv-sync", 0, [.. result.Rejected, "El resultado no pasó la limpieza del texto."], [], []);
         }
 
         var document = built.Value;

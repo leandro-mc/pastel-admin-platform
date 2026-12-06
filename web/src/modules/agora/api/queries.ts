@@ -1,7 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/core/api";
-import { agoraKeys, toQuery, type ArticleFilters, type EditorialFilters } from "./keys";
+import {
+  agoraKeys,
+  toQuery,
+  type ArticleFilters,
+  type EditorialFilters,
+} from "./keys";
 import {
   articleCardSchema,
   articleDetailSchema,
@@ -158,11 +163,9 @@ export function useEditorialArticle(id: string | undefined) {
   return useQuery({
     queryKey: agoraKeys.editorialArticle(id ?? ""),
     queryFn: ({ signal }) =>
-      api.get(
-        `/api/agora/editorial/articles/${id}`,
-        editorialArticleSchema,
-        { signal },
-      ),
+      api.get(`/api/agora/editorial/articles/${id}`, editorialArticleSchema, {
+        signal,
+      }),
     enabled: id !== undefined,
     retry: false,
   });
@@ -172,11 +175,9 @@ export function useEditorialTaxonomy() {
   return useQuery({
     queryKey: agoraKeys.editorialTaxonomy,
     queryFn: ({ signal }) =>
-      api.get(
-        "/api/agora/editorial/taxonomy",
-        editorialTaxonomySchema,
-        { signal },
-      ),
+      api.get("/api/agora/editorial/taxonomy", editorialTaxonomySchema, {
+        signal,
+      }),
   });
 }
 
@@ -184,11 +185,9 @@ export function useDailyPicks() {
   return useQuery({
     queryKey: agoraKeys.dailyPicks,
     queryFn: ({ signal }) =>
-      api.get(
-        "/api/agora/editorial/daily-picks",
-        z.array(articleCardSchema),
-        { signal },
-      ),
+      api.get("/api/agora/editorial/daily-picks", z.array(articleCardSchema), {
+        signal,
+      }),
   });
 }
 

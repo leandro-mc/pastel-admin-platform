@@ -1,5 +1,9 @@
 /** Cuerpos de las peticiones de `/api/cosecha` (lo que el backend espera; ver `MODULE.md`). */
-export type ProductBody = { name: string; isActive?: boolean; version?: number };
+export type ProductBody = {
+  name: string;
+  isActive?: boolean;
+  version?: number;
+};
 
 export type SeasonBody = {
   name: string;

@@ -40,7 +40,10 @@ export function PublicCvScreen({
 
 /** Los títulos siguen el idioma en que está redactado el CV (si lo trae); si no, el idioma elegido en la página. */
 function CvReadOnly({ doc, lang }: { doc: CvDocument; lang: Lang }) {
-  const t = publicText[doc.language === "es" || doc.language === "en" ? doc.language : lang];
+  const t =
+    publicText[
+      doc.language === "es" || doc.language === "en" ? doc.language : lang
+    ];
   const section = (title: string, entries: CvDocument["experience"]) =>
     entries.length > 0 ? (
       <section aria-label={title}>
@@ -94,7 +97,9 @@ function CvReadOnly({ doc, lang }: { doc: CvDocument; lang: Lang }) {
       ) : null}
       {doc.skills.length > 0 ? (
         <section>
-          <h2>{doc.format === "combined" ? t.sections.skills : t.sections.tools}</h2>
+          <h2>
+            {doc.format === "combined" ? t.sections.skills : t.sections.tools}
+          </h2>
           <ul>
             {doc.skills.map((g) => (
               <li key={g.label}>

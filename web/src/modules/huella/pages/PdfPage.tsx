@@ -29,7 +29,9 @@ export function Component() {
       .then((blob) => {
         if (!active) return;
         created = URL.createObjectURL(
-          blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" }),
+          blob.type === "application/pdf"
+            ? blob
+            : new Blob([blob], { type: "application/pdf" }),
         );
         setUrl(created);
       })

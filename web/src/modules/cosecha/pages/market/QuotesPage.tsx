@@ -96,7 +96,11 @@ export function Component() {
                     ))}
                   </tbody>
                 </DataTable>
-                <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+                <Pager
+                  page={data.page}
+                  totalPages={data.totalPages}
+                  onPage={setPage}
+                />
               </>
             )
           }

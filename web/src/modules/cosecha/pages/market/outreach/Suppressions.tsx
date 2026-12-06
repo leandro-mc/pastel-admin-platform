@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Button, ConfirmDialog, StateView, TextField } from "@/core/ui";
-import { useAddSuppression, useRemoveSuppression, useSuppressions } from "../../../api/market";
+import {
+  useAddSuppression,
+  useRemoveSuppression,
+  useSuppressions,
+} from "../../../api/market";
 import { DataTable } from "../../../components/DataTable";
 import { FormAlert } from "../../../components/FormAlert";
 import { Pager } from "../../../components/Pager";
@@ -39,10 +43,30 @@ export function SuppressionsPanel({ canManage }: { canManage: boolean }) {
   return (
     <Panel title={t.suppressions} description={t.suppressionsHint}>
       {canManage ? (
-        <form onSubmit={submit} noValidate className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]">
-          <TextField label={t.suppressionValue} value={value} onChange={(event) => setValue(event.target.value)} error={fieldMessage(add.error, "value")} maxLength={200} />
-          <TextField label={strings.common.noteLabel} value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} />
-          <Button type="submit" variant="secondary" loading={add.isPending} loadingLabel={strings.common.saving}>
+        <form
+          onSubmit={submit}
+          noValidate
+          className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]"
+        >
+          <TextField
+            label={t.suppressionValue}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            error={fieldMessage(add.error, "value")}
+            maxLength={200}
+          />
+          <TextField
+            label={strings.common.noteLabel}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={200}
+          />
+          <Button
+            type="submit"
+            variant="secondary"
+            loading={add.isPending}
+            loadingLabel={strings.common.saving}
+          >
             {t.addSuppression}
           </Button>
         </form>
@@ -77,12 +101,18 @@ export function SuppressionsPanel({ canManage }: { canManage: boolean }) {
                   {data.items.map((item) => (
                     <tr key={item.id}>
                       <td className={`${td} break-all`}>{item.value}</td>
-                      <td className={td}>{t.reasons[item.reason] ?? item.reason}</td>
+                      <td className={td}>
+                        {t.reasons[item.reason] ?? item.reason}
+                      </td>
                       <td className={td}>{formatDateTime(item.createdAt)}</td>
                       <td className={td}>{item.note ?? strings.common.none}</td>
                       {canManage ? (
                         <td className={td}>
-                          <button type="button" onClick={() => setRemoving(item)} className={`${ghostButton} px-2!`}>
+                          <button
+                            type="button"
+                            onClick={() => setRemoving(item)}
+                            className={`${ghostButton} px-2!`}
+                          >
                             {strings.common.remove}
                           </button>
                         </td>
@@ -91,7 +121,11 @@ export function SuppressionsPanel({ canManage }: { canManage: boolean }) {
                   ))}
                 </tbody>
               </DataTable>
-              <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+              <Pager
+                page={data.page}
+                totalPages={data.totalPages}
+                onPage={setPage}
+              />
             </>
           )
         }
@@ -104,7 +138,11 @@ export function SuppressionsPanel({ canManage }: { canManage: boolean }) {
           cancelLabel={strings.common.cancel}
           pendingLabel={strings.common.saving}
           pending={remove.isPending}
-          onConfirm={() => remove.mutate(removing.id, { onSuccess: () => setRemoving(undefined) })}
+          onConfirm={() =>
+            remove.mutate(removing.id, {
+              onSuccess: () => setRemoving(undefined),
+            })
+          }
           onClose={() => setRemoving(undefined)}
         >
           <FormAlert error={remove.error} />

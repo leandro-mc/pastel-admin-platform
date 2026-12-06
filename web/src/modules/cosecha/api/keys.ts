@@ -15,7 +15,8 @@ export const cosechaKeys = {
   shipments: (query: string) => ["cosecha", "shipments", query] as const,
   shipment: (id: string) => ["cosecha", "shipment", id] as const,
   candidates: (id: string) => ["cosecha", "candidates", id] as const,
-  pendingOrders: (query: string) => ["cosecha", "pending-orders", query] as const,
+  pendingOrders: (query: string) =>
+    ["cosecha", "pending-orders", query] as const,
   balances: (seasonId: string) => ["cosecha", "balances", seasonId] as const,
   statement: (producerId: string, seasonId: string) =>
     ["cosecha", "statement", producerId, seasonId] as const,

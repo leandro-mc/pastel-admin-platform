@@ -2,7 +2,14 @@ import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useAuth } from "@/core/auth";
-import { Badge, Button, CheckboxField, SelectField, StateView, TextField } from "@/core/ui";
+import {
+  Badge,
+  Button,
+  CheckboxField,
+  SelectField,
+  StateView,
+  TextField,
+} from "@/core/ui";
 import { useProducers, useSeasons } from "../api/queries";
 import { ContactLinks } from "../components/ContactLinks";
 import { Pager } from "../components/Pager";
@@ -10,7 +17,14 @@ import { QueryState } from "../components/QueryState";
 import { formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { pageClass, primaryButton, td, tdNumber, th, thNumber } from "../styles";
+import {
+  pageClass,
+  primaryButton,
+  td,
+  tdNumber,
+  th,
+  thNumber,
+} from "../styles";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { DataTable } from "../components/DataTable";
@@ -29,7 +43,9 @@ export function Component() {
   const [page, setPage] = useState(1);
 
   const season =
-    seasonId || seasons.data?.find((item) => item.status === "Active")?.id || "";
+    seasonId ||
+    seasons.data?.find((item) => item.status === "Active")?.id ||
+    "";
   const producers = useProducers({
     page,
     pageSize: 20,
@@ -104,46 +120,58 @@ export function Component() {
             ) : (
               <>
                 <DataTable>
-                    <thead>
-                      <tr>
-                        <th className={th}>{t.name}</th>
-                        <th className={th}>{t.pickupPoint}</th>
-                        <th className={th}>{t.phones}</th>
-                        <th className={thNumber}>{t.capacityColumn}</th>
-                        <th className={th}>{t.status}</th>
+                  <thead>
+                    <tr>
+                      <th className={th}>{t.name}</th>
+                      <th className={th}>{t.pickupPoint}</th>
+                      <th className={th}>{t.phones}</th>
+                      <th className={thNumber}>{t.capacityColumn}</th>
+                      <th className={th}>{t.status}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.items.map((producer) => (
+                      <tr key={producer.id}>
+                        <td className={td}>
+                          <Link
+                            to={cosechaPaths.producer(producer.id)}
+                            className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                          >
+                            {producer.name}
+                          </Link>
+                        </td>
+                        <td className={td}>
+                          {producer.pickupPoint ?? strings.common.none}
+                        </td>
+                        <td className={td}>
+                          <div className="flex flex-col">
+                            {producer.phones.map((phone) => (
+                              <ContactLinks
+                                key={phone.phone}
+                                name={producer.name}
+                                phone={phone.phone}
+                              />
+                            ))}
+                          </div>
+                        </td>
+                        <td className={tdNumber}>
+                          {formatKg(producer.capacityKg)}
+                        </td>
+                        <td className={td}>
+                          <Badge
+                            variant={
+                              producer.isArchived ? "neutral" : "success"
+                            }
+                          >
+                            {producer.isArchived
+                              ? t.archivedBadge
+                              : t.activeBadge}
+                          </Badge>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {data.items.map((producer) => (
-                        <tr key={producer.id}>
-                          <td className={td}>
-                            <Link
-                              to={cosechaPaths.producer(producer.id)}
-                              className="font-medium text-accent-strong underline-offset-2 hover:underline"
-                            >
-                              {producer.name}
-                            </Link>
-                          </td>
-                          <td className={td}>
-                            {producer.pickupPoint ?? strings.common.none}
-                          </td>
-                          <td className={td}>
-                            <div className="flex flex-col">
-                              {producer.phones.map((phone) => (
-                                <ContactLinks key={phone.phone} name={producer.name} phone={phone.phone} />
-                              ))}
-                            </div>
-                          </td>
-                          <td className={tdNumber}>{formatKg(producer.capacityKg)}</td>
-                          <td className={td}>
-                            <Badge variant={producer.isArchived ? "neutral" : "success"}>
-                              {producer.isArchived ? t.archivedBadge : t.activeBadge}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </DataTable>
+                    ))}
+                  </tbody>
+                </DataTable>
                 <Pager
                   page={data.page}
                   totalPages={data.totalPages}

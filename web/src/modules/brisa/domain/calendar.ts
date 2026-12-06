@@ -5,20 +5,64 @@ import { addDays } from "./dates";
  * texto sea idéntico en cualquier navegador: «Sábado 17 de octubre», «17 oct», «Octubre 2026», «LUN».
  */
 
-const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"] as const;
-const MONTHS = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio",
-  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+const WEEKDAYS = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
 ] as const;
-const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"] as const;
-const WEEKDAYS_UPPER = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"] as const;
+const MONTHS = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+] as const;
+const MONTHS_SHORT = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+] as const;
+const WEEKDAYS_UPPER = [
+  "DOM",
+  "LUN",
+  "MAR",
+  "MIÉ",
+  "JUE",
+  "VIE",
+  "SÁB",
+] as const;
 
 /** Encabezado de la cuadrícula del mes, de lunes a domingo. */
 export const MONTH_HEADERS = ["L", "M", "X", "J", "V", "S", "D"] as const;
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
 const parts = (date: string) => {
-  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+  const [year, month, day] = date.split("-").map(Number) as [
+    number,
+    number,
+    number,
+  ];
   return { year, month, day };
 };
 const dayOfWeek = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
@@ -30,7 +74,8 @@ export const mondayIndex = (date: string) => (dayOfWeek(date) + 6) % 7;
 export const weekStart = (date: string) => addDays(date, -mondayIndex(date));
 
 /** Los siete días del carrusel de la Semana: dos antes del día enfocado y cuatro después (ficha §4). */
-export const carouselDates = (focus: string): string[] => Array.from({ length: 7 }, (_, i) => addDays(focus, i - 2));
+export const carouselDates = (focus: string): string[] =>
+  Array.from({ length: 7 }, (_, i) => addDays(focus, i - 2));
 
 /** Primer día del mes que está `delta` meses de distancia de la fecha. */
 export function shiftMonth(date: string, delta: number): string {
@@ -85,7 +130,8 @@ export function formatMonthYear(date: string): string {
 }
 
 /** «LUN». */
-export const formatWeekdayShort = (date: string) => WEEKDAYS_UPPER[dayOfWeek(date)]!;
+export const formatWeekdayShort = (date: string) =>
+  WEEKDAYS_UPPER[dayOfWeek(date)]!;
 
 /** «12 oct – 18 oct». */
 export const formatRange = (from: string, to: string) =>

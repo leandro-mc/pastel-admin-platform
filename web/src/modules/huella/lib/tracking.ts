@@ -14,12 +14,7 @@ export const closedStatuses: readonly OfferStatus[] = [
 ];
 
 export type StatusFilter =
-  | "all"
-  | "saved"
-  | "applied"
-  | "interview"
-  | "offer"
-  | "closed";
+  "all" | "saved" | "applied" | "interview" | "offer" | "closed";
 
 export const statusFilters: readonly StatusFilter[] = [
   "all",
@@ -81,13 +76,34 @@ export function documentsOf(
   const docs: OfferDoc[] = [
     ...versions
       .filter((v) => v.offerId === offerId)
-      .map((v) => ({ kind: "cv" as const, id: v.id, name: v.name, language: v.language, sentAt: v.sentAt, createdAt: v.createdAt })),
+      .map((v) => ({
+        kind: "cv" as const,
+        id: v.id,
+        name: v.name,
+        language: v.language,
+        sentAt: v.sentAt,
+        createdAt: v.createdAt,
+      })),
     ...letters
       .filter((l) => l.offerId === offerId)
-      .map((l) => ({ kind: "letter" as const, id: l.id, name: l.name, language: l.language, sentAt: l.sentAt, createdAt: l.createdAt })),
+      .map((l) => ({
+        kind: "letter" as const,
+        id: l.id,
+        name: l.name,
+        language: l.language,
+        sentAt: l.sentAt,
+        createdAt: l.createdAt,
+      })),
     ...emails
       .filter((e) => e.offerId === offerId)
-      .map((e) => ({ kind: "email" as const, id: e.id, name: e.name, language: e.language, sentAt: e.sentAt, createdAt: e.createdAt })),
+      .map((e) => ({
+        kind: "email" as const,
+        id: e.id,
+        name: e.name,
+        language: e.language,
+        sentAt: e.sentAt,
+        createdAt: e.createdAt,
+      })),
   ];
   return { docs, sent: docs.filter((d) => d.sentAt !== null).length };
 }

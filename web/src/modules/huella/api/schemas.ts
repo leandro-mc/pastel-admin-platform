@@ -268,7 +268,13 @@ export const cvDocumentSchema = z.object({
   }),
   summary: text,
   /** `soft`: la categoría de competencias personales dentro de las habilidades de un CV combinado. */
-  skills: z.array(z.object({ label: text, items: z.array(text), soft: z.boolean().optional() })),
+  skills: z.array(
+    z.object({
+      label: text,
+      items: z.array(text),
+      soft: z.boolean().optional(),
+    }),
+  ),
   competencies: z
     .array(
       z.object({
@@ -661,7 +667,9 @@ export const BACKUP_FORMAT = "pastel-huella-bank";
 /** La versión del documento que esta pantalla entiende (la misma que escribe el servidor). */
 export const BACKUP_VERSION = 1;
 
-const backupParent = z.looseObject({ achievements: z.array(z.unknown()).default([]) });
+const backupParent = z.looseObject({
+  achievements: z.array(z.unknown()).default([]),
+});
 
 /**
  * Lo mínimo que la pantalla necesita del archivo para mostrar qué trae antes de importarlo. El servidor valida todo lo

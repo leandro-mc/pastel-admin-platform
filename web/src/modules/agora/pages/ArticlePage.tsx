@@ -10,7 +10,12 @@ import { ArticleActions } from "../components/ArticleActions";
 import { ContentTypeBadge, VideoChip } from "../components/ContentTypeBadge";
 import { AgoraPage, LoadError, LoadingState } from "../components/Feedback";
 import { SealBar, SealExplanation } from "../components/SealBadge";
-import { cardClass, flushClass, linkClass, serifClass } from "../components/styles";
+import {
+  cardClass,
+  flushClass,
+  linkClass,
+  serifClass,
+} from "../components/styles";
 import { VideoFacade } from "../components/VideoFacade";
 import { Rail } from "../components/Rail";
 import { MarkdownView } from "../lib/MarkdownView";
@@ -56,12 +61,18 @@ function ArticleView({ article }: { article: ArticleDetail }) {
   const { card } = article;
   const blocks = [
     { id: "known", title: strings.article.known, text: article.knownText },
-    { id: "unknown", title: strings.article.unknown, text: article.unknownText },
+    {
+      id: "unknown",
+      title: strings.article.unknown,
+      text: article.unknownText,
+    },
     { id: "why", title: strings.article.why, text: article.whyItMatters },
   ].filter((block) => block.text);
 
   return (
-    <article className={`${cardClass} ${flushClass} flex flex-col gap-5 sm:p-5`}>
+    <article
+      className={`${cardClass} ${flushClass} flex flex-col gap-5 sm:p-5`}
+    >
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <ContentTypeBadge type={card.contentType} />
@@ -71,7 +82,9 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         <p className="text-sm text-muted">
           {[
             strings.common.by(card.authorName),
-            card.publishedAt ? strings.common.published(formatDate(card.publishedAt)) : null,
+            card.publishedAt
+              ? strings.common.published(formatDate(card.publishedAt))
+              : null,
             strings.common.updated(formatDate(article.updatedAt)),
             strings.common.readingMinutes(card.readingMinutes),
             article.periodLabel,
@@ -80,13 +93,19 @@ function ArticleView({ article }: { article: ArticleDetail }) {
             .join(" · ")}
         </p>
         <p className="text-sm">
-          <Link to={exploreUrl({ categoria: card.categorySlug })} className={linkClass}>
+          <Link
+            to={exploreUrl({ categoria: card.categorySlug })}
+            className={linkClass}
+          >
             {card.categoryName}
           </Link>
           {card.seriesName && card.seriesSlug ? (
             <>
               {" · "}
-              <Link to={exploreUrl({ serie: card.seriesSlug })} className={linkClass}>
+              <Link
+                to={exploreUrl({ serie: card.seriesSlug })}
+                className={linkClass}
+              >
                 {strings.article.seriesPart(card.seriesName, card.seriesOrder)}
               </Link>
             </>
@@ -94,7 +113,10 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         </p>
       </header>
 
-      <section aria-labelledby="art-summary" className="rounded-lg bg-surface-sunken px-4 py-3">
+      <section
+        aria-labelledby="art-summary"
+        className="rounded-lg bg-surface-sunken px-4 py-3"
+      >
         <h2 id="art-summary" className="text-xs font-bold text-muted">
           {strings.article.summary}
         </h2>
@@ -110,13 +132,21 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       ) : null}
 
       {article.corrections.length > 0 ? (
-        <section aria-labelledby="art-corrections" className="flex flex-col gap-2 rounded-lg bg-info-soft p-4">
-          <h2 id="art-corrections" className={h2}>{strings.article.corrections}</h2>
+        <section
+          aria-labelledby="art-corrections"
+          className="flex flex-col gap-2 rounded-lg bg-info-soft p-4"
+        >
+          <h2 id="art-corrections" className={h2}>
+            {strings.article.corrections}
+          </h2>
           <ul className="flex flex-col gap-2">
             {article.corrections.map((correction) => (
               <li key={correction.id} className="leading-relaxed text-fg">
                 <span className="font-semibold">
-                  {strings.article.correctedOn(formatDate(correction.correctedAt))}.
+                  {strings.article.correctedOn(
+                    formatDate(correction.correctedAt),
+                  )}
+                  .
                 </span>{" "}
                 {correction.text}
               </li>
@@ -133,7 +163,10 @@ function ArticleView({ article }: { article: ArticleDetail }) {
               aria-labelledby={`art-${block.id}`}
               className="flex flex-col gap-1 border-l-4 border-line pl-3.5"
             >
-              <h2 id={`art-${block.id}`} className="text-base font-bold text-fg">
+              <h2
+                id={`art-${block.id}`}
+                className="text-base font-bold text-fg"
+              >
                 {block.title}
               </h2>
               <p className="leading-relaxed text-fg-secondary">{block.text}</p>
@@ -144,19 +177,26 @@ function ArticleView({ article }: { article: ArticleDetail }) {
 
       {article.body.trim() !== "" ? (
         <section aria-labelledby="art-body" className="flex flex-col gap-3">
-          <h2 id="art-body" className={h2}>{strings.article.body}</h2>
+          <h2 id="art-body" className={h2}>
+            {strings.article.body}
+          </h2>
           <MarkdownView source={article.body} />
         </section>
       ) : null}
 
       <section aria-labelledby="art-sources" className="flex flex-col gap-3">
-        <h2 id="art-sources" className={h2}>{strings.article.sources}</h2>
+        <h2 id="art-sources" className={h2}>
+          {strings.article.sources}
+        </h2>
         {article.sources.length === 0 ? (
           <p className="text-fg-secondary">{strings.article.sourcesMissing}</p>
         ) : (
           <ol className="flex flex-col">
             {article.sources.map((source) => (
-              <li key={`${source.url}-${source.title}`} className="border-t border-line py-2.5 leading-relaxed text-fg">
+              <li
+                key={`${source.url}-${source.title}`}
+                className="border-t border-line py-2.5 leading-relaxed text-fg"
+              >
                 <a
                   href={source.url}
                   target="_blank"
@@ -171,10 +211,14 @@ function ArticleView({ article }: { article: ArticleDetail }) {
                   <Badge>{strings.article.sourceKinds[source.kind]}</Badge>
                 </span>
                 <p className="text-sm text-muted">
-                  {[source.author, formatDateOnly(source.publishedOn)].filter(Boolean).join(" · ")}
+                  {[source.author, formatDateOnly(source.publishedOn)]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
                 {source.contextNote ? (
-                  <p className="text-sm text-fg-secondary">{source.contextNote}</p>
+                  <p className="text-sm text-fg-secondary">
+                    {source.contextNote}
+                  </p>
                 ) : null}
               </li>
             ))}
@@ -183,12 +227,17 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       </section>
 
       <section aria-labelledby="art-how" className="flex flex-col gap-3">
-        <h2 id="art-how" className={h2}>{strings.article.howWeKnow}</h2>
+        <h2 id="art-how" className={h2}>
+          {strings.article.howWeKnow}
+        </h2>
         <SealExplanation seal={card.seal} />
         {article.verifications.length > 0 ? (
           <ul className="flex flex-col gap-3">
             {article.verifications.map((verification) => (
-              <li key={verification.id} className="flex flex-col gap-1 border-t border-line pt-3">
+              <li
+                key={verification.id}
+                className="flex flex-col gap-1 border-t border-line pt-3"
+              >
                 <p className="text-sm font-semibold text-fg">
                   {strings.article.verificationBy(
                     verification.reviewerName,
@@ -201,12 +250,16 @@ function ArticleView({ article }: { article: ArticleDetail }) {
                   )}
                 </p>
                 <p className="text-sm text-fg-secondary">
-                  <span className="font-semibold">{strings.article.scope}:</span>{" "}
+                  <span className="font-semibold">
+                    {strings.article.scope}:
+                  </span>{" "}
                   {verification.scope}
                 </p>
                 {verification.note ? (
                   <p className="text-sm text-fg-secondary">
-                    <span className="font-semibold">{strings.article.note}:</span>{" "}
+                    <span className="font-semibold">
+                      {strings.article.note}:
+                    </span>{" "}
                     {verification.note}
                   </p>
                 ) : null}
@@ -222,8 +275,13 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       </section>
 
       {article.tags.length > 0 ? (
-        <section aria-label={strings.article.tagsLabel} className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-muted">{strings.article.tagsLabel}:</span>
+        <section
+          aria-label={strings.article.tagsLabel}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span className="text-sm font-semibold text-muted">
+            {strings.article.tagsLabel}:
+          </span>
           {article.tags.map((tag) => (
             <Link
               key={tag}

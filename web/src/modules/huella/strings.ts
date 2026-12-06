@@ -49,7 +49,8 @@ export const strings = {
     saving: "Guardando…",
     discard: "Descartar cambios",
     discardTitle: "Descartar cambios",
-    discardMessage: "Se pierde lo que cambió desde el último guardado y el documento vuelve a como está guardado.",
+    discardMessage:
+      "Se pierde lo que cambió desde el último guardado y el documento vuelve a como está guardado.",
   },
   autosave: {
     saving: "Guardando…",
@@ -286,7 +287,8 @@ export const strings = {
       "Lleve todo su banco en un archivo: para no perderlo, para guardarlo antes de un cambio grande o para usarlo en otra computadora.",
     export: {
       title: "Exportar",
-      description: "Descargue su perfil y su banco completo en un archivo JSON.",
+      description:
+        "Descargue su perfil y su banco completo en un archivo JSON.",
       today: "Hoy tiene en su banco:",
       includesTitle: "Qué incluye",
       includes:
@@ -303,7 +305,8 @@ export const strings = {
     },
     import: {
       title: "Importar",
-      description: "Cargue un respaldo descargado desde Huella para reemplazar con él su banco.",
+      description:
+        "Cargue un respaldo descargado desde Huella para reemplazar con él su banco.",
       warning:
         "Importar reemplaza por completo su perfil y su banco actuales por lo que trae el archivo. Si algo del archivo no es válido, no se cambia nada.",
       pick: "Archivo de respaldo (.json)",
@@ -312,10 +315,12 @@ export const strings = {
       compare: "Qué cambia",
       fileColumn: "Archivo",
       todayColumn: "Hoy",
-      profile: "El archivo también trae su perfil (nombre, contacto y enlaces) y lo reemplaza.",
+      profile:
+        "El archivo también trae su perfil (nombre, contacto y enlaces) y lo reemplaza.",
       noProfile: "El archivo no trae el perfil: se conserva el actual.",
       saveFirst: "Descargar copia de lo actual antes",
-      saveFirstHint: "Si el archivo no es lo que esperaba, esa copia le permite volver atrás.",
+      saveFirstHint:
+        "Si el archivo no es lo que esperaba, esa copia le permite volver atrás.",
       replace: "Reemplazar mi banco con este archivo",
       clear: "Elegir otro archivo",
       confirmTitle: "Reemplazar el banco",
@@ -325,9 +330,11 @@ export const strings = {
       working: "Importando…",
       success: "Banco importado.",
       successDetail: "Ahora tiene:",
-      problemsTitle: "No se importó nada. Corrija esto en el archivo e intente de nuevo:",
+      problemsTitle:
+        "No se importó nada. Corrija esto en el archivo e intente de nuevo:",
       reasons: {
-        too_big: "El archivo pesa más de 1 MB, que es el máximo que acepta el servidor.",
+        too_big:
+          "El archivo pesa más de 1 MB, que es el máximo que acepta el servidor.",
         not_json: "El archivo no es un JSON válido.",
         not_backup:
           "Este archivo no parece un respaldo del banco de Huella. Use uno descargado desde esta pantalla.",
@@ -361,7 +368,8 @@ export const strings = {
       edit: "Editar",
       delete: "Eliminar",
       create: "Crear paleta propia",
-      limit: (max: number) => `Ya tiene ${max} paletas propias: elimine una para crear otra.`,
+      limit: (max: number) =>
+        `Ya tiene ${max} paletas propias: elimine una para crear otra.`,
       swatches: (name: string) => `Colores de la paleta ${name}`,
       deleteTitle: "Eliminar paleta",
       deleteMessage: (name: string) =>
@@ -371,7 +379,12 @@ export const strings = {
       title: "Cómo se organiza una paleta",
       description:
         "Cuatro colores en tres niveles de jerarquía, más los estados, que son fijos. Pocos colores, cada uno con un trabajo claro, es lo que hace que una pantalla se entienda de un vistazo.",
-      level: { base: "Base", accent: "Acento", marker: "Elegido", states: "Estados" },
+      level: {
+        base: "Base",
+        accent: "Acento",
+        marker: "Elegido",
+        states: "Estados",
+      },
       rows: {
         fondo: {
           name: "Fondo",
@@ -407,13 +420,16 @@ export const strings = {
     },
     preview: {
       title: "Vista previa",
-      description: "La misma pantalla con la paleta, para ver cómo se separan fondo, tarjetas, texto, acciones y estados.",
+      description:
+        "La misma pantalla con la paleta, para ver cómo se separan fondo, tarjetas, texto, acciones y estados.",
       modeLabel: "Modo de la vista previa",
       modes: { light: "Claro", dark: "Oscuro" },
-      editing: "Vista previa de la paleta que está editando (todavía sin guardar).",
+      editing:
+        "Vista previa de la paleta que está editando (todavía sin guardar).",
       sample: {
         pageTitle: "Crear CV y carta",
-        pageDescription: "Elija una oferta, genere su CV y lleve el control de lo que ya envió.",
+        pageDescription:
+          "Elija una oferta, genere su CV y lleve el control de lo que ya envió.",
         tabs: ["Ofertas", "Generar", "Documentos"],
         panelTitle: "Ofertas",
         panelText: "Pegue el texto de la oferta para analizarla.",
@@ -454,17 +470,29 @@ export const strings = {
       from: "Partir de",
       hex: "Código (#rrggbb)",
       picker: (name: string) => `Selector de color: ${name}`,
-      used: (hex: string) => `Se usa ${hex} (ajustado para que sea cómodo de ver y legible).`,
+      used: (hex: string) =>
+        `Se usa ${hex} (ajustado para que sea cómodo de ver y legible).`,
       invalid: "Escriba un color hexadecimal, por ejemplo #3a414b.",
-      purple: "Ese tono cae en el rango morado, que Pastel no usa. Pruebe otro.",
-      purpleDerived: "Con estos colores algún tono derivado cae en el rango morado, que Pastel no usa. Pruebe otro tono.",
+      purple:
+        "Ese tono cae en el rango morado, que Pastel no usa. Pruebe otro.",
+      purpleDerived:
+        "Con estos colores algún tono derivado cae en el rango morado, que Pastel no usa. Pruebe otro tono.",
       save: "Guardar y usar",
       cancel: "Cancelar",
       fields: {
-        fondo: { label: "Fondo", hint: "Un tono claro y suave: es lo que más se ve." },
+        fondo: {
+          label: "Fondo",
+          hint: "Un tono claro y suave: es lo que más se ve.",
+        },
         texto: { label: "Texto", hint: "Casi negro, con un matiz si quiere." },
-        acento: { label: "Acento", hint: "El color de las acciones. Mejor medio u oscuro, sin brillo." },
-        realce: { label: "Realce", hint: "Para lo elegido. Puede ser igual al acento." },
+        acento: {
+          label: "Acento",
+          hint: "El color de las acciones. Mejor medio u oscuro, sin brillo.",
+        },
+        realce: {
+          label: "Realce",
+          hint: "Para lo elegido. Puede ser igual al acento.",
+        },
       },
     },
     checks: {
@@ -571,7 +599,9 @@ export const strings = {
       needOffer:
         "La carta se escribe para una oferta concreta: elíjala en la pestaña Ofertas.",
       aiTitle: (n: number) =>
-        n === 1 ? "Redactando su carta" : "Redactando su carta en español e inglés",
+        n === 1
+          ? "Redactando su carta"
+          : "Redactando su carta en español e inglés",
       run: (label: string, model: string) =>
         `Redactar la carta con ${label} (${model})`,
       externalHint:
@@ -610,7 +640,8 @@ export const strings = {
         onePageRule:
           "La carta siempre debe entrar en una sola página: no se encoge, se acorta.",
         save: "Guardar cambios",
-        discardMessage: "Se pierde lo que cambió desde el último guardado y la carta vuelve a como está guardada.",
+        discardMessage:
+          "Se pierde lo que cambió desde el último guardado y la carta vuelve a como está guardada.",
         removeParagraph: "este párrafo",
         sendTitle: "Envío y descarga",
         sendHint:
@@ -637,7 +668,9 @@ export const strings = {
       needOffer:
         "El correo se escribe para una oferta concreta: elíjala en la pestaña Ofertas.",
       aiTitle: (n: number) =>
-        n === 1 ? "Redactando su correo" : "Redactando su correo en español e inglés",
+        n === 1
+          ? "Redactando su correo"
+          : "Redactando su correo en español e inglés",
       run: (label: string, model: string) =>
         `Redactar el correo con ${label} (${model})`,
       externalHint:
@@ -665,7 +698,8 @@ export const strings = {
         total: (n: number, max: number) =>
           `${n} de unos ${max} caracteres entre todos los párrafos`,
         save: "Guardar cambios",
-        discardMessage: "Se pierde lo que cambió desde el último guardado y el correo vuelve a como está guardado.",
+        discardMessage:
+          "Se pierde lo que cambió desde el último guardado y el correo vuelve a como está guardado.",
         removeParagraph: "este párrafo",
         sendTitle: "Enviar el correo",
         sendHint:
@@ -674,7 +708,8 @@ export const strings = {
         attachBody:
           "Los enlaces no pueden adjuntar archivos: descargue el CV de esta oferta en PDF (pestaña Documentos) y adjúntelo antes de enviar. El correo ya lo menciona.",
         previewTitle: "Así se ve",
-        noRecipient: "Sin destinatario: escriba la dirección en «Para» (pestaña Contenido) o péguela en su correo.",
+        noRecipient:
+          "Sin destinatario: escriba la dirección en «Para» (pestaña Contenido) o péguela en su correo.",
         openMail: "Abrir en mi correo",
         openGmail: "Abrir en Gmail",
         copySubject: "Copiar asunto",
@@ -694,7 +729,12 @@ export const strings = {
     docs: {
       title: "Documentos generados",
       typeFilter: "Tipo",
-      types: { all: "CV, cartas y correos", cv: "Solo CV", letter: "Solo cartas", email: "Solo correos" },
+      types: {
+        all: "CV, cartas y correos",
+        cv: "Solo CV",
+        letter: "Solo cartas",
+        email: "Solo correos",
+      },
       letterKind: "Carta",
       emailKind: "Correo",
       searchLabel: "Buscar documento",
@@ -721,7 +761,8 @@ export const strings = {
       unsent: "Sin enviar",
       markSent: "Marcar como enviado",
       unmarkSent: "Quitar envío",
-      markedSent: "Marcado como enviado. La oferta pasó a «Postulada» si estaba sin postular.",
+      markedSent:
+        "Marcado como enviado. La oferta pasó a «Postulada» si estaba sin postular.",
       none: "Aún no generó documentos. Elija una oferta y use «Generar».",
       noMatch: "Ningún documento coincide con la búsqueda o el filtro.",
       forOffer: "Oferta",
@@ -777,7 +818,8 @@ export const strings = {
       },
       languageHint:
         "El CV se redacta completo en el idioma que elija, aunque su banco esté en otro. Con «ambos» se crea una versión por idioma.",
-      fromOffer: "Se generará a partir de la oferta seleccionada (barra de arriba).",
+      fromOffer:
+        "Se generará a partir de la oferta seleccionada (barra de arriba).",
       actionTitle: "Generar",
       kindLabel: "Qué generar",
       kinds: {
@@ -823,8 +865,7 @@ export const strings = {
       toDocs: "Ver documentos",
       aiTitle: (n: number) =>
         n === 1 ? "Redactando su CV" : "Redactando su CV en español e inglés",
-      run: (label: string, model: string) =>
-        `Generar con ${label} (${model})`,
+      run: (label: string, model: string) => `Generar con ${label} (${model})`,
       externalHint:
         "1. Descargue las instrucciones: llevan su oferta, su banco y los límites del nivel. Péguelas completas en la IA que prefiera; con una sola respuesta tendrá el CV en el idioma o idiomas elegidos.",
       draft: "Borrador rápido sin IA",
@@ -869,7 +910,8 @@ export const strings = {
       loading: "Preparando el PDF…",
       retry: "Reintentar",
       openPdf: "Abrir PDF",
-      openPdfLabel: (name: string) => `Abrir el PDF de «${name}» en una pestaña nueva`,
+      openPdfLabel: (name: string) =>
+        `Abrir el PDF de «${name}» en una pestaña nueva`,
       loadFailed:
         "No se pudo abrir el PDF. Revise que la sesión siga abierta o que el motor de PDF esté instalado en el servidor.",
       unavailable:
@@ -888,7 +930,8 @@ export const strings = {
         bulletCount: (n: number) => `${n} ${n === 1 ? "viñeta" : "viñetas"}`,
         removeShort: "Quitar",
         removedShort: "Sección quitada",
-        discardMessage: "Se pierde lo que cambió desde el último guardado y el CV vuelve a como está guardado.",
+        discardMessage:
+          "Se pierde lo que cambió desde el último guardado y el CV vuelve a como está guardado.",
         leaveTitle: "Tiene cambios sin guardar",
         leaveMessage: "Si sale ahora pierde lo que cambió en la edición libre.",
         leaveStay: "Seguir editando",
@@ -921,14 +964,17 @@ export const strings = {
           confirmTitle: (section: string) => `Regenerar «${section}»`,
           confirmMessage: (section: string, target: string) =>
             `La IA volverá a redactar «${section}» desde su banco, ${target}. Lo que hay ahora en esta sección, incluidos los cambios que hizo a mano, se pierde y se reemplaza. Nada se guarda hasta «Guardar cambios»; con «Descartar cambios» vuelve a lo último guardado.`,
-          headlineNote: " Solo se vuelve a redactar el titular: el nombre y el contacto no cambian.",
+          headlineNote:
+            " Solo se vuelve a redactar el titular: el nombre y el contacto no cambian.",
           generateTitle: (section: string) => `Generar «${section}» con IA`,
           generateMessage: (section: string, target: string) =>
             `La IA redactará «${section}» desde su banco, ${target}. Se agrega al borrador; nada se guarda hasta «Guardar cambios» y «Descartar cambios» la quita.`,
-          run: (label: string, model: string) => `Redactar con ${label} (${model})`,
+          run: (label: string, model: string) =>
+            `Redactar con ${label} (${model})`,
           externalHint:
             "1. Descargue las instrucciones: llevan la oferta (o el enfoque), su banco y las reglas de esta sección. Péguelas completas en la IA que prefiera; con su respuesta tendrá la sección.",
-          doneWarnings: (n: number) => `Sección aplicada al borrador, con ${n} aviso${n === 1 ? "" : "s"} de lo que no pasó la validación. Revísela y pulse «Guardar cambios».`,
+          doneWarnings: (n: number) =>
+            `Sección aplicada al borrador, con ${n} aviso${n === 1 ? "" : "s"} de lo que no pasó la validación. Revísela y pulse «Guardar cambios».`,
           targetOffer: (title: string) => `contra la oferta «${title}»`,
           targetFocus: "según el enfoque de este CV",
           title: (section: string) => `Redactando «${section}» con IA`,
@@ -997,7 +1043,8 @@ export const strings = {
         redo: "Volver a redactar",
       },
       pair: {
-        title: (language: string) => `Actualizando la versión en ${language} con IA`,
+        title: (language: string) =>
+          `Actualizando la versión en ${language} con IA`,
         step: (name: string) => `Reflejar los cambios en «${name}»`,
         stale: (language: string, name: string) =>
           `Esta versión está desactualizada: se cambió la versión en ${language} («${name}») y falta reflejarlo aquí.`,
@@ -1038,7 +1085,8 @@ export const strings = {
       description:
         "Redacta de nuevo esta versión desde su banco, con la misma oferta, nivel, papel e idioma, y reemplaza su contenido. Lo que escriba la IA no puede traer cifras que su banco no tenga: lo que no cumpla se descarta.",
       busy: "Redactando de nuevo su CV",
-      run: (label: string, model: string) => `Redactar de nuevo con ${label} (${model})`,
+      run: (label: string, model: string) =>
+        `Redactar de nuevo con ${label} (${model})`,
       savedPdf:
         "Si la versión se actualizó, ya puede descargar el PDF o el Word.",
     },
@@ -1116,7 +1164,9 @@ export const strings = {
     rejected: (n: number) =>
       `Se descartó ${n} línea${n === 1 ? "" : "s"} que no pasó la validación`,
     imported: (n: number) =>
-      n === 1 ? "Se importó y validó la respuesta." : `Se importaron ${n} elementos.`,
+      n === 1
+        ? "Se importó y validó la respuesta."
+        : `Se importaron ${n} elementos.`,
     importedNothing: "La respuesta no trajo nada que se pudiera usar.",
   },
   history: {
@@ -1146,9 +1196,9 @@ export const strings = {
     goStudio: "Ir a Crear CV",
     savedOn: "Guardada el",
     appliedOn: "Postulada el",
-    docsSent: (n: number) => `${n} documento${n === 1 ? "" : "s"} enviado${n === 1 ? "" : "s"}`,
-    docsReady: (n: number) =>
-      `${n} listo${n === 1 ? "" : "s"} sin enviar`,
+    docsSent: (n: number) =>
+      `${n} documento${n === 1 ? "" : "s"} enviado${n === 1 ? "" : "s"}`,
+    docsReady: (n: number) => `${n} listo${n === 1 ? "" : "s"} sin enviar`,
     noDocs: "Sin documentos generados",
     followUp: {
       overdue: (days: number) =>
@@ -1168,8 +1218,7 @@ export const strings = {
     followUpHint:
       "Un recordatorio para escribir o llamar si no responden; el historial lo resalta cuando llega.",
     notes: "Notas",
-    notesHint:
-      "Contacto, salario, fechas de entrevista, lo que le dijeron…",
+    notesHint: "Contacto, salario, fechas de entrevista, lo que le dijeron…",
     save: "Guardar seguimiento",
     saved: "Seguimiento guardado.",
     sentDocs: "Documentos enviados",
@@ -1383,7 +1432,8 @@ export const strings = {
       open: "Abrir vista previa del borrador",
       banner:
         "Vista previa de su borrador. Solo usted la ve; así se verá en el enlace cuando publique.",
-      loadFailed: "No pudimos cargar la vista previa. Cierre esta pestaña e inténtelo de nuevo.",
+      loadFailed:
+        "No pudimos cargar la vista previa. Cierre esta pestaña e inténtelo de nuevo.",
     },
   },
   public: {

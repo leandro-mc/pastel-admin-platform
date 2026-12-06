@@ -15,7 +15,13 @@ export type BackupCounts = {
 };
 
 export type ReadBackup =
-  | { ok: true; raw: unknown; exportedAt: string | null; hasProfile: boolean; counts: BackupCounts }
+  | {
+      ok: true;
+      raw: unknown;
+      exportedAt: string | null;
+      hasProfile: boolean;
+      counts: BackupCounts;
+    }
   | { ok: false; reason: "too_big" | "not_json" | "not_backup" | "too_new" };
 
 /** Cuánto hay en el banco que ya está en el servidor (para compararlo con lo que trae el archivo). */
@@ -48,7 +54,8 @@ export function readBackup(text: string, bytes: number): ReadBackup {
   }
   const parsed = bankBackupSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, reason: "not_backup" };
-  if (parsed.data.version > BACKUP_VERSION) return { ok: false, reason: "too_new" };
+  if (parsed.data.version > BACKUP_VERSION)
+    return { ok: false, reason: "too_new" };
   const { bank } = parsed.data;
   return {
     ok: true,

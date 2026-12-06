@@ -1,10 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import {
-  Button,
-  CheckboxField,
-  ConfirmDialog,
-  Panel,
-} from "@/core/ui";
+import { Button, CheckboxField, ConfirmDialog, Panel } from "@/core/ui";
 import { strings } from "../strings";
 import { Collapsible } from "./Collapsible";
 import { ErrorNotice } from "./Form";
@@ -75,7 +70,13 @@ export function SectionEditor<S extends { id: string }, R extends VisibleRow>({
   extra,
   maxItems = 40,
 }: Props<S, R>) {
-  const list = useAutosaveRows<S, R>({ source, toRow, toPayload, isReady, save });
+  const list = useAutosaveRows<S, R>({
+    source,
+    toRow,
+    toPayload,
+    isReady,
+    save,
+  });
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [toRemove, setToRemove] = useState<R | null>(null);
@@ -144,46 +145,48 @@ export function SectionEditor<S extends { id: string }, R extends VisibleRow>({
         ) : null}
         {shown.map((row) => (
           <div key={row.key} data-row-key={row.key}>
-          <Collapsible
-            title={heading(row) || addLabel}
-            expanded={open.has(row.key)}
-            onToggle={() => toggle(row.key)}
-            actions={
-              <>
-                <CheckboxField
-                  label={strings.common.visible}
-                  checked={row.isVisible}
-                  onChange={(e) =>
-                    list.update(row.key, { isVisible: e.target.checked } as Partial<R>)
-                  }
-                />
-                <Button
-                  variant="ghost"
-                  type="button"
-                  aria-label={`${strings.common.remove}: ${heading(row) || addLabel}`}
-                  onClick={() => setToRemove(row)}
-                >
-                  {strings.common.remove}
-                </Button>
-              </>
-            }
-          >
-            <div className="flex flex-col gap-4">
-              {!row.id && !isReady(row) ? (
-                <p className="text-sm text-muted">
-                  {strings.autosave.incomplete(readyHint)}
-                </p>
-              ) : null}
-              <div className="grid gap-4 sm:grid-cols-2">
-                {fields(
-                  row,
-                  (patch) => list.update(row.key, patch),
-                  (field) => list.errorOf(row.key, field),
-                )}
+            <Collapsible
+              title={heading(row) || addLabel}
+              expanded={open.has(row.key)}
+              onToggle={() => toggle(row.key)}
+              actions={
+                <>
+                  <CheckboxField
+                    label={strings.common.visible}
+                    checked={row.isVisible}
+                    onChange={(e) =>
+                      list.update(row.key, {
+                        isVisible: e.target.checked,
+                      } as Partial<R>)
+                    }
+                  />
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    aria-label={`${strings.common.remove}: ${heading(row) || addLabel}`}
+                    onClick={() => setToRemove(row)}
+                  >
+                    {strings.common.remove}
+                  </Button>
+                </>
+              }
+            >
+              <div className="flex flex-col gap-4">
+                {!row.id && !isReady(row) ? (
+                  <p className="text-sm text-muted">
+                    {strings.autosave.incomplete(readyHint)}
+                  </p>
+                ) : null}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {fields(
+                    row,
+                    (patch) => list.update(row.key, patch),
+                    (field) => list.errorOf(row.key, field),
+                  )}
+                </div>
+                {extra ? extra(row) : null}
               </div>
-              {extra ? extra(row) : null}
-            </div>
-          </Collapsible>
+            </Collapsible>
           </div>
         ))}
         <ErrorNotice error={list.error} />

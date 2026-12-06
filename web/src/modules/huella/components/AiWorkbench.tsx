@@ -126,7 +126,10 @@ export function AiWorkbench({
                 onRun();
               }}
             >
-              {(runLabel ?? t.run)(active.label, active.model ?? active.defaultModel)}
+              {(runLabel ?? t.run)(
+                active.label,
+                active.model ?? active.defaultModel,
+              )}
             </Button>
             <Link
               to="/huella/ia"
@@ -230,7 +233,7 @@ export function AiWorkbench({
         />
       ) : null}
       {rejected.length > 0 ? (
-        <div className="rounded-xl border border-warning/40 border-l-4 border-l-warning bg-warning-soft px-4 py-3 text-sm text-fg">
+        <div className="rounded-xl border border-l-4 border-warning/40 border-l-warning bg-warning-soft px-4 py-3 text-sm text-fg">
           <p className="font-medium">{t.rejected}</p>
           <ul className="list-disc pl-5">
             {rejected.map((r) => (
@@ -249,7 +252,15 @@ export function AiWorkbench({
 }
 
 /** Paso numerado de la vía externa: el número es visual; la lista ordenada ya lo anuncia a los lectores de pantalla. */
-function Step({ n, text, children }: { n: number; text: string; children?: ReactNode }) {
+function Step({
+  n,
+  text,
+  children,
+}: {
+  n: number;
+  text: string;
+  children?: ReactNode;
+}) {
   return (
     <li className="flex gap-3">
       <span
@@ -259,7 +270,9 @@ function Step({ n, text, children }: { n: number; text: string; children?: React
         {n}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <p className="text-sm text-fg-secondary">{text.replace(/^\d+\.\s*/, "")}</p>
+        <p className="text-sm text-fg-secondary">
+          {text.replace(/^\d+\.\s*/, "")}
+        </p>
         {children}
       </div>
     </li>

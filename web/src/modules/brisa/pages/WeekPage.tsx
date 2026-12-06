@@ -4,7 +4,12 @@ import { strings } from "../strings";
 
 export function Component() {
   return (
-    <BrisaFrame section={strings.nav.week} title={strings.week.title} description={strings.week.description} ownPhoneHeader>
+    <BrisaFrame
+      section={strings.nav.week}
+      title={strings.week.title}
+      description={strings.week.description}
+      ownPhoneHeader
+    >
       <WeekView />
     </BrisaFrame>
   );

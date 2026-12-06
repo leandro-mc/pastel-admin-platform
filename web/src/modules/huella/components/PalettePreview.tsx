@@ -3,11 +3,20 @@ import type { CSSProperties } from "react";
 import { Alert, Badge, Button } from "@/core/ui";
 import { inputClass, labelClass } from "@/core/ui/styles";
 import type { Mode, Tokens } from "../lib/appearance/palette";
-import { chipClass, markedBadge, markedSurface, nestedCard } from "../lib/marker";
+import {
+  chipClass,
+  markedBadge,
+  markedSurface,
+  nestedCard,
+} from "../lib/marker";
 import { strings } from "../strings";
 
 const t = strings.appearance.preview.sample;
-const sidebarItems = [strings.nav.bank, strings.nav.studio, strings.nav.history] as const;
+const sidebarItems = [
+  strings.nav.bank,
+  strings.nav.studio,
+  strings.nav.history,
+] as const;
 
 type Props = {
   tokens: Tokens;
@@ -35,7 +44,9 @@ export function PalettePreview({ tokens, mode }: Props) {
             <span
               key={item}
               className={`rounded-lg px-2 py-2 text-xs font-medium ${
-                index === 1 ? "bg-accent-soft font-semibold text-accent-strong" : "text-fg-secondary"
+                index === 1
+                  ? "bg-accent-soft font-semibold text-accent-strong"
+                  : "text-fg-secondary"
               }`}
             >
               {item}
@@ -45,7 +56,9 @@ export function PalettePreview({ tokens, mode }: Props) {
 
         <div className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
           <header>
-            <p className="text-lg font-semibold tracking-tight text-fg">{t.pageTitle}</p>
+            <p className="text-lg font-semibold tracking-tight text-fg">
+              {t.pageTitle}
+            </p>
             <p className="text-xs text-muted">{t.pageDescription}</p>
           </header>
 
@@ -54,7 +67,9 @@ export function PalettePreview({ tokens, mode }: Props) {
               <span
                 key={tab}
                 className={`border-b-2 px-2.5 py-1.5 text-xs font-medium ${
-                  index === 1 ? "border-accent-strong text-accent-strong" : "border-transparent text-fg-secondary"
+                  index === 1
+                    ? "border-accent-strong text-accent-strong"
+                    : "border-transparent text-fg-secondary"
                 }`}
               >
                 {tab}
@@ -68,7 +83,9 @@ export function PalettePreview({ tokens, mode }: Props) {
               <p className="text-xs text-muted">{t.panelText}</p>
             </div>
 
-            <div className={`flex flex-col gap-2 rounded-xl border p-3 ${nestedCard}`}>
+            <div
+              className={`flex flex-col gap-2 rounded-xl border p-3 ${nestedCard}`}
+            >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold text-fg">{t.cardTitle}</p>
@@ -96,7 +113,9 @@ export function PalettePreview({ tokens, mode }: Props) {
               </div>
             </div>
 
-            <div className={`flex items-center justify-between gap-2 rounded-xl border p-3 ${markedSurface}`}>
+            <div
+              className={`flex items-center justify-between gap-2 rounded-xl border p-3 ${markedSurface}`}
+            >
               <div>
                 <p className="text-sm font-semibold text-fg">{t.cardTitle}</p>
                 <p className="text-xs text-fg-secondary">{t.cardCompany}</p>
@@ -117,7 +136,9 @@ export function PalettePreview({ tokens, mode }: Props) {
 
             <div className="flex flex-col gap-1.5">
               <span className={labelClass}>{t.field}</span>
-              <span className={`${inputClass} flex items-center`}>{t.fieldValue}</span>
+              <span className={`${inputClass} flex items-center`}>
+                {t.fieldValue}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -127,7 +148,9 @@ export function PalettePreview({ tokens, mode }: Props) {
               <Button variant="ghost" type="button">
                 {t.buttons.ghost}
               </Button>
-              <span className="text-sm font-medium text-accent-strong underline">{t.link}</span>
+              <span className="text-sm font-medium text-accent-strong underline">
+                {t.link}
+              </span>
             </div>
           </section>
 
