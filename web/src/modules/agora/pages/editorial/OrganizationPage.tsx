@@ -1,9 +1,21 @@
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { isApiError } from "@/core/api";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button, Dialog, Panel, TextField } from "@/core/ui";
-import { useSaveTaxonomy, type TaxonomyInput } from "../../api/mutations";
+import {
+  Alert,
+  Badge,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  Panel,
+  TextField,
+} from "@/core/ui";
+import {
+  useDeleteTaxonomy,
+  useSaveTaxonomy,
+  type TaxonomyInput,
+} from "../../api/mutations";
 import { useEditorialTaxonomy } from "../../api/queries";
 import type { TaxonomyItem } from "../../api/schemas";
 import { EditorialShell } from "../../components/EditorialShell";
@@ -17,6 +29,7 @@ import { strings } from "../../strings";
 const o = strings.editorial.organization;
 
 type Editing = { kind: "categories" | "series"; item?: TaxonomyItem };
+type Removing = { kind: "categories" | "series"; item: TaxonomyItem };
 
 /** Temas (categorías) y series. El enlace de cada uno no cambia al renombrarlo. */
 export function Component() {
@@ -33,8 +46,11 @@ export function Component() {
 }
 
 function Body() {
+  const notify = useNotify();
   const taxonomy = useEditorialTaxonomy();
+  const remove = useDeleteTaxonomy();
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [removing, setRemoving] = useState<Removing | null>(null);
 
   if (taxonomy.isPending) return <LoadingState />;
   if (taxonomy.isError)
@@ -69,9 +85,13 @@ function Body() {
             className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3"
           >
             <span className="flex min-w-0 flex-col">
-              <span className="font-semibold text-fg">{item.name}</span>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-fg">{item.name}</span>
+                {item.publishedCount === 0 ? <Badge>{o.hidden}</Badge> : null}
+              </span>
               <span className="text-xs text-muted">
-                {o.pieces(item.articleCount)} · /{item.slug}
+                {o.pieces(item.articleCount, item.publishedCount)} · /
+                {item.slug}
               </span>
               {item.description ? (
                 <span className="text-sm text-fg-secondary">
@@ -79,10 +99,24 @@ function Body() {
                 </span>
               ) : null}
             </span>
-            <Button variant="ghost" onClick={() => setEditing({ kind, item })}>
-              <Pencil aria-hidden="true" size={16} />
-              {o.edit}
-            </Button>
+            <span className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => setEditing({ kind, item })}
+              >
+                <Pencil aria-hidden="true" size={16} />
+                {o.edit}
+              </Button>
+              {item.articleCount === 0 ? (
+                <Button
+                  variant="danger"
+                  onClick={() => setRemoving({ kind, item })}
+                >
+                  <Trash2 aria-hidden="true" size={16} />
+                  {strings.editorial.common.delete}
+                </Button>
+              ) : null}
+            </span>
           </li>
         ))}
       </ul>
@@ -100,6 +134,36 @@ function Body() {
       {group("series", o.series, o.newSeries, taxonomy.data.series)}
       {editing ? (
         <TaxonomyDialog editing={editing} onClose={() => setEditing(null)} />
+      ) : null}
+      {removing ? (
+        <ConfirmDialog
+          title={
+            removing.kind === "categories"
+              ? o.deleteCategoryTitle
+              : o.deleteSeriesTitle
+          }
+          message={`${removing.item.name}. ${o.deleteMessage}`}
+          confirmLabel={strings.editorial.common.delete}
+          cancelLabel={strings.editorial.common.cancel}
+          pending={remove.isPending}
+          onClose={() => setRemoving(null)}
+          onConfirm={() =>
+            remove.mutate(
+              { kind: removing.kind, id: removing.item.id },
+              {
+                onSuccess: () => {
+                  notify(o.deleted);
+                  setRemoving(null);
+                },
+                // Por ejemplo, alguien le asignó una pieza mientras tanto: el servidor lo rechaza y se explica.
+                onError: (error) => {
+                  notify(describeError(error), "error");
+                  setRemoving(null);
+                },
+              },
+            )
+          }
+        />
       ) : null}
     </>
   );

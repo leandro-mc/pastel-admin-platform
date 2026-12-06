@@ -221,7 +221,10 @@ export const taxonomyItemSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   sortOrder: z.number(),
+  /** Piezas de cualquier estado: si es 0, se puede eliminar. */
   articleCount: z.number(),
+  /** Solo las publicadas: si es 0, no se muestra en Inicio ni en Explorar. */
+  publishedCount: z.number(),
 });
 export type TaxonomyItem = z.infer<typeof taxonomyItemSchema>;
 

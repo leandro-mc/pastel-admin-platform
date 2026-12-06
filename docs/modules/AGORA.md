@@ -29,6 +29,7 @@ Nadie verifica lo que escribió o editó. Sin moderación, comentarios, foros ni
 - **Publicar** exige resumen, tipo, cuerpo y al menos dos fuentes.
 - **Video:** YouTube, Vimeo y TikTok (Facebook e Instagram no; propietario, 2026-11-28). Se incrusta solo al pulsar, nunca se aloja y suena uno a la vez.
 - **Texto:** Markdown sin HTML, scripts ni imágenes remotas; solo enlaces seguros.
+- **Temas y series:** solo aparecen en Inicio y en los filtros de Explorar si tienen al menos una pieza publicada (propietario, 2026-12-06). Se pueden eliminar solo si no tienen ninguna pieza, de cualquier estado.
 - Lo público nunca muestra borradores ni archivadas. Se auditan publicar, despublicar, archivar, corregir, verificar, retirar y cambiar «Hoy en 5 minutos».
 - Sin ranking oculto ni desplazamiento infinito. Trato de **usted**.
 

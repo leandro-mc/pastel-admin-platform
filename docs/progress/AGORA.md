@@ -1,10 +1,11 @@
 # Progreso — Ágora
 
-Estado actual (no es un diario). Actualizado: 2026-11-29.
+Estado actual (no es un diario). Actualizado: 2026-12-06.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 (PR #47). Prototipo y material inicial en `archive/modulos`.
 - Datos de demostración: solo en la base de Docker del propietario.
+- **Temas y series** (2026-12-06, `feat/agora-improvements`): se eliminan si no tienen piezas y lo público solo muestra los que tienen una publicada. Compila (API, pruebas de integración y `tsc`); las pruebas nuevas (`AgoraApiTests`) están escritas y sin ejecutar.
 
 ## Última validación completa
 2026-11-28, antes del rediseño: pruebas unitarias, HTTP con PostgreSQL, arquitectura, Vitest, `tsc`, `check-design` y fronteras en verde. Lo posterior se verificó compilando y con pruebas a mano en Chrome y Firefox.

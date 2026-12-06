@@ -461,7 +461,7 @@ export const strings = {
     },
     organization: {
       description:
-        "Los temas y las series ordenan las piezas. El enlace de cada uno no cambia al renombrarlo.",
+        "Los temas y las series ordenan las piezas. El enlace de cada uno no cambia al renombrarlo. Solo se pueden eliminar los que no tienen ninguna pieza (cuentan también borradores y archivadas). En Inicio y Explorar aparecen solo los que tienen al menos una pieza publicada.",
       categories: "Temas (categorías)",
       series: "Series",
       add: "Agregar",
@@ -472,8 +472,16 @@ export const strings = {
       orderHint: "Los números menores van primero.",
       empty: "Todavía no hay elementos.",
       saved: "Guardado.",
-      pieces: (count: number) =>
-        count === 1 ? "1 pieza publicada" : `${count} piezas publicadas`,
+      pieces: (total: number, published: number) =>
+        total === 0
+          ? "Sin piezas"
+          : `${total === 1 ? "1 pieza" : `${total} piezas`} · ${published === 1 ? "1 publicada" : `${published} publicadas`}`,
+      hidden: "No visible: sin piezas publicadas",
+      deleteCategoryTitle: "¿Eliminar este tema?",
+      deleteSeriesTitle: "¿Eliminar esta serie?",
+      deleteMessage:
+        "No tiene piezas. Se eliminará y su enlace dejará de existir.",
+      deleted: "Eliminado.",
       newCategory: "Nuevo tema",
       newSeries: "Nueva serie",
       editCategory: "Editar tema",

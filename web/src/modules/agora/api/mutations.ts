@@ -256,6 +256,21 @@ export function useSaveTaxonomy() {
   });
 }
 
+/** Elimina un tema o una serie sin piezas (el servidor rechaza con 409 si todavía tiene alguna). */
+export function useDeleteTaxonomy() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({
+      kind,
+      id,
+    }: {
+      kind: "categories" | "series";
+      id: string;
+    }) => api.send("DELETE", `/api/agora/editorial/${kind}/${id}`),
+    onSuccess: () => invalidate(agoraKeys.all),
+  });
+}
+
 export type NewsInput = {
   headline: string;
   outlet: string;
