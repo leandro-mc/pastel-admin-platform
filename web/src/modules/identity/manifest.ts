@@ -7,7 +7,13 @@ import {
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { routes } from "@/core/routes";
-import { identityPermissions, settingsPaths, termsPath } from "./paths";
+import {
+  forgotPasswordPath,
+  identityPermissions,
+  resetPasswordPath,
+  settingsPaths,
+  termsPath,
+} from "./paths";
 import { settingsStrings } from "./settings/strings";
 import { identityStrings } from "./strings";
 
@@ -94,6 +100,16 @@ export default {
       path: routes.login,
       session: false,
       lazy: () => import("./pages/LoginPage"),
+    },
+    {
+      path: forgotPasswordPath,
+      session: false,
+      lazy: () => import("./pages/ForgotPasswordPage"),
+    },
+    {
+      path: resetPasswordPath,
+      session: false,
+      lazy: () => import("./pages/ResetPasswordPage"),
     },
     {
       path: termsPath,

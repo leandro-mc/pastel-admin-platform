@@ -15,6 +15,10 @@ export const settingsPaths = {
 /** Términos y condiciones: página pública, sin sesión (`pages/TermsPage.tsx`). */
 export const termsPath = "/terminos";
 
+/** Recuperación de contraseña: piden el enlace (`/olvide-contrasena`) y lo usan (`/restablecer-contrasena#<enlace>`). Públicas, sin sesión. */
+export const forgotPasswordPath = "/olvide-contrasena";
+export const resetPasswordPath = "/restablecer-contrasena";
+
 /** Códigos de permiso que usa la interfaz solo para mostrar u ocultar (la autorización real es del servidor). */
 export const identityPermissions = {
   usersRead: "settings.users.read",

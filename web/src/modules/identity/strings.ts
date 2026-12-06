@@ -43,6 +43,7 @@ export const identityStrings = {
     retry: "Reintentar",
     noMethods:
       "Por ahora no hay un método de ingreso disponible. Comuníquese con administración.",
+    forgot: "¿Olvidó su contraseña?",
     toRegisterPrompt: "¿Es su primera vez aquí?",
     toRegister: "Crear una cuenta",
     optionsError: "No se pudieron cargar las opciones de ingreso.",
@@ -129,6 +130,49 @@ export const identityStrings = {
     done: "Contraseña actualizada. Ingrese con la nueva.",
     unexpected:
       "No se pudo cambiar la contraseña. Intente de nuevo; si continúa, comparta el código de soporte.",
+  },
+  /** Recuperación de contraseña: pedir el enlace (`forgot`) y fijar la contraseña nueva (`reset`). */
+  forgot: {
+    eyebrow: "Recuperar el acceso",
+    title: "¿Olvidó su contraseña?",
+    subtitle:
+      "Escriba el correo de su cuenta y le enviaremos un enlace para crear una contraseña nueva.",
+    steps: [
+      "Escriba el correo con el que se registró.",
+      "Abra el mensaje que le enviaremos y toque el enlace.",
+      "Cree su contraseña nueva e ingrese con ella.",
+    ],
+    submit: "Enviar enlace",
+    submitting: "Enviando…",
+    sentTitle: "Revise su correo",
+    sent: "Si existe una cuenta con ese correo, le enviamos un enlace para crear una contraseña nueva. Puede tardar unos minutos.",
+    sentHint: (minutes: number) =>
+      `El enlace sirve una sola vez y vence en ${minutes} minutos. Si no lo ve, revise la carpeta de correo no deseado.`,
+    sentAgain: "Usar otro correo",
+    back: "Volver a iniciar sesión",
+    unavailable:
+      "La recuperación de contraseña no está disponible por ahora. Comuníquese con administración.",
+    loading: "Cargando…",
+    unexpected:
+      "No se pudo enviar la solicitud. Intente de nuevo; si continúa, comparta el código de soporte.",
+  },
+  reset: {
+    eyebrow: "Recuperar el acceso",
+    title: "Cree su contraseña nueva",
+    subtitle:
+      "Elija una contraseña que no use en otros sitios. Al guardarla se cerrarán las sesiones abiertas de su cuenta.",
+    next: "Contraseña nueva",
+    confirmation: "Confirmar contraseña nueva",
+    submit: "Guardar contraseña",
+    submitting: "Guardando…",
+    done: "Contraseña actualizada. Ingrese con la nueva.",
+    invalidTitle: "Este enlace ya no sirve",
+    invalid:
+      "El enlace no es válido o ya venció. Cada enlace sirve una sola vez y dura 30 minutos.",
+    requestNew: "Pedir un enlace nuevo",
+    back: "Volver a iniciar sesión",
+    unexpected:
+      "No se pudo guardar la contraseña. Intente de nuevo; si continúa, comparta el código de soporte.",
   },
   /** Códigos de `?error=` que devuelve el flujo de Google. */
   googleErrors: {
