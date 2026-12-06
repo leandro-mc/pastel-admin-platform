@@ -4,6 +4,7 @@ Las reglas de ramas y commits están en `AGENTS.md` §3; aquí solo el detalle q
 
 ## 1. Ramas y pull requests
 - `main` = producción; `dev` = integración.
+- **Rama larga `feat/improvements`** para los cambios pequeños y sueltos: una rama por cada uno obliga a crear, fusionar y limpiar decenas de ramas. Cada PR sigue llevando una unidad completa (uno o varios commits lógicos) y, tras fusionarse, la rama se sincroniza con `dev` (`git merge --ff-only origin/dev`) antes del siguiente trabajo. Un trabajo grande o que deba revertirse aparte sí lleva rama propia.
 - **Un solo agente por rama**: dos agentes en la misma rama entrelazan commits y obligan a merges de sincronización.
 - Al integrar se usa **merge normal** (conserva los commits lógicos). Se usa *squash* solo cuando el PR entero es una única unidad de trabajo.
 - Un PR describe: qué cambió, qué se validó (con resultado real), qué queda sin verificar y qué decisión se necesita.

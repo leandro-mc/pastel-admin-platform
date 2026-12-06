@@ -9,8 +9,9 @@ Estado: **implementación completa; validada en lo esencial** (Vitest, guardas y
 
 ## Rutas actuales
 
-- `/ingresar`: ingreso/registro según `GET /api/auth/options`, contraseña o Google si está configurado. Tiene su propio control de tamaño del texto (`TextSizeControl`) y una escala menor (`AUTH_TEXT_SCALE`: 70/80/90/100 %, vía `useTextScale` de `core/preferences`) y botones en verde (`.auth-page` en `auth.css`); la preferencia es la misma, al salir vuelve la escala de la app.
+- `/ingresar`: ingreso/registro según `GET /api/auth/options`, contraseña o Google si está configurado. Tiene su propio control de tamaño del texto (`TextSizeControl`) y una escala menor (`AUTH_TEXT_SCALE`: 80/90/100/110 %, «Normal» = 90 %, vía `useTextScale` de `core/preferences`) y botones en verde (`.auth-page` en `auth.css`); la preferencia es la misma, al salir vuelve la escala de la app. Está compacta para caber sin desplazar (llave junto al título, apps en una fila, `auth-reference.css` al final) y, si hay que desplazar, la historia de la izquierda queda fija y centrada (`position: sticky` en `.auth-story`; por eso `.auth-page` usa `overflow: clip` y no `hidden`). El registro pide confirmar la contraseña (solo en el cliente).
 - `/cuenta` y `/cuenta/contrasena`: perfil/seguridad y cambio de contraseña. Al guardar se cierra la sesión y el ingreso nunca devuelve a esa pantalla (`isSafeReturnUrl`); el formulario lleva el correo como campo de usuario oculto para que el gestor de contraseñas ofrezca actualizarla.
+- `/terminos` (pública, `bare`): términos de uso y tratamiento de datos, un solo documento (`terms.ts`; al cambiar lo que Pastel hace con los datos, actualice el texto y su fecha). El registro con contraseña exige una casilla que lo enlaza (solo en el cliente; no se guarda la aceptación) y el pie del ingreso lo enlaza también.
 - `/configuracion`: resumen de Workspace; requiere `platform.workspace.access`.
 - `/configuracion/usuarios`, `/configuracion/roles`, `/configuracion/modulos`, `/configuracion/auditoria`.
 - `/configuracion/accesos/usuario/:userId` y `/configuracion/accesos/rol/:roleId`.
