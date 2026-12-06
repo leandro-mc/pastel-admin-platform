@@ -40,7 +40,7 @@ $env:PASTEL_MODULES = "*"      # volver al valor habitual
 6. Para que su cuenta de Google sea administradora, use ese mismo correo en `BOOTSTRAP_ADMIN_EMAIL`: al ingresar con Google se vincula a la cuenta de arranque y su contraseña queda invalidada. Verificación manual: `docs/TESTING.md` §6.
 
 ## 5. Proxy inverso y hosts
-`NGINX_TRUSTED_PROXY_CIDR` vale por defecto `192.0.2.0/24` (rango de documentación) para no confiar en un `X-Forwarded-For` suministrado por un cliente. Con un proxy inverso real, configure su CIDR junto con `REVERSE_PROXY_TRUSTED_NETWORKS` y `ALLOWED_HOSTS`, y mantenga HTTPS: las cookies de sesión usan el prefijo `__Host-` y necesitan HTTPS (salvo `localhost`).
+`NGINX_TRUSTED_PROXY_CIDR` vale por defecto `192.0.2.0/24` (rango de documentación) para no confiar en un `X-Forwarded-For` suministrado por un cliente. Con un proxy inverso real, configure su CIDR junto con `REVERSE_PROXY_TRUSTED_NETWORKS` y `ALLOWED_HOSTS` (en producción gratuita no hay red de proxy estable: ver §8), y mantenga HTTPS: las cookies de sesión usan el prefijo `__Host-` y necesitan HTTPS (salvo `localhost`).
 
 ## 6. Motor documental y salida a proveedores de IA
 - La imagen de la API incluye Typst (`/usr/local/bin/typst`, `Documents__TypstPath`) y las fuentes Source Sans 3 (CV) y Liberation Serif y Liberation Sans (OFL; equivalentes libres, con las mismas medidas, de Times New Roman y Arial para la carta) en `/app/Fonts`. Arial y Times New Roman son propietarias y no se distribuyen: el PDF usa las Liberation y el Word nombra Times New Roman o Arial, que Word, Google Docs y LibreOffice ya tienen. Para subir de versión, cambie `TYPST_VERSION` y las dos sumas en `src/Host/Pastel.Host/Dockerfile` **y** en `scripts/test-backend.ps1`. Sin Typst la API arranca igual y el PDF responde `503 huella.cv.renderer_unavailable`.
@@ -54,3 +54,23 @@ dotnet restore Pastel.slnx; dotnet build Pastel.slnx -c Release; dotnet test Pas
 Push-Location web; npm ci; npm run format:check; npm run lint; npm run build; Pop-Location
 ```
 `npm run dev` inicia Vite (proxy según `web/vite.config.ts`). Para el PDF y sus pruebas, instale Typst 0.15.1 y defina `Documents__TypstPath` (o agréguelo al `PATH`).
+
+## 8. Producción gratuita (Cloudflare + Render + Neon)
+Decisión y alternativas descartadas: `docs/DECISIONS.md`. Todo en planes sin tarjeta; al llegar a un tope los proveedores suspenden, no cobran.
+
+| Pieza | Servicio | Qué hace |
+|---|---|---|
+| Web y borde | Cloudflare Workers (`deploy/cloudflare`) | Sirve `web/dist` con las cabeceras de `_headers` y reenvía `/api/*` a la API desde el mismo dominio (las cookies `__Host-` lo exigen). Un cron cada 10 min consulta `/health/live` para que Render no duerma la API |
+| API | Render Free, imagen `ghcr.io/<dueño>/pastel-api` | 0,1 CPU y 512 MB; disco efímero (Pastel no guarda archivos); aplica las migraciones al iniciar |
+| Base | Neon Free (PostgreSQL 17, conexión **directa**, no `-pooler`) | 1 GB y 100 h de cómputo al mes; duerme a los 5 min sin consultas |
+| Respaldo | `scripts/backup-db.sh` → releases de un repositorio privado | `pg_dump` cifrado con `age`; diario y antes de cada despliegue; 30 días y el último de cada mes |
+
+**Flujos** (`.github/workflows`, autorizados por el propietario): `Deploy` corre en cada push a `main` y a mano; compara los archivos cambiados y despliega solo lo afectado (`src/**` → API; `web/**` o `deploy/cloudflare/**` → web y borde). La API pasa las comprobaciones del backend, publica la imagen, respalda la base, avisa a Render (deploy hook con `imgURL`) y espera `/health/ready`; la web pasa las del frontend, se compila y se despliega con `wrangler`, y se comprueba `/` y `/api/auth/csrf`. `Backup` corre a diario. Un respaldo previo al despliegue protege las migraciones destructivas: una migración que borra datos debe hacerse en dos despliegues.
+
+**Secretos y variables del repositorio:** secretos `RENDER_DEPLOY_HOOK`, `EDGE_SECRET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `NEON_DIRECT_URL` (URI `postgresql://…`), `BACKUP_REPO_TOKEN`; variables `API_ORIGIN` (URL de Render), `PUBLIC_URL`, `BACKUP_REPO`, `BACKUP_AGE_RECIPIENT` y, si Render construye desde Git en vez de usar la imagen, `RENDER_DEPLOY_FROM_GIT=true`. El paso a paso de la primera vez lo conserva el propietario fuera del repositorio.
+
+**Variables de la API en Render** (no se leen ni se guardan en el repositorio): `PORT=8080`, `ASPNETCORE_ENVIRONMENT=Production`, `ConnectionStrings__Default` (formato Npgsql con `SSL Mode=VerifyFull;Connection Idle Lifetime=30;Maximum Pool Size=10`: el pool cierra las conexiones ociosas antes de que Neon duerma la base), `Jwt__SigningKey`, `Bootstrap__AdminEmail` y `Bootstrap__AdminPassword` (reales: `ProductionSecurityValidationTask` impide arrancar con los de ejemplo), `TestingSeed__Enabled=false`, `ReverseProxy__EdgeSecret`, `App__PublicBaseUrl` (la URL pública), `AllowedHosts=*` (el sondeo de Render puede usar otro host; el origen ya exige el secreto del borde), y las de Google si se usa. Health check de Render: `/health/ready`.
+
+**Límites que se aceptan:** el arranque en frío de la API (~1 min) solo ocurre si se quita el cron; Render puede reiniciar un servicio gratuito en cualquier momento; 100 000 peticiones al día en el Worker; sin SMTP saliente (Render bloquea los puertos 25, 465 y 587); Neon suspende el cómputo si se pasa de 100 h al mes (con el cron, `/health/live` no despierta la base).
+
+**Restaurar** (probar al menos una vez en una rama de Neon; la clave es poscuántica `age1pq1…`, así que exige `age` ≥ 1.3 —el flujo fija la 1.4.0—, no la de `apt`): `age -d -i clave.txt pastel-….dump.age | docker run -i --rm postgres:17-alpine pg_restore --no-owner --clean --if-exists --dbname "<URI>"`.

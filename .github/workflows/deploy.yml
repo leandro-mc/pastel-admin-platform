@@ -1,0 +1,178 @@
+name: Deploy
+# Despliegue a producción (docs/OPERATIONS.md §8). Autorizado por el propietario: corre en cada push a `main` y a mano.
+# Solo se despliega lo que cambió: la API (imagen en GHCR → Render) y/o la web y el borde (Cloudflare).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Qué desplegar"
+        type: choice
+        options: [todo, api, web]
+        default: todo
+      skip_checks:
+        description: "Omitir las comprobaciones previas (solo en una emergencia)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.scope.outputs.api }}
+      web: ${{ steps.scope.outputs.web }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: scope
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ inputs.target }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          api=false; web=false
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            case "$TARGET" in api) api=true ;; web) web=true ;; *) api=true; web=true ;; esac
+          elif files="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null)" && [ -n "$BEFORE" ]; then
+            echo "$files" | grep -Eq '^(src/|Pastel\.slnx|Directory\.|global\.json|\.github/workflows/deploy\.yml)' && api=true
+            echo "$files" | grep -Eq '^(web/|deploy/cloudflare/|\.github/workflows/deploy\.yml)' && web=true
+          else
+            api=true; web=true   # sin punto de comparación (primer push, historia reescrita): se despliega todo
+          fi
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "Desplegar API: $api · Desplegar web: $web"
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Comprobaciones del backend (formato, build, auditoría NuGet y pruebas unitarias)
+        if: ${{ !inputs.skip_checks }}
+        shell: pwsh
+        run: ./scripts/test-backend.ps1
+      - name: Construir y publicar la imagen en GHCR
+        id: image
+        shell: bash
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo="$(echo "ghcr.io/${GITHUB_REPOSITORY_OWNER}/pastel-api" | tr '[:upper:]' '[:lower:]')"
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f src/Host/Pastel.Host/Dockerfile -t "$repo:$GITHUB_SHA" -t "$repo:latest" .
+          docker push "$repo:$GITHUB_SHA"
+          docker push "$repo:latest"
+          echo "ref=$repo:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Respaldo cifrado antes de migrar
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          ./scripts/backup-db.sh pre-deploy
+      - name: Desplegar en Render
+        id: render
+        shell: bash
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMAGE: ${{ steps.image.outputs.ref }}
+          FROM_GIT: ${{ vars.RENDER_DEPLOY_FROM_GIT }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            # Primera vez: la imagen ya quedó publicada, pero el servicio de Render todavía no existe.
+            echo "::warning::RENDER_DEPLOY_HOOK no está configurado: la imagen se publicó, pero no se desplegó."
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+          url="$HOOK"
+          if [ "$FROM_GIT" != "true" ]; then
+            url="$url&imgURL=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$IMAGE")"
+          fi
+          curl --fail --silent --show-error --max-time 60 -X POST "$url" >/dev/null
+          echo "Despliegue solicitado a Render: $IMAGE"
+      - name: Esperar a que la API responda
+        if: steps.render.outputs.deployed == 'true'
+        shell: bash
+        env:
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
+        run: |
+          # Render hace el relevo sin corte: el sondeo puede atender antes la instancia anterior, por eso la espera inicial.
+          sleep 90
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent --max-time 20 "$API_ORIGIN/health/ready" >/dev/null; then
+              echo "La API está lista."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "La API no respondió a /health/ready en 10 minutos."
+          exit 1
+
+  web:
+    needs: [changes, api]
+    # `api` puede omitirse (sin cambios); solo se bloquea si falló. Sin API_ORIGIN ni PUBLIC_URL (primera vez, antes de
+    # crear el servicio de Render) no hay a dónde apuntar el borde y el trabajo se omite.
+    if: ${{ !cancelled() && !failure() && needs.changes.outputs.web == 'true' && vars.API_ORIGIN != '' && vars.PUBLIC_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Comprobaciones del frontend (formato, lint, build, pruebas y guardas)
+        if: ${{ !inputs.skip_checks }}
+        shell: pwsh
+        run: ./scripts/test-frontend.ps1
+      - name: Pruebas del borde
+        run: node --test deploy/cloudflare/worker.test.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Compilar la web
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          cp ../deploy/cloudflare/_headers dist/_headers
+      - name: Desplegar en Cloudflare
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: deploy/cloudflare
+          command: deploy --var API_ORIGIN:${{ vars.API_ORIGIN }}
+          secrets: |
+            EDGE_SECRET
+        env:
+          EDGE_SECRET: ${{ secrets.EDGE_SECRET }}
+      - name: Comprobar la web y la ruta hacia la API
+        shell: bash
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          # /api/auth/csrf atraviesa el Worker y la API: un 403 indica que el secreto del borde no coincide.
+          curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 10 "$PUBLIC_URL/" >/dev/null
+          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 15 "$PUBLIC_URL/api/auth/csrf" >/dev/null
+          echo "La web y la API responden en $PUBLIC_URL."
