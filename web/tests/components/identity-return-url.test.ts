@@ -21,6 +21,8 @@ describe("isSafeReturnUrl", () => {
     expect(isSafeReturnUrl("/cuenta/contrasena")).toBe(false);
     expect(isSafeReturnUrl("/cuenta/contrasena?x=1")).toBe(false);
     expect(isSafeReturnUrl("/CUENTA/Contrasena/")).toBe(false);
-    expect(isSafeReturnUrl(encodeURIComponent("/cuenta/contrasena"))).toBe(false);
+    expect(isSafeReturnUrl(encodeURIComponent("/cuenta/contrasena"))).toBe(
+      false,
+    );
   });
 });
