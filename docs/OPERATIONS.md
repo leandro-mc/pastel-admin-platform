@@ -73,4 +73,4 @@ Decisión y alternativas descartadas: `docs/DECISIONS.md`. Todo en planes sin ta
 
 **Límites que se aceptan:** el arranque en frío de la API (~1 min) solo ocurre si se quita el cron; Render puede reiniciar un servicio gratuito en cualquier momento; 100 000 peticiones al día en el Worker; sin SMTP saliente (Render bloquea los puertos 25, 465 y 587); Neon suspende el cómputo si se pasa de 100 h al mes (con el cron, `/health/live` no despierta la base).
 
-**Restaurar** (probar al menos una vez en una rama de Neon): `age -d -i clave.txt pastel-….dump.age | docker run -i --rm postgres:17-alpine pg_restore --no-owner --clean --if-exists --dbname "<URI>"`.
+**Restaurar** (probar al menos una vez en una rama de Neon; la clave es poscuántica `age1pq1…`, así que exige `age` ≥ 1.3 —el flujo fija la 1.4.0—, no la de `apt`): `age -d -i clave.txt pastel-….dump.age | docker run -i --rm postgres:17-alpine pg_restore --no-owner --clean --if-exists --dbname "<URI>"`.
