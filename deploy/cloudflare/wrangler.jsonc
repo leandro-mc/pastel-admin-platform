@@ -11,5 +11,7 @@
     "run_worker_first": ["/api/*"]
   },
   // Cada 10 min: menos que los 15 min de inactividad tras los que Render duerme la API. Quitar la línea acepta ~1 min de arranque en frío.
-  "triggers": { "crons": ["*/10 * * * *"] }
+  "triggers": { "crons": ["*/10 * * * *"] },
+  // Sin direcciones de vista previa por versión: la web pública es solo la de workers.dev (o la del dominio propio).
+  "preview_urls": false
 }

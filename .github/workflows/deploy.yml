@@ -172,7 +172,8 @@ jobs:
         env:
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
         run: |
-          # /api/auth/csrf atraviesa el Worker y la API: un 403 indica que el secreto del borde no coincide.
-          curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 10 "$PUBLIC_URL/" >/dev/null
-          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 15 "$PUBLIC_URL/api/auth/csrf" >/dev/null
+          # Un Worker recién publicado tarda unos segundos en propagarse y responde 404: `--retry-all-errors` reintenta también eso
+          # (hasta unos 2 min). /api/auth/csrf atraviesa el Worker y la API: un 403 persistente indica que el secreto del borde no coincide.
+          curl --fail --silent --show-error --max-time 30 --retry 12 --retry-delay 10 --retry-all-errors "$PUBLIC_URL/" >/dev/null
+          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 15 --retry-all-errors "$PUBLIC_URL/api/auth/csrf" >/dev/null
           echo "La web y la API responden en $PUBLIC_URL."
