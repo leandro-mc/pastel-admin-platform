@@ -12,7 +12,8 @@ import { focusClass } from "@/core/ui/styles";
  */
 
 /** Superficie marcada: la oferta seleccionada o la barra con la oferta de trabajo (borde doble sin mover el contenido). */
-export const markedSurface = "border-[var(--hl-edge)] bg-[var(--hl-soft)] ring-1 ring-[var(--hl-edge)]";
+export const markedSurface =
+  "border-[var(--hl-edge)] bg-[var(--hl-soft)] ring-1 ring-[var(--hl-edge)]";
 
 /**
  * Tarjeta dentro de un panel (ofertas, documentos): un nivel más hundido que el panel blanco, para que cada elemento se

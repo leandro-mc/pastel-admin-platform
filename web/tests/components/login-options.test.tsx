@@ -36,6 +36,7 @@ vi.mock("@/core/auth", () => ({
 }));
 vi.mock("@/core/preferences", () => ({
   usePreferences: () => ({ theme: "light", toggleTheme: vi.fn() }),
+  useTextScale: vi.fn(),
 }));
 vi.mock("@/core/modules/catalog", () => ({
   useAccessibleModules: () => [],

@@ -47,7 +47,10 @@ export function Component() {
         }
       />
       <Panel>
-        <form onSubmit={submit} className="grid items-end gap-3 sm:grid-cols-[minmax(14rem,1fr)_auto]">
+        <form
+          onSubmit={submit}
+          className="grid items-end gap-3 sm:grid-cols-[minmax(14rem,1fr)_auto]"
+        >
           <TextField
             label={t.searchLabel}
             type="search"
@@ -76,50 +79,61 @@ export function Component() {
             ) : (
               <>
                 <DataTable>
-                    <thead>
-                      <tr>
-                        <th className={th}>{t.name}</th>
-                        <th className={th}>{t.zone}</th>
-                        <th className={th}>{t.contact}</th>
-                        <th className={th}>{t.status}</th>
+                  <thead>
+                    <tr>
+                      <th className={th}>{t.name}</th>
+                      <th className={th}>{t.zone}</th>
+                      <th className={th}>{t.contact}</th>
+                      <th className={th}>{t.status}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.items.map((buyer) => (
+                      <tr key={buyer.id}>
+                        <td className={td}>
+                          <Link
+                            to={cosechaPaths.buyer(buyer.id)}
+                            className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                          >
+                            {buyer.name}
+                          </Link>
+                        </td>
+                        <td className={td}>
+                          {buyer.zone ?? strings.common.none}
+                        </td>
+                        <td className={td}>
+                          {buyer.primaryContact ? (
+                            <>
+                              {buyer.primaryContact.name}
+                              {buyer.primaryContact.phone ? (
+                                <div>
+                                  <ContactLinks
+                                    name={buyer.primaryContact.name}
+                                    phone={buyer.primaryContact.phone}
+                                  />
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            strings.common.none
+                          )}
+                        </td>
+                        <td className={td}>
+                          <Badge
+                            variant={buyer.isArchived ? "neutral" : "success"}
+                          >
+                            {buyer.isArchived ? t.archivedBadge : t.activeBadge}
+                          </Badge>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {data.items.map((buyer) => (
-                        <tr key={buyer.id}>
-                          <td className={td}>
-                            <Link
-                              to={cosechaPaths.buyer(buyer.id)}
-                              className="font-medium text-accent-strong underline-offset-2 hover:underline"
-                            >
-                              {buyer.name}
-                            </Link>
-                          </td>
-                          <td className={td}>{buyer.zone ?? strings.common.none}</td>
-                          <td className={td}>
-                            {buyer.primaryContact ? (
-                              <>
-                                {buyer.primaryContact.name}
-                                {buyer.primaryContact.phone ? (
-                                  <div>
-                                    <ContactLinks name={buyer.primaryContact.name} phone={buyer.primaryContact.phone} />
-                                  </div>
-                                ) : null}
-                              </>
-                            ) : (
-                              strings.common.none
-                            )}
-                          </td>
-                          <td className={td}>
-                            <Badge variant={buyer.isArchived ? "neutral" : "success"}>
-                              {buyer.isArchived ? t.archivedBadge : t.activeBadge}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </DataTable>
-                <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+                    ))}
+                  </tbody>
+                </DataTable>
+                <Pager
+                  page={data.page}
+                  totalPages={data.totalPages}
+                  onPage={setPage}
+                />
               </>
             )
           }

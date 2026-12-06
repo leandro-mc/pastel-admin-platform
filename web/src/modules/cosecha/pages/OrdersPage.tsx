@@ -10,7 +10,14 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { pageClass, primaryButton, td, tdNumber, th, thNumber } from "../styles";
+import {
+  pageClass,
+  primaryButton,
+  td,
+  tdNumber,
+  th,
+  thNumber,
+} from "../styles";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { DataTable } from "../components/DataTable";
@@ -46,8 +53,13 @@ export function Component() {
 
   const [text, setText] = useState(get("search"));
   const page = Number(get("page")) || 1;
-  const season = get("season") || seasons.data?.find((item) => item.status === "Active")?.id || "";
-  const filtered = Boolean(get("status") || get("buyer") || get("search") || get("from") || get("to"));
+  const season =
+    get("season") ||
+    seasons.data?.find((item) => item.status === "Active")?.id ||
+    "";
+  const filtered = Boolean(
+    get("status") || get("buyer") || get("search") || get("from") || get("to"),
+  );
   const orders = useOrders({
     page,
     pageSize: 20,
@@ -80,27 +92,38 @@ export function Component() {
       />
       <Panel>
         <Filters>
-          <form onSubmit={submit} className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[repeat(6,minmax(0,1fr))_auto]">
+          <form
+            onSubmit={submit}
+            className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[repeat(6,minmax(0,1fr))_auto]"
+          >
             <SelectField
               label={strings.common.season}
               value={season}
               placeholder={strings.common.noSeason}
               onChange={(event) => update({ season: event.target.value })}
-              options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+              options={(seasons.data ?? []).map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
             />
             <SelectField
               label={t.filters.buyer}
               value={get("buyer")}
               placeholder={strings.common.all}
               onChange={(event) => update({ buyer: event.target.value })}
-              options={(buyers.data?.items ?? []).map((item) => ({ value: item.id, label: item.name }))}
+              options={(buyers.data?.items ?? []).map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
             />
             <SelectField
               label={t.filters.status}
               value={get("status")}
               placeholder={strings.common.all}
               onChange={(event) => update({ status: event.target.value })}
-              options={Object.entries(strings.status.progress).map(([value, label]) => ({ value, label }))}
+              options={Object.entries(strings.status.progress).map(
+                ([value, label]) => ({ value, label }),
+              )}
             />
             <TextField
               label={t.filters.search}
@@ -128,44 +151,55 @@ export function Component() {
         <QueryState query={orders}>
           {(data) =>
             data.items.length === 0 ? (
-              <StateView status="empty" title={filtered ? t.empty : t.emptyFirst} />
+              <StateView
+                status="empty"
+                title={filtered ? t.empty : t.emptyFirst}
+              />
             ) : (
               <>
                 <DataTable>
-                    <thead>
-                      <tr>
-                        <th className={th}>{t.columns.requiredOn}</th>
-                        <th className={th}>{t.columns.buyer}</th>
-                        <th className={th}>{t.columns.status}</th>
-                        <th className={thNumber}>{t.columns.ordered}</th>
-                        <th className={thNumber}>{t.columns.delivered}</th>
-                        <th className={thNumber}>{t.columns.pending}</th>
-                        <th className={thNumber}>{t.columns.total}</th>
+                  <thead>
+                    <tr>
+                      <th className={th}>{t.columns.requiredOn}</th>
+                      <th className={th}>{t.columns.buyer}</th>
+                      <th className={th}>{t.columns.status}</th>
+                      <th className={thNumber}>{t.columns.ordered}</th>
+                      <th className={thNumber}>{t.columns.delivered}</th>
+                      <th className={thNumber}>{t.columns.pending}</th>
+                      <th className={thNumber}>{t.columns.total}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.items.map((order) => (
+                      <tr key={order.id}>
+                        <td className={td}>
+                          <Link
+                            to={cosechaPaths.order(order.id)}
+                            className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                          >
+                            {formatDate(order.requiredOn)}
+                          </Link>
+                        </td>
+                        <td className={td}>{order.buyerName}</td>
+                        <td className={td}>
+                          <StatusBadge kind="progress" value={order.progress} />
+                        </td>
+                        <td className={tdNumber}>
+                          {formatKg(order.orderedKg)}
+                        </td>
+                        <td className={tdNumber}>
+                          {formatKg(order.deliveredKg)}
+                        </td>
+                        <td className={tdNumber}>
+                          {formatKg(order.pendingKg)}
+                        </td>
+                        <td className={tdNumber}>
+                          {formatCrc(order.totalCrc)}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {data.items.map((order) => (
-                        <tr key={order.id}>
-                          <td className={td}>
-                            <Link
-                              to={cosechaPaths.order(order.id)}
-                              className="font-medium text-accent-strong underline-offset-2 hover:underline"
-                            >
-                              {formatDate(order.requiredOn)}
-                            </Link>
-                          </td>
-                          <td className={td}>{order.buyerName}</td>
-                          <td className={td}>
-                            <StatusBadge kind="progress" value={order.progress} />
-                          </td>
-                          <td className={tdNumber}>{formatKg(order.orderedKg)}</td>
-                          <td className={tdNumber}>{formatKg(order.deliveredKg)}</td>
-                          <td className={tdNumber}>{formatKg(order.pendingKg)}</td>
-                          <td className={tdNumber}>{formatCrc(order.totalCrc)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </DataTable>
+                    ))}
+                  </tbody>
+                </DataTable>
                 <Pager
                   page={data.page}
                   totalPages={data.totalPages}

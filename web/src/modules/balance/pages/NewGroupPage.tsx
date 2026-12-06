@@ -31,12 +31,22 @@ export function Component() {
     }
     setNameError(undefined);
     create.mutate(
-      { name: name.trim(), description: description.trim(), currencyCode, startDate, timeZone },
-      { onSuccess: (created) => void navigate(`/balance/grupos/${created.id}/personas`) },
+      {
+        name: name.trim(),
+        description: description.trim(),
+        currencyCode,
+        startDate,
+        timeZone,
+      },
+      {
+        onSuccess: (created) =>
+          void navigate(`/balance/grupos/${created.id}/personas`),
+      },
     );
   }
 
-  const general = create.error && !(isApiError(create.error) && create.error.isValidation);
+  const general =
+    create.error && !(isApiError(create.error) && create.error.isValidation);
 
   return (
     <div className={`${pageClass} max-w-2xl!`}>
@@ -44,14 +54,25 @@ export function Component() {
         <h1 className={titleClass}>{strings.newGroup.title}</h1>
         <p className="text-xs text-muted">{strings.newGroup.description}</p>
       </header>
-      <form onSubmit={submit} noValidate className={`${cardClass} grid gap-3 sm:grid-cols-2`}>
-        {general ? <Alert variant="error" message={messageFor(create.error)} className="sm:col-span-2" /> : null}
+      <form
+        onSubmit={submit}
+        noValidate
+        className={`${cardClass} grid gap-3 sm:grid-cols-2`}
+      >
+        {general ? (
+          <Alert
+            variant="error"
+            message={messageFor(create.error)}
+            className="sm:col-span-2"
+          />
+        ) : null}
         <div className="sm:col-span-2">
           <TextField
             label={strings.newGroup.name}
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={200}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- la pantalla existe solo para este campo y se llega a ella por una acción explícita
             autoFocus
             error={nameError ?? fieldError(create.error, "name")}
           />
@@ -71,7 +92,17 @@ export function Component() {
           value={currencyCode}
           onChange={(event) => setCurrencyCode(event.target.value)}
           error={fieldError(create.error, "currencyCode")}
-          options={(currencies.data ?? [{ code: "CRC", name: "Colón costarricense", symbol: "₡", decimals: 2, featured: true }]).map((c) => ({
+          options={(
+            currencies.data ?? [
+              {
+                code: "CRC",
+                name: "Colón costarricense",
+                symbol: "₡",
+                decimals: 2,
+                featured: true,
+              },
+            ]
+          ).map((c) => ({
             value: c.code,
             label: `${c.code} · ${c.name} (${c.symbol})`,
           }))}
@@ -90,14 +121,21 @@ export function Component() {
             value={timeZone}
             onChange={(event) => setTimeZone(event.target.value)}
             error={fieldError(create.error, "timeZone")}
-            options={timeZones().map((zone) => ({ value: zone, label: zone.replace(/_/g, " ") }))}
+            options={timeZones().map((zone) => ({
+              value: zone,
+              label: zone.replace(/_/g, " "),
+            }))}
           />
         </div>
         <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
           <Link to="/balance" className={secondaryButton}>
             {strings.common.cancel}
           </Link>
-          <Button type="submit" loading={create.isPending} loadingLabel={strings.common.saving}>
+          <Button
+            type="submit"
+            loading={create.isPending}
+            loadingLabel={strings.common.saving}
+          >
             {strings.newGroup.submit}
           </Button>
         </div>

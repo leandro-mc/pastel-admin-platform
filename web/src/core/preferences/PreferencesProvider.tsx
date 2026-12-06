@@ -103,7 +103,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ theme, textSize, setTheme, toggleTheme, setTextSize, setTextScale }),
+    () => ({
+      theme,
+      textSize,
+      setTheme,
+      toggleTheme,
+      setTextSize,
+      setTextScale,
+    }),
     [theme, textSize, setTheme, toggleTheme, setTextSize],
   );
   return (

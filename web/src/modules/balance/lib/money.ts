@@ -8,15 +8,10 @@ export type CurrencyInfo = { code: string; symbol: string; decimals: number };
 export const MAX_INTEGER_DIGITS = 16;
 
 export type ParsedAmount =
-  | { ok: true; value: string }
-  | { ok: false; code: AmountErrorCode };
+  { ok: true; value: string } | { ok: false; code: AmountErrorCode };
 
 export type AmountErrorCode =
-  | "required"
-  | "invalid"
-  | "not_positive"
-  | "too_large"
-  | "too_many_decimals";
+  "required" | "invalid" | "not_positive" | "too_large" | "too_many_decimals";
 
 /**
  * Valida lo que escribe la persona (D4). Acepta punto o una sola coma como separador decimal («12.50», «12,50»);
@@ -32,11 +27,17 @@ export function parseAmount(text: string, decimals: number): ParsedAmount {
   if (negative) return { ok: false, code: "not_positive" };
   const integer = (match[1] ?? "").replace(/^0+/, "");
   const fraction = match[2] ?? "";
-  if (integer.length > MAX_INTEGER_DIGITS) return { ok: false, code: "too_large" };
-  if (fraction.length > decimals) return { ok: false, code: "too_many_decimals" };
-  if (/^0*$/.test(integer + fraction)) return { ok: false, code: "not_positive" };
+  if (integer.length > MAX_INTEGER_DIGITS)
+    return { ok: false, code: "too_large" };
+  if (fraction.length > decimals)
+    return { ok: false, code: "too_many_decimals" };
+  if (/^0*$/.test(integer + fraction))
+    return { ok: false, code: "not_positive" };
   const padded = fraction.padEnd(decimals, "0");
-  return { ok: true, value: (integer || "0") + (decimals > 0 ? "." + padded : "") };
+  return {
+    ok: true,
+    value: (integer || "0") + (decimals > 0 ? "." + padded : ""),
+  };
 }
 
 const THIN_SPACE = "\u202f";
@@ -56,9 +57,14 @@ export function formatAmount(
   options: FormatOptions = {},
 ): string {
   const negative = value.startsWith("-");
-  const [integerPart = "0", fractionPart = ""] = (negative ? value.slice(1) : value).split(".");
+  const [integerPart = "0", fractionPart = ""] = (
+    negative ? value.slice(1) : value
+  ).split(".");
   const grouped = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, THIN_SPACE);
-  const number = currency.decimals > 0 ? `${grouped},${fractionPart.padEnd(currency.decimals, "0")}` : grouped;
+  const number =
+    currency.decimals > 0
+      ? `${grouped},${fractionPart.padEnd(currency.decimals, "0")}`
+      : grouped;
   const isZero = /^[0.]*$/.test(value.replace("-", ""));
   const prefix = isZero ? "" : negative ? MINUS : options.sign ? "+" : "";
   return `${prefix}${currency.symbol}${number}${options.code ? ` ${currency.code}` : ""}`;
@@ -73,13 +79,17 @@ export function balanceSign(value: string): "credit" | "debit" | "zero" {
 /** Monto «-12.50» en unidades mínimas enteras (sin coma flotante). */
 export function toUnits(value: string, decimals: number): bigint {
   const [integer = "0", fraction = ""] = value.replace("-", "").split(".");
-  const units = BigInt(integer + fraction.padEnd(decimals, "0").slice(0, decimals));
+  const units = BigInt(
+    integer + fraction.padEnd(decimals, "0").slice(0, decimals),
+  );
   return value.startsWith("-") ? -units : units;
 }
 
 /** Unidades mínimas como cadena decimal con punto, igual que las devuelve el servidor. */
 export function fromUnits(units: bigint, decimals: number): string {
-  const digits = (units < 0n ? -units : units).toString().padStart(decimals + 1, "0");
+  const digits = (units < 0n ? -units : units)
+    .toString()
+    .padStart(decimals + 1, "0");
   const integer = digits.slice(0, digits.length - decimals);
   return `${units < 0n ? "-" : ""}${integer}${decimals > 0 ? `.${digits.slice(-decimals)}` : ""}`;
 }

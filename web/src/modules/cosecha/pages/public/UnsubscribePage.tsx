@@ -26,7 +26,12 @@ export function Component() {
           <>
             <p className="text-sm">{t.body}</p>
             <FormAlert error={confirm.error} />
-            <Button className="self-start" loading={confirm.isPending} loadingLabel={strings.common.saving} onClick={() => confirm.mutate()}>
+            <Button
+              className="self-start"
+              loading={confirm.isPending}
+              loadingLabel={strings.common.saving}
+              onClick={() => confirm.mutate()}
+            >
               {t.confirm}
             </Button>
           </>

@@ -50,7 +50,11 @@ export default {
       crumb: strings.nav.explore,
       lazy: () => import("./pages/ExplorePage"),
     },
-    { path: "p/:slug", crumb: "Pieza", lazy: () => import("./pages/ArticlePage") },
+    {
+      path: "p/:slug",
+      crumb: "Pieza",
+      lazy: () => import("./pages/ArticlePage"),
+    },
     {
       path: "actualidad",
       crumb: strings.nav.news,

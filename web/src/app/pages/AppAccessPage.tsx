@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { useAppAccess, useSetAppAccess, type AppAccess } from "@/core/apps";
 import { useNotify } from "@/core/notifications";
-import { Alert, Badge, Button, CheckboxField, PageHeader, StateView, TextField } from "@/core/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  CheckboxField,
+  PageHeader,
+  StateView,
+  TextField,
+} from "@/core/ui";
 import { shellStrings } from "../strings";
 
 const t = shellStrings.appAccess;
@@ -19,7 +27,9 @@ export default function AppAccessPage({ code }: { code: string }) {
         status="error"
         title={t.loadFailed}
         description={access.error.message}
-        action={<Button onClick={() => void access.refetch()}>{t.retry}</Button>}
+        action={
+          <Button onClick={() => void access.refetch()}>{t.retry}</Button>
+        }
       />
     );
   }
@@ -29,11 +39,14 @@ export default function AppAccessPage({ code }: { code: string }) {
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 sm:p-6">
       <PageHeader title={t.title(data.app.name)} description={t.description} />
-      {data.roles.some((role) => !role.grantable) ? <Alert variant="info" message={t.limited} /> : null}
+      {data.roles.some((role) => !role.grantable) ? (
+        <Alert variant="info" message={t.limited} />
+      ) : null}
       <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
         {data.roles.map((role) => (
           <li key={role.id}>
-            <strong className="text-fg">{role.name}</strong> <span className="text-muted">{role.description}</span>
+            <strong className="text-fg">{role.name}</strong>{" "}
+            <span className="text-muted">{role.description}</span>
           </li>
         ))}
       </ul>
@@ -56,11 +69,19 @@ export default function AppAccessPage({ code }: { code: string }) {
         </ul>
       )}
       <div className="flex items-center justify-between gap-3">
-        <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+        <Button
+          variant="secondary"
+          disabled={page <= 1}
+          onClick={() => setPage(page - 1)}
+        >
           {t.previous}
         </Button>
         <span className="text-sm text-muted">{t.page(data.page, pages)}</span>
-        <Button variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+        <Button
+          variant="secondary"
+          disabled={page >= pages}
+          onClick={() => setPage(page + 1)}
+        >
           {t.next}
         </Button>
       </div>
@@ -68,7 +89,15 @@ export default function AppAccessPage({ code }: { code: string }) {
   );
 }
 
-function UserRow({ code, user, roles }: { code: string; user: AppAccess["users"][number]; roles: AppAccess["roles"] }) {
+function UserRow({
+  code,
+  user,
+  roles,
+}: {
+  code: string;
+  user: AppAccess["users"][number];
+  roles: AppAccess["roles"];
+}) {
   const save = useSetAppAccess(code);
   const notify = useNotify();
 
@@ -76,7 +105,8 @@ function UserRow({ code, user, roles }: { code: string; user: AppAccess["users"]
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div className="min-w-0">
         <p className="font-bold break-words text-fg">
-          {user.displayName} {user.isActive ? null : <Badge variant="neutral">{t.blocked}</Badge>}
+          {user.displayName}{" "}
+          {user.isActive ? null : <Badge variant="neutral">{t.blocked}</Badge>}
         </p>
         <p className="text-sm break-all text-muted">{user.email}</p>
       </div>

@@ -1,4 +1,9 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/core/api";
 import { useAuth } from "@/core/auth";
@@ -8,14 +13,25 @@ import { useAuth } from "@/core/auth";
 /** Permiso de plataforma con el que se ofrecen los «Accesos» de una aplicación. */
 export const MANAGE_ACCESS_PERMISSION = "settings.users.update";
 
-const myAppSchema = z.object({ code: z.string(), name: z.string(), active: z.boolean() });
+const myAppSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  active: z.boolean(),
+});
 export type MyApp = z.infer<typeof myAppSchema>;
 
 const managedAppSchema = z.object({ code: z.string(), name: z.string() });
 
 const appAccessSchema = z.object({
   app: managedAppSchema,
-  roles: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().nullable(), grantable: z.boolean() })),
+  roles: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string().nullable(),
+      grantable: z.boolean(),
+    }),
+  ),
   users: z.array(
     z.object({
       id: z.string(),
@@ -36,7 +52,8 @@ export function useMyApps() {
   const { status, user } = useAuth();
   return useQuery({
     queryKey: ["apps", "mine", user?.id],
-    queryFn: ({ signal }) => api.get("/api/auth/apps", z.array(myAppSchema), { signal }),
+    queryFn: ({ signal }) =>
+      api.get("/api/auth/apps", z.array(myAppSchema), { signal }),
     enabled: status === "authenticated",
   });
 }
@@ -60,7 +77,8 @@ export function useManagedApps() {
   const { hasPermission } = useAuth();
   return useQuery({
     queryKey: ["apps", "managed"],
-    queryFn: ({ signal }) => api.get("/api/admin/apps", z.array(managedAppSchema), { signal }),
+    queryFn: ({ signal }) =>
+      api.get("/api/admin/apps", z.array(managedAppSchema), { signal }),
     enabled: hasPermission(MANAGE_ACCESS_PERMISSION),
     staleTime: 5 * 60_000,
   });
@@ -84,11 +102,16 @@ export function useSetAppAccess(code: string) {
   const { reload, user } = useAuth();
   return useMutation({
     mutationFn: ({ userId, roleIds }: { userId: string; roleIds: string[] }) =>
-      api.put(`/api/admin/apps/${code}/access/${userId}`, z.object({ roleIds: z.array(z.string()) }), { roleIds }),
+      api.put(
+        `/api/admin/apps/${code}/access/${userId}`,
+        z.object({ roleIds: z.array(z.string()) }),
+        { roleIds },
+      ),
     onSuccess: async (_, { userId }) => {
       // Si cambió la propia cuenta, sus permisos se vuelven a leer.
       if (userId === user?.id) await reload();
     },
-    onSettled: () => client.invalidateQueries({ queryKey: ["apps", "access", code] }),
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: ["apps", "access", code] }),
   });
 }

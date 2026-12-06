@@ -2,7 +2,14 @@ import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
-import { Badge, Button, PageHeader, Panel, SelectField, TextField } from "@/core/ui";
+import {
+  Badge,
+  Button,
+  PageHeader,
+  Panel,
+  SelectField,
+  TextField,
+} from "@/core/ui";
 import { secondaryButton } from "@/core/ui/styles";
 import {
   useEmails,
@@ -59,15 +66,22 @@ const sortKeys = Object.keys(t.sorts) as SortKey[];
 const statusRank = (s: OfferStatus) => offerStatusValues.indexOf(s);
 const followUpKey = (o: OfferSummary) => o.followUpAt ?? "9999-12-31";
 
-const comparators: Record<SortKey, (a: OfferSummary, b: OfferSummary) => number> = {
+const comparators: Record<
+  SortKey,
+  (a: OfferSummary, b: OfferSummary) => number
+> = {
   recent: (a, b) => b.createdAt.localeCompare(a.createdAt),
   old: (a, b) => a.createdAt.localeCompare(b.createdAt),
   followUp: (a, b) => followUpKey(a).localeCompare(followUpKey(b)),
-  status: (a, b) => statusRank(a.status) - statusRank(b.status) || b.createdAt.localeCompare(a.createdAt),
+  status: (a, b) =>
+    statusRank(a.status) - statusRank(b.status) ||
+    b.createdAt.localeCompare(a.createdAt),
 };
 
 const matchesFilter = (offer: OfferSummary, filter: Filter) =>
-  filter === "followUp" ? needsFollowUp(offer) : matchesStatus(offer.status, filter);
+  filter === "followUp"
+    ? needsFollowUp(offer)
+    : matchesStatus(offer.status, filter);
 
 /**
  * Historial de postulaciones: cada oferta con su estado, lo que hay generado para ella y lo que ya se envió. Es el lugar
@@ -86,7 +100,10 @@ export function Component() {
   const counts = useMemo(() => {
     const list = offers.data ?? [];
     return Object.fromEntries(
-      filterKeys.map((key) => [key, list.filter((o) => matchesFilter(o, key)).length]),
+      filterKeys.map((key) => [
+        key,
+        list.filter((o) => matchesFilter(o, key)).length,
+      ]),
     ) as Record<Filter, number>;
   }, [offers.data]);
 
@@ -94,7 +111,11 @@ export function Component() {
     const q = fold(query.trim());
     return (offers.data ?? [])
       .filter((o) => matchesFilter(o, filter))
-      .filter((o) => q === "" || fold(`${o.title} ${o.company ?? ""} ${o.notes}`).includes(q))
+      .filter(
+        (o) =>
+          q === "" ||
+          fold(`${o.title} ${o.company ?? ""} ${o.notes}`).includes(q),
+      )
       .sort(comparators[sort]);
   }, [offers.data, filter, query, sort]);
   const paging = usePaging(filtered, `${query}|${filter}|${sort}`, PAGE);
@@ -112,14 +133,21 @@ export function Component() {
             <Panel title={t.title}>
               <div className="flex flex-col items-start gap-3">
                 <p className="text-sm text-muted">{t.empty}</p>
-                <Link to="/huella/cv" className={`${secondaryButton} no-underline`}>
+                <Link
+                  to="/huella/cv"
+                  className={`${secondaryButton} no-underline`}
+                >
                   {t.goStudio}
                 </Link>
               </div>
             </Panel>
           ) : (
             <>
-              <div className="flex flex-wrap gap-2" role="group" aria-label={t.searchLabel}>
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label={t.searchLabel}
+              >
                 {filterKeys.map((key) => (
                   <button
                     key={key}
@@ -128,9 +156,13 @@ export function Component() {
                     onClick={() => setFilter(key)}
                     className={chipClass(filter === key)}
                   >
-                    {filter === key ? <Check aria-hidden="true" className="size-4" /> : null}
+                    {filter === key ? (
+                      <Check aria-hidden="true" className="size-4" />
+                    ) : null}
                     {t.summary[key]}
-                    <span className="rounded-full bg-surface/70 px-2 text-xs font-semibold text-fg ring-1 ring-line">{counts[key]}</span>
+                    <span className="rounded-full bg-surface/70 px-2 text-xs font-semibold text-fg ring-1 ring-line">
+                      {counts[key]}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -143,7 +175,10 @@ export function Component() {
                 />
                 <SelectField
                   label={t.sort}
-                  options={sortKeys.map((value) => ({ value, label: t.sorts[value] }))}
+                  options={sortKeys.map((value) => ({
+                    value,
+                    label: t.sorts[value],
+                  }))}
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
                 />
@@ -174,14 +209,19 @@ export function Component() {
 
 function FollowUpBadge({ offer }: { offer: OfferSummary }) {
   const state = followUpState(offer.followUpAt);
-  if (!state || !(offer.status === "applied" || offer.status === "interview")) return null;
+  if (!state || !(offer.status === "applied" || offer.status === "interview"))
+    return null;
   const label =
     state.kind === "overdue"
       ? t.followUp.overdue(state.days)
       : state.kind === "today"
         ? t.followUp.today
         : t.followUp.soon(state.days);
-  return <Badge variant={state.kind === "soon" ? "neutral" : "danger"}>{label}</Badge>;
+  return (
+    <Badge variant={state.kind === "soon" ? "neutral" : "danger"}>
+      {label}
+    </Badge>
+  );
 }
 
 function HistoryRow({
@@ -204,14 +244,24 @@ function HistoryRow({
     <li className={`flex flex-col gap-3 rounded-xl border p-4 ${pageCard}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold break-words text-fg">{offer.title}</h2>
-          {offer.company ? <p className="text-sm text-fg-secondary">{offer.company}</p> : null}
+          <h2 className="text-base font-semibold break-words text-fg">
+            {offer.title}
+          </h2>
+          {offer.company ? (
+            <p className="text-sm text-fg-secondary">{offer.company}</p>
+          ) : null}
           <p className="text-sm text-muted">
-            {t.savedOn} <time dateTime={offer.createdAt}>{formatDate(offer.createdAt)}</time>
+            {t.savedOn}{" "}
+            <time dateTime={offer.createdAt}>
+              {formatDate(offer.createdAt)}
+            </time>
             {offer.appliedAt ? (
               <>
                 {" · "}
-                {t.appliedOn} <time dateTime={offer.appliedAt}>{formatDate(offer.appliedAt)}</time>
+                {t.appliedOn}{" "}
+                <time dateTime={offer.appliedAt}>
+                  {formatDate(offer.appliedAt)}
+                </time>
               </>
             ) : null}
           </p>
@@ -222,15 +272,27 @@ function HistoryRow({
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <FollowUpBadge offer={offer} />
         {offer.coverage.total > 0 ? (
-          <Badge variant={offer.coverage.covered === offer.coverage.total ? "success" : "warning"}>
-            {strings.studio.offers.coverage(offer.coverage.covered, offer.coverage.total)}
+          <Badge
+            variant={
+              offer.coverage.covered === offer.coverage.total
+                ? "success"
+                : "warning"
+            }
+          >
+            {strings.studio.offers.coverage(
+              offer.coverage.covered,
+              offer.coverage.total,
+            )}
           </Badge>
         ) : null}
         {docs.length === 0 ? (
           <span className="text-muted">{t.noDocs}</span>
         ) : (
           <span className="text-muted">
-            {[sent > 0 ? t.docsSent(sent) : null, docs.length - sent > 0 ? t.docsReady(docs.length - sent) : null]
+            {[
+              sent > 0 ? t.docsSent(sent) : null,
+              docs.length - sent > 0 ? t.docsReady(docs.length - sent) : null,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </span>
@@ -242,8 +304,12 @@ function HistoryRow({
           {sentDocs.map((d) => (
             <li key={d.id}>
               <span className="font-medium text-fg">{d.name}</span> ·{" "}
-              {d.kind === "cv" ? strings.studio.docs.cvKind : d.kind === "letter" ? strings.studio.docs.letterKind : strings.studio.docs.emailKind} ·{" "}
-              {d.language.toUpperCase()} ·{" "}
+              {d.kind === "cv"
+                ? strings.studio.docs.cvKind
+                : d.kind === "letter"
+                  ? strings.studio.docs.letterKind
+                  : strings.studio.docs.emailKind}{" "}
+              · {d.language.toUpperCase()} ·{" "}
               {formatDateTime(d.sentAt ?? d.createdAt)}
             </li>
           ))}
@@ -251,23 +317,44 @@ function HistoryRow({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="tonal" type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <Button
+          variant="tonal"
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
           {open ? t.hideDetails : t.details}
         </Button>
-        <Link to={`${target}&vista=documentos`} className={`${secondaryButton} no-underline`}>
+        <Link
+          to={`${target}&vista=documentos`}
+          className={`${secondaryButton} no-underline`}
+        >
           {t.openDocs}
         </Link>
-        <Link to={`${target}&vista=generar`} className={`${secondaryButton} no-underline`}>
+        <Link
+          to={`${target}&vista=generar`}
+          className={`${secondaryButton} no-underline`}
+        >
           {t.generate}
         </Link>
         {url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" className={`${secondaryButton} no-underline`}>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${secondaryButton} no-underline`}
+          >
             {t.viewOffer}
           </a>
         ) : null}
       </div>
 
-      {open ? <TrackingEditor key={`${offer.id}-${offer.status}-${offer.followUpAt}-${offer.appliedAt}`} offer={offer} /> : null}
+      {open ? (
+        <TrackingEditor
+          key={`${offer.id}-${offer.status}-${offer.followUpAt}-${offer.appliedAt}`}
+          offer={offer}
+        />
+      ) : null}
     </li>
   );
 }
@@ -338,7 +425,9 @@ function TrackingEditor({ offer }: { offer: OfferSummary }) {
                 id: offer.id,
                 body: {
                   status,
-                  appliedAt: appliedAt ? new Date(`${appliedAt}T12:00:00`).toISOString() : null,
+                  appliedAt: appliedAt
+                    ? new Date(`${appliedAt}T12:00:00`).toISOString()
+                    : null,
                   followUpAt: followUpAt || null,
                   notes,
                 },

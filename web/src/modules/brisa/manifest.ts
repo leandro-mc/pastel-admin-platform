@@ -1,4 +1,11 @@
-import { Calendar, CalendarClock, CalendarDays, Clock, Settings, Upload } from "lucide-react";
+import {
+  Calendar,
+  CalendarClock,
+  CalendarDays,
+  Clock,
+  Settings,
+  Upload,
+} from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { BrisaIcon } from "./components/BrisaIcon";
 import { strings } from "./strings";
@@ -22,10 +29,30 @@ export default {
   ],
   routes: [
     { index: true, lazy: () => import("./pages/WeekPage") },
-    { path: "mes", crumb: strings.nav.month, lazy: () => import("./pages/MonthPage") },
-    { path: "vencidas", crumb: strings.nav.overdue, lazy: () => import("./pages/OverduePage") },
-    { path: "fechas-limite", crumb: strings.nav.deadlines, lazy: () => import("./pages/DeadlinesPage") },
-    { path: "importar", crumb: strings.nav.import, lazy: () => import("./pages/ImportPage") },
-    { path: "configuracion", crumb: strings.nav.settings, lazy: () => import("./pages/SettingsPage") },
+    {
+      path: "mes",
+      crumb: strings.nav.month,
+      lazy: () => import("./pages/MonthPage"),
+    },
+    {
+      path: "vencidas",
+      crumb: strings.nav.overdue,
+      lazy: () => import("./pages/OverduePage"),
+    },
+    {
+      path: "fechas-limite",
+      crumb: strings.nav.deadlines,
+      lazy: () => import("./pages/DeadlinesPage"),
+    },
+    {
+      path: "importar",
+      crumb: strings.nav.import,
+      lazy: () => import("./pages/ImportPage"),
+    },
+    {
+      path: "configuracion",
+      crumb: strings.nav.settings,
+      lazy: () => import("./pages/SettingsPage"),
+    },
   ],
 } satisfies ModuleManifest;

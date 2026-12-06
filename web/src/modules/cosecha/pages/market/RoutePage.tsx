@@ -14,7 +14,10 @@ export function Component() {
   const [tab, setTab] = useUrlChoice("pestana", tabs, "ruta");
   return (
     <MarketShell title={t.title} description={t.hint}>
-      <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as (typeof tabs)[number])}>
+      <Tabs
+        selectedKey={tab}
+        onSelectionChange={(key) => setTab(key as (typeof tabs)[number])}
+      >
         <TabList aria-label={t.tabsLabel}>
           {tabs.map((id) => (
             <Tab key={id} id={id}>

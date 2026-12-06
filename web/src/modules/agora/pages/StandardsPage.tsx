@@ -1,5 +1,8 @@
 import { Alert } from "@/core/ui";
-import { ContentTypeBadge, contentTypeHints } from "../components/ContentTypeBadge";
+import {
+  ContentTypeBadge,
+  contentTypeHints,
+} from "../components/ContentTypeBadge";
 import { AgoraPage } from "../components/Feedback";
 import { SealBadge } from "../components/SealBadge";
 import { Rail } from "../components/Rail";
@@ -63,7 +66,10 @@ export function Component() {
       </section>
 
       <section aria-labelledby="std-separation" className="flex flex-col gap-2">
-        <h2 id="std-separation" className="text-xl font-bold tracking-tight text-fg">
+        <h2
+          id="std-separation"
+          className="text-xl font-bold tracking-tight text-fg"
+        >
           {strings.standards.separationTitle}
         </h2>
         <p className="max-w-prose leading-relaxed text-fg-secondary">
@@ -71,8 +77,14 @@ export function Component() {
         </p>
       </section>
 
-      <section aria-labelledby="std-corrections" className="flex flex-col gap-2">
-        <h2 id="std-corrections" className="text-xl font-bold tracking-tight text-fg">
+      <section
+        aria-labelledby="std-corrections"
+        className="flex flex-col gap-2"
+      >
+        <h2
+          id="std-corrections"
+          className="text-xl font-bold tracking-tight text-fg"
+        >
           {strings.standards.correctionsTitle}
         </h2>
         <p className="max-w-prose leading-relaxed text-fg-secondary">
@@ -81,7 +93,10 @@ export function Component() {
       </section>
 
       <section aria-labelledby="std-report" className="flex flex-col gap-2">
-        <h2 id="std-report" className="text-xl font-bold tracking-tight text-fg">
+        <h2
+          id="std-report"
+          className="text-xl font-bold tracking-tight text-fg"
+        >
           {strings.standards.reportTitle}
         </h2>
         <p className="max-w-prose leading-relaxed text-fg-secondary">

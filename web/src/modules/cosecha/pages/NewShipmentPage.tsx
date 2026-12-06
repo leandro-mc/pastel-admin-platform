@@ -7,10 +7,24 @@ import { usePendingOrders, useSeasons } from "../api/queries";
 import { FormAlert } from "../components/FormAlert";
 import { QueryState } from "../components/QueryState";
 import { fieldMessage } from "../errors";
-import { formatDate, formatKg, nextThursdayIso, parseDecimal, toFieldText } from "../format";
+import {
+  formatDate,
+  formatKg,
+  nextThursdayIso,
+  parseDecimal,
+  toFieldText,
+} from "../format";
 import { cosechaPaths } from "../paths";
 import { strings } from "../strings";
-import { checkboxClass, inputClass, pageClass, td, tdNumber, th, thNumber } from "../styles";
+import {
+  checkboxClass,
+  inputClass,
+  pageClass,
+  td,
+  tdNumber,
+  th,
+  thNumber,
+} from "../styles";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { DataTable } from "../components/DataTable";
@@ -31,10 +45,16 @@ export function Component() {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<string>();
 
-  const season = seasonId || seasons.data?.find((item) => item.status === "Active")?.id || "";
+  const season =
+    seasonId ||
+    seasons.data?.find((item) => item.status === "Active")?.id ||
+    "";
   const pending = usePendingOrders({ seasonId: season, date });
 
-  const total = Object.values(selected).reduce((sum, text) => sum + (parseDecimal(text) ?? 0), 0);
+  const total = Object.values(selected).reduce(
+    (sum, text) => sum + (parseDecimal(text) ?? 0),
+    0,
+  );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -55,7 +75,10 @@ export function Component() {
         shipmentDate: date,
         bufferPercent: bufferValue,
         notes: notes.trim() || undefined,
-        orders: ids.map((orderId) => ({ orderId, plannedKg: parseDecimal(selected[orderId] ?? "") ?? undefined })),
+        orders: ids.map((orderId) => ({
+          orderId,
+          plannedKg: parseDecimal(selected[orderId] ?? "") ?? undefined,
+        })),
       },
       {
         onSuccess: (created) => {
@@ -127,74 +150,95 @@ export function Component() {
                         type="button"
                         onClick={() =>
                           setSelected(
-                            Object.fromEntries(orders.map((o) => [o.orderId, toFieldText(o.unplannedKg)])),
+                            Object.fromEntries(
+                              orders.map((o) => [
+                                o.orderId,
+                                toFieldText(o.unplannedKg),
+                              ]),
+                            ),
                           )
                         }
                       >
                         {t.selectAll}
                       </Button>
-                      <Button variant="ghost" type="button" onClick={() => setSelected({})}>
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={() => setSelected({})}
+                      >
                         {t.clear}
                       </Button>
                     </div>
                     <DataTable>
-                        <thead>
-                          <tr>
-                            <th className={th}>
-                              <span className="sr-only">Incluir</span>
-                            </th>
-                            <th className={th}>{t.buyer}</th>
-                            <th className={th}>{t.required}</th>
-                            <th className={thNumber}>{t.ordered}</th>
-                            <th className={thNumber}>{t.unplanned}</th>
-                            <th className={thNumber}>{t.planned}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {orders.map((order) => {
-                            const checked = order.orderId in selected;
-                            return (
-                              <tr key={order.orderId}>
-                                <td className={td}>
+                      <thead>
+                        <tr>
+                          <th className={th}>
+                            <span className="sr-only">Incluir</span>
+                          </th>
+                          <th className={th}>{t.buyer}</th>
+                          <th className={th}>{t.required}</th>
+                          <th className={thNumber}>{t.ordered}</th>
+                          <th className={thNumber}>{t.unplanned}</th>
+                          <th className={thNumber}>{t.planned}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {orders.map((order) => {
+                          const checked = order.orderId in selected;
+                          return (
+                            <tr key={order.orderId}>
+                              <td className={td}>
+                                <input
+                                  type="checkbox"
+                                  className={checkboxClass}
+                                  aria-label={`${t.buyer}: ${order.buyerName}`}
+                                  checked={checked}
+                                  onChange={(event) =>
+                                    setSelected((current) => {
+                                      const next = { ...current };
+                                      if (event.target.checked)
+                                        next[order.orderId] = toFieldText(
+                                          order.unplannedKg,
+                                        );
+                                      else delete next[order.orderId];
+                                      return next;
+                                    })
+                                  }
+                                />
+                              </td>
+                              <td className={td}>{order.buyerName}</td>
+                              <td className={td}>
+                                {formatDate(order.requiredOn)}
+                              </td>
+                              <td className={tdNumber}>
+                                {formatKg(order.orderedKg)}
+                              </td>
+                              <td className={tdNumber}>
+                                {formatKg(order.unplannedKg)}
+                              </td>
+                              <td className={tdNumber}>
+                                {checked ? (
                                   <input
-                                    type="checkbox"
-                                    className={checkboxClass}
-                                    aria-label={`${t.buyer}: ${order.buyerName}`}
-                                    checked={checked}
+                                    inputMode="decimal"
+                                    className={`${inputClass} w-28 text-right`}
+                                    aria-label={`${t.planned}: ${order.buyerName}`}
+                                    value={selected[order.orderId] ?? ""}
                                     onChange={(event) =>
-                                      setSelected((current) => {
-                                        const next = { ...current };
-                                        if (event.target.checked) next[order.orderId] = toFieldText(order.unplannedKg);
-                                        else delete next[order.orderId];
-                                        return next;
-                                      })
+                                      setSelected((current) => ({
+                                        ...current,
+                                        [order.orderId]: event.target.value,
+                                      }))
                                     }
                                   />
-                                </td>
-                                <td className={td}>{order.buyerName}</td>
-                                <td className={td}>{formatDate(order.requiredOn)}</td>
-                                <td className={tdNumber}>{formatKg(order.orderedKg)}</td>
-                                <td className={tdNumber}>{formatKg(order.unplannedKg)}</td>
-                                <td className={tdNumber}>
-                                  {checked ? (
-                                    <input
-                                      inputMode="decimal"
-                                      className={`${inputClass} w-28 text-right`}
-                                      aria-label={`${t.planned}: ${order.buyerName}`}
-                                      value={selected[order.orderId] ?? ""}
-                                      onChange={(event) =>
-                                        setSelected((current) => ({ ...current, [order.orderId]: event.target.value }))
-                                      }
-                                    />
-                                  ) : (
-                                    strings.common.none
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </DataTable>
+                                ) : (
+                                  strings.common.none
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </DataTable>
                     <p className="text-sm font-semibold text-fg">
                       {t.total}: {formatKg(total)}
                     </p>
@@ -215,7 +259,12 @@ export function Component() {
           ) : null}
           <FormAlert error={create.error} />
           <div className="flex justify-end">
-            <Button type="submit" disabled={season === ""} loading={create.isPending} loadingLabel={strings.common.saving}>
+            <Button
+              type="submit"
+              disabled={season === ""}
+              loading={create.isPending}
+              loadingLabel={strings.common.saving}
+            >
               {t.create}
             </Button>
           </div>

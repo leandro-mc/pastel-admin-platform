@@ -55,7 +55,9 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
   const requireSession = (action: string): boolean => {
     if (auth.status === "loading") return false;
     if (signedIn) return true;
-    void navigate(loginPath(`${agoraPaths.article(card.slug)}?accion=${action}`));
+    void navigate(
+      loginPath(`${agoraPaths.article(card.slug)}?accion=${action}`),
+    );
     return false;
   };
 
@@ -95,7 +97,16 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
     const next = new URLSearchParams(params);
     next.delete("accion");
     setParams(next, { replace: true });
-  }, [pending, canInteract, viewer.data, card.slug, params, setParams, setSaved, setReaction]);
+  }, [
+    pending,
+    canInteract,
+    viewer.data,
+    card.slug,
+    params,
+    setParams,
+    setSaved,
+    setReaction,
+  ]);
 
   const url = shareUrl(card.slug, window.location.origin);
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(
@@ -147,14 +158,18 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
               reactions.includes("helped"),
               () => toggleReaction("helped", "ayudo"),
               <ThumbsUp aria-hidden="true" size={18} />,
-              reactions.includes("helped") ? strings.article.helpedOn : strings.article.helped,
+              reactions.includes("helped")
+                ? strings.article.helpedOn
+                : strings.article.helped,
               setReaction.isPending,
             )}
             {toggle(
               reactions.includes("moreSources"),
               () => toggleReaction("moreSources", "fuentes"),
               <ListChecks aria-hidden="true" size={18} />,
-              reactions.includes("moreSources") ? strings.article.moreSourcesOn : strings.article.moreSources,
+              reactions.includes("moreSources")
+                ? strings.article.moreSourcesOn
+                : strings.article.moreSources,
               setReaction.isPending,
             )}
           </>
@@ -168,7 +183,12 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
             : strings.article.follow(card.categoryName),
           following.pending,
         )}
-        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={linkButton}>
+        <a
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={linkButton}
+        >
           <Share2 aria-hidden="true" size={18} />
           {strings.article.share}
         </a>
@@ -196,7 +216,10 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
         <Alert variant="info" message={strings.common.noPermission} />
       ) : null}
       {reporting ? (
-        <ReportErrorDialog slug={card.slug} onClose={() => setReporting(false)} />
+        <ReportErrorDialog
+          slug={card.slug}
+          onClose={() => setReporting(false)}
+        />
       ) : null}
     </section>
   );

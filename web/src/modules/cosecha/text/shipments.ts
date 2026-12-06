@@ -1,7 +1,8 @@
 import { plural } from "./plural";
 export const shipments = {
   title: "Envíos",
-  description: "Planifique qué se envía, repártalo entre productores y registre lo recibido y entregado.",
+  description:
+    "Planifique qué se envía, repártalo entre productores y registre lo recibido y entregado.",
   newButton: "Planificar envío",
   filters: { status: "Estado", from: "Desde", to: "Hasta" },
   columns: {
@@ -26,11 +27,14 @@ export const shipments = {
     date: "Fecha del envío",
     dateHint: "Por defecto, el próximo jueves.",
     buffer: "Margen sobre lo pedido (%)",
-    bufferHint: "Kilos extra que se piden a los productores por si hay rechazos. Por defecto 0.",
+    bufferHint:
+      "Kilos extra que se piden a los productores por si hay rechazos. Por defecto 0.",
     notes: "Notas",
     ordersTitle: "Pedidos pendientes",
-    ordersHint: "Los más cercanos a la fecha primero. Marque los que irán en este envío.",
-    ordersEmpty: "No hay pedidos confirmados con kilos por planificar en esta temporada.",
+    ordersHint:
+      "Los más cercanos a la fecha primero. Marque los que irán en este envío.",
+    ordersEmpty:
+      "No hay pedidos confirmados con kilos por planificar en esta temporada.",
     selectAll: "Marcar todos",
     clear: "Desmarcar todos",
     buyer: "Comprador",
@@ -60,7 +64,8 @@ export const shipments = {
     tabsLabel: "Secciones del envío",
     stats: {
       target: "Objetivo",
-      targetHint: (planned: string, buffer: string) => `Pedido ${planned} + margen ${buffer}`,
+      targetHint: (planned: string, buffer: string) =>
+        `Pedido ${planned} + margen ${buffer}`,
       requested: "Solicitado",
       requestedHint: (difference: string) => `Diferencia: ${difference}`,
       received: "Recibido",
@@ -75,7 +80,8 @@ export const shipments = {
       advanceTo: (label: string) => `Pasar a «${label}»`,
       back: "Retroceder",
       backTitle: "¿Retroceder el estado?",
-      backMessage: "Indique por qué se retrocede; queda en el registro de cambios.",
+      backMessage:
+        "Indique por qué se retrocede; queda en el registro de cambios.",
       close: "Cerrar envío",
       closeTitle: "¿Cerrar el envío?",
       closeMessage: (receptions: number, deliveries: number) =>
@@ -127,7 +133,8 @@ export const shipments = {
     shortfallTitle: "Falta repartir",
     shortfallBody: (kg: string) =>
       `Los topes no alcanzan: faltan ${kg} para llegar al objetivo. Aumente un tope, sume otro productor o acepte el faltante.`,
-    empty: "No hay productores con capacidad registrada para esta temporada. Regístrela en la ficha de cada productor.",
+    empty:
+      "No hay productores con capacidad registrada para esta temporada. Regístrela en la ficha de cada productor.",
     suggested: "Reparto calculado. Revise y guarde.",
     changeNote: "Nota del cambio",
     share: (percent: number) => `${percent} % de la capacidad incluida`,
@@ -135,13 +142,15 @@ export const shipments = {
   },
   queue: {
     title: "Convocatoria",
-    progress: (done: number, total: number) => `${done} de ${total} confirmados`,
+    progress: (done: number, total: number) =>
+      `${done} de ${total} confirmados`,
     answer: "¿Qué respondió?",
     yes: "Confirmó",
     no: "No puede",
     later: "No contestó",
     confirmed: "Anotado: confirmó.",
-    declined: (kg: string) => `Anotado: no puede. Quedan ${kg} sin cubrir; revise el reparto.`,
+    declined: (kg: string) =>
+      `Anotado: no puede. Quedan ${kg} sin cubrir; revise el reparto.`,
   },
   deliveries: {
     title: "Entregas solicitadas",
@@ -171,7 +180,8 @@ export const shipments = {
   },
   reception: {
     title: "Recepción en el punto de acopio",
-    description: "Registre lo que llegó de cada productor. Lo ya registrado se puede corregir con una nota.",
+    description:
+      "Registre lo que llegó de cada productor. Lo ya registrado se puede corregir con una nota.",
     producer: "Productor",
     requested: "Solicitado",
     received: "Recibido",
@@ -189,13 +199,15 @@ export const shipments = {
     dialogTitle: (name: string) => `Recepción de ${name}`,
     receivedKg: "Kilos recibidos",
     rejectedKg: "Kilos rechazados",
-    rejectedHint: "Mal estado. Se restan de lo recibido para calcular el monto.",
+    rejectedHint:
+      "Mal estado. Se restan de lo recibido para calcular el monto.",
     qualityLabel: "Calidad",
     notes: "Observaciones",
     priceLabel: "Precio por kilo (₡)",
     priceHint: "Si lo cambia, explíquelo en la nota.",
     changeNote: "Nota del cambio",
-    changeNoteHint: "Obligatoria si corrige algo ya registrado en un envío cerrado.",
+    changeNoteHint:
+      "Obligatoria si corrige algo ya registrado en un envío cerrado.",
     preview: (accepted: string, difference: string) =>
       `Aceptado: ${accepted} · Diferencia con lo solicitado: ${difference}`,
     saved: "Recepción registrada.",

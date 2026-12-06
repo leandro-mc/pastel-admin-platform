@@ -27,7 +27,9 @@ export function ArticleCard({
   const Heading = headingLevel;
   const auth = useAuth();
   const href = agoraPaths.article(article.slug);
-  const canSave = auth.status === "authenticated" && auth.hasPermission(agoraPermissions.saved);
+  const canSave =
+    auth.status === "authenticated" &&
+    auth.hasPermission(agoraPermissions.saved);
   return (
     <article className={`${cardClass} ${flushClass} flex flex-col gap-2.5`}>
       <div className="flex items-center gap-2.5">
@@ -38,7 +40,9 @@ export function ArticleCard({
           {article.authorName.slice(0, 1).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-fg">{article.authorName}</p>
+          <p className="truncate text-sm font-bold text-fg">
+            {article.authorName}
+          </p>
           <p className="text-sm text-muted">
             {[
               article.publishedAt ? formatDate(article.publishedAt) : null,
@@ -66,7 +70,9 @@ export function ArticleCard({
         <p className="text-xs font-bold text-muted">{t.inTwenty}</p>
         <p className="leading-relaxed text-fg">{article.summary}</p>
       </div>
-      {article.video ? <VideoFacade video={{ ...article.video, note: null }} compact /> : null}
+      {article.video ? (
+        <VideoFacade video={{ ...article.video, note: null }} compact />
+      ) : null}
       <SealBar seal={article.seal} />
       <p className="text-sm text-muted">
         {t.sources(article.sourceCount)} ·{" "}
@@ -83,7 +89,13 @@ export function ArticleCard({
             </Link>
           </>
         ) : null}
-        {canSave ? <SaveButton slug={article.slug} title={article.title} className={action} /> : null}
+        {canSave ? (
+          <SaveButton
+            slug={article.slug}
+            title={article.title}
+            className={action}
+          />
+        ) : null}
         <Link to={href} className={action}>
           <MessageCircle aria-hidden="true" size={18} />
           {t.share}

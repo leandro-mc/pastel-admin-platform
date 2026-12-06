@@ -21,17 +21,38 @@ type Props = {
  * Barra de guardado de los editores: siempre visible al pie (se pega a la ventana mientras el editor esté en pantalla),
  * con el estado («Cambios sin guardar» / «Todo guardado») y los botones «Descartar cambios» y «Guardar cambios».
  */
-export function SaveBar({ dirty, saving, blocked = false, onSave, onDiscard, discardMessage = t.discardMessage }: Props) {
+export function SaveBar({
+  dirty,
+  saving,
+  blocked = false,
+  onSave,
+  onDiscard,
+  discardMessage = t.discardMessage,
+}: Props) {
   const [discarding, setDiscarding] = useState(false);
   return (
     <>
       <div className="sticky bottom-2 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line-strong bg-surface p-2.5 shadow-(--shadow)">
-        <Badge variant={dirty ? "warning" : "success"}>{dirty ? t.unsaved : t.allSaved}</Badge>
+        <Badge variant={dirty ? "warning" : "success"}>
+          {dirty ? t.unsaved : t.allSaved}
+        </Badge>
         <div className="ml-auto flex flex-wrap gap-2">
-          <Button variant="secondary" type="button" disabled={!dirty || saving} onClick={() => setDiscarding(true)}>
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={!dirty || saving}
+            onClick={() => setDiscarding(true)}
+          >
             {t.discard}
           </Button>
-          <Button variant="primary" type="button" disabled={!dirty || blocked} loading={saving} loadingLabel={t.saving} onClick={onSave}>
+          <Button
+            variant="primary"
+            type="button"
+            disabled={!dirty || blocked}
+            loading={saving}
+            loadingLabel={t.saving}
+            onClick={onSave}
+          >
             {t.save}
           </Button>
         </div>

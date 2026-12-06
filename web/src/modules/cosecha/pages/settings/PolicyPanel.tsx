@@ -8,7 +8,12 @@ import {
 import { usePolicy } from "../../api/queries";
 import type { ClaimsPolicy, PaymentPolicy } from "../../api/schemas";
 import { QueryState } from "../../components/QueryState";
-import { formatCrc, formatDate, formatDateTime, formatNumber } from "../../format";
+import {
+  formatCrc,
+  formatDate,
+  formatDateTime,
+  formatNumber,
+} from "../../format";
 import { strings } from "../../strings";
 import { td, th, densityClass } from "../../styles";
 import { PolicyForm, type PolicyField } from "./PolicyForm";
@@ -19,7 +24,11 @@ const t = strings.settings.policy;
 
 const paymentFields: readonly PolicyField[] = [
   { key: "advancePct", label: t.payment.advancePct, kind: "number" },
-  { key: "referencePricePerKg", label: t.payment.referencePricePerKg, kind: "number" },
+  {
+    key: "referencePricePerKg",
+    label: t.payment.referencePricePerKg,
+    kind: "number",
+  },
   { key: "gradeBWeightPct", label: t.payment.gradeBWeightPct, kind: "number" },
   { key: "fundPct", label: t.payment.fundPct, kind: "number" },
   { key: "managementPct", label: t.payment.managementPct, kind: "number" },
@@ -38,10 +47,18 @@ const claimsFields: readonly PolicyField[] = [
   { key: "tolerancePct", label: t.claims.tolerancePct, kind: "number" },
   { key: "majorClaimPct", label: t.claims.majorClaimPct, kind: "number" },
   { key: "creditPctRot", label: t.claims.creditPctRot, kind: "number" },
-  { key: "creditPctDiscoloration", label: t.claims.creditPctDiscoloration, kind: "number" },
+  {
+    key: "creditPctDiscoloration",
+    label: t.claims.creditPctDiscoloration,
+    kind: "number",
+  },
   { key: "ackHours", label: t.claims.ackHours, kind: "number" },
   { key: "resolutionDays", label: t.claims.resolutionDays, kind: "number" },
-  { key: "majorResolutionDays", label: t.claims.majorResolutionDays, kind: "number" },
+  {
+    key: "majorResolutionDays",
+    label: t.claims.majorResolutionDays,
+    kind: "number",
+  },
 ];
 
 const pct = (value: number | null) =>
@@ -54,7 +71,9 @@ function describePayment(p: PaymentPolicy): [string, string][] {
     [t.payment.advancePct, pct(p.advancePct)],
     [
       t.payment.referencePricePerKg,
-      p.referencePricePerKg === null ? t.notSet : formatCrc(p.referencePricePerKg),
+      p.referencePricePerKg === null
+        ? t.notSet
+        : formatCrc(p.referencePricePerKg),
     ],
     [t.payment.gradeBWeightPct, pct(p.gradeBWeightPct)],
     [t.payment.fundPct, pct(p.fundPct)],
@@ -97,7 +116,10 @@ function Current({ rows }: { rows: [string, string][] | null }) {
   return (
     <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
       {rows.map(([label, value]) => (
-        <div key={label} className="flex justify-between gap-3 border-b border-line py-1.5">
+        <div
+          key={label}
+          className="flex justify-between gap-3 border-b border-line py-1.5"
+        >
           <dt className="text-muted">{label}</dt>
           <dd className="font-medium text-fg">{value}</dd>
         </div>
@@ -107,34 +129,38 @@ function Current({ rows }: { rows: [string, string][] | null }) {
 }
 
 function History({ versions }: { versions: readonly Version[] }) {
-  if (versions.length === 0) return <p className="text-sm text-muted">{t.historyEmpty}</p>;
+  if (versions.length === 0)
+    return <p className="text-sm text-muted">{t.historyEmpty}</p>;
   return (
     <DataTable>
-        <thead>
-          <tr>
-            <th className={th}>{t.effectiveFrom}</th>
-            <th className={th}>{t.ratified}</th>
-            <th className={th}>{t.note}</th>
-            <th className={th}>{t.registeredBy}</th>
+      <thead>
+        <tr>
+          <th className={th}>{t.effectiveFrom}</th>
+          <th className={th}>{t.ratified}</th>
+          <th className={th}>{t.note}</th>
+          <th className={th}>{t.registeredBy}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {versions.map((version) => (
+          <tr key={version.id}>
+            <td className={td}>{formatDate(version.effectiveFrom)}</td>
+            <td className={td}>
+              <Badge variant={version.ratified ? "success" : "warning"}>
+                {version.ratified ? t.ratifiedBadge : t.unratifiedBadge}
+              </Badge>
+            </td>
+            <td className={td}>{version.note ?? strings.common.none}</td>
+            <td className={td}>
+              {strings.common.changeBy(
+                version.createdByName,
+                formatDateTime(version.createdAt),
+              )}
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {versions.map((version) => (
-            <tr key={version.id}>
-              <td className={td}>{formatDate(version.effectiveFrom)}</td>
-              <td className={td}>
-                <Badge variant={version.ratified ? "success" : "warning"}>
-                  {version.ratified ? t.ratifiedBadge : t.unratifiedBadge}
-                </Badge>
-              </td>
-              <td className={td}>{version.note ?? strings.common.none}</td>
-              <td className={td}>
-                {strings.common.changeBy(version.createdByName, formatDateTime(version.createdAt))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </DataTable>
+        ))}
+      </tbody>
+    </DataTable>
   );
 }
 
@@ -143,7 +169,9 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
   const policy = usePolicy();
   const publishPayment = usePublishPaymentPolicy();
   const publishClaims = usePublishClaimsPolicy();
-  const [publishing, setPublishing] = useState<"payment" | "claims" | null>(null);
+  const [publishing, setPublishing] = useState<"payment" | "claims" | null>(
+    null,
+  );
 
   const close = () => setPublishing(null);
   const done = () => {
@@ -153,7 +181,10 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Alert variant="warning" message={`${t.pendingTitle}. ${t.pendingBody}`} />
+      <Alert
+        variant="warning"
+        message={`${t.pendingTitle}. ${t.pendingBody}`}
+      />
       <QueryState query={policy}>
         {(data) => (
           <>
@@ -162,12 +193,16 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
               description={t.payment.description}
               actions={
                 canManage ? (
-                  <Button onClick={() => setPublishing("payment")}>{t.publish}</Button>
+                  <Button onClick={() => setPublishing("payment")}>
+                    {t.publish}
+                  </Button>
                 ) : undefined
               }
             >
               <h3 className="text-sm font-semibold text-fg">{t.current}</h3>
-              <Current rows={data.payment ? describePayment(data.payment) : null} />
+              <Current
+                rows={data.payment ? describePayment(data.payment) : null}
+              />
               <h3 className="text-sm font-semibold text-fg">{t.history}</h3>
               <History versions={data.paymentHistory} />
             </Panel>
@@ -176,12 +211,16 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
               description={t.claims.description}
               actions={
                 canManage ? (
-                  <Button onClick={() => setPublishing("claims")}>{t.publish}</Button>
+                  <Button onClick={() => setPublishing("claims")}>
+                    {t.publish}
+                  </Button>
                 ) : undefined
               }
             >
               <h3 className="text-sm font-semibold text-fg">{t.current}</h3>
-              <Current rows={data.claims ? describeClaims(data.claims) : null} />
+              <Current
+                rows={data.claims ? describeClaims(data.claims) : null}
+              />
               <h3 className="text-sm font-semibold text-fg">{t.history}</h3>
               <History versions={data.claimsHistory} />
             </Panel>
@@ -189,7 +228,11 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
         )}
       </QueryState>
       {publishing === "payment" ? (
-        <Dialog className={densityClass} title={t.payment.title} onClose={close}>
+        <Dialog
+          className={densityClass}
+          title={t.payment.title}
+          onClose={close}
+        >
           <PolicyForm
             fields={paymentFields}
             pending={publishPayment.isPending}
@@ -229,7 +272,8 @@ export function PolicyPanel({ canManage }: { canManage: boolean }) {
                   tolerancePct: numbers.tolerancePct ?? null,
                   majorClaimPct: numbers.majorClaimPct ?? null,
                   creditPctRot: numbers.creditPctRot ?? null,
-                  creditPctDiscoloration: numbers.creditPctDiscoloration ?? null,
+                  creditPctDiscoloration:
+                    numbers.creditPctDiscoloration ?? null,
                   ackHours: numbers.ackHours ?? null,
                   resolutionDays: numbers.resolutionDays ?? null,
                   majorResolutionDays: numbers.majorResolutionDays ?? null,

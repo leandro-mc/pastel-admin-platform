@@ -36,7 +36,10 @@ export function useCvDraft(document: CvDocument) {
   const blocker = useBlocker(dirty);
 
   /** Reemplaza el borrador (tras guardar o descartar). */
-  const reset = useCallback((next: CvDocument) => setDraftState(toDraft(next)), []);
+  const reset = useCallback(
+    (next: CvDocument) => setDraftState(toDraft(next)),
+    [],
+  );
 
   return { draft, setDraft: setDraftState, dirty, reset, blocker };
 }

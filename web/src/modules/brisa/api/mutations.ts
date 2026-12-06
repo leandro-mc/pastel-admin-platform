@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { api } from "@/core/api";
 import { brisaKeys } from "./keys";
 import {
@@ -53,7 +57,10 @@ export function useUpdateTask() {
       version: string;
       input: TaskInput;
     }) =>
-      api.put(`/api/brisa/tasks/${id}`, taskSchema, { ...body(input), version }),
+      api.put(`/api/brisa/tasks/${id}`, taskSchema, {
+        ...body(input),
+        version,
+      }),
     onSuccess: (task) => upsertTask(client, task),
     onError: () => client.invalidateQueries({ queryKey: brisaKeys.tasks }),
   });

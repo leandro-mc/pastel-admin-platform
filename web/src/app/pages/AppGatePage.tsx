@@ -23,8 +23,13 @@ export default function AppGatePage({ code }: { code: string }) {
         message={strings.activate.message}
         action={
           <div className="flex flex-col items-center gap-2">
-            {setApp.isError ? <Alert variant="error" message={setApp.error.message} /> : null}
-            <Button loading={setApp.isPending} onClick={() => setApp.mutate({ code, active: true })}>
+            {setApp.isError ? (
+              <Alert variant="error" message={setApp.error.message} />
+            ) : null}
+            <Button
+              loading={setApp.isPending}
+              onClick={() => setApp.mutate({ code, active: true })}
+            >
               {strings.activate.button(app.name)}
             </Button>
           </div>

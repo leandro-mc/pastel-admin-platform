@@ -60,7 +60,9 @@ const barTones = {
 export function SealBar({ seal }: { seal: Seal }) {
   const Icon = icons[seal.state];
   return (
-    <p className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${barTones[seal.state]}`}>
+    <p
+      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${barTones[seal.state]}`}
+    >
       <Icon aria-hidden="true" size={18} className="shrink-0" />
       <span>{sealLabel(seal)}</span>
     </p>
@@ -77,9 +79,7 @@ export function SealExplanation({ seal }: { seal: Seal }) {
   return (
     <div className="flex flex-col gap-2">
       <SealBadge seal={seal} />
-      <p className="text-sm leading-relaxed text-fg-secondary">
-        {explanation}
-      </p>
+      <p className="text-sm leading-relaxed text-fg-secondary">{explanation}</p>
       {seal.requiredReviews > 1 && seal.state !== "verified" ? (
         <p className="text-sm text-muted">
           {strings.seal.progress(seal.activeReviews, seal.requiredReviews)}

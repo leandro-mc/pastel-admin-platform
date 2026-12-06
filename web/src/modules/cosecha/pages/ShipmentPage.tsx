@@ -26,8 +26,10 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
   const { summary, totals } = detail;
   const [params] = useSearchParams();
   const requested = params.get("pestana");
-  const initialTab = ["orders", "producers", "reception", "delivery", "changes"].find((tab) => tab === requested)
-    ?? (detail.deliveries.length === 0 && canManage ? "producers" : "orders");
+  const initialTab =
+    ["orders", "producers", "reception", "delivery", "changes"].find(
+      (tab) => tab === requested,
+    ) ?? (detail.deliveries.length === 0 && canManage ? "producers" : "orders");
 
   return (
     <section data-module="cosecha" className={pageClass}>
@@ -40,21 +42,28 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
               {t.season}: {summary.seasonName}
             </span>
             <span>
-              {strings.shipments.plan.buffer}: {formatNumber(summary.bufferPercent)} %
+              {strings.shipments.plan.buffer}:{" "}
+              {formatNumber(summary.bufferPercent)} %
             </span>
           </span>
         }
         actions={canManage ? <StatusBar detail={detail} /> : undefined}
       />
       {summary.status === "Closed" ? (
-        <Alert variant="info" message={`${t.closedNotice(detail.closeReason)} ${t.closedHint}`} />
+        <Alert
+          variant="info"
+          message={`${t.closedNotice(detail.closeReason)} ${t.closedHint}`}
+        />
       ) : null}
       {detail.notes ? <p className="text-sm text-fg">{detail.notes}</p> : null}
       <div className={statGrid}>
         <Stat
           label={t.stats.target}
           value={formatKg(totals.targetKg)}
-          hint={t.stats.targetHint(formatKg(totals.plannedKg), formatKg(totals.bufferKg))}
+          hint={t.stats.targetHint(
+            formatKg(totals.plannedKg),
+            formatKg(totals.bufferKg),
+          )}
         />
         <Stat
           label={t.stats.requested}
@@ -62,11 +71,22 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
           hint={t.stats.requestedHint(formatKg(totals.differenceKg))}
           tone={totals.differenceKg < 0 ? "danger" : "default"}
         />
-        <Stat label={t.stats.received} value={formatKg(totals.receivedKg)} hint={t.stats.accepted(formatKg(totals.acceptedKg))} />
+        <Stat
+          label={t.stats.received}
+          value={formatKg(totals.receivedKg)}
+          hint={t.stats.accepted(formatKg(totals.acceptedKg))}
+        />
         <Stat label={t.stats.delivered} value={formatKg(totals.deliveredKg)} />
         <Stat label={t.stats.cost} value={formatCrc(totals.producerCostCrc)} />
-        <Stat label={t.stats.revenue} value={formatCrc(totals.buyerRevenueCrc)} />
-        <Stat label={t.stats.margin} value={formatCrc(totals.marginCrc)} hint={t.stats.marginHint} />
+        <Stat
+          label={t.stats.revenue}
+          value={formatCrc(totals.buyerRevenueCrc)}
+        />
+        <Stat
+          label={t.stats.margin}
+          value={formatCrc(totals.marginCrc)}
+          hint={t.stats.marginHint}
+        />
       </div>
       <Tabs defaultSelectedKey={initialTab}>
         <TabList aria-label={t.tabsLabel}>
@@ -77,7 +97,11 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
           <Tab id="changes">{t.tabs.changes}</Tab>
         </TabList>
         <TabPanel id="orders">
-          <OrdersPanel key={summary.version} detail={detail} canManage={canManage} />
+          <OrdersPanel
+            key={summary.version}
+            detail={detail}
+            canManage={canManage}
+          />
         </TabPanel>
         <TabPanel id="producers">
           <AllocationPanel detail={detail} canManage={canManage} />
@@ -100,5 +124,9 @@ function ShipmentView({ detail }: { detail: ShipmentDetail }) {
 export function Component() {
   const { id } = useParams();
   const shipment = useShipment(id);
-  return <QueryState query={shipment}>{(detail) => <ShipmentView detail={detail} />}</QueryState>;
+  return (
+    <QueryState query={shipment}>
+      {(detail) => <ShipmentView detail={detail} />}
+    </QueryState>
+  );
 }

@@ -4,7 +4,13 @@ import { secondaryButton } from "../styles";
 import { GoogleLogo } from "./GoogleLogo";
 
 /** Navega (no usa `fetch`) al inicio del flujo de Google; el servidor valida de nuevo el `returnUrl`. */
-export function GoogleButton({ returnUrl, fragment }: { returnUrl?: string; fragment?: string }) {
+export function GoogleButton({
+  returnUrl,
+  fragment,
+}: {
+  returnUrl?: string;
+  fragment?: string;
+}) {
   const query = returnUrl ? "?returnUrl=" + encodeURIComponent(returnUrl) : "";
   const href = "/api/auth/google/start" + query;
   return (

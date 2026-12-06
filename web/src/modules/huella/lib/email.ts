@@ -14,16 +14,24 @@ const crlf = (body: string) => body.replace(/\r?\n/g, "\r\n");
 
 /** `mailto:` con destinatario (si es válido), asunto y cuerpo. */
 export function mailtoHref(to: string, subject: string, body: string): string {
-  const recipient = isAddress(to) ? encodeURIComponent(to.trim()).replace(/%40/g, "@") : "";
+  const recipient = isAddress(to)
+    ? encodeURIComponent(to.trim()).replace(/%40/g, "@")
+    : "";
   return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(crlf(body))}`;
 }
 
 /** Redacción nueva en Gmail (web) con destinatario, asunto y cuerpo ya puestos. */
 export function gmailHref(to: string, subject: string, body: string): string {
-  const params = new URLSearchParams({ view: "cm", fs: "1", su: subject, body });
+  const params = new URLSearchParams({
+    view: "cm",
+    fs: "1",
+    su: subject,
+    body,
+  });
   if (isAddress(to)) params.set("to", to.trim());
   return `https://mail.google.com/mail/?${params.toString()}`;
 }
 
 /** Asunto y cuerpo juntos, para pegar el correo entero. */
-export const wholeEmail = (subject: string, body: string) => `${subject}\n\n${body}`;
+export const wholeEmail = (subject: string, body: string) =>
+  `${subject}\n\n${body}`;

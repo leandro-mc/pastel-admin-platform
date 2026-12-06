@@ -34,7 +34,9 @@ export const authOptionsSchema = z.object({
     description: z.string(),
   }),
   apps: z
-    .array(z.object({ code: z.string(), name: z.string(), included: z.boolean() }))
+    .array(
+      z.object({ code: z.string(), name: z.string(), included: z.boolean() }),
+    )
     .default([]),
 });
 

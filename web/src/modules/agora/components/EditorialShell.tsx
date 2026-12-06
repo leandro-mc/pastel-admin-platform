@@ -10,12 +10,42 @@ import { strings } from "../strings";
 import { AgoraPage, LoadingState } from "./Feedback";
 
 const navItems = [
-  { to: agoraPaths.editorial, label: strings.editorial.nav.pieces, permission: agoraPermissions.manage, end: true },
-  { to: agoraPaths.dailyPicks, label: strings.editorial.nav.picks, permission: agoraPermissions.manage, end: false },
-  { to: agoraPaths.review, label: strings.editorial.nav.review, permission: agoraPermissions.review, end: false },
-  { to: agoraPaths.editorialNews, label: strings.editorial.nav.news, permission: agoraPermissions.manage, end: false },
-  { to: agoraPaths.reports, label: strings.editorial.nav.reports, permission: agoraPermissions.manage, end: false },
-  { to: agoraPaths.organization, label: strings.editorial.nav.organization, permission: agoraPermissions.manage, end: false },
+  {
+    to: agoraPaths.editorial,
+    label: strings.editorial.nav.pieces,
+    permission: agoraPermissions.manage,
+    end: true,
+  },
+  {
+    to: agoraPaths.dailyPicks,
+    label: strings.editorial.nav.picks,
+    permission: agoraPermissions.manage,
+    end: false,
+  },
+  {
+    to: agoraPaths.review,
+    label: strings.editorial.nav.review,
+    permission: agoraPermissions.review,
+    end: false,
+  },
+  {
+    to: agoraPaths.editorialNews,
+    label: strings.editorial.nav.news,
+    permission: agoraPermissions.manage,
+    end: false,
+  },
+  {
+    to: agoraPaths.reports,
+    label: strings.editorial.nav.reports,
+    permission: agoraPermissions.manage,
+    end: false,
+  },
+  {
+    to: agoraPaths.organization,
+    label: strings.editorial.nav.organization,
+    permission: agoraPermissions.manage,
+    end: false,
+  },
 ] as const;
 
 /**

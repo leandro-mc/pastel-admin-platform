@@ -5,7 +5,15 @@ import { strings } from "../strings";
 
 const t = strings.appearance.checks;
 
-function Ratio({ label, value, min }: { label: string; value: number; min: number }) {
+function Ratio({
+  label,
+  value,
+  min,
+}: {
+  label: string;
+  value: number;
+  min: number;
+}) {
   const ok = value >= min;
   const Icon = ok ? CircleCheck : CircleX;
   return (

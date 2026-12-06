@@ -1,4 +1,11 @@
-import { AlertTriangle, CheckCircle2, Circle, Info, XCircle, type LucideIcon } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Circle,
+  Info,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { Badge, type BadgeVariant } from "@/core/ui";
 import { strings } from "../strings";
 

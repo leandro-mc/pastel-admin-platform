@@ -1,20 +1,34 @@
 import { Check, CircleCheck, RotateCcw, Save, Trash2 } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { isApiError } from "@/core/api";
 import { Alert, Button, ConfirmDialog, Dialog, TextField } from "@/core/ui";
 import { checkboxClass, inputClass, labelClass } from "@/core/ui/styles";
 import { useCreateTask, useUpdateTask } from "../api/mutations";
 import type { Task, TaskInput } from "../api/schemas";
 import { formatLong } from "../domain/calendar";
-import { effectiveDate, isIsoDate, NOTES_MAX, TITLE_MAX, validateTask, type Priority, type TaskField } from "../domain/dates";
+import {
+  effectiveDate,
+  isIsoDate,
+  NOTES_MAX,
+  TITLE_MAX,
+  validateTask,
+  type Priority,
+  type TaskField,
+} from "../domain/dates";
 import { brisaMessage } from "../state/errors";
 import { priorityNames, strings, taskPalette } from "../strings";
 import { PriorityDot } from "./PriorityDot";
 import { choiceClass, densityClass, focusRing } from "./styles";
 
 export type EditorTarget =
-  | { kind: "create"; date: string }
-  | { kind: "edit"; task: Task };
+  { kind: "create"; date: string } | { kind: "edit"; task: Task };
 
 type TaskEditorProps = {
   target: EditorTarget;
@@ -46,7 +60,14 @@ const randomColor = () =>
  * escrito (en una nueva: título o notas; en una existente: distintos de lo guardado). En «Día asignado» muestra el día
  * efectivo, pero `ScheduledDate` solo se envía si la persona lo cambia (ficha §3 y §4).
  */
-export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }: TaskEditorProps) {
+export function TaskEditor({
+  target,
+  today,
+  zone,
+  onClose,
+  onToggle,
+  onDelete,
+}: TaskEditorProps) {
   const task = target.kind === "edit" ? target.task : null;
   const create = useCreateTask();
   const update = useUpdateTask();
@@ -55,11 +76,15 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
   const [title, setTitle] = useState(task?.title ?? "");
   const [notes, setNotes] = useState(task?.notes ?? "");
   const [day, setDay] = useState(
-    target.kind === "edit" ? effectiveDate(target.task, today, zone) : target.date,
+    target.kind === "edit"
+      ? effectiveDate(target.task, today, zone)
+      : target.date,
   );
   const [dayTouched, setDayTouched] = useState(false);
   const [due, setDue] = useState<string | null>(task?.dueDate ?? null);
-  const [priority, setPriority] = useState<Priority>(task?.priority ?? "MEDIUM");
+  const [priority, setPriority] = useState<Priority>(
+    task?.priority ?? "MEDIUM",
+  );
   const [color, setColor] = useState(task?.colorHex ?? randomColor());
   const [errors, setErrors] = useState<Partial<Record<TaskField, string>>>({});
   const [general, setGeneral] = useState<string | null>(null);
@@ -126,7 +151,8 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
       colorHex: color,
     };
     const handlers = { onSuccess: onClose, onError: fail };
-    if (task) update.mutate({ id: task.id, version: task.version, input }, handlers);
+    if (task)
+      update.mutate({ id: task.id, version: task.version, input }, handlers);
     else create.mutate(input, handlers);
   };
 
@@ -134,7 +160,9 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
     <>
       <Dialog
         title={task ? strings.editor.titleEdit : strings.editor.titleNew}
-        description={task ? strings.editor.subtitleEdit : strings.editor.subtitleNew}
+        description={
+          task ? strings.editor.subtitleEdit : strings.editor.subtitleNew
+        }
         onClose={requestClose}
         maxWidthClassName="max-w-2xl"
         className={`${densityClass} gap-2! p-4!`}
@@ -142,7 +170,14 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
         <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
           {general ? <Alert variant="error" message={general} /> : null}
 
-          <Field id={titleId} label={strings.editor.titleLabel} count={title.trim().length} max={TITLE_MAX} help={strings.editor.titleHint} error={errors.title}>
+          <Field
+            id={titleId}
+            label={strings.editor.titleLabel}
+            count={title.trim().length}
+            max={TITLE_MAX}
+            help={strings.editor.titleHint}
+            error={errors.title}
+          >
             <input
               ref={titleRef}
               id={titleId}
@@ -156,7 +191,13 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
             />
           </Field>
 
-          <Field id={notesId} label={strings.editor.notesLabel} count={notes.trim().length} max={NOTES_MAX} error={errors.notes}>
+          <Field
+            id={notesId}
+            label={strings.editor.notesLabel}
+            count={notes.trim().length}
+            max={NOTES_MAX}
+            error={errors.notes}
+          >
             <textarea
               id={notesId}
               value={notes}
@@ -173,7 +214,11 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
             <TextField
               type="date"
               label={strings.editor.dayLabel}
-              hint={isIsoDate(day) ? strings.editor.dayHint(formatLong(day)) : undefined}
+              hint={
+                isIsoDate(day)
+                  ? strings.editor.dayHint(formatLong(day))
+                  : undefined
+              }
               value={day}
               max={due ?? undefined}
               onChange={(e) => {
@@ -189,7 +234,9 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
                   type="checkbox"
                   className={checkboxClass}
                   checked={due !== null}
-                  onChange={(e) => setDue(e.target.checked ? comparedDay : null)}
+                  onChange={(e) =>
+                    setDue(e.target.checked ? comparedDay : null)
+                  }
                 />
                 <span className={labelClass}>{strings.editor.dueAdd}</span>
               </label>
@@ -209,7 +256,9 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
                     aria-invalid={errors.dueDate ? true : undefined}
                     className={inputClass}
                   />
-                  {isIsoDate(due) ? <p className="text-xs text-muted">{formatLong(due)}</p> : null}
+                  {isIsoDate(due) ? (
+                    <p className="text-xs text-muted">{formatLong(due)}</p>
+                  ) : null}
                 </>
               )}
               {errors.dueDate ? (
@@ -221,10 +270,18 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
           </div>
 
           <fieldset className="flex flex-col gap-1.5">
-            <legend className={`mb-1.5 ${labelClass}`}>{strings.editor.priorityLabel}</legend>
+            <legend className={`mb-1.5 ${labelClass}`}>
+              {strings.editor.priorityLabel}
+            </legend>
             <div className="flex flex-wrap gap-2">
               {priorities.map((p) => (
-                <button key={p} type="button" aria-pressed={priority === p} onClick={() => setPriority(p)} className={choiceClass(priority === p)}>
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={priority === p}
+                  onClick={() => setPriority(p)}
+                  className={choiceClass(priority === p)}
+                >
                   <PriorityDot priority={p} />
                   {priorityNames[p]}
                 </button>
@@ -234,11 +291,15 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
 
           <fieldset>
             <legend className={`mb-1.5 ${labelClass}`}>
-              {strings.editor.colorLabel} <span className="font-normal text-muted">· {strings.editor.colorHint}</span>
+              {strings.editor.colorLabel}{" "}
+              <span className="font-normal text-muted">
+                · {strings.editor.colorHint}
+              </span>
             </legend>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
               {taskPalette.map((swatch) => {
-                const selected = color.toLowerCase() === swatch.hex.toLowerCase();
+                const selected =
+                  color.toLowerCase() === swatch.hex.toLowerCase();
                 return (
                   <button
                     key={swatch.hex}
@@ -246,12 +307,25 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
                     aria-pressed={selected}
                     onClick={() => setColor(swatch.hex)}
                     className={`flex items-center gap-1.5 border bg-surface px-2 text-left text-xs text-fg hover:bg-accent-soft ${focusRing} ${
-                      selected ? "border-accent-strong ring-1 ring-accent-strong" : "border-line-strong"
+                      selected
+                        ? "border-accent-strong ring-1 ring-accent-strong"
+                        : "border-line-strong"
                     }`}
                   >
-                    <span aria-hidden="true" style={{ backgroundColor: swatch.hex }} className="size-4 shrink-0 rounded-md border border-fg/15" />
-                    <span className="min-w-0 flex-1 truncate">{swatch.name}</span>
-                    {selected ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" /> : null}
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: swatch.hex }}
+                      className="size-4 shrink-0 rounded-md border border-fg/15"
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {swatch.name}
+                    </span>
+                    {selected ? (
+                      <Check
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 text-accent-strong"
+                      />
+                    ) : null}
                   </button>
                 );
               })}
@@ -260,7 +334,11 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
             {task ? (
-              <Button variant="danger" onClick={() => setConfirm("delete")} disabled={pending}>
+              <Button
+                variant="danger"
+                onClick={() => setConfirm("delete")}
+                disabled={pending}
+              >
                 <Trash2 aria-hidden="true" className="size-4" />
                 {strings.editor.delete}
               </Button>
@@ -282,13 +360,23 @@ export function TaskEditor({ target, today, zone, onClose, onToggle, onDelete }:
                   ) : (
                     <CircleCheck aria-hidden="true" className="size-4" />
                   )}
-                  {task.completed ? strings.editor.markOpen : strings.editor.markDone}
+                  {task.completed
+                    ? strings.editor.markOpen
+                    : strings.editor.markDone}
                 </Button>
               ) : null}
-              <Button variant="secondary" onClick={requestClose} disabled={pending}>
+              <Button
+                variant="secondary"
+                onClick={requestClose}
+                disabled={pending}
+              >
                 {strings.editor.cancel}
               </Button>
-              <Button type="submit" loading={pending} loadingLabel={strings.editor.saving}>
+              <Button
+                type="submit"
+                loading={pending}
+                loadingLabel={strings.editor.saving}
+              >
                 <Save aria-hidden="true" className="size-4" />
                 {strings.editor.save}
               </Button>
@@ -343,13 +431,19 @@ function Field({ id, label, count, max, help, error, children }: FieldProps) {
         <label htmlFor={id} className={labelClass}>
           {label}
         </label>
-        <span className={`text-xs tabular-nums ${count > max ? "font-bold text-danger" : count > max * 0.9 ? "font-bold text-warning" : "text-muted"}`}>
+        <span
+          className={`text-xs tabular-nums ${count > max ? "font-bold text-danger" : count > max * 0.9 ? "font-bold text-warning" : "text-muted"}`}
+        >
           {strings.editor.counter(count, max)}
         </span>
       </div>
       {children}
       {message ? (
-        <p id={`${id}-help`} role={error ? "alert" : undefined} className={`text-xs ${error ? "text-danger" : "text-muted"}`}>
+        <p
+          id={`${id}-help`}
+          role={error ? "alert" : undefined}
+          className={`text-xs ${error ? "text-danger" : "text-muted"}`}
+        >
           {message}
         </p>
       ) : null}

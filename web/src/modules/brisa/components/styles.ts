@@ -10,14 +10,17 @@ export const densityClass = [
   "pointer-fine:[&_input]:text-sm pointer-fine:[&_select]:text-sm pointer-fine:[&_textarea]:text-sm",
 ].join(" ");
 
-export const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+export const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export const panelClass = "rounded-2xl border border-line bg-surface";
 
-export const eyebrowClass = "text-[0.68rem] font-bold tracking-widest text-accent-strong uppercase";
+export const eyebrowClass =
+  "text-[0.68rem] font-bold tracking-widest text-accent-strong uppercase";
 
 /** Rótulo pequeño en mayúsculas («PROGRAMADA PARA», «HECHAS»). */
-export const kickerClass = "text-[0.66rem] font-bold tracking-widest text-muted uppercase";
+export const kickerClass =
+  "text-[0.66rem] font-bold tracking-widest text-muted uppercase";
 
 export const iconButtonClass = `inline-grid size-9 shrink-0 place-items-center rounded-lg text-fg-secondary hover:bg-accent-soft hover:text-fg pointer-coarse:size-11 ${focusRing}`;
 
@@ -30,4 +33,5 @@ export const choiceClass = (selected: boolean) =>
   }`;
 
 /** Fondo de tarjeta: en claro, el color pastel; en oscuro, mezclado al 28 % con la superficie. */
-export const taskSurfaceClass = "bg-(--task-color) dark:bg-[color-mix(in_srgb,var(--task-color)_28%,var(--surface))]";
+export const taskSurfaceClass =
+  "bg-(--task-color) dark:bg-[color-mix(in_srgb,var(--task-color)_28%,var(--surface))]";

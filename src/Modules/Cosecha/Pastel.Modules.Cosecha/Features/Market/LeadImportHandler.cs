@@ -32,23 +32,63 @@ internal sealed class LeadImportHandler(CosechaDbContext db, Stamper stamper, Ma
 
     private static readonly Dictionary<string, LeadType> TypeWords = new(StringComparer.Ordinal)
     {
-        ["feria"] = LeadType.Fair, ["fair"] = LeadType.Fair, ["fruteria"] = LeadType.Fruteria, ["verduleria"] = LeadType.Fruteria, ["greengrocer"] = LeadType.Fruteria,
-        ["restaurante"] = LeadType.Restaurant, ["restaurant"] = LeadType.Restaurant, ["hotel"] = LeadType.Restaurant, ["soda"] = LeadType.Restaurant,
-        ["procesador"] = LeadType.Processor, ["heladeria"] = LeadType.Processor, ["jugos"] = LeadType.Processor, ["processor"] = LeadType.Processor,
-        ["mayorista"] = LeadType.Wholesaler, ["wholesaler"] = LeadType.Wholesaler, ["distribuidor"] = LeadType.Wholesaler, ["distributor"] = LeadType.Wholesaler,
-        ["supermercado"] = LeadType.Supermarket, ["supermarket"] = LeadType.Supermarket, ["importador"] = LeadType.Importer, ["importer"] = LeadType.Importer,
-        ["exportador"] = LeadType.ExportPartner, ["exporter"] = LeadType.ExportPartner, ["consolidador"] = LeadType.ExportPartner,
+        ["feria"] = LeadType.Fair,
+        ["fair"] = LeadType.Fair,
+        ["fruteria"] = LeadType.Fruteria,
+        ["verduleria"] = LeadType.Fruteria,
+        ["greengrocer"] = LeadType.Fruteria,
+        ["restaurante"] = LeadType.Restaurant,
+        ["restaurant"] = LeadType.Restaurant,
+        ["hotel"] = LeadType.Restaurant,
+        ["soda"] = LeadType.Restaurant,
+        ["procesador"] = LeadType.Processor,
+        ["heladeria"] = LeadType.Processor,
+        ["jugos"] = LeadType.Processor,
+        ["processor"] = LeadType.Processor,
+        ["mayorista"] = LeadType.Wholesaler,
+        ["wholesaler"] = LeadType.Wholesaler,
+        ["distribuidor"] = LeadType.Wholesaler,
+        ["distributor"] = LeadType.Wholesaler,
+        ["supermercado"] = LeadType.Supermarket,
+        ["supermarket"] = LeadType.Supermarket,
+        ["importador"] = LeadType.Importer,
+        ["importer"] = LeadType.Importer,
+        ["exportador"] = LeadType.ExportPartner,
+        ["exporter"] = LeadType.ExportPartner,
+        ["consolidador"] = LeadType.ExportPartner,
     };
 
     private static readonly HashSet<string> SpanishSpeaking =
         ["ES", "MX", "GT", "SV", "HN", "NI", "PA", "CO", "VE", "EC", "PE", "BO", "CL", "AR", "UY", "PY", "DO", "PR", "CU"];
 
-    private static readonly Dictionary<string, string> CountryWords =new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> CountryWords = new(StringComparer.Ordinal)
     {
-        ["costa rica"] = "CR", ["estados unidos"] = "US", ["usa"] = "US", ["eeuu"] = "US", ["ee. uu."] = "US", ["united states"] = "US", ["canada"] = "CA",
-        ["espana"] = "ES", ["spain"] = "ES", ["panama"] = "PA", ["nicaragua"] = "NI", ["guatemala"] = "GT", ["honduras"] = "HN", ["el salvador"] = "SV",
-        ["mexico"] = "MX", ["alemania"] = "DE", ["germany"] = "DE", ["paises bajos"] = "NL", ["holanda"] = "NL", ["netherlands"] = "NL", ["francia"] = "FR",
-        ["france"] = "FR", ["italia"] = "IT", ["reino unido"] = "GB", ["united kingdom"] = "GB", ["uk"] = "GB",
+        ["costa rica"] = "CR",
+        ["estados unidos"] = "US",
+        ["usa"] = "US",
+        ["eeuu"] = "US",
+        ["ee. uu."] = "US",
+        ["united states"] = "US",
+        ["canada"] = "CA",
+        ["espana"] = "ES",
+        ["spain"] = "ES",
+        ["panama"] = "PA",
+        ["nicaragua"] = "NI",
+        ["guatemala"] = "GT",
+        ["honduras"] = "HN",
+        ["el salvador"] = "SV",
+        ["mexico"] = "MX",
+        ["alemania"] = "DE",
+        ["germany"] = "DE",
+        ["paises bajos"] = "NL",
+        ["holanda"] = "NL",
+        ["netherlands"] = "NL",
+        ["francia"] = "FR",
+        ["france"] = "FR",
+        ["italia"] = "IT",
+        ["reino unido"] = "GB",
+        ["united kingdom"] = "GB",
+        ["uk"] = "GB",
     };
 
     public async Task<Result<ImportResult>> RunAsync(ImportRequest request, CancellationToken ct)

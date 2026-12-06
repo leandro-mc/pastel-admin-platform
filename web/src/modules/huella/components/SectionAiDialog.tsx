@@ -30,7 +30,16 @@ type Props = {
  * configurado (clave del propietario) o una IA externa (descargar el prompt y pegar su respuesta). Las dos pasan por las
  * mismas validaciones del servidor y ninguna guarda: la sección queda en el borrador hasta «Guardar cambios».
  */
-export function SectionAiDialog({ versionId, section, title, message, draft, onRun, onImported, onClose }: Props) {
+export function SectionAiDialog({
+  versionId,
+  section,
+  title,
+  message,
+  draft,
+  onRun,
+  onImported,
+  onClose,
+}: Props) {
   const notify = useNotify();
   const [preparing, setPreparing] = useState(false);
   const [importing, setImporting] = useState(false);

@@ -11,7 +11,8 @@ import { useLocalFollows } from "./preferences";
 export function useFollowing() {
   const auth = useAuth();
   const server =
-    auth.status === "authenticated" && auth.hasPermission(agoraPermissions.saved);
+    auth.status === "authenticated" &&
+    auth.hasPermission(agoraPermissions.saved);
   const followed = useFollowed({ enabled: server });
   const [local, toggleLocal] = useLocalFollows();
   const setFollow = useSetFollow();

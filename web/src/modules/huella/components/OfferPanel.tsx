@@ -8,7 +8,10 @@ import { strings } from "../strings";
 const t = strings.studio.offer;
 
 /** Cada estado lleva color, icono y texto (nunca solo color): verde con evidencia, ámbar parcial, rojo brecha. */
-const statusLook: Record<Evidence["status"], { variant: BadgeVariant; Icon: LucideIcon }> = {
+const statusLook: Record<
+  Evidence["status"],
+  { variant: BadgeVariant; Icon: LucideIcon }
+> = {
   ok: { variant: "success", Icon: CircleCheck },
   partial: { variant: "warning", Icon: CircleDashed },
   gap: { variant: "danger", Icon: CircleX },
@@ -24,8 +27,14 @@ export function EvidenceMap({ offer }: { offer: Offer }) {
       <EvidenceSummary items={offer.evidence} />
       <EvidenceList items={offer.evidence} />
       {offer.hardFilters.length > 0 ? (
-        <section className="mt-5 border-t border-line pt-4" aria-labelledby="huella-hard-filters">
-          <h3 id="huella-hard-filters" className="text-base font-semibold text-fg">
+        <section
+          className="mt-5 border-t border-line pt-4"
+          aria-labelledby="huella-hard-filters"
+        >
+          <h3
+            id="huella-hard-filters"
+            className="text-base font-semibold text-fg"
+          >
             {t.filters}
           </h3>
           <p className="mt-1 text-sm text-muted">{t.filtersDescription}</p>
@@ -41,7 +50,9 @@ export function EvidenceMap({ offer }: { offer: Offer }) {
                   <div className="min-w-0">
                     <p className="font-medium text-fg">{f.requirement}</p>
                     <p className="text-muted">{f.mine}</p>
-                    {ok ? null : <p className="mt-1 text-fg-secondary">{f.advice}</p>}
+                    {ok ? null : (
+                      <p className="mt-1 text-fg-secondary">{f.advice}</p>
+                    )}
                   </div>
                   <Badge variant={look.variant} className="shrink-0">
                     <look.Icon aria-hidden="true" className="size-3.5" />
@@ -59,7 +70,8 @@ export function EvidenceMap({ offer }: { offer: Offer }) {
 
 function EvidenceSummary({ items }: { items: readonly Evidence[] }) {
   if (items.length === 0) return null;
-  const count = (status: Evidence["status"]) => items.filter((i) => i.status === status).length;
+  const count = (status: Evidence["status"]) =>
+    items.filter((i) => i.status === status).length;
   return (
     <p className="mb-3 flex flex-wrap gap-2" aria-label={t.summaryLabel}>
       {(["ok", "partial", "gap"] as const).map((status) => {
@@ -84,11 +96,18 @@ export function EvidenceList({ items }: { items: readonly Evidence[] }) {
         const look = statusLook[item.status];
         const must = item.weight >= 3;
         return (
-          <li key={item.term} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+          <li
+            key={item.term}
+            className="flex items-start justify-between gap-3 py-2.5 text-sm"
+          >
             <div className="min-w-0">
               <p className="font-medium break-words text-fg">{item.term}</p>
               <p className="text-xs text-muted">
-                <span className={must ? "font-semibold text-fg-secondary" : undefined}>
+                <span
+                  className={
+                    must ? "font-semibold text-fg-secondary" : undefined
+                  }
+                >
                   {must ? t.mustHave : t.nice}
                 </span>
                 {item.note ? ` · ${item.note}` : ""}

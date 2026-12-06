@@ -95,9 +95,14 @@ export const publicText: Record<Lang, PublicText> = {
       places: (n) => `${n} place${n === 1 ? "" : "s"}`,
       noEvidence: "no evidence",
     },
-    fingerprint: (id) => `Fingerprint no. ${id}. It changes with every publication.`,
+    fingerprint: (id) =>
+      `Fingerprint no. ${id}. It changes with every publication.`,
     fingerprintLabel: (id) => `Generative fingerprint ${id}`,
-    cv: { back: "Back to profile", loading: "Loading…", failed: "We could not load the résumé." },
+    cv: {
+      back: "Back to profile",
+      loading: "Loading…",
+      failed: "We could not load the résumé.",
+    },
   },
   es: {
     skip: "Saltar al contenido",
@@ -146,7 +151,11 @@ export const publicText: Record<Lang, PublicText> = {
     },
     fingerprint: (id) => `Huella n.º ${id}. Cambia en cada publicación.`,
     fingerprintLabel: (id) => `Huella generativa ${id}`,
-    cv: { back: "Volver al perfil", loading: "Cargando…", failed: "No pudimos cargar el CV." },
+    cv: {
+      back: "Volver al perfil",
+      loading: "Cargando…",
+      failed: "No pudimos cargar el CV.",
+    },
   },
 };
 
@@ -175,8 +184,9 @@ export function formatMonth(month: string, lang: Lang): string {
   const [y, m] = month.split("-");
   const index = Number(m) - 1;
   if (!y || index < 0 || index > 11) return month;
-  const name = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }).format(
-    new Date(Date.UTC(Number(y), index, 1)),
-  );
+  const name = new Intl.DateTimeFormat(lang, {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(Number(y), index, 1)));
   return `${name.replace(".", "")} ${y}`;
 }

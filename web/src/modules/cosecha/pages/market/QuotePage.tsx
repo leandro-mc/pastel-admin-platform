@@ -3,8 +3,22 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button, ConfirmDialog, SelectField, TextField } from "@/core/ui";
-import { downloadPdf, useLead, useLeads, useQuote, useQuoteStatus, useSaveQuote, type Quote } from "../../api/market";
+import {
+  Alert,
+  Button,
+  ConfirmDialog,
+  SelectField,
+  TextField,
+} from "@/core/ui";
+import {
+  downloadPdf,
+  useLead,
+  useLeads,
+  useQuote,
+  useQuoteStatus,
+  useSaveQuote,
+  type Quote,
+} from "../../api/market";
 import { useProducts } from "../../api/queries";
 import { FormAlert } from "../../components/FormAlert";
 import { Panel } from "../../components/Panel";
@@ -16,14 +30,32 @@ import { cosechaPaths, cosechaPermissions } from "../../paths";
 import { strings } from "../../strings";
 import { ghostButton, secondaryButton } from "../../styles";
 import { QuoteStatus } from "./quote/QuoteStatus";
-import { cellInput, link, orUndefined, RecordShell, toOptions, useCanManageMarket } from "./shared";
+import {
+  cellInput,
+  link,
+  orUndefined,
+  RecordShell,
+  toOptions,
+  useCanManageMarket,
+} from "./shared";
 
 const t = strings.market.quotes;
 
-type Line = { productId: string; description: string; kg: string; price: string };
+type Line = {
+  productId: string;
+  description: string;
+  kg: string;
+  price: string;
+};
 const emptyLine: Line = { productId: "", description: "", kg: "", price: "" };
 
-function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }) {
+function QuoteForm({
+  quote,
+  presetLead,
+}: {
+  quote?: Quote;
+  presetLead?: string;
+}) {
   const navigate = useNavigate();
   const notify = useNotify();
   const canManage = useCanManageMarket();
@@ -46,26 +78,44 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
     notes: quote?.notes ?? "",
   });
   const [lines, setLines] = useState<Line[]>(
-    quote ? quote.lines.map((line) => ({ productId: line.productId ?? "", description: line.description, kg: toFieldText(line.kg), price: toFieldText(line.pricePerKg) })) : [emptyLine],
+    quote
+      ? quote.lines.map((line) => ({
+          productId: line.productId ?? "",
+          description: line.description,
+          kg: toFieldText(line.kg),
+          price: toFieldText(line.pricePerKg),
+        }))
+      : [emptyLine],
   );
   const [accepting, setAccepting] = useState(false);
   const [pdfError, setPdfError] = useState<unknown>();
 
   const locked = quote?.status === "Accepted" || quote?.status === "Rejected";
   const editable = canManage && !locked;
-  const set = (key: keyof typeof data) => (event: { target: { value: string } }) => setData((current) => ({ ...current, [key]: event.target.value }));
-  const setLine = (index: number, patch: Partial<Line>) => setLines((list) => list.map((line, i) => (i === index ? { ...line, ...patch } : line)));
+  const set =
+    (key: keyof typeof data) => (event: { target: { value: string } }) =>
+      setData((current) => ({ ...current, [key]: event.target.value }));
+  const setLine = (index: number, patch: Partial<Line>) =>
+    setLines((list) =>
+      list.map((line, i) => (i === index ? { ...line, ...patch } : line)),
+    );
   const error = (field: string) => fieldMessage(save.error, field);
-  const amount = (line: Line) => (parseDecimal(line.kg) ?? 0) * (parseDecimal(line.price) ?? 0);
+  const amount = (line: Line) =>
+    (parseDecimal(line.kg) ?? 0) * (parseDecimal(line.price) ?? 0);
   const total = lines.reduce((sum, line) => sum + amount(line), 0);
   const minimum = quote?.minPricePerKg ?? null;
   const language = data.language || chosen.data?.language || "es";
-  const options = (leads.data?.items ?? []).map((lead) => ({ value: lead.id, label: lead.organization }));
-  if (quote && !options.some((option) => option.value === quote.leadId)) options.unshift({ value: quote.leadId, label: quote.organization });
+  const options = (leads.data?.items ?? []).map((lead) => ({
+    value: lead.id,
+    label: lead.organization,
+  }));
+  if (quote && !options.some((option) => option.value === quote.leadId))
+    options.unshift({ value: quote.leadId, label: quote.organization });
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const number = (text: string) => (text.trim() === "" ? null : parseDecimal(text));
+    const number = (text: string) =>
+      text.trim() === "" ? null : parseDecimal(text);
     save.mutate(
       {
         quoteId: quote?.id,
@@ -82,7 +132,10 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
           notes: orUndefined(data.notes),
           lines: lines.map((line) => ({
             productId: line.productId || null,
-            description: line.description || products.data?.find((product) => product.id === line.productId)?.name,
+            description:
+              line.description ||
+              products.data?.find((product) => product.id === line.productId)
+                ?.name,
             kg: number(line.kg),
             pricePerKg: number(line.price),
           })),
@@ -92,7 +145,8 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
       {
         onSuccess: (saved) => {
           notify(strings.market.lead.saved);
-          if (!quote) void navigate(cosechaPaths.quote(saved.id), { replace: true });
+          if (!quote)
+            void navigate(cosechaPaths.quote(saved.id), { replace: true });
         },
       },
     );
@@ -101,9 +155,17 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
   const download = () => {
     if (!quote) return;
     setPdfError(undefined);
-    downloadPdf(`/quotes/${quote.id}/pdf`, `cotizacion-${quote.number}.pdf`).catch(setPdfError);
+    downloadPdf(
+      `/quotes/${quote.id}/pdf`,
+      `cotizacion-${quote.number}.pdf`,
+    ).catch(setPdfError);
   };
-  const changeStatus = (status: string) => quote && move.mutate({ quoteId: quote.id, status, version: quote.version }, { onSuccess: () => setAccepting(false) });
+  const changeStatus = (status: string) =>
+    quote &&
+    move.mutate(
+      { quoteId: quote.id, status, version: quote.version },
+      { onSuccess: () => setAccepting(false) },
+    );
 
   return (
     <RecordShell
@@ -121,19 +183,31 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
       actions={
         quote ? (
           <>
-            <button type="button" onClick={download} className={secondaryButton}>
+            <button
+              type="button"
+              onClick={download}
+              className={secondaryButton}
+            >
               <Download aria-hidden="true" className="size-4" />
               {t.pdf}
             </button>
             {editable && quote.status === "Draft" ? (
-              <Button variant="secondary" disabled={move.isPending} onClick={() => changeStatus("Sent")}>
+              <Button
+                variant="secondary"
+                disabled={move.isPending}
+                onClick={() => changeStatus("Sent")}
+              >
                 {t.markSent}
               </Button>
             ) : null}
             {editable && hasPermission(cosechaPermissions.ordersManage) ? (
               <>
                 <Button onClick={() => setAccepting(true)}>{t.accept}</Button>
-                <Button variant="ghost" disabled={move.isPending} onClick={() => changeStatus("Rejected")}>
+                <Button
+                  variant="ghost"
+                  disabled={move.isPending}
+                  onClick={() => changeStatus("Rejected")}
+                >
                   {t.reject}
                 </Button>
               </>
@@ -145,50 +219,159 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
       <FormAlert error={pdfError} />
       {accepting ? null : <FormAlert error={move.error} />}
       {quote?.orderId ? (
-        <Link to={cosechaPaths.order(quote.orderId)} className={`${link} self-start`}>
+        <Link
+          to={cosechaPaths.order(quote.orderId)}
+          className={`${link} self-start`}
+        >
           {t.openOrder}
         </Link>
       ) : null}
       {locked ? <Alert variant="info" message={t.locked} /> : null}
-      {quote?.lines.some((line) => line.belowMinimum) ? <Alert variant="warning" message={t.belowMinimumNotice} /> : null}
+      {quote?.lines.some((line) => line.belowMinimum) ? (
+        <Alert variant="warning" message={t.belowMinimumNotice} />
+      ) : null}
       <form onSubmit={submit} noValidate>
         <fieldset disabled={!editable} className="flex flex-col gap-3">
           <Panel>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <SelectField label={t.lead} value={leadId} placeholder={t.pickLead} options={options} disabled={Boolean(quote)} onChange={(event) => setLeadId(event.target.value)} error={error("leadId")} />
-              <SelectField label={t.incoterm} value={data.incoterm} options={toOptions(t.incoterms)} onChange={set("incoterm")} />
-              <TextField label={t.place} value={data.place} onChange={set("place")} maxLength={120} />
-              <SelectField label={strings.market.outreach.language} value={language} options={toOptions(strings.market.lead.languages)} onChange={set("language")} />
-              <SelectField label={t.currency} value={data.currency} options={[{ value: "CRC", label: "CRC (₡)" }, { value: "USD", label: "USD (US$)" }]} onChange={set("currency")} />
-              {data.currency === "USD" ? <TextField label={t.exchangeRate} inputMode="decimal" value={data.exchangeRate} onChange={set("exchangeRate")} error={error("exchangeRate")} /> : null}
-              <TextField label={t.logistics} hint={t.logisticsHint} inputMode="decimal" value={data.logistics} onChange={set("logistics")} error={error("logisticsPerKgCrc")} />
-              <TextField label={t.validUntil} hint={t.validHint} type="date" value={data.validUntil} onChange={set("validUntil")} error={error("validUntil")} />
+              <SelectField
+                label={t.lead}
+                value={leadId}
+                placeholder={t.pickLead}
+                options={options}
+                disabled={Boolean(quote)}
+                onChange={(event) => setLeadId(event.target.value)}
+                error={error("leadId")}
+              />
+              <SelectField
+                label={t.incoterm}
+                value={data.incoterm}
+                options={toOptions(t.incoterms)}
+                onChange={set("incoterm")}
+              />
+              <TextField
+                label={t.place}
+                value={data.place}
+                onChange={set("place")}
+                maxLength={120}
+              />
+              <SelectField
+                label={strings.market.outreach.language}
+                value={language}
+                options={toOptions(strings.market.lead.languages)}
+                onChange={set("language")}
+              />
+              <SelectField
+                label={t.currency}
+                value={data.currency}
+                options={[
+                  { value: "CRC", label: "CRC (₡)" },
+                  { value: "USD", label: "USD (US$)" },
+                ]}
+                onChange={set("currency")}
+              />
+              {data.currency === "USD" ? (
+                <TextField
+                  label={t.exchangeRate}
+                  inputMode="decimal"
+                  value={data.exchangeRate}
+                  onChange={set("exchangeRate")}
+                  error={error("exchangeRate")}
+                />
+              ) : null}
+              <TextField
+                label={t.logistics}
+                hint={t.logisticsHint}
+                inputMode="decimal"
+                value={data.logistics}
+                onChange={set("logistics")}
+                error={error("logisticsPerKgCrc")}
+              />
+              <TextField
+                label={t.validUntil}
+                hint={t.validHint}
+                type="date"
+                value={data.validUntil}
+                onChange={set("validUntil")}
+                error={error("validUntil")}
+              />
             </div>
           </Panel>
           <Panel
             title={t.lines}
-            description={quote ? (minimum === null ? t.noMinimum : t.minimum(`${quote.currency} ${formatNumber(minimum)}`)) : t.minimumAfterSave}
+            description={
+              quote
+                ? minimum === null
+                  ? t.noMinimum
+                  : t.minimum(`${quote.currency} ${formatNumber(minimum)}`)
+                : t.minimumAfterSave
+            }
           >
             {lines.map((line, index) => (
-              <div key={index} className="grid items-end gap-2 border-b border-line pb-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_7rem_8rem_8rem_auto]">
+              <div
+                key={index}
+                className="grid items-end gap-2 border-b border-line pb-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_7rem_8rem_8rem_auto]"
+              >
                 <SelectField
                   label={t.product}
                   value={line.productId}
                   placeholder={t.noProduct}
-                  options={(products.data ?? []).map((product) => ({ value: product.id, label: product.name }))}
-                  onChange={(event) => setLine(index, { productId: event.target.value })}
+                  options={(products.data ?? []).map((product) => ({
+                    value: product.id,
+                    label: product.name,
+                  }))}
+                  onChange={(event) =>
+                    setLine(index, { productId: event.target.value })
+                  }
                   error={error(`lines[${index}].productId`)}
                 />
-                <TextField label={t.description} value={line.description} onChange={(event) => setLine(index, { description: event.target.value })} error={error(`lines[${index}].description`)} maxLength={200} />
-                <TextField label={t.kg} inputMode="decimal" value={line.kg} onChange={(event) => setLine(index, { kg: event.target.value })} error={error(`lines[${index}].kg`)} />
-                <TextField label={t.price} inputMode="decimal" value={line.price} onChange={(event) => setLine(index, { price: event.target.value })} error={error(`lines[${index}].pricePerKg`)} />
+                <TextField
+                  label={t.description}
+                  value={line.description}
+                  onChange={(event) =>
+                    setLine(index, { description: event.target.value })
+                  }
+                  error={error(`lines[${index}].description`)}
+                  maxLength={200}
+                />
+                <TextField
+                  label={t.kg}
+                  inputMode="decimal"
+                  value={line.kg}
+                  onChange={(event) =>
+                    setLine(index, { kg: event.target.value })
+                  }
+                  error={error(`lines[${index}].kg`)}
+                />
+                <TextField
+                  label={t.price}
+                  inputMode="decimal"
+                  value={line.price}
+                  onChange={(event) =>
+                    setLine(index, { price: event.target.value })
+                  }
+                  error={error(`lines[${index}].pricePerKg`)}
+                />
                 <p className="flex flex-col text-sm">
                   <span className="text-xs text-muted">{t.subtotal}</span>
-                  <span className="font-semibold tabular-nums">{formatNumber(amount(line))}</span>
-                  {minimum !== null && (parseDecimal(line.price) ?? Infinity) < minimum ? <span className="text-xs text-danger">{t.belowMinimum}</span> : null}
+                  <span className="font-semibold tabular-nums">
+                    {formatNumber(amount(line))}
+                  </span>
+                  {minimum !== null &&
+                  (parseDecimal(line.price) ?? Infinity) < minimum ? (
+                    <span className="text-xs text-danger">
+                      {t.belowMinimum}
+                    </span>
+                  ) : null}
                 </p>
                 {editable && lines.length > 1 ? (
-                  <button type="button" onClick={() => setLines((list) => list.filter((_, i) => i !== index))} className={`${ghostButton} px-2!`}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLines((list) => list.filter((_, i) => i !== index))
+                    }
+                    className={`${ghostButton} px-2!`}
+                  >
                     {strings.common.remove}
                   </button>
                 ) : null}
@@ -201,7 +384,11 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
             ) : null}
             <div className="flex flex-wrap items-center justify-between gap-2">
               {editable && lines.length < 10 ? (
-                <button type="button" onClick={() => setLines((list) => [...list, emptyLine])} className={secondaryButton}>
+                <button
+                  type="button"
+                  onClick={() => setLines((list) => [...list, emptyLine])}
+                  className={secondaryButton}
+                >
                   <Plus aria-hidden="true" className="size-4" />
                   {t.addLine}
                 </button>
@@ -214,19 +401,45 @@ function QuoteForm({ quote, presetLead }: { quote?: Quote; presetLead?: string }
             </div>
           </Panel>
           <Panel>
-            <TextField label={t.paymentTerms} value={data.paymentTerms} onChange={set("paymentTerms")} maxLength={300} />
+            <TextField
+              label={t.paymentTerms}
+              value={data.paymentTerms}
+              onChange={set("paymentTerms")}
+              maxLength={300}
+            />
             {quote && editable && data.paymentTerms !== quote.suggestedTerms ? (
               <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 {t.suggested(quote.suggestedTerms)}
-                <button type="button" className={cellInput.replace("w-full", "w-auto")} onClick={() => setData((current) => ({ ...current, paymentTerms: quote.suggestedTerms }))}>
+                <button
+                  type="button"
+                  className={cellInput.replace("w-full", "w-auto")}
+                  onClick={() =>
+                    setData((current) => ({
+                      ...current,
+                      paymentTerms: quote.suggestedTerms,
+                    }))
+                  }
+                >
                   {t.useSuggested}
                 </button>
               </p>
             ) : null}
-            <TextArea label={t.notes} value={data.notes} onChange={set("notes")} maxLength={1000} rows={2} />
+            <TextArea
+              label={t.notes}
+              value={data.notes}
+              onChange={set("notes")}
+              maxLength={1000}
+              rows={2}
+            />
             <FormAlert error={save.error} />
             {editable ? (
-              <Button type="submit" className="self-end" disabled={leadId === ""} loading={save.isPending} loadingLabel={strings.common.saving}>
+              <Button
+                type="submit"
+                className="self-end"
+                disabled={leadId === ""}
+                loading={save.isPending}
+                loadingLabel={strings.common.saving}
+              >
                 {strings.common.save}
               </Button>
             ) : null}
@@ -256,6 +469,11 @@ export function Component() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const quote = useQuote(id);
-  if (!id) return <QuoteForm presetLead={params.get("prospecto") ?? undefined} />;
-  return <QueryState query={quote}>{(data) => <QuoteForm key={`${data.id}-${data.version}`} quote={data} />}</QueryState>;
+  if (!id)
+    return <QuoteForm presetLead={params.get("prospecto") ?? undefined} />;
+  return (
+    <QueryState query={quote}>
+      {(data) => <QuoteForm key={`${data.id}-${data.version}`} quote={data} />}
+    </QueryState>
+  );
 }

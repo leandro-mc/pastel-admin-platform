@@ -42,7 +42,7 @@ En cualquier tarea, solo cuando haga falta: validar → `docs/TESTING.md` §3; e
 - Pruebas (Etapa 1): solo las de seguridad, autorización, aislamiento, integridad, reglas de negocio críticas y secretos; pocas. Se escriben pero no se ejecutan; las existentes se conservan. Lo no ejecutado se marca «por verificar».
 
 ## 5. CI y despliegue
-CI: nunca por commit, push ni PR abierto; solo al aprobar un PR hacia `dev` (o etiqueta `ci:basico`/`ci:completo`) y a mano. Despliegue (`Deploy`) y respaldo (`Backup`): los autoriza el propietario; `Deploy` corre al actualizarse `main` y `Backup` a diario. Detalle: `docs/GIT_WORKFLOW.md` §3 y `docs/OPERATIONS.md` §8.
+CI: nunca por commit, push ni PR abierto; solo al aprobar un PR hacia `dev` (o etiqueta `ci:basico`/`ci:completo`) y a mano. **Un PR hacia `dev` se fusiona solo con el CI básico en verde** (el agente pone `ci:basico` y espera el resultado): así `dev` siempre pasa y `Deploy` no falla en `main`. Despliegue (`Deploy`) y respaldo (`Backup`): los autoriza el propietario; `Deploy` corre al actualizarse `main` y `Backup` a diario. Detalle: `docs/GIT_WORKFLOW.md` §3 y `docs/OPERATIONS.md` §8.
 
 ## 6. Roles
 **Dev** implementa en su módulo y compila; **Build/QA** compila, corrige, escribe las pruebas esenciales y reporta con evidencia (si no puede ejecutar algo, el propietario corre el comando y devuelve la salida); **Investigación** produce documentos o prototipos sin tocar código de producto.

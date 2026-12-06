@@ -2,8 +2,21 @@ import { useMemo, useState } from "react";
 import { useNotify } from "@/core/notifications";
 import { Alert, Button, Panel, SelectField, TextField } from "@/core/ui";
 import { normalizeHex } from "../lib/appearance/color";
-import { buildPalette, COLOR_KEYS, parseColors, type BuiltPalette, type ColorKey, type PaletteColors } from "../lib/appearance/palette";
-import { allPalettes, appearance, MAX_NAME, useAppearance, type CustomPalette } from "../lib/appearance/store";
+import {
+  buildPalette,
+  COLOR_KEYS,
+  parseColors,
+  type BuiltPalette,
+  type ColorKey,
+  type PaletteColors,
+} from "../lib/appearance/palette";
+import {
+  allPalettes,
+  appearance,
+  MAX_NAME,
+  useAppearance,
+  type CustomPalette,
+} from "../lib/appearance/store";
 import { strings } from "../strings";
 
 const t = strings.appearance.editor;
@@ -33,9 +46,13 @@ export function PaletteEditor({ editing, start, onDraft, onClose }: Props) {
   const [submitted, setSubmitted] = useState(false);
 
   const parsed = useMemo(() => parseColors(draft), [draft]);
-  const built = useMemo(() => (parsed.colors ? buildPalette(parsed.colors) : null), [parsed.colors]);
+  const built = useMemo(
+    () => (parsed.colors ? buildPalette(parsed.colors) : null),
+    [parsed.colors],
+  );
   const derivedPurple = built !== null && built.purple.length > 0;
-  const nameError = submitted && name.trim() === "" ? t.nameRequired : undefined;
+  const nameError =
+    submitted && name.trim() === "" ? t.nameRequired : undefined;
 
   const update = (next: Draft) => {
     setDraft(next);
@@ -44,22 +61,34 @@ export function PaletteEditor({ editing, start, onDraft, onClose }: Props) {
     onDraft(nextBuilt && nextBuilt.purple.length === 0 ? nextBuilt : null);
   };
 
-  const setColor = (key: ColorKey, value: string) => update({ ...draft, [key]: value });
+  const setColor = (key: ColorKey, value: string) =>
+    update({ ...draft, [key]: value });
 
   const save = () => {
     setSubmitted(true);
     if (name.trim() === "" || !parsed.colors || !built || derivedPurple) return;
-    const id = appearance.saveCustom({ id: editing?.id, name, colors: parsed.colors });
+    const id = appearance.saveCustom({
+      id: editing?.id,
+      name,
+      colors: parsed.colors,
+    });
     if (id) {
       notify(strings.common.saved, "success");
       onClose();
     }
   };
 
-  const choices = allPalettes(appearanceState).map((p) => ({ value: p.id, label: p.name }));
+  const choices = allPalettes(appearanceState).map((p) => ({
+    value: p.id,
+    label: p.name,
+  }));
 
   return (
-    <Panel title={editing ? t.editTitle : t.createTitle} description={t.description} headingLevel="h3">
+    <Panel
+      title={editing ? t.editTitle : t.createTitle}
+      description={t.description}
+      headingLevel="h3"
+    >
       <form
         className="flex flex-col gap-5"
         noValidate
@@ -81,7 +110,9 @@ export function PaletteEditor({ editing, start, onDraft, onClose }: Props) {
             options={[{ value: "", label: "—" }, ...choices]}
             value=""
             onChange={(e) => {
-              const source = allPalettes(appearanceState).find((p) => p.id === e.target.value);
+              const source = allPalettes(appearanceState).find(
+                (p) => p.id === e.target.value,
+              );
               if (source) update({ ...source.colors });
             }}
           />
@@ -112,20 +143,34 @@ export function PaletteEditor({ editing, start, onDraft, onClose }: Props) {
                     maxLength={7}
                     spellCheck={false}
                     autoComplete="off"
-                    error={errorKind === "invalid" ? t.invalid : errorKind === "purple" ? t.purple : undefined}
+                    error={
+                      errorKind === "invalid"
+                        ? t.invalid
+                        : errorKind === "purple"
+                          ? t.purple
+                          : undefined
+                    }
                     onChange={(e) => setColor(key, e.target.value)}
                   />
-                  {adjusted ? <p className="text-xs text-muted">{t.used(used)}</p> : null}
+                  {adjusted ? (
+                    <p className="text-xs text-muted">{t.used(used)}</p>
+                  ) : null}
                 </div>
               </div>
             );
           })}
         </div>
 
-        {derivedPurple ? <Alert variant="error" message={t.purpleDerived} /> : null}
+        {derivedPurple ? (
+          <Alert variant="error" message={t.purpleDerived} />
+        ) : null}
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="primary" disabled={!parsed.colors || derivedPurple}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={!parsed.colors || derivedPurple}
+          >
             {t.save}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>

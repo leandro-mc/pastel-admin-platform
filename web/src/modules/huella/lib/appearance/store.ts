@@ -54,7 +54,13 @@ function persist(state: AppearanceState): void {
 export function allPalettes(state: AppearanceState): PaletteDef[] {
   return [
     ...PRESETS,
-    ...state.custom.map((p) => ({ id: p.id, name: p.name, description: "", colors: p.colors, builtIn: false })),
+    ...state.custom.map((p) => ({
+      id: p.id,
+      name: p.name,
+      description: "",
+      colors: p.colors,
+      builtIn: false,
+    })),
   ];
 }
 
@@ -72,7 +78,11 @@ let fallback: HTMLStyleElement | null = null;
 function applySheet(css: string | null): void {
   if (typeof document === "undefined") return;
   try {
-    if ("adoptedStyleSheets" in document && typeof CSSStyleSheet !== "undefined" && "replaceSync" in CSSStyleSheet.prototype) {
+    if (
+      "adoptedStyleSheets" in document &&
+      typeof CSSStyleSheet !== "undefined" &&
+      "replaceSync" in CSSStyleSheet.prototype
+    ) {
       const others = document.adoptedStyleSheets.filter((s) => s !== adopted);
       if (css === null) {
         adopted = null;
@@ -99,7 +109,8 @@ function applySheet(css: string | null): void {
     if (!sheet) return;
     while (sheet.cssRules.length > 0) sheet.deleteRule(0);
     // El CSS generado son dos reglas; se inserta cada una por separado.
-    for (const rule of splitRules(css)) sheet.insertRule(rule, sheet.cssRules.length);
+    for (const rule of splitRules(css))
+      sheet.insertRule(rule, sheet.cssRules.length);
   } catch (error) {
     log.warn("No se pudo aplicar la paleta", error);
   }
@@ -159,22 +170,32 @@ export function startAppearance(): void {
 
 export const appearance = {
   select(id: string): void {
-    if (allPalettes(state).some((p) => p.id === id)) commit({ ...state, selected: id });
+    if (allPalettes(state).some((p) => p.id === id))
+      commit({ ...state, selected: id });
   },
   /** Crea o actualiza una paleta propia y pasa a usarla. Devuelve su id, o `null` si ya hay `MAX_CUSTOM`. */
-  saveCustom(palette: { id?: string; name: string; colors: CustomPalette["colors"] }): string | null {
+  saveCustom(palette: {
+    id?: string;
+    name: string;
+    colors: CustomPalette["colors"];
+  }): string | null {
     const name = palette.name.trim().slice(0, MAX_NAME);
     if (palette.id && state.custom.some((p) => p.id === palette.id)) {
       const id = palette.id;
       commit({
         selected: id,
-        custom: state.custom.map((p) => (p.id === id ? { id, name, colors: palette.colors } : p)),
+        custom: state.custom.map((p) =>
+          p.id === id ? { id, name, colors: palette.colors } : p,
+        ),
       });
       return id;
     }
     if (state.custom.length >= MAX_CUSTOM) return null;
     const id = `c-${Math.random().toString(36).slice(2, 10).padEnd(4, "0")}`;
-    commit({ selected: id, custom: [...state.custom, { id, name, colors: palette.colors }] });
+    commit({
+      selected: id,
+      custom: [...state.custom, { id, name, colors: palette.colors }],
+    });
     return id;
   },
   removeCustom(id: string): void {

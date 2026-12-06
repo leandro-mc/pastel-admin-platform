@@ -2,19 +2,30 @@ import { ExternalLink, Play } from "lucide-react";
 import { useCallback, useState } from "react";
 import type { Video } from "../api/schemas";
 import { embedUrl, watchUrl } from "../lib/video";
-import { listenToPlayer, pauseOtherPlayers, registerPlayer } from "../lib/videoPlayers";
+import {
+  listenToPlayer,
+  pauseOtherPlayers,
+  registerPlayer,
+} from "../lib/videoPlayers";
 import { strings } from "../strings";
 
 /**
  * Video con fachada (AG-PIE-01): no se carga nada de YouTube, Vimeo ni TikTok hasta que la persona lo pide. El enlace directo
  * sirve si el navegador bloquea la incrustación. `compact` (tarjetas del flujo) omite el pie.
  */
-export function VideoFacade({ video, compact = false }: { video: Video; compact?: boolean }) {
+export function VideoFacade({
+  video,
+  compact = false,
+}: {
+  video: Video;
+  compact?: boolean;
+}) {
   const [playing, setPlaying] = useState(false);
   const { provider } = video;
   // Mientras el reproductor está en pantalla participa de «un solo video a la vez».
   const track = useCallback(
-    (frame: HTMLIFrameElement | null) => (frame ? registerPlayer(frame, provider) : undefined),
+    (frame: HTMLIFrameElement | null) =>
+      frame ? registerPlayer(frame, provider) : undefined,
     [provider],
   );
   const src = embedUrl(provider, video.videoId);
@@ -22,7 +33,10 @@ export function VideoFacade({ video, compact = false }: { video: Video; compact?
   if (src === null || link === null) return null;
   const name = strings.video.providers[provider];
   // TikTok es vertical: marco angosto y alto, centrado; en el teléfono usa todo el ancho sin pasar del alto de la pantalla.
-  const shape = provider === "tikTok" ? "mx-auto aspect-[9/16] sm:max-w-xs max-sm:max-h-[78dvh]" : "aspect-video";
+  const shape =
+    provider === "tikTok"
+      ? "mx-auto aspect-[9/16] sm:max-w-xs max-sm:max-h-[78dvh]"
+      : "aspect-video";
 
   return (
     // En el teléfono el video anula el margen de la tarjeta (`p-4`) y ocupa todo el ancho.
@@ -31,7 +45,11 @@ export function VideoFacade({ video, compact = false }: { video: Video; compact?
         {playing ? (
           <iframe
             ref={track}
-            src={provider === "youTube" ? `${src}&origin=${encodeURIComponent(window.location.origin)}` : src}
+            src={
+              provider === "youTube"
+                ? `${src}&origin=${encodeURIComponent(window.location.origin)}`
+                : src
+            }
             onLoad={(event) => listenToPlayer(event.currentTarget)}
             title={video.title}
             className="size-full"
@@ -53,7 +71,9 @@ export function VideoFacade({ video, compact = false }: { video: Video; compact?
               <Play aria-hidden="true" size={16} />
               {strings.video.playButton[provider]}
             </span>
-            <span className="max-w-md text-sm text-white/85">{video.title}</span>
+            <span className="max-w-md text-sm text-white/85">
+              {video.title}
+            </span>
           </button>
         )}
       </div>

@@ -34,8 +34,7 @@ export const strings = {
   home: {
     eyebrow: "Hoy en 5 minutos",
     title: "Lo esencial de hoy, sin prisa",
-    totalTime: (minutes: number) =>
-      `Lectura total aproximada: ${minutes} min.`,
+    totalTime: (minutes: number) => `Lectura total aproximada: ${minutes} min.`,
     emptyTitle: "Ágora todavía no tiene piezas publicadas",
     emptyDescription: "Cuando se publique la primera, aparecerá aquí.",
     endTitle: "Está al día",
@@ -100,8 +99,7 @@ export const strings = {
     howWeKnow: "Cómo sabemos esto",
     scope: "Alcance de la verificación",
     note: "Nota de la persona revisora",
-    verificationBy: (name: string, date: string) =>
-      `${name}, el ${date}`,
+    verificationBy: (name: string, date: string) => `${name}, el ${date}`,
     corrections: "Correcciones",
     correctedOn: (date: string) => `Corregida el ${date}`,
     seriesPart: (name: string, order: number | null) =>
@@ -115,8 +113,10 @@ export const strings = {
     moreSources: "Faltan fuentes",
     moreSourcesOn: "Pidió más fuentes",
     reactionThanks: "Anotado. Puede quitarlo tocando de nuevo.",
-    reportCounter: (n: number, min: number, max: number) => `Escriba al menos ${min} caracteres · ${n} de ${max}`,
-    reportTooShort: (min: number) => `Cuéntelo con un poco más de detalle: al menos ${min} caracteres.`,
+    reportCounter: (n: number, min: number, max: number) =>
+      `Escriba al menos ${min} caracteres · ${n} de ${max}`,
+    reportTooShort: (min: number) =>
+      `Cuéntelo con un poco más de detalle: al menos ${min} caracteres.`,
     share: "Compartir por WhatsApp",
     copyLink: "Copiar enlace",
     linkCopied: "Enlace copiado",
@@ -215,8 +215,7 @@ export const strings = {
     title: "Guardados",
     description: "Las piezas que usted guardó para leer con calma.",
     emptyTitle: "Todavía no guardó piezas",
-    emptyDescription:
-      "Use «Guardar» en cualquier pieza y la encontrará aquí.",
+    emptyDescription: "Use «Guardar» en cualquier pieza y la encontrará aquí.",
     loginTitle: "Inicie sesión para ver sus guardados",
     loginDescription:
       "Sus piezas guardadas se asocian a su cuenta. Lo público se puede leer sin iniciar sesión.",
@@ -307,7 +306,8 @@ export const strings = {
       title: "Titular",
       titleHint: "Entre 5 y 90 caracteres.",
       summary: "En 20 segundos",
-      summaryHint: "Qué debe saber una persona que solo lee esto. Hasta 280 caracteres.",
+      summaryHint:
+        "Qué debe saber una persona que solo lee esto. Hasta 280 caracteres.",
       contentType: "Tipo de contenido",
       contentTypePlaceholder: "Elija un tipo",
       category: "Tema (categoría)",
@@ -334,7 +334,8 @@ export const strings = {
       sourceAuthor: "Autor o entidad",
       sourceDate: "Fecha de la fuente",
       sourceNote: "Nota de contexto",
-      noSources: "Todavía no hay fuentes. Para publicar se necesitan al menos 2.",
+      noSources:
+        "Todavía no hay fuentes. Para publicar se necesitan al menos 2.",
       videoUrl: "Dirección del video (YouTube, Vimeo o TikTok)",
       videoTitle: "Título del video",
       videoNote: "Nota del video",
@@ -368,11 +369,13 @@ export const strings = {
       viewPublic: "Ver en Ágora",
       correctionTitle: "Agregar una corrección",
       correctionField: "Texto de la corrección",
-      correctionHint: "Se muestra en la pieza con su fecha. Entre 10 y 600 caracteres.",
+      correctionHint:
+        "Se muestra en la pieza con su fecha. Entre 10 y 600 caracteres.",
       correctionSend: "Agregar corrección",
       correctionAdded: "Corrección agregada.",
       conflictTitle: "Otra persona editó esta pieza",
-      conflictHint: "Recargue la página para ver los cambios antes de volver a guardar.",
+      conflictHint:
+        "Recargue la página para ver los cambios antes de volver a guardar.",
       reload: "Recargar",
       notFoundTitle: "No encontramos esa pieza",
       version: (n: number) => `Versión sustantiva ${n}`,

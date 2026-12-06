@@ -3,7 +3,11 @@ export const settings = {
   description:
     "Temporadas, productos y los parámetros de pago y de reclamos de la asociación.",
   tabsLabel: "Secciones de configuración",
-  tabs: { seasons: "Temporadas", products: "Productos", policy: "Pagos y reclamos" },
+  tabs: {
+    seasons: "Temporadas",
+    products: "Productos",
+    policy: "Pagos y reclamos",
+  },
   products: {
     title: "Productos",
     description: "Lo que se vende. La unidad del MVP es el kilogramo.",
@@ -37,7 +41,8 @@ export const settings = {
     startsOn: "Inicio",
     endsOn: "Fin",
     price: "Precio base al productor (₡ por kg)",
-    priceHint: "Se usa como precio de cada entrega nueva; se puede ajustar en la recepción.",
+    priceHint:
+      "Se usa como precio de cada entrega nueva; se puede ajustar en la recepción.",
     status: "Estado",
     actions: "Acciones",
     close: "Cerrar temporada",
@@ -53,7 +58,8 @@ export const settings = {
     saved: "Temporada guardada.",
     closed: "Temporada cerrada.",
     reopened: "Temporada reabierta.",
-    priceNote: "Si cambia el precio, explique por qué (queda en el registro de cambios).",
+    priceNote:
+      "Si cambia el precio, explique por qué (queda en el registro de cambios).",
   },
   policy: {
     pendingTitle: "Parámetros pendientes de validación",

@@ -46,13 +46,19 @@ type SortKey = keyof typeof t.sorts;
 const sortKeys = Object.keys(t.sorts) as SortKey[];
 
 const ratio = (offer: OfferSummary) =>
-  offer.coverage.total === 0 ? -1 : offer.coverage.covered / offer.coverage.total;
+  offer.coverage.total === 0
+    ? -1
+    : offer.coverage.covered / offer.coverage.total;
 
-const comparators: Record<SortKey, (a: OfferSummary, b: OfferSummary) => number> = {
+const comparators: Record<
+  SortKey,
+  (a: OfferSummary, b: OfferSummary) => number
+> = {
   recent: (a, b) => b.createdAt.localeCompare(a.createdAt),
   old: (a, b) => a.createdAt.localeCompare(b.createdAt),
   name: (a, b) => a.title.localeCompare(b.title, "es"),
-  match: (a, b) => ratio(b) - ratio(a) || b.createdAt.localeCompare(a.createdAt),
+  match: (a, b) =>
+    ratio(b) - ratio(a) || b.createdAt.localeCompare(a.createdAt),
 };
 
 type Props = {
@@ -84,7 +90,10 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
     const q = fold(query.trim());
     return (offers.data ?? [])
       .filter((offer) => matchesStatus(offer.status, status))
-      .filter((offer) => q === "" || fold(`${offer.title} ${offer.company ?? ""}`).includes(q))
+      .filter(
+        (offer) =>
+          q === "" || fold(`${offer.title} ${offer.company ?? ""}`).includes(q),
+      )
       .sort(comparators[sort]);
   }, [offers.data, query, status, sort]);
   const paging = usePaging(filtered, `${query}|${status}|${sort}`);
@@ -94,7 +103,11 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
       title={strings.studio.tabs.offers}
       description={o.description}
       actions={
-        <Button variant="primary" type="button" onClick={() => setCreating(true)}>
+        <Button
+          variant="primary"
+          type="button"
+          onClick={() => setCreating(true)}
+        >
           {t.new}
         </Button>
       }
@@ -118,7 +131,10 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
           />
           <SelectField
             label={t.sort}
-            options={sortKeys.map((value) => ({ value, label: t.sorts[value] }))}
+            options={sortKeys.map((value) => ({
+              value,
+              label: t.sorts[value],
+            }))}
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
           />
@@ -133,10 +149,19 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
             ) : (
               <ul className="flex flex-col gap-3">
                 {paging.slice.map((offer) => {
-                  const { docs, sent } = documentsOf(offer.id, versions.data ?? [], letters.data ?? [], emails.data ?? []);
-                  const follow = needsFollowUp(offer) ? followUpState(offer.followUpAt) : null;
+                  const { docs, sent } = documentsOf(
+                    offer.id,
+                    versions.data ?? [],
+                    letters.data ?? [],
+                    emails.data ?? [],
+                  );
+                  const follow = needsFollowUp(offer)
+                    ? followUpState(offer.followUpAt)
+                    : null;
                   const isSelected = selectedId === offer.id;
-                  const originalHref = offer.sourceUrl ? safeHref(offer.sourceUrl) : null;
+                  const originalHref = offer.sourceUrl
+                    ? safeHref(offer.sourceUrl)
+                    : null;
                   return (
                     <li
                       key={offer.id}
@@ -148,7 +173,9 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
                             {offer.title}
                           </h3>
                           {offer.company ? (
-                            <p className="text-sm text-fg-secondary">{offer.company}</p>
+                            <p className="text-sm text-fg-secondary">
+                              {offer.company}
+                            </p>
                           ) : null}
                           <p className="text-sm text-muted">
                             {t.savedOn}{" "}
@@ -179,11 +206,16 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
                             }
                           >
                             <span title={t.coverageTitle}>
-                              {t.coverage(offer.coverage.covered, offer.coverage.total)}
+                              {t.coverage(
+                                offer.coverage.covered,
+                                offer.coverage.total,
+                              )}
                             </span>
                           </Badge>
                         ) : null}
-                        <span className="text-muted">{t.docCount(docs.length, sent)}</span>
+                        <span className="text-muted">
+                          {t.docCount(docs.length, sent)}
+                        </span>
                         {follow ? (
                           <Badge variant="danger">
                             {follow.kind === "overdue"
@@ -223,7 +255,10 @@ export function OfferList({ selectedId, onUse, onDocuments, onClear }: Props) {
                             rel="noopener noreferrer"
                             aria-label={`${t.openOriginal}: ${offer.title}`}
                           >
-                            <ExternalLink aria-hidden="true" className="size-4" />
+                            <ExternalLink
+                              aria-hidden="true"
+                              className="size-4"
+                            />
                             {t.openOriginal}
                           </a>
                         ) : null}
@@ -363,7 +398,13 @@ function NewOfferDialog({
 }
 
 /** El texto original de la oferta, para leerlo cuando haga falta (con el enlace a la publicación si lo tiene). */
-function OfferTextDialog({ offer, onClose }: { offer: OfferSummary; onClose: () => void }) {
+function OfferTextDialog({
+  offer,
+  onClose,
+}: {
+  offer: OfferSummary;
+  onClose: () => void;
+}) {
   const detail = useOffer(offer.id);
   const href = offer.sourceUrl ? safeHref(offer.sourceUrl) : null;
   return (

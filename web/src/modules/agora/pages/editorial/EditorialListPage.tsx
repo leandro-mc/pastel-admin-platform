@@ -85,12 +85,19 @@ function PieceList() {
 
       {articles.isPending ? <LoadingState /> : null}
       {articles.isError ? (
-        <LoadError error={articles.error} onRetry={() => void articles.refetch()} />
+        <LoadError
+          error={articles.error}
+          onRetry={() => void articles.refetch()}
+        />
       ) : null}
       {articles.data && articles.data.items.length === 0 ? (
         <StateView
           status="empty"
-          title={status || q ? strings.editorial.list.empty : strings.editorial.list.emptyAll}
+          title={
+            status || q
+              ? strings.editorial.list.empty
+              : strings.editorial.list.emptyAll
+          }
         />
       ) : null}
       {articles.data && articles.data.items.length > 0 ? (
@@ -101,10 +108,14 @@ function PieceList() {
               className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-sm"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={item.status === "published" ? "success" : "neutral"}>
+                <Badge
+                  variant={item.status === "published" ? "success" : "neutral"}
+                >
                   {statusLabel[item.status]}
                 </Badge>
-                {item.status === "published" ? <SealBadge seal={item.card.seal} compact /> : null}
+                {item.status === "published" ? (
+                  <SealBadge seal={item.card.seal} compact />
+                ) : null}
                 {item.dailyPickOrder !== null ? (
                   <Badge variant="accent">
                     {strings.editorial.list.pickBadge(item.dailyPickOrder)}
@@ -125,14 +136,21 @@ function PieceList() {
                 </Link>
               </h2>
               <p className="text-xs text-muted">
-                {[item.card.categoryName, strings.editorial.list.updated(formatDate(item.updatedAt))].join(" · ")}
+                {[
+                  item.card.categoryName,
+                  strings.editorial.list.updated(formatDate(item.updatedAt)),
+                ].join(" · ")}
               </p>
             </li>
           ))}
         </ul>
       ) : null}
       {articles.data ? (
-        <Pager page={articles.data.page} totalPages={articles.data.totalPages} onPage={setPage} />
+        <Pager
+          page={articles.data.page}
+          totalPages={articles.data.totalPages}
+          onPage={setPage}
+        />
       ) : null}
     </>
   );

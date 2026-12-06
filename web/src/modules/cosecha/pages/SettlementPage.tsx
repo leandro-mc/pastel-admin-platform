@@ -32,7 +32,10 @@ export function Component() {
               value={seasonId}
               placeholder={strings.common.all}
               onChange={(event) => setSeasonId(event.target.value)}
-              options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+              options={(seasons.data ?? []).map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
             />
             <CheckboxField
               label={t.onlyWithBalance}
@@ -43,45 +46,58 @@ export function Component() {
         </Filters>
         <QueryState query={balances}>
           {(items) => {
-            const shown = onlyBalance ? items.filter((item) => item.balanceCrc > 0) : items;
+            const shown = onlyBalance
+              ? items.filter((item) => item.balanceCrc > 0)
+              : items;
             if (shown.length === 0) {
-              return <StateView status="empty" title={items.length === 0 ? t.empty : t.emptyBalance} />;
+              return (
+                <StateView
+                  status="empty"
+                  title={items.length === 0 ? t.empty : t.emptyBalance}
+                />
+              );
             }
             return (
               <DataTable>
-                  <thead>
-                    <tr>
-                      <th className={th}>{t.columns.producer}</th>
-                      <th className={thNumber}>{t.columns.total}</th>
-                      <th className={thNumber}>{t.columns.paid}</th>
-                      <th className={thNumber}>{t.columns.balance}</th>
-                      <th className={thNumber}>{t.columns.pending}</th>
-                      <th className={th}>{t.columns.next}</th>
+                <thead>
+                  <tr>
+                    <th className={th}>{t.columns.producer}</th>
+                    <th className={thNumber}>{t.columns.total}</th>
+                    <th className={thNumber}>{t.columns.paid}</th>
+                    <th className={thNumber}>{t.columns.balance}</th>
+                    <th className={thNumber}>{t.columns.pending}</th>
+                    <th className={th}>{t.columns.next}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((item) => (
+                    <tr key={item.producerId}>
+                      <td className={td}>
+                        <Link
+                          to={cosechaPaths.settlement(item.producerId)}
+                          className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                        >
+                          {item.producerName}
+                        </Link>
+                        {item.primaryPhone ? (
+                          <span className="ml-2 text-muted">
+                            {formatPhone(item.primaryPhone)}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className={tdNumber}>{formatCrc(item.totalCrc)}</td>
+                      <td className={tdNumber}>{formatCrc(item.paidCrc)}</td>
+                      <td className={`${tdNumber} font-semibold`}>
+                        {formatCrc(item.balanceCrc)}
+                      </td>
+                      <td className={tdNumber}>{item.pendingDeliveries}</td>
+                      <td className={td}>
+                        {formatDate(item.nextExpectedPaymentDate)}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {shown.map((item) => (
-                      <tr key={item.producerId}>
-                        <td className={td}>
-                          <Link
-                            to={cosechaPaths.settlement(item.producerId)}
-                            className="font-medium text-accent-strong underline-offset-2 hover:underline"
-                          >
-                            {item.producerName}
-                          </Link>
-                          {item.primaryPhone ? (
-                            <span className="ml-2 text-muted">{formatPhone(item.primaryPhone)}</span>
-                          ) : null}
-                        </td>
-                        <td className={tdNumber}>{formatCrc(item.totalCrc)}</td>
-                        <td className={tdNumber}>{formatCrc(item.paidCrc)}</td>
-                        <td className={`${tdNumber} font-semibold`}>{formatCrc(item.balanceCrc)}</td>
-                        <td className={tdNumber}>{item.pendingDeliveries}</td>
-                        <td className={td}>{formatDate(item.nextExpectedPaymentDate)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </DataTable>
+                  ))}
+                </tbody>
+              </DataTable>
             );
           }}
         </QueryState>

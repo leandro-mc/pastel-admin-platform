@@ -134,8 +134,10 @@ function Body({ view }: { view: ContentView }) {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === "ready") return <Badge variant="accent">{t.status.ready}</Badge>;
-  if (status === "stale") return <Badge variant="danger">{t.status.stale}</Badge>;
+  if (status === "ready")
+    return <Badge variant="accent">{t.status.ready}</Badge>;
+  if (status === "stale")
+    return <Badge variant="danger">{t.status.stale}</Badge>;
   return <Badge variant="neutral">{t.status.empty}</Badge>;
 }
 
@@ -278,7 +280,13 @@ function RemoveConfirm({
   );
 }
 
-function RemoveButton({ name, onClick }: { name: string; onClick: () => void }) {
+function RemoveButton({
+  name,
+  onClick,
+}: {
+  name: string;
+  onClick: () => void;
+}) {
   return (
     <Button
       variant="ghost"
@@ -291,7 +299,8 @@ function RemoveButton({ name, onClick }: { name: string; onClick: () => void }) 
   );
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
 
 /** Estado de edición de una sección: borrador local, copia del servidor y aviso de cambios. */
 function useDraft<T>(initial: T) {
@@ -311,7 +320,15 @@ function useDraft<T>(initial: T) {
   return { draft, update, dirty, reset: () => setDirty(false) };
 }
 
-function Editor({ id, es, status }: { id: SectionId; es: ContentDoc; status: string }) {
+function Editor({
+  id,
+  es,
+  status,
+}: {
+  id: SectionId;
+  es: ContentDoc;
+  status: string;
+}) {
   void status;
   switch (id) {
     case "overview":
@@ -333,10 +350,16 @@ function OverviewEditor({ es }: { es: ContentDoc }) {
   const initial = {
     headline: es.headline,
     summary: es.summary,
-    highlights: es.highlights.map((h) => ({ figure: h.figure ?? "", text: h.text })),
+    highlights: es.highlights.map((h) => ({
+      figure: h.figure ?? "",
+      text: h.text,
+    })),
   };
   const { draft, update, dirty, reset } = useDraft(initial);
-  const [remove, setRemove] = useState<{ name: string; run: () => void } | null>(null);
+  const [remove, setRemove] = useState<{
+    name: string;
+    run: () => void;
+  } | null>(null);
   const err = (path: string) => fieldError(save.error, path);
   return (
     <div className="flex flex-col gap-4">
@@ -358,9 +381,14 @@ function OverviewEditor({ es }: { es: ContentDoc }) {
         onChange={(e) => update({ ...draft, summary: e.target.value })}
       />
       <div className="flex flex-col gap-2">
-        <h4 className="text-sm font-semibold text-fg">{t.overview.highlights}</h4>
+        <h4 className="text-sm font-semibold text-fg">
+          {t.overview.highlights}
+        </h4>
         {draft.highlights.map((h, i) => (
-          <div key={i} className="grid items-end gap-2 sm:grid-cols-[8rem_1fr_auto]">
+          <div
+            key={i}
+            className="grid items-end gap-2 sm:grid-cols-[8rem_1fr_auto]"
+          >
             <TextField
               label={t.overview.figure}
               value={h.figure}
@@ -369,7 +397,9 @@ function OverviewEditor({ es }: { es: ContentDoc }) {
               onChange={(e) =>
                 update({
                   ...draft,
-                  highlights: draft.highlights.map((x, j) => (j === i ? { ...x, figure: e.target.value } : x)),
+                  highlights: draft.highlights.map((x, j) =>
+                    j === i ? { ...x, figure: e.target.value } : x,
+                  ),
                 })
               }
             />
@@ -382,7 +412,9 @@ function OverviewEditor({ es }: { es: ContentDoc }) {
               onChange={(e) =>
                 update({
                   ...draft,
-                  highlights: draft.highlights.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)),
+                  highlights: draft.highlights.map((x, j) =>
+                    j === i ? { ...x, text: e.target.value } : x,
+                  ),
                 })
               }
             />
@@ -391,7 +423,11 @@ function OverviewEditor({ es }: { es: ContentDoc }) {
               onClick={() =>
                 setRemove({
                   name: h.text || t.overview.highlight,
-                  run: () => update({ ...draft, highlights: draft.highlights.filter((_, j) => j !== i) }),
+                  run: () =>
+                    update({
+                      ...draft,
+                      highlights: draft.highlights.filter((_, j) => j !== i),
+                    }),
                 })
               }
             />
@@ -402,7 +438,12 @@ function OverviewEditor({ es }: { es: ContentDoc }) {
             variant="secondary"
             type="button"
             disabled={draft.highlights.length >= CAP.highlights}
-            onClick={() => update({ ...draft, highlights: [...draft.highlights, { figure: "", text: "" }] })}
+            onClick={() =>
+              update({
+                ...draft,
+                highlights: [...draft.highlights, { figure: "", text: "" }],
+              })
+            }
           >
             {t.overview.addHighlight}
           </Button>
@@ -417,7 +458,10 @@ function OverviewEditor({ es }: { es: ContentDoc }) {
           void submit({
             headline: draft.headline,
             summary: draft.summary,
-            highlights: draft.highlights.map((h) => ({ figure: h.figure.trim() || null, text: h.text })),
+            highlights: draft.highlights.map((h) => ({
+              figure: h.figure.trim() || null,
+              text: h.text,
+            })),
           }).then((ok) => ok && reset())
         }
       />
@@ -439,18 +483,26 @@ function ExperienceEditor({ es }: { es: ContentDoc }) {
     bullets: e.bullets,
   }));
   const { draft, update, dirty, reset } = useDraft(initial);
-  const [remove, setRemove] = useState<{ name: string; run: () => void } | null>(null);
+  const [remove, setRemove] = useState<{
+    name: string;
+    run: () => void;
+  } | null>(null);
   const err = (path: string) => fieldError(save.error, path);
-  if (draft.length === 0) return <p className="text-sm text-muted">{t.emptySection}</p>;
+  if (draft.length === 0)
+    return <p className="text-sm text-muted">{t.emptySection}</p>;
   const set = (i: number, patch: Partial<(typeof draft)[number]>) =>
     update(draft.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   return (
     <div className="flex flex-col gap-4">
       {draft.map((e, i) => (
-        <div key={e.sourceId} className="flex flex-col gap-3 rounded-lg border border-line p-3">
+        <div
+          key={e.sourceId}
+          className="flex flex-col gap-3 rounded-lg border border-line p-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-fg">
-              {e.company} · {e.start.slice(0, 4)}–{e.end ? e.end.slice(0, 4) : t.present}
+              {e.company} · {e.start.slice(0, 4)}–
+              {e.end ? e.end.slice(0, 4) : t.present}
             </p>
             <RemoveButton
               name={`${e.role} · ${e.company}`}
@@ -479,7 +531,13 @@ function ExperienceEditor({ es }: { es: ContentDoc }) {
                   maxLength={CAP.bullet}
                   hint={count(b, CAP.bullet)}
                   error={err(`experience[${i}].bullets[${k}]`)}
-                  onChange={(ev) => set(i, { bullets: e.bullets.map((x, j) => (j === k ? ev.target.value : x)) })}
+                  onChange={(ev) =>
+                    set(i, {
+                      bullets: e.bullets.map((x, j) =>
+                        j === k ? ev.target.value : x,
+                      ),
+                    })
+                  }
                 />
               </div>
               <div className="pt-7">
@@ -488,7 +546,10 @@ function ExperienceEditor({ es }: { es: ContentDoc }) {
                   onClick={() =>
                     setRemove({
                       name: b || t.experience.bullet(k + 1),
-                      run: () => set(i, { bullets: e.bullets.filter((_, j) => j !== k) }),
+                      run: () =>
+                        set(i, {
+                          bullets: e.bullets.filter((_, j) => j !== k),
+                        }),
                     })
                   }
                 />
@@ -514,7 +575,11 @@ function ExperienceEditor({ es }: { es: ContentDoc }) {
         error={save.error}
         onSave={() =>
           void submit({
-            experience: draft.map((e) => ({ ...e, location: null, bullets: e.bullets })),
+            experience: draft.map((e) => ({
+              ...e,
+              location: null,
+              bullets: e.bullets,
+            })),
           }).then((ok) => ok && reset())
         }
       />
@@ -527,23 +592,42 @@ function ExperienceEditor({ es }: { es: ContentDoc }) {
 // ───────────────────────────── Proyectos ─────────────────────────────
 function ProjectsEditor({ es }: { es: ContentDoc }) {
   const { save, submit, dialog, hasAi } = useSectionSave("projects");
-  const initial = es.projects.map((p) => ({ sourceId: p.sourceId, name: p.name, stack: p.stack, summary: p.summary }));
+  const initial = es.projects.map((p) => ({
+    sourceId: p.sourceId,
+    name: p.name,
+    stack: p.stack,
+    summary: p.summary,
+  }));
   const { draft, update, dirty, reset } = useDraft(initial);
-  const [remove, setRemove] = useState<{ name: string; run: () => void } | null>(null);
+  const [remove, setRemove] = useState<{
+    name: string;
+    run: () => void;
+  } | null>(null);
   const err = (path: string) => fieldError(save.error, path);
-  if (draft.length === 0) return <p className="text-sm text-muted">{t.emptySection}</p>;
+  if (draft.length === 0)
+    return <p className="text-sm text-muted">{t.emptySection}</p>;
   return (
     <div className="flex flex-col gap-4">
       {draft.map((p, i) => (
-        <div key={p.sourceId} className="flex flex-col gap-3 rounded-lg border border-line p-3">
+        <div
+          key={p.sourceId}
+          className="flex flex-col gap-3 rounded-lg border border-line p-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-fg">
               {p.name}
-              {p.stack ? <span className="text-muted"> · {p.stack}</span> : null}
+              {p.stack ? (
+                <span className="text-muted"> · {p.stack}</span>
+              ) : null}
             </p>
             <RemoveButton
               name={p.name}
-              onClick={() => setRemove({ name: p.name, run: () => update(draft.filter((_, j) => j !== i)) })}
+              onClick={() =>
+                setRemove({
+                  name: p.name,
+                  run: () => update(draft.filter((_, j) => j !== i)),
+                })
+              }
             />
           </div>
           <TextAreaField
@@ -553,7 +637,13 @@ function ProjectsEditor({ es }: { es: ContentDoc }) {
             maxLength={CAP.projectSummary}
             hint={count(p.summary, CAP.projectSummary)}
             error={err(`projects[${i}].summary`)}
-            onChange={(e) => update(draft.map((x, j) => (j === i ? { ...x, summary: e.target.value } : x)))}
+            onChange={(e) =>
+              update(
+                draft.map((x, j) =>
+                  j === i ? { ...x, summary: e.target.value } : x,
+                ),
+              )
+            }
           />
         </div>
       ))}
@@ -564,7 +654,13 @@ function ProjectsEditor({ es }: { es: ContentDoc }) {
         error={save.error}
         onSave={() =>
           void submit({
-            projects: draft.map((p) => ({ sourceId: p.sourceId, name: p.name, url: null, stack: p.stack, summary: p.summary })),
+            projects: draft.map((p) => ({
+              sourceId: p.sourceId,
+              name: p.name,
+              url: null,
+              stack: p.stack,
+              summary: p.summary,
+            })),
           }).then((ok) => ok && reset())
         }
       />
@@ -577,32 +673,59 @@ function ProjectsEditor({ es }: { es: ContentDoc }) {
 // ───────────────────────────── Habilidades ─────────────────────────────
 function SkillsEditor({ es }: { es: ContentDoc }) {
   const { save, submit, dialog, hasAi } = useSectionSave("skills");
-  const initial = es.skills.map((g) => ({ label: g.label, itemsText: g.items.join(", ") }));
+  const initial = es.skills.map((g) => ({
+    label: g.label,
+    itemsText: g.items.join(", "),
+  }));
   const { draft, update, dirty, reset } = useDraft(initial);
-  const [remove, setRemove] = useState<{ name: string; run: () => void } | null>(null);
+  const [remove, setRemove] = useState<{
+    name: string;
+    run: () => void;
+  } | null>(null);
   const err = (path: string) => fieldError(save.error, path);
-  if (draft.length === 0) return <p className="text-sm text-muted">{t.emptySection}</p>;
+  if (draft.length === 0)
+    return <p className="text-sm text-muted">{t.emptySection}</p>;
   return (
     <div className="flex flex-col gap-4">
       {draft.map((g, i) => (
-        <div key={i} className="grid items-end gap-2 sm:grid-cols-[12rem_1fr_auto]">
+        <div
+          key={i}
+          className="grid items-end gap-2 sm:grid-cols-[12rem_1fr_auto]"
+        >
           <TextField
             label={t.skills.label}
             value={g.label}
             maxLength={CAP.skillLabel}
             error={err(`skills[${i}].label`)}
-            onChange={(e) => update(draft.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+            onChange={(e) =>
+              update(
+                draft.map((x, j) =>
+                  j === i ? { ...x, label: e.target.value } : x,
+                ),
+              )
+            }
           />
           <TextField
             label={t.skills.items}
             hint={t.skills.itemsHint(CAP.skillsPerGroup)}
             value={g.itemsText}
             error={err(`skills[${i}].items`)}
-            onChange={(e) => update(draft.map((x, j) => (j === i ? { ...x, itemsText: e.target.value } : x)))}
+            onChange={(e) =>
+              update(
+                draft.map((x, j) =>
+                  j === i ? { ...x, itemsText: e.target.value } : x,
+                ),
+              )
+            }
           />
           <RemoveButton
             name={g.label}
-            onClick={() => setRemove({ name: g.label, run: () => update(draft.filter((_, j) => j !== i)) })}
+            onClick={() =>
+              setRemove({
+                name: g.label,
+                run: () => update(draft.filter((_, j) => j !== i)),
+              })
+            }
           />
         </div>
       ))}
@@ -615,7 +738,10 @@ function SkillsEditor({ es }: { es: ContentDoc }) {
           void submit({
             skills: draft.map((g) => ({
               label: g.label,
-              items: g.itemsText.split(",").map((x) => x.trim()).filter(Boolean),
+              items: g.itemsText
+                .split(",")
+                .map((x) => x.trim())
+                .filter(Boolean),
             })),
           }).then((ok) => ok && reset())
         }
@@ -630,40 +756,89 @@ function SkillsEditor({ es }: { es: ContentDoc }) {
 function CredentialsEditor({ es }: { es: ContentDoc }) {
   const { save, submit, dialog, hasAi } = useSectionSave("credentials");
   const initial = {
-    education: es.education.map((e) => ({ sourceId: e.sourceId, degree: e.degree, institution: e.institution, note: e.note ?? "" })),
-    certifications: es.certifications.map((c) => ({ sourceId: c.sourceId, name: c.name, issuer: c.issuer })),
-    languages: es.languages.map((l) => ({ sourceId: l.sourceId, language: l.language, level: l.level })),
+    education: es.education.map((e) => ({
+      sourceId: e.sourceId,
+      degree: e.degree,
+      institution: e.institution,
+      note: e.note ?? "",
+    })),
+    certifications: es.certifications.map((c) => ({
+      sourceId: c.sourceId,
+      name: c.name,
+      issuer: c.issuer,
+    })),
+    languages: es.languages.map((l) => ({
+      sourceId: l.sourceId,
+      language: l.language,
+      level: l.level,
+    })),
   };
   const { draft, update, dirty, reset } = useDraft(initial);
-  const [remove, setRemove] = useState<{ name: string; run: () => void } | null>(null);
+  const [remove, setRemove] = useState<{
+    name: string;
+    run: () => void;
+  } | null>(null);
   const err = (path: string) => fieldError(save.error, path);
-  if (draft.education.length + draft.certifications.length + draft.languages.length === 0) {
+  if (
+    draft.education.length +
+      draft.certifications.length +
+      draft.languages.length ===
+    0
+  ) {
     return <p className="text-sm text-muted">{t.emptySection}</p>;
   }
   return (
     <div className="flex flex-col gap-5">
       {draft.education.length > 0 ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-semibold text-fg">{t.credentials.education}</legend>
+          <legend className="text-sm font-semibold text-fg">
+            {t.credentials.education}
+          </legend>
           {draft.education.map((e, i) => (
-            <div key={e.sourceId} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <div
+              key={e.sourceId}
+              className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]"
+            >
               <TextField
                 label={`${t.credentials.degree} · ${e.institution}`}
                 value={e.degree}
                 maxLength={CAP.title}
                 error={err(`education[${i}].degree`)}
-                onChange={(ev) => update({ ...draft, education: draft.education.map((x, j) => (j === i ? { ...x, degree: ev.target.value } : x)) })}
+                onChange={(ev) =>
+                  update({
+                    ...draft,
+                    education: draft.education.map((x, j) =>
+                      j === i ? { ...x, degree: ev.target.value } : x,
+                    ),
+                  })
+                }
               />
               <TextField
                 label={t.credentials.note}
                 value={e.note}
                 maxLength={CAP.note}
                 error={err(`education[${i}].note`)}
-                onChange={(ev) => update({ ...draft, education: draft.education.map((x, j) => (j === i ? { ...x, note: ev.target.value } : x)) })}
+                onChange={(ev) =>
+                  update({
+                    ...draft,
+                    education: draft.education.map((x, j) =>
+                      j === i ? { ...x, note: ev.target.value } : x,
+                    ),
+                  })
+                }
               />
               <RemoveButton
                 name={e.degree}
-                onClick={() => setRemove({ name: e.degree, run: () => update({ ...draft, education: draft.education.filter((_, j) => j !== i) }) })}
+                onClick={() =>
+                  setRemove({
+                    name: e.degree,
+                    run: () =>
+                      update({
+                        ...draft,
+                        education: draft.education.filter((_, j) => j !== i),
+                      }),
+                  })
+                }
               />
             </div>
           ))}
@@ -671,19 +846,46 @@ function CredentialsEditor({ es }: { es: ContentDoc }) {
       ) : null}
       {draft.certifications.length > 0 ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-semibold text-fg">{t.credentials.certifications}</legend>
+          <legend className="text-sm font-semibold text-fg">
+            {t.credentials.certifications}
+          </legend>
           {draft.certifications.map((c, i) => (
-            <div key={c.sourceId} className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
+            <div
+              key={c.sourceId}
+              className="grid items-end gap-2 sm:grid-cols-[1fr_auto]"
+            >
               <TextField
-                label={c.issuer ? `${t.credentials.name} · ${c.issuer}` : t.credentials.name}
+                label={
+                  c.issuer
+                    ? `${t.credentials.name} · ${c.issuer}`
+                    : t.credentials.name
+                }
                 value={c.name}
                 maxLength={CAP.title}
                 error={err(`certifications[${i}].name`)}
-                onChange={(ev) => update({ ...draft, certifications: draft.certifications.map((x, j) => (j === i ? { ...x, name: ev.target.value } : x)) })}
+                onChange={(ev) =>
+                  update({
+                    ...draft,
+                    certifications: draft.certifications.map((x, j) =>
+                      j === i ? { ...x, name: ev.target.value } : x,
+                    ),
+                  })
+                }
               />
               <RemoveButton
                 name={c.name}
-                onClick={() => setRemove({ name: c.name, run: () => update({ ...draft, certifications: draft.certifications.filter((_, j) => j !== i) }) })}
+                onClick={() =>
+                  setRemove({
+                    name: c.name,
+                    run: () =>
+                      update({
+                        ...draft,
+                        certifications: draft.certifications.filter(
+                          (_, j) => j !== i,
+                        ),
+                      }),
+                  })
+                }
               />
             </div>
           ))}
@@ -691,26 +893,54 @@ function CredentialsEditor({ es }: { es: ContentDoc }) {
       ) : null}
       {draft.languages.length > 0 ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-semibold text-fg">{t.credentials.languages}</legend>
+          <legend className="text-sm font-semibold text-fg">
+            {t.credentials.languages}
+          </legend>
           {draft.languages.map((l, i) => (
-            <div key={l.sourceId} className="grid items-end gap-2 sm:grid-cols-[1fr_10rem_auto]">
+            <div
+              key={l.sourceId}
+              className="grid items-end gap-2 sm:grid-cols-[1fr_10rem_auto]"
+            >
               <TextField
                 label={t.credentials.language}
                 value={l.language}
                 maxLength={CAP.languageName}
                 error={err(`languages[${i}].language`)}
-                onChange={(ev) => update({ ...draft, languages: draft.languages.map((x, j) => (j === i ? { ...x, language: ev.target.value } : x)) })}
+                onChange={(ev) =>
+                  update({
+                    ...draft,
+                    languages: draft.languages.map((x, j) =>
+                      j === i ? { ...x, language: ev.target.value } : x,
+                    ),
+                  })
+                }
               />
               <TextField
                 label={t.credentials.level}
                 value={l.level}
                 maxLength={CAP.languageLevel}
                 error={err(`languages[${i}].level`)}
-                onChange={(ev) => update({ ...draft, languages: draft.languages.map((x, j) => (j === i ? { ...x, level: ev.target.value } : x)) })}
+                onChange={(ev) =>
+                  update({
+                    ...draft,
+                    languages: draft.languages.map((x, j) =>
+                      j === i ? { ...x, level: ev.target.value } : x,
+                    ),
+                  })
+                }
               />
               <RemoveButton
                 name={l.language}
-                onClick={() => setRemove({ name: l.language, run: () => update({ ...draft, languages: draft.languages.filter((_, j) => j !== i) }) })}
+                onClick={() =>
+                  setRemove({
+                    name: l.language,
+                    run: () =>
+                      update({
+                        ...draft,
+                        languages: draft.languages.filter((_, j) => j !== i),
+                      }),
+                  })
+                }
               />
             </div>
           ))}
@@ -723,8 +953,17 @@ function CredentialsEditor({ es }: { es: ContentDoc }) {
         error={save.error}
         onSave={() =>
           void submit({
-            education: draft.education.map((e) => ({ ...e, startYear: null, endYear: null, note: e.note.trim() || null })),
-            certifications: draft.certifications.map((c) => ({ ...c, year: null, url: null })),
+            education: draft.education.map((e) => ({
+              ...e,
+              startYear: null,
+              endYear: null,
+              note: e.note.trim() || null,
+            })),
+            certifications: draft.certifications.map((c) => ({
+              ...c,
+              year: null,
+              url: null,
+            })),
             languages: draft.languages,
           }).then((ok) => ok && reset())
         }
@@ -736,13 +975,23 @@ function CredentialsEditor({ es }: { es: ContentDoc }) {
 }
 
 // ───────────────────────────── Vista del inglés (solo lectura) ─────────────────────────────
-function EnglishPreview({ id, en, status }: { id: SectionId; en: ContentDoc; status: string }) {
+function EnglishPreview({
+  id,
+  en,
+  status,
+}: {
+  id: SectionId;
+  en: ContentDoc;
+  status: string;
+}) {
   const lines = englishLines(id, en);
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-accent-soft p-3">
       <div className="flex flex-wrap items-center gap-2">
         <h4 className="text-sm font-semibold text-fg">{t.english.title}</h4>
-        {status === "stale" ? <Badge variant="danger">{t.status.stale}</Badge> : null}
+        {status === "stale" ? (
+          <Badge variant="danger">{t.status.stale}</Badge>
+        ) : null}
       </div>
       {lines.length === 0 ? (
         <p className="text-sm text-muted">{t.english.empty}</p>
@@ -761,16 +1010,27 @@ function EnglishPreview({ id, en, status }: { id: SectionId; en: ContentDoc; sta
 function englishLines(id: SectionId, en: ContentDoc): ReactNode[] {
   switch (id) {
     case "overview":
-      return [en.headline, en.summary, ...en.highlights.map((h) => (h.figure ? `${h.figure} — ${h.text}` : h.text))].filter(Boolean);
+      return [
+        en.headline,
+        en.summary,
+        ...en.highlights.map((h) =>
+          h.figure ? `${h.figure} — ${h.text}` : h.text,
+        ),
+      ].filter(Boolean);
     case "experience":
-      return en.experience.flatMap((e) => [`${e.role} · ${e.company}`, ...e.bullets]);
+      return en.experience.flatMap((e) => [
+        `${e.role} · ${e.company}`,
+        ...e.bullets,
+      ]);
     case "projects":
       return en.projects.map((p) => `${p.name}: ${p.summary}`);
     case "skills":
       return en.skills.map((g) => `${g.label}: ${g.items.join(", ")}`);
     default:
       return [
-        ...en.education.map((e) => `${e.degree}, ${e.institution}${e.note ? ` · ${e.note}` : ""}`),
+        ...en.education.map(
+          (e) => `${e.degree}, ${e.institution}${e.note ? ` · ${e.note}` : ""}`,
+        ),
         ...en.certifications.map((c) => c.name),
         ...en.languages.map((l) => `${l.language} (${l.level})`),
       ];

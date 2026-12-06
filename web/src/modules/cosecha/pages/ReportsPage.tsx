@@ -9,7 +9,14 @@ import { statusLabel } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatNumber } from "../format";
 import { API } from "../paths";
 import { strings } from "../strings";
-import { pageClass, secondaryButton, td, tdNumber, th, thNumber } from "../styles";
+import {
+  pageClass,
+  secondaryButton,
+  td,
+  tdNumber,
+  th,
+  thNumber,
+} from "../styles";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { DataTable } from "../components/DataTable";
@@ -22,8 +29,10 @@ type Cell = Report["rows"][number][number];
 
 function cellText(column: Column, value: Cell): string {
   if (value === null) return strings.common.none;
-  if (typeof value === "boolean") return value ? strings.common.yes : strings.common.no;
-  if (typeof value === "number") return column.kind === "money" ? formatCrc(value) : formatNumber(value);
+  if (typeof value === "boolean")
+    return value ? strings.common.yes : strings.common.no;
+  if (typeof value === "number")
+    return column.kind === "money" ? formatCrc(value) : formatNumber(value);
   if (column.kind === "date") return formatDate(value);
   if (column.key === "status") return statusLabel("shipment", value);
   return value;
@@ -39,7 +48,8 @@ export function Component() {
   const params = { seasonId, from, to };
   const report = useReport(kind, params);
   const csv = `${API}/reports/${kind}/csv${toQuery(params)}`;
-  const seasonName = seasons.data?.find((item) => item.id === seasonId)?.name ?? t.allSeasons;
+  const seasonName =
+    seasons.data?.find((item) => item.id === seasonId)?.name ?? t.allSeasons;
 
   return (
     <section data-module="cosecha" className={pageClass}>
@@ -66,17 +76,33 @@ export function Component() {
               label={t.kind}
               value={kind}
               onChange={(event) => setKind(event.target.value)}
-              options={Object.entries(t.kinds).map(([value, label]) => ({ value, label }))}
+              options={Object.entries(t.kinds).map(([value, label]) => ({
+                value,
+                label,
+              }))}
             />
             <SelectField
               label={strings.common.season}
               value={seasonId}
               placeholder={t.allSeasons}
               onChange={(event) => setSeasonId(event.target.value)}
-              options={(seasons.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+              options={(seasons.data ?? []).map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
             />
-            <TextField type="date" label={t.from} value={from} onChange={(event) => setFrom(event.target.value)} />
-            <TextField type="date" label={t.to} value={to} onChange={(event) => setTo(event.target.value)} />
+            <TextField
+              type="date"
+              label={t.from}
+              value={from}
+              onChange={(event) => setFrom(event.target.value)}
+            />
+            <TextField
+              type="date"
+              label={t.to}
+              value={to}
+              onChange={(event) => setTo(event.target.value)}
+            />
           </div>
           <p className="text-xs text-muted print:hidden">{t.csvHint}</p>
         </Filters>
@@ -85,39 +111,50 @@ export function Component() {
             <>
               <div>
                 <h2 className="text-lg font-semibold text-fg">{data.title}</h2>
-                <p className="text-sm text-muted">{t.generatedFor(seasonName)}</p>
+                <p className="text-sm text-muted">
+                  {t.generatedFor(seasonName)}
+                </p>
               </div>
               {data.rows.length === 0 ? (
                 <StateView status="empty" title={t.empty} />
               ) : (
                 <DataTable>
-                    <thead>
-                      <tr>
-                        {data.columns.map((column) => (
-                          <th
+                  <thead>
+                    <tr>
+                      {data.columns.map((column) => (
+                        <th
+                          key={column.key}
+                          className={
+                            column.kind === "number" || column.kind === "money"
+                              ? thNumber
+                              : th
+                          }
+                        >
+                          {column.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.rows.map((row, rowIndex) => (
+                      <tr key={rowIndex}>
+                        {data.columns.map((column, index) => (
+                          <td
                             key={column.key}
-                            className={column.kind === "number" || column.kind === "money" ? thNumber : th}
+                            className={
+                              column.kind === "number" ||
+                              column.kind === "money"
+                                ? tdNumber
+                                : td
+                            }
                           >
-                            {column.label}
-                          </th>
+                            {cellText(column, row[index] ?? null)}
+                          </td>
                         ))}
                       </tr>
-                    </thead>
-                    <tbody>
-                      {data.rows.map((row, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {data.columns.map((column, index) => (
-                            <td
-                              key={column.key}
-                              className={column.kind === "number" || column.kind === "money" ? tdNumber : td}
-                            >
-                              {cellText(column, row[index] ?? null)}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </DataTable>
+                    ))}
+                  </tbody>
+                </DataTable>
               )}
             </>
           )}

@@ -131,31 +131,31 @@ internal static class GroupPolicy
                     "Pídaselo a quien lo registró o a quien administra el grupo.");
 
             case GroupAction.ManageAdmins:
-            {
-                var subject = group.Members.FirstOrDefault(m => m.Id == target.ParticipantId);
-                if (subject is null)
                 {
-                    return BalanceErrors.ParticipantNotFound;
-                }
+                    var subject = group.Members.FirstOrDefault(m => m.Id == target.ParticipantId);
+                    if (subject is null)
+                    {
+                        return BalanceErrors.ParticipantNotFound;
+                    }
 
-                return target.Demoting && subject.Role == ParticipantRole.Admin && group.AdminCount <= 1 ? BalanceErrors.LastAdmin : null;
-            }
+                    return target.Demoting && subject.Role == ParticipantRole.Admin && group.AdminCount <= 1 ? BalanceErrors.LastAdmin : null;
+                }
 
             case GroupAction.RemoveParticipant:
-            {
-                var subject = group.Members.FirstOrDefault(m => m.Id == target.ParticipantId);
-                if (subject is null)
                 {
-                    return BalanceErrors.ParticipantNotFound;
-                }
+                    var subject = group.Members.FirstOrDefault(m => m.Id == target.ParticipantId);
+                    if (subject is null)
+                    {
+                        return BalanceErrors.ParticipantNotFound;
+                    }
 
-                if (subject.ExpenseCount > 0)
-                {
-                    return BalanceErrors.ParticipantHasExpenses;
-                }
+                    if (subject.ExpenseCount > 0)
+                    {
+                        return BalanceErrors.ParticipantHasExpenses;
+                    }
 
-                return subject.Role == ParticipantRole.Admin && group.AdminCount <= 1 ? BalanceErrors.LastAdmin : null;
-            }
+                    return subject.Role == ParticipantRole.Admin && group.AdminCount <= 1 ? BalanceErrors.LastAdmin : null;
+                }
 
             case GroupAction.LeaveGroup:
                 if (me.ExpenseCount > 0)

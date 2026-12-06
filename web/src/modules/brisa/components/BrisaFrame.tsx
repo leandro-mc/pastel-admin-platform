@@ -27,18 +27,36 @@ type BrisaFrameProps = {
 
 const pageClass = `mx-auto flex w-full max-w-7xl flex-col gap-3 p-3 pb-28 sm:px-5 sm:py-4 md:pb-4 ${densityClass}`;
 
-type HeaderProps = { eyebrow: string; title: string; description: string; hiddenOnPhone: boolean; actions?: ReactNode };
+type HeaderProps = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  hiddenOnPhone: boolean;
+  actions?: ReactNode;
+};
 
 /** Cabecera compacta de las pantallas: rótulo, título, explicación y, a la derecha, las acciones. */
-function Header({ eyebrow, title, description, hiddenOnPhone, actions }: HeaderProps) {
+function Header({
+  eyebrow,
+  title,
+  description,
+  hiddenOnPhone,
+  actions,
+}: HeaderProps) {
   return (
-    <header className={`flex items-start justify-between gap-3 md:items-end ${hiddenOnPhone ? "max-md:hidden" : ""}`}>
+    <header
+      className={`flex items-start justify-between gap-3 md:items-end ${hiddenOnPhone ? "max-md:hidden" : ""}`}
+    >
       <div className="min-w-0">
         <p className={`max-md:hidden ${eyebrowClass}`}>{eyebrow}</p>
-        <h1 className="text-2xl font-bold tracking-tight text-fg md:text-xl">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-fg md:text-xl">
+          {title}
+        </h1>
         <p className="text-xs text-fg-secondary">{description}</p>
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="flex shrink-0 items-center gap-2">{actions}</div>
+      ) : null}
     </header>
   );
 }
@@ -48,7 +66,13 @@ function Header({ eyebrow, title, description, hiddenOnPhone, actions }: HeaderP
  * búsqueda y «Nueva tarea» (flotante en pantallas estrechas), el editor y el aviso «Deshacer». Las pantallas leen todo
  * con `useBrisa()`.
  */
-export function BrisaFrame({ section, title, description, ownPhoneHeader = false, children }: BrisaFrameProps) {
+export function BrisaFrame({
+  section,
+  title,
+  description,
+  ownPhoneHeader = false,
+  children,
+}: BrisaFrameProps) {
   usePageIdentity(section);
   const settings = useSettings();
   const tasks = useTasks();
@@ -87,7 +111,12 @@ export function BrisaFrame({ section, title, description, ownPhoneHeader = false
 
   return (
     <section data-module="brisa" className={pageClass}>
-      <Header eyebrow={strings.name} title={title} description={description} hiddenOnPhone={false} />
+      <Header
+        eyebrow={strings.name}
+        title={title}
+        description={description}
+        hiddenOnPhone={false}
+      />
       {body}
     </section>
   );
@@ -95,7 +124,14 @@ export function BrisaFrame({ section, title, description, ownPhoneHeader = false
 
 type ReadyProps = BrisaFrameProps & { settings: Settings; tasks: Task[] };
 
-function Ready({ settings, tasks, title, description, ownPhoneHeader = false, children }: ReadyProps) {
+function Ready({
+  settings,
+  tasks,
+  title,
+  description,
+  ownPhoneHeader = false,
+  children,
+}: ReadyProps) {
   const zone = settings.timeZoneId;
   const today = useToday(zone, settings.today);
   const [focusDate, setFocusDate] = useFocusDate(today);
@@ -123,10 +159,13 @@ function Ready({ settings, tasks, title, description, ownPhoneHeader = false, ch
             show({
               kind: "undo",
               undoId,
-              message: changed.completed ? strings.undo.completed : strings.undo.reopened,
+              message: changed.completed
+                ? strings.undo.completed
+                : strings.undo.reopened,
             });
           },
-          onError: (error) => show({ kind: "error", message: brisaMessage(error) }),
+          onError: (error) =>
+            show({ kind: "error", message: brisaMessage(error) }),
         },
       );
     },
@@ -140,7 +179,8 @@ function Ready({ settings, tasks, title, description, ownPhoneHeader = false, ch
         {
           onSuccess: ({ undoId }) =>
             show({ kind: "undo", undoId, message: strings.undo.deleted }),
-          onError: (error) => show({ kind: "error", message: brisaMessage(error) }),
+          onError: (error) =>
+            show({ kind: "error", message: brisaMessage(error) }),
         },
       );
     },
@@ -153,7 +193,8 @@ function Ready({ settings, tasks, title, description, ownPhoneHeader = false, ch
         { undoId },
         {
           onSuccess: () => show({ kind: "info", message: strings.undo.undone }),
-          onError: (error) => show({ kind: "error", message: brisaMessage(error) }),
+          onError: (error) =>
+            show({ kind: "error", message: brisaMessage(error) }),
         },
       );
     },
@@ -162,7 +203,12 @@ function Ready({ settings, tasks, title, description, ownPhoneHeader = false, ch
 
   const openCount = tasks.filter((t) => !t.completed).length;
   const busyIds = useMemo<ReadonlySet<string>>(
-    () => new Set(setCompleted.isPending && setCompleted.variables ? [setCompleted.variables.id] : []),
+    () =>
+      new Set(
+        setCompleted.isPending && setCompleted.variables
+          ? [setCompleted.variables.id]
+          : [],
+      ),
     [setCompleted.isPending, setCompleted.variables],
   );
 
@@ -192,7 +238,10 @@ function Ready({ settings, tasks, title, description, ownPhoneHeader = false, ch
           actions={
             <>
               <SearchPanel />
-              <Button className="max-md:hidden!" onClick={() => setEditor({ kind: "create", date: today })}>
+              <Button
+                className="max-md:hidden!"
+                onClick={() => setEditor({ kind: "create", date: today })}
+              >
                 <Plus aria-hidden="true" className="size-4" />
                 {strings.newTask}
               </Button>
@@ -225,7 +274,12 @@ function Ready({ settings, tasks, title, description, ownPhoneHeader = false, ch
         />
       ) : null}
 
-      <UndoBar bar={bar} busy={undo.isPending} onUndo={runUndo} onDismiss={dismiss} />
+      <UndoBar
+        bar={bar}
+        busy={undo.isPending}
+        onUndo={runUndo}
+        onDismiss={dismiss}
+      />
     </BrisaContext.Provider>
   );
 }

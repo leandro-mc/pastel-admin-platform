@@ -7,7 +7,8 @@ export const cardClass = "rounded-xl border border-line bg-surface p-4";
 export const flushClass = "max-sm:-mx-3 max-sm:rounded-none max-sm:border-x-0";
 
 /** Titulares en serifa (Source Serif 4 si está instalada; si no, Georgia). */
-export const serifClass = "font-['Source_Serif_4',Georgia,serif] font-bold leading-tight";
+export const serifClass =
+  "font-['Source_Serif_4',Georgia,serif] font-bold leading-tight";
 
 export const linkClass =
   "font-medium text-accent-strong underline underline-offset-4 hover:no-underline";

@@ -13,7 +13,9 @@ export function DeadlinesView() {
     () =>
       deadlineTasks(tasks, today).map((task) => ({
         task,
-        kicker: isOverdue(task, today, zone) ? strings.deadlines.overdueLabel : strings.deadlines.label,
+        kicker: isOverdue(task, today, zone)
+          ? strings.deadlines.overdueLabel
+          : strings.deadlines.label,
         date: task.dueDate ? formatLong(task.dueDate) : "",
       })),
     [tasks, today, zone],
@@ -25,7 +27,11 @@ export function DeadlinesView() {
       description={strings.deadlines.order}
       tag={strings.deadlines.tag}
       rows={rows}
-      empty={{ icon: CalendarCheck, title: strings.deadlines.emptyTitle, description: strings.deadlines.emptyDescription }}
+      empty={{
+        icon: CalendarCheck,
+        title: strings.deadlines.emptyTitle,
+        description: strings.deadlines.emptyDescription,
+      }}
     />
   );
 }

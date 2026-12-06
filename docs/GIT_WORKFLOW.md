@@ -24,6 +24,7 @@ Las reglas de ramas y commits están en `AGENTS.md` §3; aquí solo el detalle q
   - al **aprobar** un PR cuya base es `dev` (revisión *approved*);
   - al añadir la etiqueta **`ci:basico`** o **`ci:completo`** a un PR hacia `dev` (alternativa para quien no puede aprobar su propio PR);
   - a mano (`workflow_dispatch`) eligiendo el alcance `basico` (por defecto) o `completo`.
+- **Obligatorio antes de fusionar a `dev`:** el PR se integra solo con el CI **básico en verde**. El agente pone `ci:basico` al abrir el PR, espera el resultado y no fusiona si falla. Así `dev` pasa siempre las mismas comprobaciones (formato, build, auditoría NuGet y pruebas) que `Deploy` repite al llegar a `main`, y el despliegue no se detiene por ellas. Excepción: nada; ni un PR de documentación se salta la puerta.
 - **Básico** (siempre; es lo único que se espera en la Etapa 1): backend (`test-backend.ps1`: formato, build Release, auditoría NuGet y pruebas unitarias) y frontend (`test-frontend.ps1`: formato, lint, build, pruebas de componentes y guardas).
 - **Completo** (propio de la Etapa 2; solo si el propietario lo indica con `ci:completo` o alcance «completo»): además las pruebas de integración con PostgreSQL, la construcción y arranque de los contenedores, y el aislamiento por módulo.
 - **CodeQL** es manual y opcional.

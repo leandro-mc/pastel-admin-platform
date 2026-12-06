@@ -13,7 +13,8 @@ export function Component() {
   usePageIdentity();
   const { item } = useParams();
   // Las dos primeras pantallas «en preparación» ya existen con otro nombre: los enlaces viejos llegan a su lugar.
-  if (item === "postulaciones") return <Navigate to="/huella/historial" replace />;
+  if (item === "postulaciones")
+    return <Navigate to="/huella/historial" replace />;
   if (item === "recomendacion") return <Navigate to="/huella/cv" replace />;
   if (!isSlug(item)) return <Navigate to="/huella/banco" replace />;
   const info = items[item];

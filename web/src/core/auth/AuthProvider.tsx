@@ -117,7 +117,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    (email: string, displayName: string, password: string, apps: readonly string[] = []) =>
+    (
+      email: string,
+      displayName: string,
+      password: string,
+      apps: readonly string[] = [],
+    ) =>
       startSession(
         api.post("/api/auth/register", sessionSchema, {
           email,

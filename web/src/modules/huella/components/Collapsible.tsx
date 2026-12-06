@@ -52,7 +52,10 @@ export function Collapsible({
         ) : null}
       </div>
       {expanded ? (
-        <div id={panelId} className={`border-t border-line ${dense ? "p-3" : "p-4"}`}>
+        <div
+          id={panelId}
+          className={`border-t border-line ${dense ? "p-3" : "p-4"}`}
+        >
           {children}
         </div>
       ) : null}

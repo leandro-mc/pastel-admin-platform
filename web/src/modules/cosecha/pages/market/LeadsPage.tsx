@@ -1,7 +1,14 @@
 import { Mail, Phone, Plus, Upload } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Badge, Button, CheckboxField, SelectField, StateView, TextField } from "@/core/ui";
+import {
+  Badge,
+  Button,
+  CheckboxField,
+  SelectField,
+  StateView,
+  TextField,
+} from "@/core/ui";
 import { useBoard, useLeads, type LeadItem } from "../../api/market";
 import { DataTable } from "../../components/DataTable";
 import { Filters } from "../../components/Filters";
@@ -12,7 +19,16 @@ import { formatDate, todayIso } from "../../format";
 import { cosechaPaths } from "../../paths";
 import { strings } from "../../strings";
 import { primaryButton, secondaryButton, td, th } from "../../styles";
-import { card, link, MarketShell, Score, StageBadge, toOptions, useCanManageMarket, useUrlChoice } from "./shared";
+import {
+  card,
+  link,
+  MarketShell,
+  Score,
+  StageBadge,
+  toOptions,
+  useCanManageMarket,
+  useUrlChoice,
+} from "./shared";
 
 const t = strings.market;
 
@@ -22,18 +38,35 @@ function NextAction({ lead }: { lead: LeadItem }) {
   return (
     <span>
       {lead.nextAction}
-      {lead.nextActionOn ? <span className={`block text-xs ${overdue ? "font-semibold text-danger" : "text-muted"}`}>{formatDate(lead.nextActionOn)}</span> : null}
+      {lead.nextActionOn ? (
+        <span
+          className={`block text-xs ${overdue ? "font-semibold text-danger" : "text-muted"}`}
+        >
+          {formatDate(lead.nextActionOn)}
+        </span>
+      ) : null}
     </span>
   );
 }
 
 function Channels({ lead }: { lead: LeadItem }) {
-  if (!lead.contactName) return <span className="text-muted">{t.leads.noContact}</span>;
+  if (!lead.contactName)
+    return <span className="text-muted">{t.leads.noContact}</span>;
   return (
     <span className="inline-flex items-center gap-1.5">
       {lead.contactName}
-      {lead.hasEmail ? <Mail aria-label={t.lead.contact.email} className="size-3.5 text-muted" /> : null}
-      {lead.hasPhone ? <Phone aria-label={t.lead.contact.phone} className="size-3.5 text-muted" /> : null}
+      {lead.hasEmail ? (
+        <Mail
+          aria-label={t.lead.contact.email}
+          className="size-3.5 text-muted"
+        />
+      ) : null}
+      {lead.hasPhone ? (
+        <Phone
+          aria-label={t.lead.contact.phone}
+          className="size-3.5 text-muted"
+        />
+      ) : null}
     </span>
   );
 }
@@ -56,7 +89,9 @@ function List() {
     );
   const [text, setText] = useState(get("search"));
   const closed = get("cerrados") === "si";
-  const filtered = Boolean(get("search") || get("etapa") || get("tipo") || get("pais") || closed);
+  const filtered = Boolean(
+    get("search") || get("etapa") || get("tipo") || get("pais") || closed,
+  );
   const leads = useLeads({
     page: Number(get("page")) || 1,
     pageSize: 20,
@@ -76,22 +111,63 @@ function List() {
   return (
     <Panel>
       <Filters>
-        <form onSubmit={submit} className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_repeat(4,minmax(0,1fr))_auto]">
-          <TextField label={t.leads.search} type="search" value={text} onChange={(event) => setText(event.target.value)} />
-          <SelectField label={t.leads.stage} value={get("etapa")} placeholder={strings.common.all} options={toOptions(t.stages)} onChange={(event) => update({ etapa: event.target.value })} />
-          <SelectField label={t.leads.type} value={get("tipo")} placeholder={strings.common.all} options={toOptions(t.types)} onChange={(event) => update({ tipo: event.target.value })} />
-          <TextField label={t.leads.country} value={get("pais")} maxLength={2} onChange={(event) => update({ pais: event.target.value.toUpperCase() })} />
-          <SelectField label={t.leads.sort} value={get("orden") || "score"} options={toOptions(t.leads.sorts)} onChange={(event) => update({ orden: event.target.value })} />
+        <form
+          onSubmit={submit}
+          className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_repeat(4,minmax(0,1fr))_auto]"
+        >
+          <TextField
+            label={t.leads.search}
+            type="search"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          <SelectField
+            label={t.leads.stage}
+            value={get("etapa")}
+            placeholder={strings.common.all}
+            options={toOptions(t.stages)}
+            onChange={(event) => update({ etapa: event.target.value })}
+          />
+          <SelectField
+            label={t.leads.type}
+            value={get("tipo")}
+            placeholder={strings.common.all}
+            options={toOptions(t.types)}
+            onChange={(event) => update({ tipo: event.target.value })}
+          />
+          <TextField
+            label={t.leads.country}
+            value={get("pais")}
+            maxLength={2}
+            onChange={(event) =>
+              update({ pais: event.target.value.toUpperCase() })
+            }
+          />
+          <SelectField
+            label={t.leads.sort}
+            value={get("orden") || "score"}
+            options={toOptions(t.leads.sorts)}
+            onChange={(event) => update({ orden: event.target.value })}
+          />
           <Button type="submit" variant="secondary">
             {strings.common.search}
           </Button>
         </form>
-        <CheckboxField label={t.leads.includeClosed} checked={closed} onChange={(event) => update({ cerrados: event.target.checked ? "si" : "" })} />
+        <CheckboxField
+          label={t.leads.includeClosed}
+          checked={closed}
+          onChange={(event) =>
+            update({ cerrados: event.target.checked ? "si" : "" })
+          }
+        />
       </Filters>
       <QueryState query={leads}>
         {(data) =>
           data.items.length === 0 ? (
-            <StateView status="empty" title={filtered ? t.leads.emptyFilter : t.leads.empty} />
+            <StateView
+              status="empty"
+              title={filtered ? t.leads.emptyFilter : t.leads.empty}
+            />
           ) : (
             <>
               <DataTable className="md:min-w-[52rem]">
@@ -110,12 +186,25 @@ function List() {
                     <tr key={lead.id}>
                       <td className={td}>
                         <span className="flex flex-wrap items-center gap-1.5">
-                          <Link to={cosechaPaths.lead(lead.id)} className={link}>
+                          <Link
+                            to={cosechaPaths.lead(lead.id)}
+                            className={link}
+                          >
                             {lead.organization}
                           </Link>
-                          {lead.isInbound ? <Badge variant="info">{t.leads.inbound}</Badge> : null}
+                          {lead.isInbound ? (
+                            <Badge variant="info">{t.leads.inbound}</Badge>
+                          ) : null}
                         </span>
-                        <span className="block text-xs font-normal text-muted">{[t.types[lead.type] ?? lead.type, lead.city, lead.country].filter(Boolean).join(" · ")}</span>
+                        <span className="block text-xs font-normal text-muted">
+                          {[
+                            t.types[lead.type] ?? lead.type,
+                            lead.city,
+                            lead.country,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
                       </td>
                       <td className={td}>
                         <StageBadge stage={lead.stage} />
@@ -129,13 +218,21 @@ function List() {
                       <td className={td}>
                         <Channels lead={lead} />
                       </td>
-                      <td className={td}>{lead.source ?? strings.common.none}</td>
+                      <td className={td}>
+                        {lead.source ?? strings.common.none}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </DataTable>
-              <p className="text-xs text-muted">{strings.common.resultCount(data.totalCount)}</p>
-              <Pager page={data.page} totalPages={data.totalPages} onPage={(next) => update({ page: String(next) })} />
+              <p className="text-xs text-muted">
+                {strings.common.resultCount(data.totalCount)}
+              </p>
+              <Pager
+                page={data.page}
+                totalPages={data.totalPages}
+                onPage={(next) => update({ page: String(next) })}
+              />
             </>
           )
         }
@@ -161,12 +258,24 @@ function Board() {
               >
                 <h2 className="flex items-center justify-between gap-2 border-b-2 border-accent pb-1 text-sm font-bold text-fg">
                   {t.stages[column.stage] ?? column.stage}
-                  <span className="tabular-nums text-muted">{column.count}</span>
+                  <span className="text-muted tabular-nums">
+                    {column.count}
+                  </span>
                 </h2>
                 {column.leads.map((lead) => (
-                  <Link key={lead.id} to={cosechaPaths.lead(lead.id)} className={`${card} flex-col items-start! gap-1! hover:bg-accent-soft`}>
-                    <span className="font-semibold text-fg">{lead.organization}</span>
-                    <span className="text-xs text-muted">{[t.types[lead.type] ?? lead.type, lead.country].join(" · ")}</span>
+                  <Link
+                    key={lead.id}
+                    to={cosechaPaths.lead(lead.id)}
+                    className={`${card} flex-col items-start! gap-1! hover:bg-accent-soft`}
+                  >
+                    <span className="font-semibold text-fg">
+                      {lead.organization}
+                    </span>
+                    <span className="text-xs text-muted">
+                      {[t.types[lead.type] ?? lead.type, lead.country].join(
+                        " · ",
+                      )}
+                    </span>
                     <Score value={lead.score} />
                     {lead.nextAction || lead.nextActionOn ? (
                       <span className="text-xs text-fg-secondary">
@@ -175,7 +284,11 @@ function Board() {
                     ) : null}
                   </Link>
                 ))}
-                {column.count > column.leads.length ? <p className="text-xs text-muted">{t.leads.more(column.count - column.leads.length)}</p> : null}
+                {column.count > column.leads.length ? (
+                  <p className="text-xs text-muted">
+                    {t.leads.more(column.count - column.leads.length)}
+                  </p>
+                ) : null}
               </section>
             ))}
           </div>
@@ -188,7 +301,11 @@ function Board() {
 /** Prospectos en lista (con filtros en la dirección) o en tablero por etapa. */
 export function Component() {
   const canManage = useCanManageMarket();
-  const [view, setView] = useUrlChoice("vista", ["lista", "tablero"] as const, "lista");
+  const [view, setView] = useUrlChoice(
+    "vista",
+    ["lista", "tablero"] as const,
+    "lista",
+  );
   return (
     <MarketShell
       title={t.tabs.leads}
@@ -208,7 +325,11 @@ export function Component() {
         ) : undefined
       }
     >
-      <div role="group" aria-label={t.leads.viewLabel} className="inline-flex self-start overflow-hidden rounded-lg border border-line-strong print:hidden">
+      <div
+        role="group"
+        aria-label={t.leads.viewLabel}
+        className="inline-flex self-start overflow-hidden rounded-lg border border-line-strong print:hidden"
+      >
         {(["lista", "tablero"] as const).map((option) => (
           <button
             key={option}

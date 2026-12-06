@@ -114,13 +114,29 @@ export function PublicProfileView({
 
   const sections = [
     { id: "resumen-texto", label: p.sections.summary, show: true },
-    { id: "trayectoria", label: p.sections.path, show: loc.experience.length > 0 },
-    { id: "proyectos", label: p.sections.projects, show: loc.projects.length > 0 },
-    { id: "herramientas", label: p.sections.tools, show: loc.skills.length > 0 },
+    {
+      id: "trayectoria",
+      label: p.sections.path,
+      show: loc.experience.length > 0,
+    },
+    {
+      id: "proyectos",
+      label: p.sections.projects,
+      show: loc.projects.length > 0,
+    },
+    {
+      id: "herramientas",
+      label: p.sections.tools,
+      show: loc.skills.length > 0,
+    },
     {
       id: "formacion",
       label: p.sections.education,
-      show: loc.education.length + loc.certifications.length + loc.languages.length > 0,
+      show:
+        loc.education.length +
+          loc.certifications.length +
+          loc.languages.length >
+        0,
     },
     {
       id: "contacto",
@@ -129,7 +145,9 @@ export function PublicProfileView({
     },
   ].filter((s) => s.show);
 
-  const { condensed, heroRef, active } = useScrollState(sections.map((s) => s.id));
+  const { condensed, heroRef, active } = useScrollState(
+    sections.map((s) => s.id),
+  );
 
   const jump = (term: number) => {
     document
@@ -147,7 +165,10 @@ export function PublicProfileView({
           {p.skip}
         </a>
 
-        <header className="hp-bar hp-noprint" data-condensed={condensed || undefined}>
+        <header
+          className="hp-bar hp-noprint"
+          data-condensed={condensed || undefined}
+        >
           <div className="hp-bar-in">
             <div className="hp-bar-id" aria-hidden={!condensed}>
               <strong>{profile.name}</strong>
@@ -208,7 +229,11 @@ export function PublicProfileView({
                 <>
                   <dt>{p.facts.now}</dt>
                   <dd>
-                    {[f.currentRole, f.currentCompany, f.currentSince ? formatMonth(f.currentSince, lang) : null]
+                    {[
+                      f.currentRole,
+                      f.currentCompany,
+                      f.currentSince ? formatMonth(f.currentSince, lang) : null,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </dd>
@@ -282,10 +307,19 @@ export function PublicProfileView({
                 {terms.map((term, i) => {
                   const n = counts[i] ?? 0;
                   return (
-                    <li key={`${term}-${i}`} className={n > 0 ? "is-ok" : "is-no"}>
-                      <button type="button" disabled={n === 0} onClick={() => jump(i)}>
+                    <li
+                      key={`${term}-${i}`}
+                      className={n > 0 ? "is-ok" : "is-no"}
+                    >
+                      <button
+                        type="button"
+                        disabled={n === 0}
+                        onClick={() => jump(i)}
+                      >
                         {n > 0 ? "✓" : "✕"} {term} ·{" "}
-                        {n > 0 ? p.highlighter.places(n) : p.highlighter.noEvidence}
+                        {n > 0
+                          ? p.highlighter.places(n)
+                          : p.highlighter.noEvidence}
                       </button>
                     </li>
                   );
@@ -299,7 +333,11 @@ export function PublicProfileView({
                 >
                   {p.highlighter.example}
                 </button>
-                <button type="button" className="hp-link" onClick={() => setRaw("")}>
+                <button
+                  type="button"
+                  className="hp-link"
+                  onClick={() => setRaw("")}
+                >
                   {p.highlighter.clear}
                 </button>
               </div>
@@ -310,7 +348,9 @@ export function PublicProfileView({
               <p>
                 <Hl text={loc.summary} />
               </p>
-              {loc.highlights.length > 0 ? <Ledger items={loc.highlights} /> : null}
+              {loc.highlights.length > 0 ? (
+                <Ledger items={loc.highlights} />
+              ) : null}
             </section>
 
             {loc.experience.length > 0 ? (
@@ -337,7 +377,9 @@ export function PublicProfileView({
                   <article key={i} className="hp-proj">
                     <h3>
                       {project.url ? (
-                        <ExternalLink url={project.url}>{project.name}</ExternalLink>
+                        <ExternalLink url={project.url}>
+                          {project.name}
+                        </ExternalLink>
                       ) : (
                         <Hl text={project.name} />
                       )}
@@ -382,16 +424,23 @@ export function PublicProfileView({
               </section>
             ) : null}
 
-            {loc.education.length + loc.certifications.length + loc.languages.length > 0 ? (
+            {loc.education.length +
+              loc.certifications.length +
+              loc.languages.length >
+            0 ? (
               <section id="formacion" aria-labelledby="t-formacion">
                 <h2 id="t-formacion">{p.sections.education}</h2>
                 <ul className="hp-ledger">
                   {loc.education.map((e, i) => (
                     <li key={`e${i}`}>
-                      <span className="hp-yr">{e.endYear ?? e.startYear ?? ""}</span>
+                      <span className="hp-yr">
+                        {e.endYear ?? e.startYear ?? ""}
+                      </span>
                       <span>
                         <Hl text={`${e.degree}, ${e.institution}`} />
-                        {e.note ? <span className="hp-meta"> · {e.note}</span> : null}
+                        {e.note ? (
+                          <span className="hp-meta"> · {e.note}</span>
+                        ) : null}
                       </span>
                     </li>
                   ))}
@@ -404,7 +453,9 @@ export function PublicProfileView({
                         ) : (
                           <Hl text={c.name} />
                         )}
-                        {c.issuer ? <span className="hp-meta"> · {c.issuer}</span> : null}
+                        {c.issuer ? (
+                          <span className="hp-meta"> · {c.issuer}</span>
+                        ) : null}
                       </span>
                     </li>
                   ))}
@@ -427,7 +478,9 @@ export function PublicProfileView({
                   {profile.contact.email ? (
                     <li>
                       <span className="hp-yr">@</span>
-                      <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+                      <a href={`mailto:${profile.contact.email}`}>
+                        {profile.contact.email}
+                      </a>
                     </li>
                   ) : null}
                   {profile.contact.phone ? (
@@ -489,7 +542,9 @@ function useScrollState(ids: string[]) {
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting);
-        const first = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        const first = visible.sort(
+          (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+        )[0];
         if (first) setActive(first.target.id);
       },
       { rootMargin: "-20% 0px -65% 0px" },
@@ -501,7 +556,13 @@ function useScrollState(ids: string[]) {
   return { condensed, heroRef, active };
 }
 
-function LanguageToggle({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
+function LanguageToggle({
+  lang,
+  onChange,
+}: {
+  lang: Lang;
+  onChange: (lang: Lang) => void;
+}) {
   const p = publicText[lang];
   return (
     <div className="hp-toggle" role="group" aria-label={p.language.label}>
@@ -532,7 +593,11 @@ function ThemeToggle({ lang }: { lang: Lang }) {
       aria-label={`${p.label}: ${next === "dark" ? p.dark : p.light}`}
       title={`${p.label}: ${next === "dark" ? p.dark : p.light}`}
     >
-      {theme === "dark" ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
+      {theme === "dark" ? (
+        <Sun aria-hidden="true" size={18} />
+      ) : (
+        <Moon aria-hidden="true" size={18} />
+      )}
       <span>{theme === "dark" ? p.light : p.dark}</span>
     </button>
   );

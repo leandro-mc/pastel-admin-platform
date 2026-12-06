@@ -9,12 +9,16 @@ export const today = {
     next: "Próximo envío",
     none: "Sin envíos por delante",
     unconfirmed: "Por confirmar",
-    unconfirmedHint: (count: number) => (count === 1 ? "productor" : "productores"),
+    unconfirmedHint: (count: number) =>
+      count === 1 ? "productor" : "productores",
     pending: "Por registrar",
     pendingHint: (receptions: number, deliveries: number) =>
       `${plural(receptions, "recepción", "recepciones")} · ${plural(deliveries, "entrega", "entregas")}`,
     owed: "Por pagar",
-    owedHint: (count: number) => (count === 0 ? "Nadie con saldo" : `a ${plural(count, "productor", "productores")}`),
+    owedHint: (count: number) =>
+      count === 0
+        ? "Nadie con saldo"
+        : `a ${plural(count, "productor", "productores")}`,
   },
   next: {
     title: "Siguiente acción",
@@ -54,14 +58,27 @@ export const today = {
   attention: {
     title: "Atención",
     none: "Nada pendiente de atención.",
-    overdue: (date: string) => `El envío del ${date} sigue abierto y su fecha ya pasó.`,
-    shortfall: (date: string, kg: string) => `Envío del ${date}: faltan ${kg} por pedir.`,
-    payment: (name: string, amount: string, date: string) => `Pago a ${name}: ${amount}${date ? `, previsto el ${date}` : ""}.`,
+    overdue: (date: string) =>
+      `El envío del ${date} sigue abierto y su fecha ya pasó.`,
+    shortfall: (date: string, kg: string) =>
+      `Envío del ${date}: faltan ${kg} por pedir.`,
+    payment: (name: string, amount: string, date: string) =>
+      `Pago a ${name}: ${amount}${date ? `, previsto el ${date}` : ""}.`,
   },
   shipmentsTitle: "Envíos abiertos",
   shipmentsEmpty: "No hay envíos abiertos. Planifique el siguiente.",
-  columns: { date: "Envío", status: "Estado", target: "Objetivo", difference: "Diferencia", pending: "Pendiente" },
-  pendingSummary: (unconfirmed: number, receptions: number, deliveries: number) =>
+  columns: {
+    date: "Envío",
+    status: "Estado",
+    target: "Objetivo",
+    difference: "Diferencia",
+    pending: "Pendiente",
+  },
+  pendingSummary: (
+    unconfirmed: number,
+    receptions: number,
+    deliveries: number,
+  ) =>
     [
       unconfirmed ? `${unconfirmed} sin confirmar` : "",
       receptions ? plural(receptions, "recepción", "recepciones") : "",
@@ -69,5 +86,6 @@ export const today = {
     ]
       .filter(Boolean)
       .join(" · ") || "Al día",
-  noAccess: "Su cuenta todavía no tiene pantallas disponibles en Cosecha. Pida acceso a quien administra las cuentas.",
+  noAccess:
+    "Su cuenta todavía no tiene pantallas disponibles en Cosecha. Pida acceso a quien administra las cuentas.",
 } as const;

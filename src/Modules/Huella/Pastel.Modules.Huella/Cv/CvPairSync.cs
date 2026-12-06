@@ -244,154 +244,154 @@ internal static class CvPairSync
         {
             case "headline":
             case "summary":
-            {
-                if (element.ValueKind != JsonValueKind.String)
                 {
-                    return "se esperaba un texto.";
-                }
+                    if (element.ValueKind != JsonValueKind.String)
+                    {
+                        return "se esperaba un texto.";
+                    }
 
-                var text = (element.GetString() ?? string.Empty).Trim();
-                if (NewNumbers(section, text) is { } bad)
-                {
-                    return bad;
-                }
+                    var text = (element.GetString() ?? string.Empty).Trim();
+                    if (NewNumbers(section, text) is { } bad)
+                    {
+                        return bad;
+                    }
 
-                input = section.Name == "headline" ? input with { Header = input.Header! with { Headline = text } } : input with { Summary = text };
-                return null;
-            }
+                    input = section.Name == "headline" ? input with { Header = input.Header! with { Headline = text } } : input with { Summary = text };
+                    return null;
+                }
 
             case "skills":
-            {
-                var groups = new List<CvSkillGroupInput>();
-                if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != source.Skills.Count)
                 {
-                    return "no respetó el número de categorías del origen.";
-                }
-
-                for (var i = 0; i < source.Skills.Count; i++)
-                {
-                    var g = element[i];
-                    var items = Strings(g, "items");
-                    if (g.ValueKind != JsonValueKind.Object || items is null || items.Count != source.Skills[i].Items.Count)
+                    var groups = new List<CvSkillGroupInput>();
+                    if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != source.Skills.Count)
                     {
-                        return "no respetó el número de habilidades de una categoría.";
+                        return "no respetó el número de categorías del origen.";
                     }
 
-                    groups.Add(new CvSkillGroupInput(Str(g, "label"), items, source.Skills[i].Soft));
-                }
+                    for (var i = 0; i < source.Skills.Count; i++)
+                    {
+                        var g = element[i];
+                        var items = Strings(g, "items");
+                        if (g.ValueKind != JsonValueKind.Object || items is null || items.Count != source.Skills[i].Items.Count)
+                        {
+                            return "no respetó el número de habilidades de una categoría.";
+                        }
 
-                if (NewNumbers(section, Flatten(groups.Select(g => g.Label).Concat(groups.SelectMany(g => g.Items!)))) is { } bad)
-                {
-                    return bad;
-                }
+                        groups.Add(new CvSkillGroupInput(Str(g, "label"), items, source.Skills[i].Soft));
+                    }
 
-                input = input with { Skills = groups };
-                return null;
-            }
+                    if (NewNumbers(section, Flatten(groups.Select(g => g.Label).Concat(groups.SelectMany(g => g.Items!)))) is { } bad)
+                    {
+                        return bad;
+                    }
+
+                    input = input with { Skills = groups };
+                    return null;
+                }
 
             case "competencies":
-            {
-                if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != source.Competencies.Count)
                 {
-                    return "no respetó el número de grupos del origen.";
-                }
-
-                var groups = new List<CvCompetencyGroupInput>();
-                for (var i = 0; i < source.Competencies.Count; i++)
-                {
-                    var g = element[i];
-                    var src = source.Competencies[i];
-                    if (g.ValueKind != JsonValueKind.Object || !g.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array || items.GetArrayLength() != src.Items.Count)
+                    if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != source.Competencies.Count)
                     {
-                        return "no respetó el número de competencias de un grupo.";
+                        return "no respetó el número de grupos del origen.";
                     }
 
-                    // Las competencias son las mismas del catálogo en los dos idiomas: conservan el id del origen.
-                    var list = src.Items.Select((c, j) => new CvCompetencyInput(c.Id, Str(items[j], "name"), Str(items[j], "note"))).ToList();
-                    groups.Add(new CvCompetencyGroupInput(src.Kind, Str(g, "label"), list));
-                }
+                    var groups = new List<CvCompetencyGroupInput>();
+                    for (var i = 0; i < source.Competencies.Count; i++)
+                    {
+                        var g = element[i];
+                        var src = source.Competencies[i];
+                        if (g.ValueKind != JsonValueKind.Object || !g.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array || items.GetArrayLength() != src.Items.Count)
+                        {
+                            return "no respetó el número de competencias de un grupo.";
+                        }
 
-                if (NewNumbers(section, Flatten(groups.SelectMany(g => g.Items!.Select(c => c.Name + " " + c.Note)))) is { } bad)
-                {
-                    return bad;
-                }
+                        // Las competencias son las mismas del catálogo en los dos idiomas: conservan el id del origen.
+                        var list = src.Items.Select((c, j) => new CvCompetencyInput(c.Id, Str(items[j], "name"), Str(items[j], "note"))).ToList();
+                        groups.Add(new CvCompetencyGroupInput(src.Kind, Str(g, "label"), list));
+                    }
 
-                input = input with { Competencies = groups };
-                return null;
-            }
+                    if (NewNumbers(section, Flatten(groups.SelectMany(g => g.Items!.Select(c => c.Name + " " + c.Note)))) is { } bad)
+                    {
+                        return bad;
+                    }
+
+                    input = input with { Competencies = groups };
+                    return null;
+                }
 
             case "experience":
             case "projects":
-            {
-                var sourceEntries = section.Name == "experience" ? source.Experience : source.Projects;
-                if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != sourceEntries.Count)
                 {
-                    return "no respetó el número de entradas del origen.";
-                }
-
-                var entries = new List<CvEntryInput>();
-                var all = new List<string>();
-                for (var i = 0; i < sourceEntries.Count; i++)
-                {
-                    var e = element[i];
-                    var bullets = Strings(e, "bullets");
-                    if (e.ValueKind != JsonValueKind.Object || bullets is null || bullets.Count != sourceEntries[i].Bullets.Count)
+                    var sourceEntries = section.Name == "experience" ? source.Experience : source.Projects;
+                    if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != sourceEntries.Count)
                     {
-                        return "no respetó el número de viñetas de una entrada.";
+                        return "no respetó el número de entradas del origen.";
                     }
 
-                    // Las viñetas citan los mismos logros que las del origen (el logro es el mismo en los dos idiomas).
-                    var items = bullets.Select((text, j) => new CvBulletInput(text, sourceEntries[i].Bullets[j].SourceIds)).ToList();
-                    entries.Add(new CvEntryInput(Str(e, "title"), Str(e, "subtitle"), Str(e, "location"), Str(e, "context"), Str(e, "dates"), items));
-                    all.AddRange(new[] { Str(e, "title"), Str(e, "subtitle"), Str(e, "dates") }.Concat(bullets));
-                }
+                    var entries = new List<CvEntryInput>();
+                    var all = new List<string>();
+                    for (var i = 0; i < sourceEntries.Count; i++)
+                    {
+                        var e = element[i];
+                        var bullets = Strings(e, "bullets");
+                        if (e.ValueKind != JsonValueKind.Object || bullets is null || bullets.Count != sourceEntries[i].Bullets.Count)
+                        {
+                            return "no respetó el número de viñetas de una entrada.";
+                        }
 
-                if (NewNumbers(section, Flatten(all)) is { } bad)
-                {
-                    return bad;
-                }
+                        // Las viñetas citan los mismos logros que las del origen (el logro es el mismo en los dos idiomas).
+                        var items = bullets.Select((text, j) => new CvBulletInput(text, sourceEntries[i].Bullets[j].SourceIds)).ToList();
+                        entries.Add(new CvEntryInput(Str(e, "title"), Str(e, "subtitle"), Str(e, "location"), Str(e, "context"), Str(e, "dates"), items));
+                        all.AddRange(new[] { Str(e, "title"), Str(e, "subtitle"), Str(e, "dates") }.Concat(bullets));
+                    }
 
-                input = section.Name == "experience" ? input with { Experience = entries } : input with { Projects = entries };
-                return null;
-            }
+                    if (NewNumbers(section, Flatten(all)) is { } bad)
+                    {
+                        return bad;
+                    }
+
+                    input = section.Name == "experience" ? input with { Experience = entries } : input with { Projects = entries };
+                    return null;
+                }
 
             case "education":
-            {
-                if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != source.Education.Count)
                 {
-                    return "no respetó el número de estudios del origen.";
-                }
+                    if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() != source.Education.Count)
+                    {
+                        return "no respetó el número de estudios del origen.";
+                    }
 
-                var rows = Enumerable.Range(0, source.Education.Count)
-                    .Select(i => new CvEducationInput(Str(element[i], "degree"), Str(element[i], "institution"), Str(element[i], "dates"), Str(element[i], "detail")))
-                    .ToList();
-                if (NewNumbers(section, Flatten(rows.Select(r => r.Degree + " " + r.Institution + " " + r.Dates + " " + r.Detail))) is { } bad)
-                {
-                    return bad;
-                }
+                    var rows = Enumerable.Range(0, source.Education.Count)
+                        .Select(i => new CvEducationInput(Str(element[i], "degree"), Str(element[i], "institution"), Str(element[i], "dates"), Str(element[i], "detail")))
+                        .ToList();
+                    if (NewNumbers(section, Flatten(rows.Select(r => r.Degree + " " + r.Institution + " " + r.Dates + " " + r.Detail))) is { } bad)
+                    {
+                        return bad;
+                    }
 
-                input = input with { Education = rows };
-                return null;
-            }
+                    input = input with { Education = rows };
+                    return null;
+                }
 
             case "extras":
-            {
-                var items = element.ValueKind == JsonValueKind.Object ? Strings(element, "items") : null;
-                if (items is null || items.Count != source.Extras.Count)
                 {
-                    return "no respetó el número de elementos del origen.";
-                }
+                    var items = element.ValueKind == JsonValueKind.Object ? Strings(element, "items") : null;
+                    if (items is null || items.Count != source.Extras.Count)
+                    {
+                        return "no respetó el número de elementos del origen.";
+                    }
 
-                if (NewNumbers(section, Flatten(items)) is { } bad)
-                {
-                    return bad;
-                }
+                    if (NewNumbers(section, Flatten(items)) is { } bad)
+                    {
+                        return bad;
+                    }
 
-                // Si el origen usa el título de siempre, el destino también (se traduce solo por idioma).
-                var label = source.ExtrasLabel is null ? null : Str(element, "label");
-                input = input with { Extras = items, ExtrasLabel = string.IsNullOrWhiteSpace(label) ? null : label };
-                return null;
-            }
+                    // Si el origen usa el título de siempre, el destino también (se traduce solo por idioma).
+                    var label = source.ExtrasLabel is null ? null : Str(element, "label");
+                    input = input with { Extras = items, ExtrasLabel = string.IsNullOrWhiteSpace(label) ? null : label };
+                    return null;
+                }
 
             default:
                 return "sección desconocida.";

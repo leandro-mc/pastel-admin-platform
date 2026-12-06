@@ -14,8 +14,14 @@ export function Component() {
   const canManage = useCanManageMarket();
   const [tab, setTab] = useUrlChoice("pestana", tabs, "hoy");
   return (
-    <MarketShell title={strings.market.tabs.outreach} description={t.description}>
-      <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as (typeof tabs)[number])}>
+    <MarketShell
+      title={strings.market.tabs.outreach}
+      description={t.description}
+    >
+      <Tabs
+        selectedKey={tab}
+        onSelectionChange={(key) => setTab(key as (typeof tabs)[number])}
+      >
         <TabList aria-label={t.tabsLabel}>
           {tabs.map((id) => (
             <Tab key={id} id={id}>
@@ -24,7 +30,10 @@ export function Component() {
           ))}
         </TabList>
         <TabPanel id="hoy">
-          <QueuePanel canManage={canManage} onSetup={() => setTab("remitente")} />
+          <QueuePanel
+            canManage={canManage}
+            onSetup={() => setTab("remitente")}
+          />
         </TabPanel>
         <TabPanel id="secuencias">
           <SequencesPanel canManage={canManage} />

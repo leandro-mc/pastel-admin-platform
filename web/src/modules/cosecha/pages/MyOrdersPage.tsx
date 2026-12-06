@@ -30,37 +30,47 @@ export function Component() {
             ) : (
               <>
                 <DataTable>
-                    <thead>
-                      <tr>
-                        <th className={th}>{t.requiredOn}</th>
-                        <th className={th}>{t.status}</th>
-                        <th className={thNumber}>{t.ordered}</th>
-                        <th className={thNumber}>{t.delivered}</th>
-                        <th className={thNumber}>{t.total}</th>
+                  <thead>
+                    <tr>
+                      <th className={th}>{t.requiredOn}</th>
+                      <th className={th}>{t.status}</th>
+                      <th className={thNumber}>{t.ordered}</th>
+                      <th className={thNumber}>{t.delivered}</th>
+                      <th className={thNumber}>{t.total}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.items.map((order) => (
+                      <tr key={order.id}>
+                        <td className={td}>
+                          <Link
+                            to={cosechaPaths.myOrder(order.id)}
+                            className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                          >
+                            {formatDate(order.requiredOn)}
+                          </Link>
+                        </td>
+                        <td className={td}>
+                          <StatusBadge kind="progress" value={order.progress} />
+                        </td>
+                        <td className={tdNumber}>
+                          {formatKg(order.orderedKg)}
+                        </td>
+                        <td className={tdNumber}>
+                          {formatKg(order.deliveredKg)}
+                        </td>
+                        <td className={tdNumber}>
+                          {formatCrc(order.totalCrc)}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {data.items.map((order) => (
-                        <tr key={order.id}>
-                          <td className={td}>
-                            <Link
-                              to={cosechaPaths.myOrder(order.id)}
-                              className="font-medium text-accent-strong underline-offset-2 hover:underline"
-                            >
-                              {formatDate(order.requiredOn)}
-                            </Link>
-                          </td>
-                          <td className={td}>
-                            <StatusBadge kind="progress" value={order.progress} />
-                          </td>
-                          <td className={tdNumber}>{formatKg(order.orderedKg)}</td>
-                          <td className={tdNumber}>{formatKg(order.deliveredKg)}</td>
-                          <td className={tdNumber}>{formatCrc(order.totalCrc)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </DataTable>
-                <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+                    ))}
+                  </tbody>
+                </DataTable>
+                <Pager
+                  page={data.page}
+                  totalPages={data.totalPages}
+                  onPage={setPage}
+                />
               </>
             )
           }
