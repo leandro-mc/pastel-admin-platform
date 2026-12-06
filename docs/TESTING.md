@@ -47,7 +47,7 @@ La declara el propietario cuando las cinco aplicaciones estén funcionales. Ento
 | Comando | Qué hace |
 |---|---|
 | `.\scripts\test-backend.ps1` | Restaura, audita NuGet, verifica formato .NET, compila Release y ejecuta pruebas unitarias y de arquitectura. |
-| `.\scripts\test-database.ps1` | Levanta solo PostgreSQL y ejecuta las pruebas HTTP con base real (`pastel_integration_tests`, recreada en cada corrida). |
+| `.\scripts\test-database.ps1` | Levanta solo PostgreSQL y ejecuta las pruebas HTTP con base real (`pastel_integration_tests`, recreada en cada corrida). `-Filter BalanceApiTests` ejecuta solo una clase (acepta un filtro de `dotnet test`); sin él, todas. |
 | `.\scripts\test-frontend.ps1` | `npm ci`, `npm audit`, Prettier, ESLint, TypeScript/Vite, Vitest + axe, fronteras y guardas de diseño. |
 | `.\scripts\test-all.ps1` | Los tres anteriores con resumen conjunto. |
 | `.\scripts\format-backend.ps1` / `format-frontend.ps1` | Aplican el formato en Docker y copian de vuelta **solo** lo que cambió; revise el diff después. |

@@ -1,8 +1,17 @@
 [CmdletBinding()]
-param()
+param(
+    # Filtro de `dotnet test --filter` para correr solo parte de las pruebas, p. ej. `BalanceApiTests` o `FullyQualifiedName~Balance`.
+    # Sin él se ejecutan todas, como siempre.
+    [string]$Filter = ""
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# El filtro viaja como variable de entorno (nunca pegado al comando); aun así solo se admiten los caracteres de un filtro de dotnet test.
+if ($Filter -and $Filter -notmatch '^[A-Za-z0-9_.~=!|&()<>, -]+$') {
+    throw "El filtro solo admite letras, numeros y los simbolos de un filtro de dotnet test (. _ ~ = ! | & ( ) < > , -)."
+}
 
 $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 . (Join-Path $PSScriptRoot "Test-Helpers.ps1")
@@ -141,10 +150,11 @@ find /tmp/work -type d \( -name .git -o -name node_modules -o -name bin -o -name
 rm -f /tmp/work/.env
 cd /tmp/work
 dotnet restore tests/Pastel.IntegrationTests/Pastel.IntegrationTests.csproj
+if [ -n "$PASTEL_TEST_FILTER" ]; then set -- --filter "$PASTEL_TEST_FILTER"; else set --; fi
 dotnet test tests/Pastel.IntegrationTests/Pastel.IntegrationTests.csproj \
   --configuration Release --no-restore \
   --logger 'trx;LogFileName=database-tests.trx' \
-  --results-directory /test-results
+  --results-directory /test-results "$@"
 '@
 
 $normalizedContainerScript = [regex]::Replace($containerScript, "`r`n?", "`n")
@@ -161,6 +171,7 @@ $dockerCommand = ("echo {0} | base64 -d | sh" -f $containerScriptBase64)
         "--mount", "type=volume,source=pastel-nuget-cache,target=/root/.nuget/packages",
         "--env", "PASTEL_TEST_CONNECTION_STRING",
         "--env", "ConnectionStrings__Default",
+        "--env", ("PASTEL_TEST_FILTER={0}" -f $Filter),
         "--entrypoint", "sh",
         "mcr.microsoft.com/dotnet/sdk:10.0",
         "-c", $dockerCommand
