@@ -160,7 +160,7 @@ export default {
   code: "cosecha",
   name: "Cosecha",
   tagline: "De la finca al comprador",
-  icon: Sprout,
+  icon: CosechaIcon,                    // glifo propio del módulo (components/)
   basePath: "/cosecha",
   access: "permission",                 // "public" | "authenticated" | "permission"
   requiredPermission: "cosecha.access",
