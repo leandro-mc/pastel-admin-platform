@@ -1,6 +1,6 @@
 # Cosecha — ficha de producto
 
-De la finca al comprador. Icono `Sprout` y logo propio · esquema `cosecha` · ruta `/cosecha` · API `/api/cosecha`. Paleta: `module-themes.css`.
+De la finca al comprador. Icono propio (`CosechaIcon`) y logo · esquema `cosecha` · ruta `/cosecha` · API `/api/cosecha`. Paleta: `module-themes.css`.
 
 La investigación, el modelo de pago, la política de reclamos y el prototipo están en `archive/modulos`; las reglas vigentes son las de esta ficha.
 
