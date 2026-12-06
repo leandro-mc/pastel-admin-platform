@@ -8,6 +8,7 @@ internal static class Parsing
     public const int DescriptionMin = 4;
     public const int DescriptionMax = 500;
     public const int NameMax = 200;
+    public const int ParticipantNameMax = 100;
     public const int GroupDescriptionMax = 500;
 
     public static bool TryDate(string? text, out DateOnly date) =>

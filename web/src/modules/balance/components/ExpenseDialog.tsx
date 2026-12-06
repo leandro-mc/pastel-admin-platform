@@ -6,6 +6,7 @@ import { useCategories } from "../api/queries";
 import type { Expense, Group, Participant } from "../api/schemas";
 import { fieldError, messageFor } from "../lib/errors";
 import { parseAmount } from "../lib/money";
+import { participantLabel } from "../lib/people";
 import { strings } from "../strings";
 import { densityClass } from "./styles";
 import { useCurrencyInfo } from "./Amount";
@@ -90,9 +91,7 @@ export function ExpenseDialog({
           error={fieldError(mutation.error, "payerId")}
           options={participants.map((p) => ({
             value: p.id,
-            label: p.isMe
-              ? `${p.displayName} ${strings.people.you}`
-              : p.displayName,
+            label: participantLabel(p),
           }))}
         />
         <TextField

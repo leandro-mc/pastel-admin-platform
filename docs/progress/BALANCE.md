@@ -7,6 +7,7 @@ Estado actual (no es un diario). Actualizado: 2026-12-05.
 - Datos de demostración: solo en la base de Docker del propietario.
 
 - **Rediseño «papel mineral»** (rama `feat/balance-improvements`): paleta del prototipo del propietario, encabezado y pestañas sutiles, Resumen con la liquidación completa (Saldos y Liquidar pasaron al Resumen), categoría de gasto (tabla sembrada, columna, `GET /categories`, filtro). Sin fusionar a `dev`.
+- **Personas sin cuenta y asociación** (2026-12-06, misma rama): la administración agrega personas sin cuenta y luego las asocia con quien ingresó (hereda los gastos). Migración `AllowParticipantsWithoutAccount`. Compila (`dotnet build`, `tsc`); pruebas de la política escritas, sin ejecutar; la API real, por verificar.
 
 ## Última validación
 2026-11-29: xUnit del módulo 54/54 y Vitest 103/103 antes de la interfaz compacta; las HTTP de la plataforma 73/73 (Balance no tiene propias). Lo posterior se verificó compilando, con `tsc` y a mano en Chrome y Firefox. 2026-12-05: `dotnet build` del módulo y `tsc` sin errores; migración aplicada en una base nueva y categorías, filtro, rechazo de una inexistente y guardado desde la hoja comprobados con la API real; capturas en claro, oscuro y teléfono.

@@ -271,8 +271,32 @@ export const strings = {
 
   people: {
     title: "Personas del grupo",
-    count: (people: number, admins: number) =>
-      `${people === 1 ? "1 persona" : `${people} personas`} con cuenta de Pastel, ${admins === 1 ? "1 administradora" : `${admins} administradoras`}.`,
+    count: (people: number, admins: number, withoutAccount: number) =>
+      `${people === 1 ? "1 persona" : `${people} personas`}${withoutAccount > 0 ? ` (${withoutAccount} sin cuenta)` : ""}, ${admins === 1 ? "1 administradora" : `${admins} administradoras`}.`,
+    noAccount: "Sin cuenta",
+    noAccountSuffix: "(sin cuenta)",
+    noAccountRole: "Sin cuenta · la administración registra sus gastos",
+    addTitle: "Agregar a alguien sin cuenta",
+    addHint:
+      "Para quien no usará Pastel, no sabe usarlo o solo espera que le cobren. Cuenta en el reparto y usted puede registrar gastos a su nombre.",
+    addLabel: "Nombre de la persona",
+    addButton: "Agregar",
+    addRequired: "Escriba el nombre de la persona.",
+    link: "Asociar con una cuenta",
+    linkAria: (name: string) => `Asociar a ${name} con una persona que ya ingresó`,
+    linkTitle: (name: string) => `Asociar a ${name}`,
+    linkMessage: (name: string) =>
+      `Elija a la persona que ingresó con su cuenta. Heredará los gastos de ${name} y ${name} saldrá del grupo.`,
+    linkWarning:
+      "El reparto se recalcula con una persona menos, porque hoy ambas cuentan por separado. Esta acción no se puede deshacer.",
+    linkSelect: "Persona con cuenta",
+    linkEmpty:
+      "Todavía no hay nadie con cuenta a quien asociar. Invite a la persona con el enlace y el código; cuando ingrese, podrá asociarla aquí.",
+    linkConfirm: "Asociar",
+    cannotRemoveNoAccount:
+      "Tiene gastos a su nombre, así que no se puede quitar. Asóciela con una cuenta o elimine o reasigne primero esos gastos.",
+    removeMessageNoAccount: (name: string) =>
+      `${name} dejará de figurar en el grupo y el reparto se recalculará sin esa persona.`,
     orderNote:
       "El orden de ingreso decide a quién se asigna cada unidad mínima sobrante.",
     you: "(usted)",
@@ -398,6 +422,8 @@ export const strings = {
       "group.reopened": "reabrió el grupo",
       "invitation.regenerated": "regeneró el enlace y el código de ingreso",
       "participant.joined": "ingresó al grupo",
+      "participant.added": "agregó a una persona sin cuenta",
+      "participant.linked": "asoció a una persona sin cuenta con una cuenta",
       "participant.left": "salió del grupo",
       "participant.removed": "quitó a una persona del grupo",
       "participant.role_changed": "cambió un rol",
@@ -426,6 +452,10 @@ export const strings = {
       {
         title: "Quién puede qué",
         text: "Quien administra el grupo gestiona todo: personas, ajustes, moneda y todos los gastos. Un miembro registra, edita y elimina solo los gastos que pagó. Un grupo cerrado solo se puede consultar.",
+      },
+      {
+        title: "Personas sin cuenta",
+        text: "Quien administra puede agregar a alguien que no usará Pastel y registrar gastos a su nombre. Si después esa persona ingresa con su cuenta, se asocian: la cuenta hereda los gastos y la persona creada sin cuenta sale del grupo.",
       },
       {
         title: "Invitar con enlace y código",

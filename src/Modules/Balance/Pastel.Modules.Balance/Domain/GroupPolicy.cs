@@ -27,10 +27,12 @@ internal enum GroupAction
     EditExpense,
     DeleteExpense,
     ChangePayer,
+    AddParticipant,
+    LinkParticipant,
 }
 
-/// <summary>Participante tal como lo ve la política: su rol y cuántos gastos pagó.</summary>
-internal sealed record MemberState(Guid Id, ParticipantRole Role, int ExpenseCount);
+/// <summary>Participante tal como lo ve la política: su rol, cuántos gastos pagó y si tiene cuenta (si no, lo creó la administración).</summary>
+internal sealed record MemberState(Guid Id, ParticipantRole Role, int ExpenseCount, bool HasAccount = true);
 
 /// <summary>Lo mínimo del grupo que la política necesita (se arma con consultas de agregado, sin cargar los gastos).</summary>
 internal sealed record GroupState(bool Closed, int ExpenseCount, IReadOnlyList<MemberState> Members)
@@ -42,7 +44,9 @@ internal sealed record GroupState(bool Closed, int ExpenseCount, IReadOnlyList<M
 /// <param name="PayerId">Pagador pedido al registrar o cambiar un gasto.</param>
 /// <param name="ExpensePayerId">Pagador actual del gasto que se modifica o elimina.</param>
 /// <param name="Demoting">Se quita la administración (no se otorga).</param>
-internal sealed record ActionTarget(Guid? ParticipantId = null, Guid? PayerId = null, Guid? ExpensePayerId = null, bool Demoting = false);
+/// <param name="IntoParticipantId">Persona con cuenta que hereda a <paramref name="ParticipantId"/> al asociarla.</param>
+internal sealed record ActionTarget(
+    Guid? ParticipantId = null, Guid? PayerId = null, Guid? ExpensePayerId = null, bool Demoting = false, Guid? IntoParticipantId = null);
 
 /// <summary>
 /// D3 y D7 como funciones puras: quién puede hacer qué, y con qué error se le niega. Se evalúan siempre en el servidor
@@ -56,7 +60,7 @@ internal static class GroupPolicy
     [
         GroupAction.ViewHistory, GroupAction.ViewInvitation, GroupAction.RegenerateInvitation, GroupAction.ManageAdmins,
         GroupAction.RemoveParticipant, GroupAction.EditSettings, GroupAction.ChangeCurrency, GroupAction.CloseGroup,
-        GroupAction.ReopenGroup, GroupAction.DeleteGroup, GroupAction.ChangePayer,
+        GroupAction.ReopenGroup, GroupAction.DeleteGroup, GroupAction.ChangePayer, GroupAction.AddParticipant, GroupAction.LinkParticipant,
     ];
 
     /// <summary>Acciones que escriben: en un grupo cerrado responden 409, también a quien administra. Reabrir sí está permitido.</summary>
@@ -64,7 +68,7 @@ internal static class GroupPolicy
     [
         GroupAction.AddExpense, GroupAction.EditExpense, GroupAction.DeleteExpense, GroupAction.ChangePayer, GroupAction.EditSettings,
         GroupAction.ChangeCurrency, GroupAction.RemoveParticipant, GroupAction.ManageAdmins, GroupAction.RegenerateInvitation,
-        GroupAction.LeaveGroup, GroupAction.DeleteGroup, GroupAction.CloseGroup,
+        GroupAction.LeaveGroup, GroupAction.DeleteGroup, GroupAction.CloseGroup, GroupAction.AddParticipant, GroupAction.LinkParticipant,
     ];
 
     private static readonly Dictionary<GroupAction, string> Reason = new()
@@ -80,6 +84,8 @@ internal static class GroupPolicy
         [GroupAction.ReopenGroup] = "Cerrar o reabrir el grupo lo decide quien lo administra.",
         [GroupAction.DeleteGroup] = "Borrar el grupo lo decide quien lo administra.",
         [GroupAction.ChangePayer] = "Solo quien administra puede registrar o cambiar un gasto a nombre de otra persona.",
+        [GroupAction.AddParticipant] = "Sumar a una persona sin cuenta cambia el reparto de todos; lo hace quien administra el grupo.",
+        [GroupAction.LinkParticipant] = "Asociar a una persona con una cuenta mueve sus gastos y cambia el reparto; lo decide quien administra el grupo.",
     };
 
     /// <summary>Devuelve <c>null</c> si la acción está permitida, o el error con su motivo y a quién pedirlo.</summary>
@@ -138,7 +144,29 @@ internal static class GroupPolicy
                         return BalanceErrors.ParticipantNotFound;
                     }
 
+                    if (!target.Demoting && !subject.HasAccount)
+                    {
+                        return BalanceErrors.ParticipantWithoutAccount; // quien no inicia sesión no puede administrar
+                    }
+
                     return target.Demoting && subject.Role == ParticipantRole.Admin && group.AdminCount <= 1 ? BalanceErrors.LastAdmin : null;
+                }
+
+            case GroupAction.LinkParticipant:
+                {
+                    var source = group.Members.FirstOrDefault(m => m.Id == target.ParticipantId);
+                    var into = group.Members.FirstOrDefault(m => m.Id == target.IntoParticipantId);
+                    if (source is null || into is null)
+                    {
+                        return BalanceErrors.ParticipantNotFound;
+                    }
+
+                    if (source.HasAccount)
+                    {
+                        return BalanceErrors.ParticipantHasAccount;
+                    }
+
+                    return into.HasAccount ? null : BalanceErrors.LinkTargetNeedsAccount;
                 }
 
             case GroupAction.RemoveParticipant:
