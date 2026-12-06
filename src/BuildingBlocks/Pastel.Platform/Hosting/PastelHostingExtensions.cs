@@ -111,6 +111,13 @@ public static class PastelHostingExtensions
             }
         });
 
+        services.AddOptions<EdgeProxyOptions>()
+            .Bind(configuration.GetSection(EdgeProxyOptions.SectionName))
+            .Validate(
+                options => string.IsNullOrEmpty(options.EdgeSecret) || options.EdgeSecret.Length >= 32,
+                "ReverseProxy:EdgeSecret debe tener al menos 32 caracteres.")
+            .ValidateOnStart();
+
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -141,10 +148,11 @@ public static class PastelHostingExtensions
         return builder;
     }
 
-    /// <summary>Orden del canal HTTP: errores, proxy, URL pública, cabeceras, registro, CSRF, autenticación, contraseña temporal, límite, autorización.</summary>
+    /// <summary>Orden del canal HTTP: errores, proxy y borde, URL pública, cabeceras, registro, CSRF, autenticación, contraseña temporal, límite, autorización.</summary>
     public static WebApplication UsePastelPipeline(this WebApplication app)
     {
         app.UseForwardedHeaders();
+        app.UseMiddleware<EdgeProxyMiddleware>();
         app.UseMiddleware<TraceIdMiddleware>();
         app.UseExceptionHandler();
         app.UseSerilogRequestLogging(options =>

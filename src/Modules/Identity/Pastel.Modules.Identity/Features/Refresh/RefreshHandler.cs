@@ -19,6 +19,7 @@ internal sealed class RefreshHandler(
     IdentityDbContext db,
     SessionIssuer issuer,
     RefreshGraceProtector graceProtector,
+    GraceCleanupSignal graceCleanup,
     IOptions<AuthOptions> auth,
     IAuditTrail audit,
     IClock clock,
@@ -94,6 +95,11 @@ internal sealed class RefreshHandler(
         stored.ReplacedByEncryptedToken = graceSeconds > 0 ? graceProtector.Protect(session.RefreshToken) : null;
         audit.Add(new AuditRecord("auth.refresh.succeeded", "identity", user.Id, user.Id));
         await db.SaveChangesAsync(cancellationToken);
+        if (stored.GraceUntil is { } graceUntil)
+        {
+            graceCleanup.Schedule(graceUntil);
+        }
+
         logger.LogDebug(IdentityEventIds.SessionRefreshed, "Sesión renovada para {UserId}", user.Id);
         return session;
     }

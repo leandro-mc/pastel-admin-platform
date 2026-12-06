@@ -27,4 +27,5 @@ Las reglas de ramas y commits están en `AGENTS.md` §3; aquí solo el detalle q
 - **Básico** (siempre; es lo único que se espera en la Etapa 1): backend (`test-backend.ps1`: formato, build Release, auditoría NuGet y pruebas unitarias) y frontend (`test-frontend.ps1`: formato, lint, build, pruebas de componentes y guardas).
 - **Completo** (propio de la Etapa 2; solo si el propietario lo indica con `ci:completo` o alcance «completo»): además las pruebas de integración con PostgreSQL, la construcción y arranque de los contenedores, y el aislamiento por módulo.
 - **CodeQL** es manual y opcional.
+- **Despliegue** (`Deploy`) y **respaldo** (`Backup`): los autoriza el propietario y son la excepción a la regla anterior. `Deploy` corre en cada push a `main` (o a mano) y solo despliega lo que cambió; `Backup`, a diario. Un agente no los despacha: ver `docs/OPERATIONS.md` §8.
 - Los agentes no despachan CI manual ni ejecutan en local sus equivalentes durante el desarrollo: la validación corre solo cuando el propietario la pide (`AGENTS.md` §4). El CI de GitHub es la última puerta antes de integrar.

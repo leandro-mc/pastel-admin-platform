@@ -76,6 +76,7 @@ internal sealed class IdentityModule : IPastelModule
 
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<RefreshGraceProtector>();
+        services.AddSingleton<GraceCleanupSignal>();
         services.AddSingleton<LoginAccountRateLimiter>();
         services.AddScoped<IPermissionEvaluator, PermissionEvaluator>();
         services.AddScoped<ICurrentUser, CurrentUser>();
