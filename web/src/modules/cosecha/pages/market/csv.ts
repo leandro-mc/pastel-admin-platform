@@ -11,7 +11,7 @@ function delimiterOf(firstLine: string): string {
 }
 
 export function parseSheet(text: string): Sheet {
-  const source = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  const source = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const delimiter = delimiterOf(source.split("\n", 1)[0] ?? "");
   const table: string[][] = [];
   let row: string[] = [];

@@ -87,7 +87,7 @@ function Content({ groupId }: { groupId: string }) {
   // El borrador se reinicia con lo que hay guardado (al cargar, tras guardar o al descartar).
   useEffect(() => {
     if (sheet.data) setDraft(sheet.data.rows.map(fromExpense));
-  }, [sheet.dataUpdatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sheet.dataUpdatedAt]);
 
   if (sheet.isPending || group.isPending || people.isPending) return <StateView status="loading" title={strings.common.loading} />;
   if (sheet.isError || group.isError || people.isError) {

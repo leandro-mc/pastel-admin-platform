@@ -131,10 +131,12 @@ describe("shell — navegación", () => {
       { label: "Brisa", to: "/brisa" },
       { label: "Roles" },
     ]);
-    // El padre sale del ítem de navegación (`alsoActiveOn`) cuando la URL no lo contiene.
+    // El padre sale del ítem de navegación (`alsoActiveOn`) cuando la URL no lo contiene; `/accesos` es una pantalla
+    // real de toda app y el tramo de la URL que pasa por ella aporta su miga.
     expect(buildTrail({ ...base, pathname: "/brisa/accesos/rol/7" })).toEqual([
       { label: "Brisa", to: "/brisa" },
       { label: "Roles", to: "/brisa/roles" },
+      { label: "Accesos", to: "/brisa/accesos" },
       { label: "Editar accesos" },
     ]);
     expect(buildTrail({ ...base, pathname: "/brisa" })).toEqual([

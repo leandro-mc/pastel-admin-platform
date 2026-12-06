@@ -52,6 +52,7 @@ export function Component() {
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={200}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- la pantalla existe solo para este campo y se llega a ella por una acción explícita
             autoFocus
             error={nameError ?? fieldError(create.error, "name")}
           />

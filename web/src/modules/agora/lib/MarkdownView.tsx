@@ -86,6 +86,7 @@ function renderBlock(block: Block, key: number): ReactNode {
       return (
         <pre
           key={key}
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- región desplazable: debe poder enfocarse con el teclado (WCAG 2.1.1)
           tabIndex={0}
           className="overflow-x-auto rounded-xl border border-line bg-surface-raised p-4 text-sm"
         >
