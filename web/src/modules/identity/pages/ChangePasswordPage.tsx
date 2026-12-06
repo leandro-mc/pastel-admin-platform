@@ -96,6 +96,17 @@ export function Component() {
           </p>
         </header>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          {/* Usuario oculto a la vista: el gestor de contraseñas lo necesita para ofrecer actualizar la clave de esta cuenta. */}
+          <input
+            type="text"
+            name="username"
+            autoComplete="username"
+            value={auth.user?.email ?? ""}
+            readOnly
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
+          />
           <FormAlert error={failure} />
           <TextField
             label={t.current}
