@@ -143,11 +143,11 @@ export function deadlineTasks<T extends RankedTask>(
     );
 }
 
-export type TaskField = "title" | "notes" | "scheduledDate" | "dueDate" | "colorHex";
+export type TaskField =
+  "title" | "notes" | "scheduledDate" | "dueDate" | "colorHex";
 
 export type TaskValidation =
-  | { ok: true }
-  | { ok: false; code: string; field: TaskField; message: string };
+  { ok: true } | { ok: false; code: string; field: TaskField; message: string };
 
 /**
  * Validación bloqueante al crear y modificar (ficha §3). Se compara el día elegido (o el guardado), no el efectivo.
@@ -163,19 +163,47 @@ export function validateTask(task: {
   const title = task.title.trim();
   const notes = task.notes.trim();
   if (!title)
-    return fail("brisa.task.title_required", "title", "Escribe un título para guardar la tarea.");
+    return fail(
+      "brisa.task.title_required",
+      "title",
+      "Escribe un título para guardar la tarea.",
+    );
   if (title.length > TITLE_MAX)
-    return fail("brisa.task.title_too_long", "title", "El título admite hasta 150 caracteres.");
+    return fail(
+      "brisa.task.title_too_long",
+      "title",
+      "El título admite hasta 150 caracteres.",
+    );
   if (notes.length > NOTES_MAX)
-    return fail("brisa.task.notes_too_long", "notes", "Las notas admiten hasta 2000 caracteres.");
+    return fail(
+      "brisa.task.notes_too_long",
+      "notes",
+      "Las notas admiten hasta 2000 caracteres.",
+    );
   if (!isIsoDate(task.scheduledDate))
-    return fail("brisa.task.date_invalid", "scheduledDate", "Elige un día válido.");
+    return fail(
+      "brisa.task.date_invalid",
+      "scheduledDate",
+      "Elige un día válido.",
+    );
   if (task.dueDate && !isIsoDate(task.dueDate))
-    return fail("brisa.task.due_invalid", "dueDate", "Elige una fecha límite válida.");
+    return fail(
+      "brisa.task.due_invalid",
+      "dueDate",
+      "Elige una fecha límite válida.",
+    );
   if (task.dueDate && task.scheduledDate > task.dueDate)
-    return fail("brisa.task.day_after_deadline", "dueDate", DAY_AFTER_DEADLINE_MESSAGE);
+    return fail(
+      "brisa.task.day_after_deadline",
+      "dueDate",
+      DAY_AFTER_DEADLINE_MESSAGE,
+    );
   if (task.colorHex && !/^#[0-9a-fA-F]{6}$/.test(task.colorHex))
-    return fail("brisa.task.color_invalid", "colorHex", "El color debe tener formato #RRGGBB.");
+    return fail(
+      "brisa.task.color_invalid",
+      "colorHex",
+      "El color debe tener formato #RRGGBB.",
+    );
   return { ok: true };
 }
 

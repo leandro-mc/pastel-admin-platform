@@ -6,4 +6,5 @@ import { createContext, useContext } from "react";
  */
 export const ModuleScopeContext = createContext<string | undefined>(undefined);
 
-export const useModuleScope = (): string | undefined => useContext(ModuleScopeContext);
+export const useModuleScope = (): string | undefined =>
+  useContext(ModuleScopeContext);

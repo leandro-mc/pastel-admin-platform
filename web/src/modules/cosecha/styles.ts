@@ -45,7 +45,8 @@ export const tableClass = [
   "[@media_screen_and_(max-width:767.98px)]:[&_td_input:not([type=checkbox])]:w-full",
 ].join(" ");
 
-export const th = "border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted";
+export const th =
+  "border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted";
 export const td = "border-b border-line px-3 py-2 align-middle text-fg";
 export const tdNumber = `${td} text-right tabular-nums`;
 export const thNumber = `${th} text-right`;

@@ -2,7 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useNotify } from "@/core/notifications";
 import { Button, ConfirmDialog } from "@/core/ui";
-import { useCloseShipment, useDeleteShipment, useSetShipmentStatus } from "../../api/mutations";
+import {
+  useCloseShipment,
+  useDeleteShipment,
+  useSetShipmentStatus,
+} from "../../api/mutations";
 import type { ShipmentDetail } from "../../api/schemas";
 import { FormAlert } from "../../components/FormAlert";
 import { ReasonDialog } from "../../components/ReasonDialog";
@@ -20,17 +24,26 @@ export function StatusBar({ detail }: { detail: ShipmentDetail }) {
   const setStatus = useSetShipmentStatus();
   const close = useCloseShipment();
   const remove = useDeleteShipment();
-  const [dialog, setDialog] = useState<"back" | "close" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"back" | "close" | "delete" | null>(
+    null,
+  );
 
   const { summary } = detail;
   const index = FLOW.findIndex((value) => value === summary.status);
-  const next = index >= 0 && index < FLOW.length - 1 ? FLOW[index + 1] : undefined;
-  const previous = summary.status === "Closed" ? "Delivered" : index > 0 ? FLOW[index - 1] : undefined;
+  const next =
+    index >= 0 && index < FLOW.length - 1 ? FLOW[index + 1] : undefined;
+  const previous =
+    summary.status === "Closed"
+      ? "Delivered"
+      : index > 0
+        ? FLOW[index - 1]
+        : undefined;
   const deletable =
     summary.status === "Planned" &&
     detail.deliveries.every((delivery) => delivery.status !== "Received") &&
     detail.orders.every((order) => order.deliveredKg === null);
-  const pendingRecords = detail.totals.pendingReceptions + detail.totals.pendingDeliveries > 0;
+  const pendingRecords =
+    detail.totals.pendingReceptions + detail.totals.pendingDeliveries > 0;
 
   const shut = () => setDialog(null);
 
@@ -76,7 +89,12 @@ export function StatusBar({ detail }: { detail: ShipmentDetail }) {
           onClose={shut}
           onConfirm={(reason) =>
             setStatus.mutate(
-              { id: summary.id, status: previous, reason, version: summary.version },
+              {
+                id: summary.id,
+                status: previous,
+                reason,
+                version: summary.version,
+              },
               {
                 onSuccess: () => {
                   notify(t.changed);
@@ -90,7 +108,10 @@ export function StatusBar({ detail }: { detail: ShipmentDetail }) {
       {dialog === "close" ? (
         <ReasonDialog
           title={t.closeTitle}
-          message={t.closeMessage(detail.totals.pendingReceptions, detail.totals.pendingDeliveries)}
+          message={t.closeMessage(
+            detail.totals.pendingReceptions,
+            detail.totals.pendingDeliveries,
+          )}
           label={t.closeReason}
           required={pendingRecords}
           confirmLabel={t.close}
@@ -99,7 +120,11 @@ export function StatusBar({ detail }: { detail: ShipmentDetail }) {
           onClose={shut}
           onConfirm={(reason) =>
             close.mutate(
-              { id: summary.id, reason: reason || undefined, version: summary.version },
+              {
+                id: summary.id,
+                reason: reason || undefined,
+                version: summary.version,
+              },
               {
                 onSuccess: () => {
                   notify(t.closed);

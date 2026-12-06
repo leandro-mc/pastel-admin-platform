@@ -72,15 +72,25 @@ function MyApps({ cardClass }: { cardClass: string }) {
       <p className="mt-1 text-sm leading-relaxed text-muted">{texts.hint}</p>
       <ul className="mt-2">
         {apps.data.map((app) => (
-          <li key={app.code} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-t-0">
+          <li
+            key={app.code}
+            className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 first:border-t-0"
+          >
             <span className="font-medium text-fg">
-              {app.name} <span className="text-sm font-normal text-muted">· {app.active ? texts.active : texts.inactive}</span>
+              {app.name}{" "}
+              <span className="text-sm font-normal text-muted">
+                · {app.active ? texts.active : texts.inactive}
+              </span>
             </span>
             <button
               type="button"
               className={secondaryButton}
               disabled={setApp.isPending}
-              aria-label={app.active ? texts.removeAria(app.name) : texts.addAria(app.name)}
+              aria-label={
+                app.active
+                  ? texts.removeAria(app.name)
+                  : texts.addAria(app.name)
+              }
               onClick={() =>
                 setApp.mutate(
                   { code: app.code, active: !app.active },

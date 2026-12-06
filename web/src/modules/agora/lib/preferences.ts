@@ -36,8 +36,15 @@ function subscribe(callback: () => void): () => void {
 
 /** Modo calma (AG-CAL-01): oculta la actualidad y deja solo lo esencial. */
 export function useCalmMode(): [boolean, (value: boolean) => void] {
-  const raw = useSyncExternalStore(subscribe, () => read(CALM_KEY), () => "");
-  const set = useCallback((value: boolean) => write(CALM_KEY, value ? "1" : ""), []);
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => read(CALM_KEY),
+    () => "",
+  );
+  const set = useCallback(
+    (value: boolean) => write(CALM_KEY, value ? "1" : ""),
+    [],
+  );
   return [raw === "1", set];
 }
 
@@ -54,7 +61,11 @@ function parseList(raw: string): string[] {
 
 /** Categorías seguidas por una persona anónima (en este navegador). */
 export function useLocalFollows(): [string[], (slug: string) => void] {
-  const raw = useSyncExternalStore(subscribe, () => read(FOLLOW_KEY), () => "");
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => read(FOLLOW_KEY),
+    () => "",
+  );
   const list = useMemo(() => parseList(raw), [raw]);
   const toggle = useCallback((slug: string) => {
     const current = parseList(read(FOLLOW_KEY));

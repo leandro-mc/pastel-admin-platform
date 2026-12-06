@@ -23,12 +23,17 @@ const tones: Record<ContentType, string> = {
 /** Tipo de contenido (hechos, análisis u opinión), siempre visible para no confundir hechos con opinión. */
 export function ContentTypeBadge({ type }: { type: ContentType }) {
   return (
-    <span title={contentTypeHints[type]} className={`${chipClass} ${tones[type]}`}>
+    <span
+      title={contentTypeHints[type]}
+      className={`${chipClass} ${tones[type]}`}
+    >
       {contentTypeLabels[type]}
     </span>
   );
 }
 
 export function VideoChip() {
-  return <span className={`${chipClass} text-fg`}>{strings.card.videoChip}</span>;
+  return (
+    <span className={`${chipClass} text-fg`}>{strings.card.videoChip}</span>
+  );
 }

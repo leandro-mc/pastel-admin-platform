@@ -1,6 +1,7 @@
 export const settlements = {
   title: "Liquidación",
-  description: "Lo que se le debe a cada productor por lo recibido, y los pagos realizados.",
+  description:
+    "Lo que se le debe a cada productor por lo recibido, y los pagos realizados.",
   onlyWithBalance: "Solo con saldo pendiente",
   columns: {
     producer: "Productor",
@@ -34,11 +35,14 @@ export const settlements = {
     reference: "Referencia",
     appliedTo: "Aplicado a",
     voided: "Anulado",
-    voidedReason: (reason: string | null) => (reason ? `Anulado: ${reason}` : "Anulado"),
+    voidedReason: (reason: string | null) =>
+      reason ? `Anulado: ${reason}` : "Anulado",
     registerButton: "Registrar pago",
     void: "Anular",
-    selectedHint: "Marque entregas para pagar solo esas; si no marca ninguna, se paga lo más antiguo primero.",
-    deliveriesCount: (count: number) => (count === 1 ? "1 entrega" : `${count} entregas`),
+    selectedHint:
+      "Marque entregas para pagar solo esas; si no marca ninguna, se paga lo más antiguo primero.",
+    deliveriesCount: (count: number) =>
+      count === 1 ? "1 entrega" : `${count} entregas`,
   },
   dialog: {
     title: "Registrar pago",
@@ -52,11 +56,13 @@ export const settlements = {
     suggested: (amount: string) => `Sugerido: ${amount}`,
     saved: "Pago registrado.",
     confirmTitle: "¿Registrar este pago?",
-    confirmSummary: "Revise antes de confirmar. Un pago equivocado se corrige anulándolo con motivo.",
+    confirmSummary:
+      "Revise antes de confirmar. Un pago equivocado se corrige anulándolo con motivo.",
     producer: "Productor",
     appliedTo: "Aplicado a",
     appliedOldest: "Las entregas pendientes más antiguas",
-    appliedChosen: (count: number) => (count === 1 ? "La entrega elegida" : `Las ${count} entregas elegidas`),
+    appliedChosen: (count: number) =>
+      count === 1 ? "La entrega elegida" : `Las ${count} entregas elegidas`,
     review: "Revisar y confirmar",
     back: "Volver",
     submit: "Confirmar y registrar",

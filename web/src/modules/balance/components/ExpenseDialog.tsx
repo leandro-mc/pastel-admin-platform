@@ -19,15 +19,25 @@ type Props = {
 };
 
 /** Alta y edición de un gasto. Un miembro solo puede registrar lo que él pagó; quien administra elige al pagador. */
-export function ExpenseDialog({ groupId, group, participants, expense, onClose }: Props) {
+export function ExpenseDialog({
+  groupId,
+  group,
+  participants,
+  expense,
+  onClose,
+}: Props) {
   const currency = useCurrencyInfo(group.currencyCode);
   const mutation = useSaveExpense(groupId, expense?.id ?? null);
   const isAdmin = group.myRole === "admin";
-  const [payerId, setPayerId] = useState(expense?.payerId ?? group.myParticipantId);
+  const [payerId, setPayerId] = useState(
+    expense?.payerId ?? group.myParticipantId,
+  );
   const categories = useCategories();
   const [description, setDescription] = useState(expense?.description ?? "");
   const [category, setCategory] = useState(expense?.category ?? "otros");
-  const [amount, setAmount] = useState(expense ? expense.amount.replace(".", ",") : "");
+  const [amount, setAmount] = useState(
+    expense ? expense.amount.replace(".", ",") : "",
+  );
   const [date, setDate] = useState(expense?.date ?? group.today);
   const [local, setLocal] = useState<Record<string, string>>({});
 
@@ -35,19 +45,30 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
     event.preventDefault();
     const errors: Record<string, string> = {};
     const text = description.trim();
-    if (text.length < 4 || text.length > 500) errors.description = strings.expense.descriptionRule;
+    if (text.length < 4 || text.length > 500)
+      errors.description = strings.expense.descriptionRule;
     const parsed = parseAmount(amount, currency.decimals);
-    if (!parsed.ok) errors.amount = strings.amount[parsed.code](currency.decimals);
+    if (!parsed.ok)
+      errors.amount = strings.amount[parsed.code](currency.decimals);
     if (!date) errors.date = strings.expense.dateRule;
     setLocal(errors);
     if (Object.keys(errors).length > 0 || !parsed.ok) return;
     mutation.mutate(
-      { payerId, description: text, category, amount: parsed.value, date, version: expense?.version ?? 0 },
+      {
+        payerId,
+        description: text,
+        category,
+        amount: parsed.value,
+        date,
+        version: expense?.version ?? 0,
+      },
       { onSuccess: onClose },
     );
   }
 
-  const general = mutation.error && !(isApiError(mutation.error) && mutation.error.isValidation);
+  const general =
+    mutation.error &&
+    !(isApiError(mutation.error) && mutation.error.isValidation);
 
   return (
     <Dialog
@@ -57,7 +78,9 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
       className={densityClass}
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-        {general ? <Alert variant="error" message={messageFor(mutation.error)} /> : null}
+        {general ? (
+          <Alert variant="error" message={messageFor(mutation.error)} />
+        ) : null}
         <SelectField
           label={strings.expense.payer}
           value={payerId}
@@ -65,7 +88,12 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
           disabled={!isAdmin}
           hint={isAdmin ? undefined : strings.expense.payerMemberHint}
           error={fieldError(mutation.error, "payerId")}
-          options={participants.map((p) => ({ value: p.id, label: p.isMe ? `${p.displayName} ${strings.people.you}` : p.displayName }))}
+          options={participants.map((p) => ({
+            value: p.id,
+            label: p.isMe
+              ? `${p.displayName} ${strings.people.you}`
+              : p.displayName,
+          }))}
         />
         <TextField
           label={strings.expense.description}
@@ -79,7 +107,9 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
           value={category}
           onChange={(event) => setCategory(event.target.value)}
           error={fieldError(mutation.error, "category")}
-          options={(categories.data ?? [{ code: category, name: category }]).map((c) => ({ value: c.code, label: c.name }))}
+          options={(
+            categories.data ?? [{ code: category, name: category }]
+          ).map((c) => ({ value: c.code, label: c.name }))}
         />
         <TextField
           label={strings.expense.amount(currency.symbol)}
@@ -101,7 +131,11 @@ export function ExpenseDialog({ groupId, group, participants, expense, onClose }
           <Button variant="secondary" onClick={onClose}>
             {strings.common.cancel}
           </Button>
-          <Button type="submit" loading={mutation.isPending} loadingLabel={strings.common.saving}>
+          <Button
+            type="submit"
+            loading={mutation.isPending}
+            loadingLabel={strings.common.saving}
+          >
             {strings.common.save}
           </Button>
         </div>

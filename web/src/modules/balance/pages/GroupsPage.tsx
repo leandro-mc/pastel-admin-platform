@@ -7,7 +7,13 @@ import { useGroups } from "../api/queries";
 import type { GroupSummary } from "../api/schemas";
 import { Amount, BalanceText } from "../components/Amount";
 import { Avatar } from "../components/Avatar";
-import { cardClass, closedChipClass, openChipClass, pageClass, titleClass } from "../components/styles";
+import {
+  cardClass,
+  closedChipClass,
+  openChipClass,
+  pageClass,
+  titleClass,
+} from "../components/styles";
 import { messageFor } from "../lib/errors";
 import { formatDay } from "../lib/format";
 import { usePageIdentity } from "../lib/usePageIdentity";
@@ -19,7 +25,12 @@ const filterChip =
   "inline-flex items-center gap-1.5 border border-line-strong bg-surface px-3 text-sm font-semibold text-fg aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong";
 
 /** Búsqueda sin distinguir mayúsculas ni tildes. */
-const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+const plain = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
 
 /** Sus grupos: tarjetas con el total, quiénes están y cuánto le deben o debe en cada uno. */
 export function Component() {
@@ -39,7 +50,11 @@ export function Component() {
   const filters: { value: Status; label: string; count: number }[] = [
     { value: "all", label: strings.groups.statusAll, count: all.length },
     { value: "open", label: strings.groups.statusOpen, count: open },
-    { value: "closed", label: strings.groups.statusClosed, count: all.length - open },
+    {
+      value: "closed",
+      label: strings.groups.statusClosed,
+      count: all.length - open,
+    },
   ];
   const create = (
     <Link to="/balance/grupos/nuevo" className={primaryButton}>
@@ -75,16 +90,35 @@ export function Component() {
           status="error"
           title={strings.groups.loadFailed}
           description={messageFor(groups.error)}
-          action={<Button onClick={() => void groups.refetch()}>{strings.common.retry}</Button>}
+          action={
+            <Button onClick={() => void groups.refetch()}>
+              {strings.common.retry}
+            </Button>
+          }
         />
       ) : all.length === 0 ? (
-        <StateView status="empty" title={strings.groups.emptyTitle} description={strings.groups.emptyHint} action={create} />
+        <StateView
+          status="empty"
+          title={strings.groups.emptyTitle}
+          description={strings.groups.emptyHint}
+          action={create}
+        />
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label={strings.groups.filter} className="flex flex-wrap gap-1.5">
+            <div
+              role="group"
+              aria-label={strings.groups.filter}
+              className="flex flex-wrap gap-1.5"
+            >
               {filters.map((f) => (
-                <button key={f.value} type="button" aria-pressed={status === f.value} className={filterChip} onClick={() => setStatus(f.value)}>
+                <button
+                  key={f.value}
+                  type="button"
+                  aria-pressed={status === f.value}
+                  className={filterChip}
+                  onClick={() => setStatus(f.value)}
+                >
                   {f.label} <span className="tabular-nums">{f.count}</span>
                 </button>
               ))}
@@ -98,7 +132,9 @@ export function Component() {
               className={`${inputClass} sm:ml-auto sm:max-w-56`}
             />
             <p aria-live="polite" className="sr-only">
-              {status === "all" && !query ? strings.groups.summary(all.length, open) : strings.groups.filtered(items.length)}
+              {status === "all" && !query
+                ? strings.groups.summary(all.length, open)
+                : strings.groups.filtered(items.length)}
             </p>
           </div>
 
@@ -153,23 +189,33 @@ function GroupCard({ group: g }: { group: GroupSummary }) {
           {g.isClosed ? strings.group.closedBadge : strings.group.openBadge}
         </span>
       </div>
-      {g.description ? <p className="line-clamp-1 text-xs text-muted">{g.description}</p> : null}
+      {g.description ? (
+        <p className="line-clamp-1 text-xs text-muted">{g.description}</p>
+      ) : null}
       <p className="text-xs text-muted">{facts}</p>
       <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-line pt-1.5">
         <p>
-          <span className="block text-xs text-muted">{strings.groups.total}</span>
+          <span className="block text-xs text-muted">
+            {strings.groups.total}
+          </span>
           <span className="text-base font-bold text-fg">
             <Amount value={g.total} code={g.currencyCode} />
           </span>
         </p>
         <BalanceText value={g.myBalance} code={g.currencyCode} self />
       </div>
-      <div role="img" aria-label={strings.groups.members(g.memberNames.join(", "))} className="flex gap-1">
+      <div
+        role="img"
+        aria-label={strings.groups.members(g.memberNames.join(", "))}
+        className="flex gap-1"
+      >
         {g.memberNames.map((name, index) => (
           <Avatar key={`${name}-${index}`} name={name} small />
         ))}
         {more > 0 ? (
-          <span className="grid size-6 place-items-center rounded-full bg-accent-soft text-[0.7rem] font-bold text-accent-strong">+{more}</span>
+          <span className="grid size-6 place-items-center rounded-full bg-accent-soft text-[0.7rem] font-bold text-accent-strong">
+            +{more}
+          </span>
         ) : null}
       </div>
     </Link>

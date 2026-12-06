@@ -9,7 +9,15 @@ import { QueryState } from "../../components/QueryState";
 import { fieldMessage } from "../../errors";
 import { formatDate, formatKg, parseDecimal, toFieldText } from "../../format";
 import { strings } from "../../strings";
-import { checkboxClass, inputClass, td, tdNumber, th, thNumber, densityClass } from "../../styles";
+import {
+  checkboxClass,
+  inputClass,
+  td,
+  tdNumber,
+  th,
+  thNumber,
+  densityClass,
+} from "../../styles";
 import { Panel } from "../../components/Panel";
 import { DataTable } from "../../components/DataTable";
 
@@ -42,16 +50,25 @@ function AddOrdersDialog({
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
 
   return (
-    <Dialog className={densityClass} title={t.addTitle} onClose={onClose} maxWidthClassName="max-w-2xl">
+    <Dialog
+      className={densityClass}
+      title={t.addTitle}
+      onClose={onClose}
+      maxWidthClassName="max-w-2xl"
+    >
       <QueryState query={pending}>
         {(orders) => {
           const available = orders.filter((order) => !taken.has(order.orderId));
-          if (available.length === 0) return <StateView status="empty" title={t.addNone} />;
+          if (available.length === 0)
+            return <StateView status="empty" title={t.addNone} />;
           return (
             <div className="flex flex-col gap-4">
               <ul className="flex flex-col divide-y divide-line">
                 {available.map((order) => (
-                  <li key={order.orderId} className="flex items-center gap-3 py-2">
+                  <li
+                    key={order.orderId}
+                    className="flex items-center gap-3 py-2"
+                  >
                     <input
                       type="checkbox"
                       className={checkboxClass}
@@ -69,7 +86,9 @@ function AddOrdersDialog({
                     <span className="flex-1 text-sm text-fg">
                       {order.buyerName} · {formatDate(order.requiredOn)}
                     </span>
-                    <span className="text-sm tabular-nums text-muted">{formatKg(order.unplannedKg)}</span>
+                    <span className="text-sm text-muted tabular-nums">
+                      {formatKg(order.unplannedKg)}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -106,7 +125,13 @@ function AddOrdersDialog({
 }
 
 /** Pedidos del envío y los kilos planeados de cada uno. Quitar o agregar se guarda de una vez. */
-export function OrdersPanel({ detail, canManage }: { detail: ShipmentDetail; canManage: boolean }) {
+export function OrdersPanel({
+  detail,
+  canManage,
+}: {
+  detail: ShipmentDetail;
+  canManage: boolean;
+}) {
   const notify = useNotify();
   const save = useSetShipmentOrders();
   const closed = detail.summary.status === "Closed";
@@ -125,7 +150,10 @@ export function OrdersPanel({ detail, canManage }: { detail: ShipmentDetail; can
   const [invalid, setInvalid] = useState(false);
 
   const submit = () => {
-    const orders = rows.map((row) => ({ orderId: row.orderId, plannedKg: parseDecimal(row.planned) }));
+    const orders = rows.map((row) => ({
+      orderId: row.orderId,
+      plannedKg: parseDecimal(row.planned),
+    }));
     if (orders.some((order) => order.plannedKg === null)) {
       setInvalid(true);
       return;
@@ -134,7 +162,10 @@ export function OrdersPanel({ detail, canManage }: { detail: ShipmentDetail; can
     save.mutate(
       {
         id: detail.summary.id,
-        orders: orders.map((order) => ({ orderId: order.orderId, plannedKg: order.plannedKg ?? 0 })),
+        orders: orders.map((order) => ({
+          orderId: order.orderId,
+          plannedKg: order.plannedKg ?? 0,
+        })),
         note: note.trim() || undefined,
         version: detail.summary.version,
       },
@@ -155,60 +186,68 @@ export function OrdersPanel({ detail, canManage }: { detail: ShipmentDetail; can
       }
     >
       <DataTable>
-          <thead>
-            <tr>
-              <th className={th}>{t.buyer}</th>
-              <th className={th}>{t.required}</th>
-              <th className={thNumber}>{t.ordered}</th>
-              <th className={thNumber}>{t.planned}</th>
-              <th className={thNumber}>{t.delivered}</th>
+        <thead>
+          <tr>
+            <th className={th}>{t.buyer}</th>
+            <th className={th}>{t.required}</th>
+            <th className={thNumber}>{t.ordered}</th>
+            <th className={thNumber}>{t.planned}</th>
+            <th className={thNumber}>{t.delivered}</th>
+            {canManage ? (
+              <th className={th}>
+                <span className="sr-only">{strings.common.remove}</span>
+              </th>
+            ) : null}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={row.orderId}>
+              <td className={td}>{row.buyerName}</td>
+              <td className={td}>{formatDate(row.requiredOn)}</td>
+              <td className={tdNumber}>{formatKg(row.orderedKg)}</td>
+              <td className={tdNumber}>
+                {canManage ? (
+                  <input
+                    inputMode="decimal"
+                    className={`${inputClass} w-28 text-right`}
+                    aria-label={`${t.planned}: ${row.buyerName}`}
+                    value={row.planned}
+                    onChange={(event) =>
+                      setRows((current) =>
+                        current.map((item, i) =>
+                          i === index
+                            ? { ...item, planned: event.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                ) : (
+                  formatKg(parseDecimal(row.planned))
+                )}
+              </td>
+              <td className={tdNumber}>{formatKg(row.deliveredKg)}</td>
               {canManage ? (
-                <th className={th}>
-                  <span className="sr-only">{strings.common.remove}</span>
-                </th>
+                <td className={td}>
+                  <Button
+                    variant="ghost"
+                    disabled={row.deliveredKg !== null}
+                    aria-label={t.removeLabel(row.buyerName)}
+                    onClick={() =>
+                      setRows((current) =>
+                        current.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    {strings.common.remove}
+                  </Button>
+                </td>
               ) : null}
             </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={row.orderId}>
-                <td className={td}>{row.buyerName}</td>
-                <td className={td}>{formatDate(row.requiredOn)}</td>
-                <td className={tdNumber}>{formatKg(row.orderedKg)}</td>
-                <td className={tdNumber}>
-                  {canManage ? (
-                    <input
-                      inputMode="decimal"
-                      className={`${inputClass} w-28 text-right`}
-                      aria-label={`${t.planned}: ${row.buyerName}`}
-                      value={row.planned}
-                      onChange={(event) =>
-                        setRows((current) =>
-                          current.map((item, i) => (i === index ? { ...item, planned: event.target.value } : item)),
-                        )
-                      }
-                    />
-                  ) : (
-                    formatKg(parseDecimal(row.planned))
-                  )}
-                </td>
-                <td className={tdNumber}>{formatKg(row.deliveredKg)}</td>
-                {canManage ? (
-                  <td className={td}>
-                    <Button
-                      variant="ghost"
-                      disabled={row.deliveredKg !== null}
-                      aria-label={t.removeLabel(row.buyerName)}
-                      onClick={() => setRows((current) => current.filter((_, i) => i !== index))}
-                    >
-                      {strings.common.remove}
-                    </Button>
-                  </td>
-                ) : null}
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+          ))}
+        </tbody>
+      </DataTable>
       {canManage ? (
         <>
           {invalid ? (
@@ -223,7 +262,11 @@ export function OrdersPanel({ detail, canManage }: { detail: ShipmentDetail; can
           ) : null}
           <TextField
             label={t.changeNote}
-            hint={closed ? strings.shipments.detail.closedHint : strings.common.noteHint}
+            hint={
+              closed
+                ? strings.shipments.detail.closedHint
+                : strings.common.noteHint
+            }
             value={note}
             onChange={(event) => setNote(event.target.value)}
             error={fieldMessage(save.error, "note")}

@@ -53,7 +53,9 @@ export function Component() {
 
   const { profile: doc, seed } = profile.data;
   if (showCv)
-    return <PublicCv token={token} lang={lang} onBack={() => setShowCv(false)} />;
+    return (
+      <PublicCv token={token} lang={lang} onBack={() => setShowCv(false)} />
+    );
   return (
     <PublicProfileView
       profile={doc}

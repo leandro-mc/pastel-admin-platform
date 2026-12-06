@@ -9,7 +9,13 @@ type PanelProps = {
 };
 
 /** Panel compacto del módulo: el mismo contrato que el del kit, con menos relleno y título más pequeño. */
-export function Panel({ title, description, actions, children, className = "" }: PanelProps) {
+export function Panel({
+  title,
+  description,
+  actions,
+  children,
+  className = "",
+}: PanelProps) {
   const titleId = useId();
   const hasHeader = title != null || description != null || actions != null;
   return (
@@ -25,7 +31,9 @@ export function Panel({ title, description, actions, children, className = "" }:
                 {title}
               </h2>
             ) : null}
-            {description != null ? <p className="text-xs text-muted">{description}</p> : null}
+            {description != null ? (
+              <p className="text-xs text-muted">{description}</p>
+            ) : null}
           </div>
           {actions}
         </header>

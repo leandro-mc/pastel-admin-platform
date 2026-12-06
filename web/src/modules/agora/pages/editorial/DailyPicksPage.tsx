@@ -31,13 +31,24 @@ export function Component() {
 
 function PicksLoader() {
   const current = useDailyPicks();
-  const published = useEditorialArticles({ status: "published", q: "", page: 1 });
+  const published = useEditorialArticles({
+    status: "published",
+    q: "",
+    page: 1,
+  });
 
   if (current.isPending || published.isPending) return <LoadingState />;
   if (current.isError)
-    return <LoadError error={current.error} onRetry={() => void current.refetch()} />;
+    return (
+      <LoadError error={current.error} onRetry={() => void current.refetch()} />
+    );
   if (published.isError)
-    return <LoadError error={published.error} onRetry={() => void published.refetch()} />;
+    return (
+      <LoadError
+        error={published.error}
+        onRetry={() => void published.refetch()}
+      />
+    );
 
   return (
     <PicksEditor
@@ -60,9 +71,12 @@ function PicksEditor({
   const [picks, setPicks] = useState<ArticleCard[]>(initial);
   const [toAdd, setToAdd] = useState("");
 
-  const available = candidates.filter((card) => !picks.some((pick) => pick.id === card.id));
+  const available = candidates.filter(
+    (card) => !picks.some((pick) => pick.id === card.id),
+  );
   const full = picks.length >= MAX;
-  const dirty = picks.map((c) => c.id).join(",") !== initial.map((c) => c.id).join(",");
+  const dirty =
+    picks.map((c) => c.id).join(",") !== initial.map((c) => c.id).join(",");
 
   const move = (index: number, delta: -1 | 1) =>
     setPicks((current) => {
@@ -76,7 +90,9 @@ function PicksEditor({
   return (
     <Panel title={p.current}>
       <div className="flex flex-col gap-5">
-        {picks.length === 0 ? <p className="text-fg-secondary">{p.empty}</p> : null}
+        {picks.length === 0 ? (
+          <p className="text-fg-secondary">{p.empty}</p>
+        ) : null}
         <ol className="flex flex-col gap-3">
           {picks.map((card, index) => (
             <li
@@ -107,7 +123,11 @@ function PicksEditor({
                 <Button
                   variant="ghost"
                   aria-label={p.remove(card.title)}
-                  onClick={() => setPicks((current) => current.filter((c) => c.id !== card.id))}
+                  onClick={() =>
+                    setPicks((current) =>
+                      current.filter((c) => c.id !== card.id),
+                    )
+                  }
                 >
                   <Trash2 aria-hidden="true" size={16} />
                 </Button>
@@ -123,8 +143,13 @@ function PicksEditor({
               placeholder={p.addPlaceholder}
               value={toAdd}
               disabled={full || available.length === 0}
-              hint={full ? p.full : available.length === 0 ? p.noneToAdd : undefined}
-              options={available.map((card) => ({ value: card.id, label: card.title }))}
+              hint={
+                full ? p.full : available.length === 0 ? p.noneToAdd : undefined
+              }
+              options={available.map((card) => ({
+                value: card.id,
+                label: card.title,
+              }))}
               onChange={(event) => setToAdd(event.target.value)}
             />
           </div>
@@ -141,7 +166,9 @@ function PicksEditor({
           </Button>
         </div>
 
-        {replace.isError ? <Alert variant="error" message={describeError(replace.error)} /> : null}
+        {replace.isError ? (
+          <Alert variant="error" message={describeError(replace.error)} />
+        ) : null}
         <div>
           <Button
             loading={replace.isPending}

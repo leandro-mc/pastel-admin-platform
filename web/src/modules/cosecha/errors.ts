@@ -16,7 +16,10 @@ export function describeError(error: unknown, fallback: string): ShownError {
 }
 
 /** Primer mensaje del servidor para un campo (por ejemplo `phones[0]` o `lines[0].kilograms`), o `undefined`. */
-export function fieldMessage(error: unknown, field: string): string | undefined {
+export function fieldMessage(
+  error: unknown,
+  field: string,
+): string | undefined {
   return isApiError(error) ? error.errors[field]?.[0] : undefined;
 }
 

@@ -39,34 +39,56 @@ type Props = {
  * análisis de la oferta elegida. Las acciones solo aparecen con un destino: una oferta seleccionada o, para el CV, un
  * enfoque escrito. CV y carta son pedidos distintos (prompt y respuesta propios) en la misma pantalla.
  */
-export function GenerateWorkspace({ offerId, onGenerated, onPickOffer }: Props) {
+export function GenerateWorkspace({
+  offerId,
+  onGenerated,
+  onPickOffer,
+}: Props) {
   const [kind, setKind] = useState<GenKind>("cv");
   return (
     <div className="flex flex-col gap-5">
-      <div role="group" aria-label={g.kindLabel} className="flex flex-wrap items-center gap-2">
+      <div
+        role="group"
+        aria-label={g.kindLabel}
+        className="flex flex-wrap items-center gap-2"
+      >
         <span className="text-sm font-semibold text-fg">{g.kindLabel}</span>
-        {(["cv", "competencies", "combined", "letter", "email"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={kind === value}
-            onClick={() => setKind(value)}
-            className={chipClass(kind === value)}
-          >
-            {kind === value ? <Check aria-hidden="true" className="size-4" /> : null}
-            {g.kinds[value]}
-          </button>
-        ))}
+        {(["cv", "competencies", "combined", "letter", "email"] as const).map(
+          (value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={kind === value}
+              onClick={() => setKind(value)}
+              className={chipClass(kind === value)}
+            >
+              {kind === value ? (
+                <Check aria-hidden="true" className="size-4" />
+              ) : null}
+              {g.kinds[value]}
+            </button>
+          ),
+        )}
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {kind === "letter" ? (
-          <LetterForm offerId={offerId} onGenerated={onGenerated} onPickOffer={onPickOffer} />
+          <LetterForm
+            offerId={offerId}
+            onGenerated={onGenerated}
+            onPickOffer={onPickOffer}
+          />
         ) : kind === "email" ? (
-          <EmailForm offerId={offerId} onGenerated={onGenerated} onPickOffer={onPickOffer} />
+          <EmailForm
+            offerId={offerId}
+            onGenerated={onGenerated}
+            onPickOffer={onPickOffer}
+          />
         ) : (
           <CvForm
             key={kind}
-            format={kind === "competencies" || kind === "combined" ? kind : "standard"}
+            format={
+              kind === "competencies" || kind === "combined" ? kind : "standard"
+            }
             offerId={offerId}
             onGenerated={onGenerated}
             onPickOffer={onPickOffer}
@@ -152,7 +174,9 @@ function CvForm({
       description={copy ? copy.description : g.description}
     >
       <div className="flex flex-col gap-5">
-        {hasContent === false ? <Alert variant="warning" message={g.emptyBank} /> : null}
+        {hasContent === false ? (
+          <Alert variant="warning" message={g.emptyBank} />
+        ) : null}
         {withCompetencies && catalogEmpty ? (
           <Alert variant="warning" message={g.competencies.needCatalog} />
         ) : null}
@@ -169,7 +193,9 @@ function CvForm({
         )}
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-semibold text-fg">{g.options}</legend>
+          <legend className="mb-3 text-sm font-semibold text-fg">
+            {g.options}
+          </legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
               label={g.level}
@@ -209,41 +235,41 @@ function CvForm({
           <ActionArea>
             <AiTaskPanel
               kind="cv"
-              title={(copy ? copy.aiTitle : g.aiTitle)(
-                languages.length,
-              )}
+              title={(copy ? copy.aiTitle : g.aiTitle)(languages.length)}
               fileBase={`huella-cv${competencies ? "-competencias" : combined ? "-completo" : ""}-${level}-${languages.join("-")}`}
-              disabled={hasContent === false || (withCompetencies && catalogEmpty)}
+              disabled={
+                hasContent === false || (withCompetencies && catalogEmpty)
+              }
               input={taskInput}
               runLabel={(label, model) => g.run(label, model)}
-              externalHint={
-                copy ? copy.externalHint : g.externalHint
-              }
+              externalHint={copy ? copy.externalHint : g.externalHint}
               onDone={(outcomes) => {
                 const id = outcomes[0]?.versionIds[0];
                 if (id) onGenerated("cv", id);
               }}
             />
             {withCompetencies ? null : (
-            <div className="flex flex-col gap-2 border-t border-line pt-4">
-              <p className="text-sm text-muted">{g.draftHint}</p>
-              <div>
-                <Button
-                  variant="secondary"
-                  type="button"
-                  disabled={achievements === 0}
-                  loading={drafting}
-                  loadingLabel={g.submitting}
-                  onClick={() => void draft()}
-                >
-                  {g.draft}
-                </Button>
+              <div className="flex flex-col gap-2 border-t border-line pt-4">
+                <p className="text-sm text-muted">{g.draftHint}</p>
+                <div>
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    disabled={achievements === 0}
+                    loading={drafting}
+                    loadingLabel={g.submitting}
+                    onClick={() => void draft()}
+                  >
+                    {g.draft}
+                  </Button>
+                </div>
+                {achievements === 0 ? (
+                  <p className="text-sm text-muted">
+                    {g.draftNeedsAchievements}
+                  </p>
+                ) : null}
+                <ErrorNotice error={draftError} />
               </div>
-              {achievements === 0 ? (
-                <p className="text-sm text-muted">{g.draftNeedsAchievements}</p>
-              ) : null}
-              <ErrorNotice error={draftError} />
-            </div>
             )}
           </ActionArea>
         ) : (
@@ -267,9 +293,13 @@ function LetterForm({ offerId, onGenerated, onPickOffer }: Props) {
   return (
     <Panel title={l.title} description={l.description}>
       <div className="flex flex-col gap-5">
-        {hasContent === false ? <Alert variant="warning" message={g.emptyBank} /> : null}
+        {hasContent === false ? (
+          <Alert variant="warning" message={g.emptyBank} />
+        ) : null}
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-semibold text-fg">{g.options}</legend>
+          <legend className="mb-3 text-sm font-semibold text-fg">
+            {g.options}
+          </legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
               label={l.language}
@@ -301,25 +331,25 @@ function LetterForm({ offerId, onGenerated, onPickOffer }: Props) {
 
         {offerId !== null ? (
           <ActionArea>
-          <AiTaskPanel
-            kind="letter"
-            title={l.aiTitle(languages.length)}
-            fileBase={`huella-carta-${languages.join("-")}`}
-            disabled={hasContent === false}
-            input={() => ({
-              offerId,
-              languages: [...languages],
-              tone,
-              name: name || null,
-              today: inDays(0),
-            })}
-            runLabel={(label, model) => l.run(label, model)}
-            externalHint={l.externalHint}
-            onDone={(outcomes) => {
-              const id = outcomes[0]?.versionIds[0];
-              if (id) onGenerated("carta", id);
-            }}
-          />
+            <AiTaskPanel
+              kind="letter"
+              title={l.aiTitle(languages.length)}
+              fileBase={`huella-carta-${languages.join("-")}`}
+              disabled={hasContent === false}
+              input={() => ({
+                offerId,
+                languages: [...languages],
+                tone,
+                name: name || null,
+                today: inDays(0),
+              })}
+              runLabel={(label, model) => l.run(label, model)}
+              externalHint={l.externalHint}
+              onDone={(outcomes) => {
+                const id = outcomes[0]?.versionIds[0];
+                if (id) onGenerated("carta", id);
+              }}
+            />
           </ActionArea>
         ) : (
           <NeedTarget text={l.needOffer} onPickOffer={onPickOffer} />
@@ -342,9 +372,13 @@ function EmailForm({ offerId, onGenerated, onPickOffer }: Props) {
   return (
     <Panel title={m.title} description={m.description}>
       <div className="flex flex-col gap-5">
-        {hasContent === false ? <Alert variant="warning" message={g.emptyBank} /> : null}
+        {hasContent === false ? (
+          <Alert variant="warning" message={g.emptyBank} />
+        ) : null}
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-semibold text-fg">{g.options}</legend>
+          <legend className="mb-3 text-sm font-semibold text-fg">
+            {g.options}
+          </legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
               label={m.language}
@@ -427,7 +461,7 @@ function InfoNote({ children }: { children: ReactNode }) {
   return (
     <p
       role="note"
-      className="flex items-start gap-2 rounded-xl border border-info/30 border-l-4 border-l-info bg-info-soft px-3 py-2.5 text-sm text-fg"
+      className="flex items-start gap-2 rounded-xl border border-l-4 border-info/30 border-l-info bg-info-soft px-3 py-2.5 text-sm text-fg"
     >
       <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info" />
       <span>{children}</span>
@@ -436,11 +470,17 @@ function InfoNote({ children }: { children: ReactNode }) {
 }
 
 /** Falta un destino: se explica qué hacer y la salida va como acción principal del bloque (tonal). */
-function NeedTarget({ text, onPickOffer }: { text: string; onPickOffer: () => void }) {
+function NeedTarget({
+  text,
+  onPickOffer,
+}: {
+  text: string;
+  onPickOffer: () => void;
+}) {
   return (
     <div
       role="note"
-      className="flex flex-col items-start gap-3 rounded-xl border border-info/30 border-l-4 border-l-info bg-info-soft p-4"
+      className="flex flex-col items-start gap-3 rounded-xl border border-l-4 border-info/30 border-l-info bg-info-soft p-4"
     >
       <p className="flex items-start gap-2 text-sm text-fg">
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-info" />

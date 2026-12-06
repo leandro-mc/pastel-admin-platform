@@ -132,8 +132,12 @@ export default function AppSwitcher({
                 <CirclePlus />
               </span>
               <span className="shell-app-copy">
-                <span className="shell-app-name">{shellStrings.activateApps}</span>
-                <span className="shell-app-tagline">{shellStrings.activateAppsHint}</span>
+                <span className="shell-app-name">
+                  {shellStrings.activateApps}
+                </span>
+                <span className="shell-app-tagline">
+                  {shellStrings.activateAppsHint}
+                </span>
               </span>
             </MenuItem>
           ) : null}

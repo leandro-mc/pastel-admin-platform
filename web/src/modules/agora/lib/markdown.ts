@@ -140,7 +140,10 @@ export function parseMarkdown(source: string): Block[] {
       const marker = fence[1] ?? "```";
       const code: string[] = [];
       i++;
-      while (i < lines.length && !(lines[i] ?? "").trimStart().startsWith(marker)) {
+      while (
+        i < lines.length &&
+        !(lines[i] ?? "").trimStart().startsWith(marker)
+      ) {
         code.push(lines[i] ?? "");
         i++;
       }
@@ -207,7 +210,10 @@ export function parseMarkdown(source: string): Block[] {
       paragraph.push((lines[i] ?? "").trim());
       i++;
     }
-    blocks.push({ type: "paragraph", children: parseInline(paragraph.join(" ")) });
+    blocks.push({
+      type: "paragraph",
+      children: parseInline(paragraph.join(" ")),
+    });
   }
 
   return blocks;

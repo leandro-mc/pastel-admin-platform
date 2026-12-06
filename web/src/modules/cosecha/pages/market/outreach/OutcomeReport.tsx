@@ -14,9 +14,25 @@ export function OutcomeReport({ enrollmentId }: { enrollmentId: string }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-end gap-2">
-        <SelectField label={t.reportLabel} value={outcome} placeholder={strings.common.none} options={toOptions(t.outcomes)} onChange={(event) => setOutcome(event.target.value)} />
+        <SelectField
+          label={t.reportLabel}
+          value={outcome}
+          placeholder={strings.common.none}
+          options={toOptions(t.outcomes)}
+          onChange={(event) => setOutcome(event.target.value)}
+        />
         {outcome === "" ? null : (
-          <Button variant="secondary" loading={report.isPending} loadingLabel={strings.common.saving} onClick={() => report.mutate({ enrollmentId, outcome }, { onSuccess: () => setOutcome("") })}>
+          <Button
+            variant="secondary"
+            loading={report.isPending}
+            loadingLabel={strings.common.saving}
+            onClick={() =>
+              report.mutate(
+                { enrollmentId, outcome },
+                { onSuccess: () => setOutcome("") },
+              )
+            }
+          >
             {strings.common.confirm}
           </Button>
         )}

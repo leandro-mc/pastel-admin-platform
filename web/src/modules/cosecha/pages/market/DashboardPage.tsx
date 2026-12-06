@@ -1,7 +1,17 @@
-import { ArrowRight, CircleAlert, CircleCheck, Plus, Upload } from "lucide-react";
+import {
+  ArrowRight,
+  CircleAlert,
+  CircleCheck,
+  Plus,
+  Upload,
+} from "lucide-react";
 import { Link } from "react-router";
 import { Alert, StateView } from "@/core/ui";
-import { useDashboard, type Dashboard, type MarketAction } from "../../api/market";
+import {
+  useDashboard,
+  type Dashboard,
+  type MarketAction,
+} from "../../api/market";
 import { DataTable } from "../../components/DataTable";
 import { Panel } from "../../components/Panel";
 import { QueryState } from "../../components/QueryState";
@@ -9,7 +19,14 @@ import { Stat } from "../../components/Stat";
 import { formatCrc, formatDate, formatNumber } from "../../format";
 import { cosechaPaths } from "../../paths";
 import { strings } from "../../strings";
-import { primaryButton, secondaryButton, td, tdNumber, th, thNumber } from "../../styles";
+import {
+  primaryButton,
+  secondaryButton,
+  td,
+  tdNumber,
+  th,
+  thNumber,
+} from "../../styles";
 import { link, MarketShell, useCanManageMarket } from "./shared";
 
 const t = strings.market;
@@ -17,28 +34,46 @@ const t = strings.market;
 function actionPath(action: MarketAction): string {
   if (action.kind === "outreach") return cosechaPaths.outreach;
   if (action.kind === "sample") return cosechaPaths.samples;
-  if (action.kind === "quote" && action.itemId) return cosechaPaths.quote(action.itemId);
+  if (action.kind === "quote" && action.itemId)
+    return cosechaPaths.quote(action.itemId);
   if (action.leadId) return cosechaPaths.lead(action.leadId);
   return cosechaPaths.route;
 }
 
 function Actions({ actions }: { actions: MarketAction[] }) {
-  if (actions.length === 0) return <StateView status="empty" title={t.board.noActions} />;
+  if (actions.length === 0)
+    return <StateView status="empty" title={t.board.noActions} />;
   return (
     <ul className="flex flex-col divide-y divide-line">
       {actions.map((action, index) => (
         <li key={`${action.kind}-${action.itemId ?? action.leadId ?? index}`}>
-          <Link to={actionPath(action)} className="flex items-center gap-2 px-1 py-1.5 hover:bg-accent-soft">
+          <Link
+            to={actionPath(action)}
+            className="flex items-center gap-2 px-1 py-1.5 hover:bg-accent-soft"
+          >
             {action.overdue ? (
-              <CircleAlert aria-label={t.board.overdue} className="size-4 shrink-0 text-danger" />
+              <CircleAlert
+                aria-label={t.board.overdue}
+                className="size-4 shrink-0 text-danger"
+              />
             ) : (
-              <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-muted" />
+              <CircleCheck
+                aria-hidden="true"
+                className="size-4 shrink-0 text-muted"
+              />
             )}
             <span className="min-w-0 flex-1">
               <span className="block font-medium text-fg">{action.title}</span>
-              <span className="block text-xs text-muted">{[action.detail, action.dueOn ? formatDate(action.dueOn) : null].filter(Boolean).join(" · ")}</span>
+              <span className="block text-xs text-muted">
+                {[action.detail, action.dueOn ? formatDate(action.dueOn) : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
             </span>
-            <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted"
+            />
           </Link>
         </li>
       ))}
@@ -51,19 +86,40 @@ function Funnel({ stages }: { stages: Dashboard["funnel"] }) {
   return (
     <ul className="flex flex-col gap-1">
       {stages.map((stage) => (
-        <li key={stage.stage} className="grid grid-cols-[6.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 text-xs">
-          <span className="text-fg-secondary">{t.stages[stage.stage] ?? stage.stage}</span>
-          <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-accent-soft">
-            <span className="block h-full rounded-full bg-accent-strong" style={{ width: `${(stage.count / top) * 100}%` }} />
+        <li
+          key={stage.stage}
+          className="grid grid-cols-[6.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 text-xs"
+        >
+          <span className="text-fg-secondary">
+            {t.stages[stage.stage] ?? stage.stage}
           </span>
-          <span className="text-right font-semibold tabular-nums">{stage.count}</span>
+          <span
+            aria-hidden="true"
+            className="h-2.5 overflow-hidden rounded-full bg-accent-soft"
+          >
+            <span
+              className="block h-full rounded-full bg-accent-strong"
+              style={{ width: `${(stage.count / top) * 100}%` }}
+            />
+          </span>
+          <span className="text-right font-semibold tabular-nums">
+            {stage.count}
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-function ConversionTable({ rows, header, label }: { rows: Dashboard["bySource"]; header: string; label: (key: string) => string }) {
+function ConversionTable({
+  rows,
+  header,
+  label,
+}: {
+  rows: Dashboard["bySource"];
+  header: string;
+  label: (key: string) => string;
+}) {
   const h = t.board.convHeaders;
   return (
     <DataTable className="md:min-w-0!">
@@ -95,10 +151,22 @@ function Content({ data }: { data: Dashboard }) {
       <div className="grid grid-cols-3 gap-2 xl:grid-cols-6">
         <Stat label={t.board.active} value={data.active} />
         <Stat label={t.board.inbound} value={data.inbound30} />
-        <Stat label={t.board.replyRate} value={`${formatNumber(data.replyRate)} %`} />
+        <Stat
+          label={t.board.replyRate}
+          value={`${formatNumber(data.replyRate)} %`}
+        />
         <Stat label={t.board.clients} value={data.clients} />
-        <Stat label={t.board.samples} value={data.samplesOut} hint={t.board.samplesHint(data.samplesFollowUp)} tone={data.samplesFollowUp > 0 ? "danger" : "default"} />
-        <Stat label={t.board.quotes} value={data.quotesOpen} hint={formatCrc(data.quotesOpenCrc)} />
+        <Stat
+          label={t.board.samples}
+          value={data.samplesOut}
+          hint={t.board.samplesHint(data.samplesFollowUp)}
+          tone={data.samplesFollowUp > 0 ? "danger" : "default"}
+        />
+        <Stat
+          label={t.board.quotes}
+          value={data.quotesOpen}
+          hint={formatCrc(data.quotesOpenCrc)}
+        />
       </div>
       {data.kitPublished ? null : (
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -115,7 +183,11 @@ function Content({ data }: { data: Dashboard }) {
           </Panel>
           {data.bySource.length > 0 ? (
             <Panel title={t.board.bySource}>
-              <ConversionTable rows={data.bySource} header={t.board.convHeaders.key} label={(key) => key} />
+              <ConversionTable
+                rows={data.bySource}
+                header={t.board.convHeaders.key}
+                label={(key) => key}
+              />
             </Panel>
           ) : null}
         </div>
@@ -140,13 +212,25 @@ function Content({ data }: { data: Dashboard }) {
               </Link>
             }
           >
-            <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-accent-soft">
-              <span className="block h-full rounded-full bg-accent-strong" style={{ width: `${(data.roadmapDone / Math.max(1, data.roadmapTotal)) * 100}%` }} />
+            <div
+              aria-hidden="true"
+              className="h-2.5 overflow-hidden rounded-full bg-accent-soft"
+            >
+              <span
+                className="block h-full rounded-full bg-accent-strong"
+                style={{
+                  width: `${(data.roadmapDone / Math.max(1, data.roadmapTotal)) * 100}%`,
+                }}
+              />
             </div>
           </Panel>
           {data.byType.length > 0 ? (
             <Panel title={t.board.byType}>
-              <ConversionTable rows={data.byType} header={t.leads.type} label={(key) => t.types[key] ?? key} />
+              <ConversionTable
+                rows={data.byType}
+                header={t.leads.type}
+                label={(key) => t.types[key] ?? key}
+              />
             </Panel>
           ) : null}
         </div>
@@ -178,7 +262,9 @@ export function Component() {
         ) : undefined
       }
     >
-      <QueryState query={dashboard}>{(data) => <Content data={data} />}</QueryState>
+      <QueryState query={dashboard}>
+        {(data) => <Content data={data} />}
+      </QueryState>
     </MarketShell>
   );
 }

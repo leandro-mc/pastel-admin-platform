@@ -38,7 +38,12 @@ function Body() {
 
   if (taxonomy.isPending) return <LoadingState />;
   if (taxonomy.isError)
-    return <LoadError error={taxonomy.error} onRetry={() => void taxonomy.refetch()} />;
+    return (
+      <LoadError
+        error={taxonomy.error}
+        onRetry={() => void taxonomy.refetch()}
+      />
+    );
 
   const group = (
     kind: Editing["kind"],
@@ -54,17 +59,24 @@ function Body() {
         </Button>
       }
     >
-      {items.length === 0 ? <p className="text-fg-secondary">{o.empty}</p> : null}
+      {items.length === 0 ? (
+        <p className="text-fg-secondary">{o.empty}</p>
+      ) : null}
       <ul className="flex flex-col gap-3">
         {items.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3">
+          <li
+            key={item.id}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3"
+          >
             <span className="flex min-w-0 flex-col">
               <span className="font-semibold text-fg">{item.name}</span>
               <span className="text-xs text-muted">
                 {o.pieces(item.articleCount)} · /{item.slug}
               </span>
               {item.description ? (
-                <span className="text-sm text-fg-secondary">{item.description}</span>
+                <span className="text-sm text-fg-secondary">
+                  {item.description}
+                </span>
               ) : null}
             </span>
             <Button variant="ghost" onClick={() => setEditing({ kind, item })}>
@@ -79,14 +91,27 @@ function Body() {
 
   return (
     <>
-      {group("categories", o.categories, o.newCategory, taxonomy.data.categories)}
+      {group(
+        "categories",
+        o.categories,
+        o.newCategory,
+        taxonomy.data.categories,
+      )}
       {group("series", o.series, o.newSeries, taxonomy.data.series)}
-      {editing ? <TaxonomyDialog editing={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <TaxonomyDialog editing={editing} onClose={() => setEditing(null)} />
+      ) : null}
     </>
   );
 }
 
-function TaxonomyDialog({ editing, onClose }: { editing: Editing; onClose: () => void }) {
+function TaxonomyDialog({
+  editing,
+  onClose,
+}: {
+  editing: Editing;
+  onClose: () => void;
+}) {
   const notify = useNotify();
   const save = useSaveTaxonomy();
   const { item, kind } = editing;
@@ -99,8 +124,12 @@ function TaxonomyDialog({ editing, onClose }: { editing: Editing; onClose: () =>
   const general = save.isError && Object.keys(errors).length === 0;
 
   const title = item
-    ? kind === "categories" ? o.editCategory : o.editSeries
-    : kind === "categories" ? o.newCategory : o.newSeries;
+    ? kind === "categories"
+      ? o.editCategory
+      : o.editSeries
+    : kind === "categories"
+      ? o.newCategory
+      : o.newSeries;
 
   return (
     <Dialog title={title} onClose={onClose}>
@@ -120,15 +149,45 @@ function TaxonomyDialog({ editing, onClose }: { editing: Editing; onClose: () =>
           );
         }}
       >
-        <TextField label={o.name} value={form.name} maxLength={kind === "categories" ? 80 : 100} required error={errors.name?.[0]} onChange={(event) => setForm({ ...form, name: event.target.value })} />
-        <TextAreaField label={`${o.descriptionField} ${strings.editorial.common.optional}`} value={form.description} maxLength={300} rows={3} error={errors.description?.[0]} onChange={(event) => setForm({ ...form, description: event.target.value })} />
-        <TextField label={o.order} hint={o.orderHint} type="number" value={form.sortOrder} onChange={(event) => setForm({ ...form, sortOrder: event.target.value })} />
-        {general ? <Alert variant="error" message={describeError(save.error)} /> : null}
+        <TextField
+          label={o.name}
+          value={form.name}
+          maxLength={kind === "categories" ? 80 : 100}
+          required
+          error={errors.name?.[0]}
+          onChange={(event) => setForm({ ...form, name: event.target.value })}
+        />
+        <TextAreaField
+          label={`${o.descriptionField} ${strings.editorial.common.optional}`}
+          value={form.description}
+          maxLength={300}
+          rows={3}
+          error={errors.description?.[0]}
+          onChange={(event) =>
+            setForm({ ...form, description: event.target.value })
+          }
+        />
+        <TextField
+          label={o.order}
+          hint={o.orderHint}
+          type="number"
+          value={form.sortOrder}
+          onChange={(event) =>
+            setForm({ ...form, sortOrder: event.target.value })
+          }
+        />
+        {general ? (
+          <Alert variant="error" message={describeError(save.error)} />
+        ) : null}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             {strings.editorial.common.cancel}
           </Button>
-          <Button type="submit" loading={save.isPending} loadingLabel={strings.editorial.common.saving}>
+          <Button
+            type="submit"
+            loading={save.isPending}
+            loadingLabel={strings.editorial.common.saving}
+          >
             {strings.editorial.common.save}
           </Button>
         </div>

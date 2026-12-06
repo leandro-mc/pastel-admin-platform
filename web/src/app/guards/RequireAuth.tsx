@@ -36,15 +36,29 @@ export default function RequireAuth() {
   if (auth.status === "anonymous") {
     // El fragmento (p. ej. una invitación) viaja como fragmento, nunca dentro de returnUrl.
     return (
-      <Navigate to={loginPath(location.pathname + location.search) + location.hash} replace />
+      <Navigate
+        to={loginPath(location.pathname + location.search) + location.hash}
+        replace
+      />
     );
   }
   if (auth.user?.mustChangePassword && location.pathname !== routes.password) {
     return <Navigate to={routes.password} replace />;
   }
-  const pending = location.hash ? null : pendingFragment(location.pathname + location.search);
+  const pending = location.hash
+    ? null
+    : pendingFragment(location.pathname + location.search);
   if (pending) {
-    return <Navigate to={{ pathname: location.pathname, search: location.search, hash: pending }} replace />;
+    return (
+      <Navigate
+        to={{
+          pathname: location.pathname,
+          search: location.search,
+          hash: pending,
+        }}
+        replace
+      />
+    );
   }
   return <Outlet />;
 }

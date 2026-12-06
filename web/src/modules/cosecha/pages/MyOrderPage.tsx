@@ -23,61 +23,80 @@ export function Component() {
         <section data-module="cosecha" className={pageClass}>
           <PageHeader
             title={`${detail.summary.buyerName} · ${formatDate(detail.summary.requiredOn)}`}
-            description={<StatusBadge kind="progress" value={detail.summary.progress} />}
+            description={
+              <StatusBadge kind="progress" value={detail.summary.progress} />
+            }
           />
           <div className={statGrid}>
-            <Stat label={t.ordered} value={formatKg(detail.summary.orderedKg)} />
-            <Stat label={t.delivered} value={formatKg(detail.summary.deliveredKg)} />
+            <Stat
+              label={t.ordered}
+              value={formatKg(detail.summary.orderedKg)}
+            />
+            <Stat
+              label={t.delivered}
+              value={formatKg(detail.summary.deliveredKg)}
+            />
             <Stat label={t.total} value={formatCrc(detail.summary.totalCrc)} />
           </div>
           <Panel title={t.lines}>
             <DataTable>
-                <thead>
-                  <tr>
-                    <th className={th}>{d.product}</th>
-                    <th className={thNumber}>{d.kilograms}</th>
-                    <th className={thNumber}>{d.price}</th>
-                    <th className={thNumber}>{d.subtotal}</th>
+              <thead>
+                <tr>
+                  <th className={th}>{d.product}</th>
+                  <th className={thNumber}>{d.kilograms}</th>
+                  <th className={thNumber}>{d.price}</th>
+                  <th className={thNumber}>{d.subtotal}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.lines.map((line) => (
+                  <tr key={line.id}>
+                    <td className={td}>{line.productName}</td>
+                    <td className={tdNumber}>{formatKg(line.kilograms)}</td>
+                    <td className={tdNumber}>{formatCrc(line.pricePerKg)}</td>
+                    <td className={tdNumber}>
+                      {formatCrc(line.kilograms * line.pricePerKg)}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {detail.lines.map((line) => (
-                    <tr key={line.id}>
-                      <td className={td}>{line.productName}</td>
-                      <td className={tdNumber}>{formatKg(line.kilograms)}</td>
-                      <td className={tdNumber}>{formatCrc(line.pricePerKg)}</td>
-                      <td className={tdNumber}>{formatCrc(line.kilograms * line.pricePerKg)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </DataTable>
+                ))}
+              </tbody>
+            </DataTable>
           </Panel>
           <Panel title={t.shipments}>
             {detail.shipments.length === 0 ? (
               <p className="text-sm text-muted">{t.shipmentsEmpty}</p>
             ) : (
               <DataTable>
-                  <thead>
-                    <tr>
-                      <th className={th}>{d.shipmentDate}</th>
-                      <th className={th}>{d.shipmentStatus}</th>
-                      <th className={thNumber}>{d.planned}</th>
-                      <th className={thNumber}>{d.deliveredKg}</th>
+                <thead>
+                  <tr>
+                    <th className={th}>{d.shipmentDate}</th>
+                    <th className={th}>{d.shipmentStatus}</th>
+                    <th className={thNumber}>{d.planned}</th>
+                    <th className={thNumber}>{d.deliveredKg}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.shipments.map((shipment) => (
+                    <tr key={shipment.shipmentId}>
+                      <td className={td}>
+                        {formatDate(shipment.shipmentDate)}
+                      </td>
+                      <td className={td}>
+                        <StatusBadge
+                          kind="shipment"
+                          value={shipment.shipmentStatus}
+                        />
+                      </td>
+                      <td className={tdNumber}>
+                        {formatKg(shipment.plannedKg)}
+                      </td>
+                      <td className={tdNumber}>
+                        {formatKg(shipment.deliveredKg)}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {detail.shipments.map((shipment) => (
-                      <tr key={shipment.shipmentId}>
-                        <td className={td}>{formatDate(shipment.shipmentDate)}</td>
-                        <td className={td}>
-                          <StatusBadge kind="shipment" value={shipment.shipmentStatus} />
-                        </td>
-                        <td className={tdNumber}>{formatKg(shipment.plannedKg)}</td>
-                        <td className={tdNumber}>{formatKg(shipment.deliveredKg)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </DataTable>
+                  ))}
+                </tbody>
+              </DataTable>
             )}
           </Panel>
         </section>

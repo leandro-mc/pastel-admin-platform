@@ -16,9 +16,7 @@ export function Component() {
       {home.isError ? (
         <LoadError error={home.error} onRetry={() => void home.refetch()} />
       ) : null}
-      {home.data ? (
-        <HomeView data={home.data} />
-      ) : null}
+      {home.data ? <HomeView data={home.data} /> : null}
     </AgoraPage>
   );
 }

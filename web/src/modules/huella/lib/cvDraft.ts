@@ -20,10 +20,31 @@ export type EntryRow = {
   dates: string;
   bullets: BulletRow[];
 };
-export type SkillGroupRow = { key: string; label: string; items: Row[]; /** Categoría de competencias personales (CV combinado). */ soft: boolean };
-export type CompetencyRow = { key: string; id: string | null; name: string; note: string };
-export type CompetencyGroupRow = { key: string; kind: string; label: string; items: CompetencyRow[] };
-export type EducationRow = { key: string; degree: string; institution: string; dates: string; detail: string };
+export type SkillGroupRow = {
+  key: string;
+  label: string;
+  items: Row[];
+  /** Categoría de competencias personales (CV combinado). */ soft: boolean;
+};
+export type CompetencyRow = {
+  key: string;
+  id: string | null;
+  name: string;
+  note: string;
+};
+export type CompetencyGroupRow = {
+  key: string;
+  kind: string;
+  label: string;
+  items: CompetencyRow[];
+};
+export type EducationRow = {
+  key: string;
+  degree: string;
+  institution: string;
+  dates: string;
+  detail: string;
+};
 
 export type Draft = {
   name: string;
@@ -40,10 +61,22 @@ export type Draft = {
 };
 
 /** Las secciones de la edición libre que se pueden regenerar con IA (`header` regenera solo el titular). */
-export type SectionKey = "header" | "summary" | "skills" | "competencies" | "experience" | "projects" | "education" | "extras";
+export type SectionKey =
+  | "header"
+  | "summary"
+  | "skills"
+  | "competencies"
+  | "experience"
+  | "projects"
+  | "education"
+  | "extras";
 
 /** Pone en el borrador la sección que regeneró la IA (el servidor devuelve un documento con solo esa parte llena). */
-export function applySection(draft: Draft, key: SectionKey, doc: CvDocument): Draft {
+export function applySection(
+  draft: Draft,
+  key: SectionKey,
+  doc: CvDocument,
+): Draft {
   const fresh = toDraft(doc);
   switch (key) {
     case "header":
@@ -67,7 +100,11 @@ export function applySection(draft: Draft, key: SectionKey, doc: CvDocument): Dr
 
 // ── Filas nuevas ──
 export const newRow = (value = ""): Row => ({ key: nextKey(), value });
-export const newBullet = (text = ""): BulletRow => ({ key: nextKey(), text, sourceIds: [] });
+export const newBullet = (text = ""): BulletRow => ({
+  key: nextKey(),
+  text,
+  sourceIds: [],
+});
 export const newEntry = (): EntryRow => ({
   key: nextKey(),
   title: "",
@@ -77,9 +114,25 @@ export const newEntry = (): EntryRow => ({
   dates: "",
   bullets: [newBullet()],
 });
-export const newSkillGroup = (): SkillGroupRow => ({ key: nextKey(), label: "", items: [newRow()], soft: false });
-export const newCompetency = (): CompetencyRow => ({ key: nextKey(), id: null, name: "", note: "" });
-export const newEducation = (): EducationRow => ({ key: nextKey(), degree: "", institution: "", dates: "", detail: "" });
+export const newSkillGroup = (): SkillGroupRow => ({
+  key: nextKey(),
+  label: "",
+  items: [newRow()],
+  soft: false,
+});
+export const newCompetency = (): CompetencyRow => ({
+  key: nextKey(),
+  id: null,
+  name: "",
+  note: "",
+});
+export const newEducation = (): EducationRow => ({
+  key: nextKey(),
+  degree: "",
+  institution: "",
+  dates: "",
+  detail: "",
+});
 
 const entriesOf = (list: CvDocument["experience"]): EntryRow[] | null =>
   list.length === 0
@@ -91,7 +144,11 @@ const entriesOf = (list: CvDocument["experience"]): EntryRow[] | null =>
         location: e.location ?? "",
         context: e.context ?? "",
         dates: e.dates,
-        bullets: e.bullets.map((b) => ({ key: nextKey(), text: b.text, sourceIds: [...b.sourceIds] })),
+        bullets: e.bullets.map((b) => ({
+          key: nextKey(),
+          text: b.text,
+          sourceIds: [...b.sourceIds],
+        })),
       }));
 
 /** El documento del servidor como borrador editable. */
@@ -105,7 +162,12 @@ export function toDraft(doc: CvDocument): Draft {
     skills:
       doc.skills.length === 0
         ? null
-        : doc.skills.map((g) => ({ key: nextKey(), label: g.label, items: g.items.map((value) => newRow(value)), soft: g.soft === true })),
+        : doc.skills.map((g) => ({
+            key: nextKey(),
+            label: g.label,
+            items: g.items.map((value) => newRow(value)),
+            soft: g.soft === true,
+          })),
     competencies:
       doc.competencies.length === 0
         ? null
@@ -113,7 +175,12 @@ export function toDraft(doc: CvDocument): Draft {
             key: nextKey(),
             kind: g.kind,
             label: g.label,
-            items: g.items.map((c) => ({ key: nextKey(), id: c.id, name: c.name, note: c.note ?? "" })),
+            items: g.items.map((c) => ({
+              key: nextKey(),
+              id: c.id,
+              name: c.name,
+              note: c.note ?? "",
+            })),
           })),
     experience: entriesOf(doc.experience),
     projects: entriesOf(doc.projects),
@@ -127,7 +194,13 @@ export function toDraft(doc: CvDocument): Draft {
             dates: e.dates,
             detail: e.detail ?? "",
           })),
-    extras: doc.extras.length === 0 ? null : { label: doc.extrasLabel ?? "", items: doc.extras.map((value) => newRow(value)) },
+    extras:
+      doc.extras.length === 0
+        ? null
+        : {
+            label: doc.extrasLabel ?? "",
+            items: doc.extras.map((value) => newRow(value)),
+          },
   };
 }
 
@@ -154,7 +227,11 @@ export function toInput(draft: Draft) {
       contactLine2: draft.contact2.map((r) => r.value),
     },
     summary: draft.summary ?? "",
-    skills: (draft.skills ?? []).map((g) => ({ label: g.label, items: g.items.map((r) => r.value), soft: g.soft })),
+    skills: (draft.skills ?? []).map((g) => ({
+      label: g.label,
+      items: g.items.map((r) => r.value),
+      soft: g.soft,
+    })),
     competencies: (draft.competencies ?? []).map((g) => ({
       kind: g.kind,
       label: g.label,
@@ -169,7 +246,10 @@ export function toInput(draft: Draft) {
       detail: e.detail,
     })),
     extras: (draft.extras?.items ?? []).map((r) => r.value),
-    extrasLabel: draft.extras && draft.extras.label.trim() !== "" ? draft.extras.label : null,
+    extrasLabel:
+      draft.extras && draft.extras.label.trim() !== ""
+        ? draft.extras.label
+        : null,
   };
 }
 
@@ -177,16 +257,27 @@ export function toInput(draft: Draft) {
 export const fingerprintOf = (draft: Draft) => JSON.stringify(toInput(draft));
 
 // ── Operaciones sobre listas (inmutables) ──
-export function update<T extends { key: string }>(list: readonly T[], key: string, patch: Partial<T>): T[] {
+export function update<T extends { key: string }>(
+  list: readonly T[],
+  key: string,
+  patch: Partial<T>,
+): T[] {
   return list.map((item) => (item.key === key ? { ...item, ...patch } : item));
 }
 
-export function remove<T extends { key: string }>(list: readonly T[], key: string): T[] {
+export function remove<T extends { key: string }>(
+  list: readonly T[],
+  key: string,
+): T[] {
   return list.filter((item) => item.key !== key);
 }
 
 /** Mueve la fila una posición hacia arriba (`-1`) o hacia abajo (`1`); en el borde no hace nada. */
-export function move<T extends { key: string }>(list: readonly T[], key: string, delta: -1 | 1): T[] {
+export function move<T extends { key: string }>(
+  list: readonly T[],
+  key: string,
+  delta: -1 | 1,
+): T[] {
   const from = list.findIndex((item) => item.key === key);
   const to = from + delta;
   if (from < 0 || to < 0 || to >= list.length) return [...list];

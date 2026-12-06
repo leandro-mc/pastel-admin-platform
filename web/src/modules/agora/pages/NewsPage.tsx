@@ -2,7 +2,13 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Badge, StateView, TextField } from "@/core/ui";
 import { useNews } from "../api/queries";
-import { AgoraPage, CalmToggle, LoadError, LoadingState, Pager } from "../components/Feedback";
+import {
+  AgoraPage,
+  CalmToggle,
+  LoadError,
+  LoadingState,
+  Pager,
+} from "../components/Feedback";
 import { Rail } from "../components/Rail";
 import { formatDateOnly } from "../lib/format";
 import { useCalmMode } from "../lib/preferences";
@@ -65,8 +71,12 @@ export function Component() {
                     ) : null}
                     {item.topic ? <Badge>{item.topic}</Badge> : null}
                   </div>
-                  <h2 className="text-lg font-bold tracking-tight text-fg">{item.headline}</h2>
-                  <p className="leading-relaxed text-fg-secondary">{item.contextNote}</p>
+                  <h2 className="text-lg font-bold tracking-tight text-fg">
+                    {item.headline}
+                  </h2>
+                  <p className="leading-relaxed text-fg-secondary">
+                    {item.contextNote}
+                  </p>
                   <p className="text-xs text-muted">
                     {item.outlet} · {formatDateOnly(item.publishedOn)}
                   </p>
@@ -84,7 +94,11 @@ export function Component() {
             </ul>
           ) : null}
           {news.data ? (
-            <Pager page={news.data.page} totalPages={news.data.totalPages} onPage={setPage} />
+            <Pager
+              page={news.data.page}
+              totalPages={news.data.totalPages}
+              onPage={setPage}
+            />
           ) : null}
         </>
       )}

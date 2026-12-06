@@ -31,7 +31,14 @@ import { PdfPreview } from "./PdfPreview";
 import { SaveBar } from "./SaveBar";
 
 const t = strings.studio.letter.editor;
-const MAX = { subject: 120, greeting: 120, closing: 60, paragraph: 800, paragraphs: 5, min: 2 } as const;
+const MAX = {
+  subject: 120,
+  greeting: 120,
+  closing: 60,
+  paragraph: 800,
+  paragraphs: 5,
+  min: 2,
+} as const;
 
 function fileName(name: string) {
   const safe = name
@@ -49,49 +56,59 @@ export function LetterEditor({ letter }: { letter: Letter }) {
   const pair = usePairSync("letter");
   return (
     <>
-    <PairBanner pair={letter.pair} self={summary} sync={pair} />
-    <Tabs defaultSelectedKey="content">
-      <TabList aria-label={t.tabs.label}>
-        <Tab id="content">{t.tabs.content}</Tab>
-        <Tab id="preview">{t.tabs.preview}</Tab>
-        <Tab id="send">{t.tabs.send}</Tab>
-        <Tab id="redo">{t.tabs.redo}</Tab>
-      </TabList>
-      <TabPanel id="content">
-        {/* La clave reinicia el borrador cuando el texto cambia en el servidor (guardado o IA). */}
-        <ContentForm key={summary.updatedAt} letter={letter} onSaved={pair.after} />
-      </TabPanel>
-      <TabPanel id="preview">
-        <PdfPreview
-          title={strings.studio.preview.letterFrame}
-          load={() => fetchLetterPdf(summary.id)}
-          version={`${summary.id}-${summary.updatedAt}`}
-          available={letter.pdfAvailable}
-        />
-      </TabPanel>
-      <TabPanel id="send">
-        <SendPanel letter={letter} />
-      </TabPanel>
-      <TabPanel id="redo">
-        <Panel title={t.redoTitle} description={t.redoDescription}>
-          <AiTaskPanel
-            kind="letter"
-            title={t.redoBusy}
-            fileBase={`huella-carta-${fileName(summary.name)}`}
-            input={() => ({ versionId: summary.id })}
-            onDone={() => void pair.afterRedo(summary.id)}
-            runLabel={(label, model) => t.redoRun(label, model)}
-            externalHint={strings.studio.letter.externalHint}
+      <PairBanner pair={letter.pair} self={summary} sync={pair} />
+      <Tabs defaultSelectedKey="content">
+        <TabList aria-label={t.tabs.label}>
+          <Tab id="content">{t.tabs.content}</Tab>
+          <Tab id="preview">{t.tabs.preview}</Tab>
+          <Tab id="send">{t.tabs.send}</Tab>
+          <Tab id="redo">{t.tabs.redo}</Tab>
+        </TabList>
+        <TabPanel id="content">
+          {/* La clave reinicia el borrador cuando el texto cambia en el servidor (guardado o IA). */}
+          <ContentForm
+            key={summary.updatedAt}
+            letter={letter}
+            onSaved={pair.after}
           />
-        </Panel>
-      </TabPanel>
-    </Tabs>
-    {pair.dialog}
+        </TabPanel>
+        <TabPanel id="preview">
+          <PdfPreview
+            title={strings.studio.preview.letterFrame}
+            load={() => fetchLetterPdf(summary.id)}
+            version={`${summary.id}-${summary.updatedAt}`}
+            available={letter.pdfAvailable}
+          />
+        </TabPanel>
+        <TabPanel id="send">
+          <SendPanel letter={letter} />
+        </TabPanel>
+        <TabPanel id="redo">
+          <Panel title={t.redoTitle} description={t.redoDescription}>
+            <AiTaskPanel
+              kind="letter"
+              title={t.redoBusy}
+              fileBase={`huella-carta-${fileName(summary.name)}`}
+              input={() => ({ versionId: summary.id })}
+              onDone={() => void pair.afterRedo(summary.id)}
+              runLabel={(label, model) => t.redoRun(label, model)}
+              externalHint={strings.studio.letter.externalHint}
+            />
+          </Panel>
+        </TabPanel>
+      </Tabs>
+      {pair.dialog}
     </>
   );
 }
 
-function ContentForm({ letter, onSaved }: { letter: Letter; onSaved: (saved: Letter) => void }) {
+function ContentForm({
+  letter,
+  onSaved,
+}: {
+  letter: Letter;
+  onSaved: (saved: Letter) => void;
+}) {
   const notify = useNotify();
   const save = useSaveLetter();
   const rename = useRenameLetter();
@@ -178,12 +195,19 @@ function ContentForm({ letter, onSaved }: { letter: Letter; onSaved: (saved: Let
             error={err("date")}
             onChange={(e) => setDate(e.target.value)}
           />
-          <Button variant="secondary" type="button" onClick={() => setDate(inDays(0))}>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => setDate(inDays(0))}
+          >
             {t.today}
           </Button>
           <SelectField
             label={t.font}
-            options={Object.entries(t.fonts).map(([value, label]) => ({ value, label }))}
+            options={Object.entries(t.fonts).map(([value, label]) => ({
+              value,
+              label,
+            }))}
             value={font}
             onChange={(e) => setFont(e.target.value)}
           />
@@ -223,7 +247,9 @@ function ContentForm({ letter, onSaved }: { letter: Letter; onSaved: (saved: Let
                 hint={t.counter(p.length, MAX.paragraph)}
                 error={err(`paragraphs[${i}]`)}
                 onChange={(e) =>
-                  setParagraphs(paragraphs.map((x, j) => (j === i ? e.target.value : x)))
+                  setParagraphs(
+                    paragraphs.map((x, j) => (j === i ? e.target.value : x)),
+                  )
                 }
               />
             </div>
@@ -264,7 +290,9 @@ function ContentForm({ letter, onSaved }: { letter: Letter; onSaved: (saved: Let
             : t.fits(letter.fit.used, letter.fit.capacity)}{" "}
           {t.onePageRule}
         </p>
-        {err("paragraphs") ? <p className="text-sm text-danger">{err("paragraphs")}</p> : null}
+        {err("paragraphs") ? (
+          <p className="text-sm text-danger">{err("paragraphs")}</p>
+        ) : null}
         <TextField
           label={t.closing}
           value={closing}
@@ -367,12 +395,18 @@ function SendPanel({ letter }: { letter: Letter }) {
                   { id: summary.id, vars: summary.sentAt === null },
                   {
                     onSuccess: () =>
-                      notify(summary.sentAt === null ? strings.studio.docs.markedSent : strings.common.saved),
+                      notify(
+                        summary.sentAt === null
+                          ? strings.studio.docs.markedSent
+                          : strings.common.saved,
+                      ),
                   },
                 )
               }
             >
-              {summary.sentAt ? strings.studio.docs.unmarkSent : strings.studio.docs.markSent}
+              {summary.sentAt
+                ? strings.studio.docs.unmarkSent
+                : strings.studio.docs.markSent}
             </Button>
           </div>
           <ErrorNotice error={sent.error} />
@@ -403,14 +437,18 @@ function SendPanel({ letter }: { letter: Letter }) {
               variant="secondary"
               type="button"
               onClick={() =>
-                void navigator.clipboard.writeText(plain).then(() => notify(t.copied))
+                void navigator.clipboard
+                  .writeText(plain)
+                  .then(() => notify(t.copied))
               }
             >
               {t.copy}
             </Button>
           </div>
           {letter.pdfAvailable ? null : (
-            <p className="text-sm text-muted">{strings.studio.editor.pdfUnavailable}</p>
+            <p className="text-sm text-muted">
+              {strings.studio.editor.pdfUnavailable}
+            </p>
           )}
           <ErrorNotice error={error} />
         </div>

@@ -25,7 +25,11 @@ function IssueList({ title, issues }: { title: string; issues: Issue[] }) {
       <ul className="mt-1 flex max-h-64 flex-col gap-1 overflow-y-auto text-sm text-fg-secondary">
         {issues.map((issue, index) => (
           <li key={`${issue.row ?? "x"}-${issue.field ?? "x"}-${index}`}>
-            {issue.row !== null ? <strong className="text-fg">{strings.import.row(issue.row)}</strong> : null}
+            {issue.row !== null ? (
+              <strong className="text-fg">
+                {strings.import.row(issue.row)}
+              </strong>
+            ) : null}
             {issue.field ? <span> · {issue.field}</span> : null}
             {issue.row !== null || issue.field ? ": " : ""}
             {issue.message}
@@ -36,12 +40,22 @@ function IssueList({ title, issues }: { title: string; issues: Issue[] }) {
   );
 }
 
-function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function Card({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
   return (
     <section className={`flex flex-col gap-3 p-4 ${panelClass}`}>
       <div>
         <h2 className="text-sm font-bold text-fg">{title}</h2>
-        {description ? <p className="mt-1 text-xs text-muted">{description}</p> : null}
+        {description ? (
+          <p className="mt-1 text-xs text-muted">{description}</p>
+        ) : null}
       </div>
       {children}
     </section>
@@ -104,7 +118,10 @@ export function ImportView() {
   return (
     <div className="grid items-start gap-3 lg:grid-cols-2">
       <div className="flex flex-col gap-3">
-        <Card title={strings.import.sourceTitle} description={strings.import.sourceHint}>
+        <Card
+          title={strings.import.sourceTitle}
+          description={strings.import.sourceHint}
+        >
           <div
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
@@ -114,8 +131,13 @@ export function ImportView() {
             className="grid justify-items-center gap-2 rounded-xl border border-dashed border-line-strong bg-app px-4 py-4 text-center"
           >
             <Upload aria-hidden="true" className="size-6 text-accent" />
-            <p className="font-bold text-fg">{fileName ?? strings.import.drop}</p>
-            <Button variant="secondary" onClick={() => fileInput.current?.click()}>
+            <p className="font-bold text-fg">
+              {fileName ?? strings.import.drop}
+            </p>
+            <Button
+              variant="secondary"
+              onClick={() => fileInput.current?.click()}
+            >
               <FileUp aria-hidden="true" className="size-4" />
               {strings.import.choose}
             </Button>
@@ -160,12 +182,16 @@ export function ImportView() {
             </Button>
           </div>
           {fileError ? <Alert variant="error" message={fileError} /> : null}
-          {preview.isError ? <Alert variant="error" message={brisaMessage(preview.error)} /> : null}
+          {preview.isError ? (
+            <Alert variant="error" message={brisaMessage(preview.error)} />
+          ) : null}
         </Card>
       </div>
 
       <div className="flex flex-col gap-3">
-        {preview.isPending ? <StateView status="loading" title={strings.import.reading} /> : null}
+        {preview.isPending ? (
+          <StateView status="loading" title={strings.import.reading} />
+        ) : null}
 
         {report && !imported ? (
           report.accepted ? (
@@ -177,7 +203,10 @@ export function ImportView() {
                   [strings.import.statDone, report.totals.done],
                   [strings.import.statDeadline, report.totals.withDeadline],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl border border-line px-3 py-2">
+                  <div
+                    key={label}
+                    className="rounded-xl border border-line px-3 py-2"
+                  >
                     <dt className="text-xs text-muted">{label}</dt>
                     <dd className="text-lg font-bold text-fg">{value}</dd>
                   </div>
@@ -185,19 +214,36 @@ export function ImportView() {
               </dl>
               {report.totals.from && report.totals.to ? (
                 <p className="text-fg-secondary">
-                  {strings.import.range(formatShort(report.totals.from), formatShort(report.totals.to))}
+                  {strings.import.range(
+                    formatShort(report.totals.from),
+                    formatShort(report.totals.to),
+                  )}
                 </p>
               ) : null}
-              <p className="font-bold text-fg">{strings.import.toCreate(report.toCreate)}</p>
+              <p className="font-bold text-fg">
+                {strings.import.toCreate(report.toCreate)}
+              </p>
               {report.alreadyExisting > 0 ? (
-                <p className="text-fg-secondary">{strings.import.existing(report.alreadyExisting)}</p>
+                <p className="text-fg-secondary">
+                  {strings.import.existing(report.alreadyExisting)}
+                </p>
               ) : null}
               {report.withDifferences > 0 ? (
-                <p className="text-fg-secondary">{strings.import.differences(report.withDifferences)}</p>
+                <p className="text-fg-secondary">
+                  {strings.import.differences(report.withDifferences)}
+                </p>
               ) : null}
-              <IssueList title={strings.import.warningsTitle} issues={report.warnings} />
-              <IssueList title={strings.import.skippedTitle} issues={report.skipped} />
-              {commit.isError ? <Alert variant="error" message={brisaMessage(commit.error)} /> : null}
+              <IssueList
+                title={strings.import.warningsTitle}
+                issues={report.warnings}
+              />
+              <IssueList
+                title={strings.import.skippedTitle}
+                issues={report.skipped}
+              />
+              {commit.isError ? (
+                <Alert variant="error" message={brisaMessage(commit.error)} />
+              ) : null}
               {report.toCreate === 0 ? (
                 <p className="text-muted">{strings.import.nothingNew}</p>
               ) : (
@@ -205,7 +251,9 @@ export function ImportView() {
                   <Button
                     loading={commit.isPending}
                     loadingLabel={strings.import.importing}
-                    onClick={() => content && commit.mutate({ content, dryRun: false })}
+                    onClick={() =>
+                      content && commit.mutate({ content, dryRun: false })
+                    }
                   >
                     {strings.import.confirm(report.toCreate)}
                   </Button>
@@ -213,18 +261,33 @@ export function ImportView() {
               )}
             </Card>
           ) : (
-            <Card title={strings.import.rejectedTitle} description={strings.import.rejectedDescription}>
-              <IssueList title={strings.import.errorsTitle} issues={report.errors} />
+            <Card
+              title={strings.import.rejectedTitle}
+              description={strings.import.rejectedDescription}
+            >
+              <IssueList
+                title={strings.import.errorsTitle}
+                issues={report.errors}
+              />
             </Card>
           )
         ) : null}
 
         {imported ? (
-          <Card title={strings.import.doneTitle(imported.toCreate)} description={strings.import.doneDescription}>
-            <IssueList title={strings.import.skippedTitle} issues={imported.skipped} />
+          <Card
+            title={strings.import.doneTitle(imported.toCreate)}
+            description={strings.import.doneDescription}
+          >
+            <IssueList
+              title={strings.import.skippedTitle}
+              issues={imported.skipped}
+            />
             {imported.batchId ? (
               <div>
-                <Button variant="secondary" onClick={() => setRevertTarget(imported.batchId)}>
+                <Button
+                  variant="secondary"
+                  onClick={() => setRevertTarget(imported.batchId)}
+                >
                   {strings.import.revert}
                 </Button>
               </div>
@@ -233,13 +296,18 @@ export function ImportView() {
         ) : null}
 
         {revertNote ? <Alert variant="success" message={revertNote} /> : null}
-        {revert.isError ? <Alert variant="error" message={brisaMessage(revert.error)} /> : null}
+        {revert.isError ? (
+          <Alert variant="error" message={brisaMessage(revert.error)} />
+        ) : null}
 
         {!report && !preview.isPending ? (
           <Card title={strings.import.rulesTitle}>
             <ul className="flex flex-col gap-1.5">
               {strings.import.rules.map(([rule, text]) => (
-                <li key={rule} className="rounded-lg bg-app px-3 py-1.5 text-xs text-fg-secondary">
+                <li
+                  key={rule}
+                  className="rounded-lg bg-app px-3 py-1.5 text-xs text-fg-secondary"
+                >
                   <strong className="text-fg">{rule}:</strong> {text}
                 </li>
               ))}
@@ -253,14 +321,23 @@ export function ImportView() {
               {batches.data.map((batch) => {
                 const day = dateFromInstant(batch.createdAt, zone);
                 return (
-                  <li key={batch.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                  <li
+                    key={batch.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-1.5"
+                  >
                     <span className="text-fg">
-                      {strings.import.recentItem(day ? formatLong(day) : batch.createdAt, batch.taskCount)}
+                      {strings.import.recentItem(
+                        day ? formatLong(day) : batch.createdAt,
+                        batch.taskCount,
+                      )}
                     </span>
                     {batch.revertedAt ? (
                       <Badge>{strings.import.recentReverted}</Badge>
                     ) : (
-                      <Button variant="ghost" onClick={() => setRevertTarget(batch.id)}>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setRevertTarget(batch.id)}
+                      >
                         {strings.import.revertShort}
                       </Button>
                     )}
@@ -292,7 +369,9 @@ export function ImportView() {
                   commit.reset();
                   preview.reset();
                   setContent(null);
-                  setRevertNote(strings.import.reverted(result.reverted, result.kept));
+                  setRevertNote(
+                    strings.import.reverted(result.reverted, result.kept),
+                  );
                 },
                 onError: () => setRevertTarget(null),
               },

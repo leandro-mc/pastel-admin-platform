@@ -54,53 +54,59 @@ export function useAutosaveRows<S extends { id: string }, R extends Row>({
     setRows(rowsRef.current);
   }, []);
 
-  const run = useCallback(async function runOnce(): Promise<void> {
-    if (inFlight.current) {
-      queued.current = true;
-      return;
-    }
-    const { toPayload: payloadOf, isReady: ready, save: persist } =
-      latest.current;
-    const submitted = rowsRef.current.filter((r) => r.id || ready(r));
-    const payload = submitted.map(payloadOf);
-    if (JSON.stringify(payload) === lastJson.current) {
-      setState("idle");
-      return;
-    }
-
-    inFlight.current = true;
-    submittedKeys.current = submitted.map((r) => r.key);
-    setState("saving");
-    setError(null);
-    try {
-      const result = await persist(payload);
-      const idByKey = new Map<string, string>();
-      submitted.forEach((r, i) => {
-        const id = result[i]?.id;
-        if (id) idByKey.set(r.key, id);
-      });
-      commit((current) =>
-        current.map((r) =>
-          !r.id && idByKey.has(r.key) ? { ...r, id: idByKey.get(r.key) } : r,
-        ),
-      );
-      lastJson.current = JSON.stringify(
-        submitted.map((r) =>
-          payloadOf({ ...r, id: r.id ?? idByKey.get(r.key) }),
-        ),
-      );
-      setState("saved");
-    } catch (failure) {
-      setError(failure);
-      setState("error");
-    } finally {
-      inFlight.current = false;
-      if (queued.current) {
-        queued.current = false;
-        void runOnce();
+  const run = useCallback(
+    async function runOnce(): Promise<void> {
+      if (inFlight.current) {
+        queued.current = true;
+        return;
       }
-    }
-  }, [commit]);
+      const {
+        toPayload: payloadOf,
+        isReady: ready,
+        save: persist,
+      } = latest.current;
+      const submitted = rowsRef.current.filter((r) => r.id || ready(r));
+      const payload = submitted.map(payloadOf);
+      if (JSON.stringify(payload) === lastJson.current) {
+        setState("idle");
+        return;
+      }
+
+      inFlight.current = true;
+      submittedKeys.current = submitted.map((r) => r.key);
+      setState("saving");
+      setError(null);
+      try {
+        const result = await persist(payload);
+        const idByKey = new Map<string, string>();
+        submitted.forEach((r, i) => {
+          const id = result[i]?.id;
+          if (id) idByKey.set(r.key, id);
+        });
+        commit((current) =>
+          current.map((r) =>
+            !r.id && idByKey.has(r.key) ? { ...r, id: idByKey.get(r.key) } : r,
+          ),
+        );
+        lastJson.current = JSON.stringify(
+          submitted.map((r) =>
+            payloadOf({ ...r, id: r.id ?? idByKey.get(r.key) }),
+          ),
+        );
+        setState("saved");
+      } catch (failure) {
+        setError(failure);
+        setState("error");
+      } finally {
+        inFlight.current = false;
+        if (queued.current) {
+          queued.current = false;
+          void runOnce();
+        }
+      }
+    },
+    [commit],
+  );
 
   const schedule = useCallback(
     (wait: number) => {
@@ -153,7 +159,9 @@ export function useAutosaveRows<S extends { id: string }, R extends Row>({
   /** Error de un campo de una fila (el servidor numera según lo enviado, que omite las filas nuevas incompletas). */
   const errorOf = (key: string, field: string) => {
     const index = submittedKeys.current.indexOf(key);
-    return index < 0 ? undefined : fieldError(error, `items[${index}].${field}`);
+    return index < 0
+      ? undefined
+      : fieldError(error, `items[${index}].${field}`);
   };
 
   return { rows, update, add, remove, state, error, errorOf, isReady };

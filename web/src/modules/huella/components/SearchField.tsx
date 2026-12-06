@@ -32,8 +32,5 @@ export function SearchField({ value, onChange, label, placeholder }: Props) {
 
 /** Texto sin tildes ni mayúsculas, para que «educacion» encuentre «Educación». */
 export function fold(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }

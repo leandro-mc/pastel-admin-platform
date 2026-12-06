@@ -34,7 +34,13 @@ export function Component() {
     if (token === "") return setLocalError(strings.join.linkRequired);
     if (!/^[0-9]{4}$/.test(code)) return setLocalError(strings.join.codeRule);
     setLocalError(undefined);
-    join.mutate({ token, code }, { onSuccess: (joined) => void navigate(`/balance/grupos/${joined.groupId}`) });
+    join.mutate(
+      { token, code },
+      {
+        onSuccess: (joined) =>
+          void navigate(`/balance/grupos/${joined.groupId}`),
+      },
+    );
   }
 
   return (
@@ -43,8 +49,14 @@ export function Component() {
         <h1 className={titleClass}>{strings.join.title}</h1>
         <p className="text-xs text-muted">{strings.join.description}</p>
       </header>
-      <form onSubmit={submit} noValidate className={`${cardClass} flex flex-col gap-3`}>
-        {join.error ? <Alert variant="error" message={messageFor(join.error)} /> : null}
+      <form
+        onSubmit={submit}
+        noValidate
+        className={`${cardClass} flex flex-col gap-3`}
+      >
+        {join.error ? (
+          <Alert variant="error" message={messageFor(join.error)} />
+        ) : null}
         {linkToken ? (
           <Alert variant="info" message={strings.join.linkDetected} />
         ) : (
@@ -66,7 +78,11 @@ export function Component() {
           onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
           error={localError}
         />
-        <Button type="submit" loading={join.isPending} loadingLabel={strings.join.joining}>
+        <Button
+          type="submit"
+          loading={join.isPending}
+          loadingLabel={strings.join.joining}
+        >
           {strings.join.submit}
         </Button>
       </form>

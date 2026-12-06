@@ -107,7 +107,11 @@ export default {
       crumb: strings.shipments.plan.title,
       lazy: () => import("./pages/NewShipmentPage"),
     },
-    { path: "envios/:id", crumb: strings.crumb.shipment, lazy: () => import("./pages/ShipmentPage") },
+    {
+      path: "envios/:id",
+      crumb: strings.crumb.shipment,
+      lazy: () => import("./pages/ShipmentPage"),
+    },
     {
       path: "pedidos",
       crumb: strings.orders.title,
@@ -118,13 +122,21 @@ export default {
       crumb: strings.orders.newTitle,
       lazy: () => import("./pages/NewOrderPage"),
     },
-    { path: "pedidos/:id", crumb: strings.crumb.order, lazy: () => import("./pages/OrderPage") },
+    {
+      path: "pedidos/:id",
+      crumb: strings.crumb.order,
+      lazy: () => import("./pages/OrderPage"),
+    },
     {
       path: "mis-pedidos",
       crumb: strings.orders.mine.title,
       lazy: () => import("./pages/MyOrdersPage"),
     },
-    { path: "mis-pedidos/:id", crumb: strings.crumb.order, lazy: () => import("./pages/MyOrderPage") },
+    {
+      path: "mis-pedidos/:id",
+      crumb: strings.crumb.order,
+      lazy: () => import("./pages/MyOrderPage"),
+    },
     {
       path: "compradores",
       crumb: strings.people.buyers.title,
@@ -135,7 +147,11 @@ export default {
       crumb: strings.people.buyers.newTitle,
       lazy: () => import("./pages/BuyerPage"),
     },
-    { path: "compradores/:id", crumb: strings.crumb.buyer, lazy: () => import("./pages/BuyerPage") },
+    {
+      path: "compradores/:id",
+      crumb: strings.crumb.buyer,
+      lazy: () => import("./pages/BuyerPage"),
+    },
     {
       path: "productores",
       crumb: strings.people.producers.title,
@@ -146,7 +162,11 @@ export default {
       crumb: strings.people.producers.newTitle,
       lazy: () => import("./pages/ProducerPage"),
     },
-    { path: "productores/:id", crumb: strings.crumb.producer, lazy: () => import("./pages/ProducerPage") },
+    {
+      path: "productores/:id",
+      crumb: strings.crumb.producer,
+      lazy: () => import("./pages/ProducerPage"),
+    },
     {
       path: "liquidacion",
       crumb: strings.settlements.title,
@@ -239,7 +259,17 @@ export default {
     },
   ],
   platformRoutes: [
-    { path: "/cosecha/oferta", session: false, bare: true, lazy: () => import("./pages/public/PublicKitPage") },
-    { path: "/cosecha/baja", session: false, bare: true, lazy: () => import("./pages/public/UnsubscribePage") },
+    {
+      path: "/cosecha/oferta",
+      session: false,
+      bare: true,
+      lazy: () => import("./pages/public/PublicKitPage"),
+    },
+    {
+      path: "/cosecha/baja",
+      session: false,
+      bare: true,
+      lazy: () => import("./pages/public/UnsubscribePage"),
+    },
   ],
 } satisfies ModuleManifest;

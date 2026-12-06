@@ -53,7 +53,8 @@ type Props = {
 };
 
 /** Tipo de documento de la dirección (`?tipo=`) para cada clase de documento. */
-const docKindOf = (kind: Doc["kind"]): DocKind => (kind === "cv" ? "cv" : kind === "letter" ? "carta" : "correo");
+const docKindOf = (kind: Doc["kind"]): DocKind =>
+  kind === "cv" ? "cv" : kind === "letter" ? "carta" : "correo";
 
 /**
  * Documentos generados (CV, cartas y correos de postulación): buscador, filtros (tipo, envío, oferta), orden y páginas de 5. Cada tarjeta dice de qué
@@ -100,12 +101,15 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
             : item.format === "combined"
               ? strings.studio.generate.combined.badge
               : null,
-          strings.studio.generate.levels[item.level as "junior" | "mid" | "senior"] ?? item.level,
+          strings.studio.generate.levels[
+            item.level as "junior" | "mid" | "senior"
+          ] ?? item.level,
           t.pagesShort(item.pages),
         ]
           .filter(Boolean)
           .join(" · "),
-        source: v.source[item.source as "rules" | "manual" | "ai"] ?? item.source,
+        source:
+          v.source[item.source as "rules" | "manual" | "ai"] ?? item.source,
       })),
       ...(letters.data ?? []).map((item) => ({
         kind: "letter" as const,
@@ -116,7 +120,8 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
         sentAt: item.sentAt,
         meta: [
           item.language.toUpperCase(),
-          strings.studio.letter.tones[item.tone as "formal" | "cercano"] ?? item.tone,
+          strings.studio.letter.tones[item.tone as "formal" | "cercano"] ??
+            item.tone,
         ].join(" · "),
         source: v.source[item.source as "ai" | "manual"] ?? item.source,
       })),
@@ -129,7 +134,8 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
         sentAt: item.sentAt,
         meta: [
           item.language.toUpperCase(),
-          strings.studio.email.tones[item.tone as "formal" | "cercano"] ?? item.tone,
+          strings.studio.email.tones[item.tone as "formal" | "cercano"] ??
+            item.tone,
         ].join(" · "),
         source: v.source[item.source as "ai" | "manual"] ?? item.source,
       })),
@@ -142,11 +148,17 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
     return docs
       .filter((d) => !scoped || d.offerId === offerId)
       .filter((d) => typeFilter === "all" || d.kind === typeFilter)
-      .filter((d) => sentFilter === "all" || (sentFilter === "sent") === (d.sentAt !== null))
+      .filter(
+        (d) =>
+          sentFilter === "all" ||
+          (sentFilter === "sent") === (d.sentAt !== null),
+      )
       .filter((d) => {
         if (q === "") return true;
         const offer = d.offerId ? offerById.get(d.offerId) : undefined;
-        return fold(`${d.name} ${offer?.title ?? ""} ${offer?.company ?? ""}`).includes(q);
+        return fold(
+          `${d.name} ${offer?.title ?? ""} ${offer?.company ?? ""}`,
+        ).includes(q);
       })
       .sort((a, b) =>
         sort === "name"
@@ -156,26 +168,38 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
             : b.createdAt.localeCompare(a.createdAt),
       );
   }, [docs, scoped, offerId, typeFilter, sentFilter, query, sort, offerById]);
-  const paging = usePaging(filtered, `${query}|${typeFilter}|${sentFilter}|${sort}|${scoped}|${offerId}`);
+  const paging = usePaging(
+    filtered,
+    `${query}|${typeFilter}|${sentFilter}|${sort}|${scoped}|${offerId}`,
+  );
   const scopeOffer = offerId ? offerById.get(offerId) : undefined;
 
   const toggleSent = (doc: Doc) => {
     const options = {
-      onSuccess: () => notify(doc.sentAt === null ? t.markedSent : strings.common.saved),
+      onSuccess: () =>
+        notify(doc.sentAt === null ? t.markedSent : strings.common.saved),
     };
     const vars = { id: doc.id, vars: doc.sentAt === null };
     sentFor(doc.kind).mutate(vars, options);
   };
-  const sentFor = (kind: Doc["kind"]) => (kind === "cv" ? sentCv : kind === "letter" ? sentLetter : sentEmail);
-  const sending = (doc: Doc) => sentFor(doc.kind).isPending && sentFor(doc.kind).variables?.id === doc.id;
+  const sentFor = (kind: Doc["kind"]) =>
+    kind === "cv" ? sentCv : kind === "letter" ? sentLetter : sentEmail;
+  const sending = (doc: Doc) =>
+    sentFor(doc.kind).isPending && sentFor(doc.kind).variables?.id === doc.id;
 
   return (
     <Panel title={t.title}>
       <div className="flex flex-col gap-4">
         {scoped ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm">
-            <span className="font-medium text-fg">{t.onlyOffer(scopeOffer?.title ?? "…")}</span>
-            <Button variant="link" type="button" onClick={() => setShowAll(true)}>
+            <span className="font-medium text-fg">
+              {t.onlyOffer(scopeOffer?.title ?? "…")}
+            </span>
+            <Button
+              variant="link"
+              type="button"
+              onClick={() => setShowAll(true)}
+            >
               {t.showAll}
             </Button>
           </div>
@@ -191,19 +215,28 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
           </div>
           <SelectField
             label={t.typeFilter}
-            options={typeKeys.map((value) => ({ value, label: t.types[value] }))}
+            options={typeKeys.map((value) => ({
+              value,
+              label: t.types[value],
+            }))}
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
           />
           <SelectField
             label={t.sentFilter}
-            options={sentKeys.map((value) => ({ value, label: t.sentFilters[value] }))}
+            options={sentKeys.map((value) => ({
+              value,
+              label: t.sentFilters[value],
+            }))}
             value={sentFilter}
             onChange={(e) => setSentFilter(e.target.value as SentFilter)}
           />
           <SelectField
             label={t.sort}
-            options={sortKeys.map((value) => ({ value, label: t.sorts[value] }))}
+            options={sortKeys.map((value) => ({
+              value,
+              label: t.sorts[value],
+            }))}
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
           />
@@ -218,31 +251,52 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
             ) : (
               <ul className="flex flex-col gap-3">
                 {paging.slice.map((doc) => {
-                  const offer = doc.offerId ? offerById.get(doc.offerId) : undefined;
+                  const offer = doc.offerId
+                    ? offerById.get(doc.offerId)
+                    : undefined;
                   return (
-                    <li key={`${doc.kind}-${doc.id}`} className={`flex flex-col gap-3 rounded-xl border p-4 ${nestedCard}`}>
+                    <li
+                      key={`${doc.kind}-${doc.id}`}
+                      className={`flex flex-col gap-3 rounded-xl border p-4 ${nestedCard}`}
+                    >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="flex flex-wrap items-center gap-2">
-                            <Badge variant={doc.kind === "cv" ? "neutral" : "accent"}>
-                              {doc.kind === "cv" ? t.cvKind : doc.kind === "letter" ? t.letterKind : t.emailKind}
+                            <Badge
+                              variant={doc.kind === "cv" ? "neutral" : "accent"}
+                            >
+                              {doc.kind === "cv"
+                                ? t.cvKind
+                                : doc.kind === "letter"
+                                  ? t.letterKind
+                                  : t.emailKind}
                             </Badge>
-                            <span className="text-base font-semibold break-words text-fg">{doc.name}</span>
+                            <span className="text-base font-semibold break-words text-fg">
+                              {doc.name}
+                            </span>
                           </p>
                           <p className="text-sm text-fg-secondary">
                             {t.forOffer}:{" "}
-                            {offer ? `${offer.title}${offer.company ? ` · ${offer.company}` : ""}` : t.general}
+                            {offer
+                              ? `${offer.title}${offer.company ? ` · ${offer.company}` : ""}`
+                              : t.general}
                           </p>
                           <p className="text-sm text-muted">
                             {doc.meta} · {doc.source}
                           </p>
                           <p className="text-sm text-muted">
-                            {v.createdAt} <time dateTime={doc.createdAt}>{formatDateTime(doc.createdAt)}</time>
+                            {v.createdAt}{" "}
+                            <time dateTime={doc.createdAt}>
+                              {formatDateTime(doc.createdAt)}
+                            </time>
                           </p>
                         </div>
                         {doc.sentAt ? (
                           <Badge variant="success">
-                            <CircleCheck aria-hidden="true" className="size-3.5" />
+                            <CircleCheck
+                              aria-hidden="true"
+                              className="size-3.5"
+                            />
                             {t.sentOn} {formatDateTime(doc.sentAt)}
                           </Badge>
                         ) : (
@@ -263,7 +317,9 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
                             href={`/huella/pdf/${doc.kind === "cv" ? "cv" : "carta"}/${doc.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={strings.studio.preview.openPdfLabel(doc.name)}
+                            aria-label={strings.studio.preview.openPdfLabel(
+                              doc.name,
+                            )}
                           >
                             {strings.studio.preview.openPdf}
                           </a>
@@ -292,7 +348,9 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
             )
           }
         </Loaded>
-        <ErrorNotice error={sentCv.error ?? sentLetter.error ?? sentEmail.error} />
+        <ErrorNotice
+          error={sentCv.error ?? sentLetter.error ?? sentEmail.error}
+        />
         <Pager paging={paging} />
       </div>
 
@@ -302,10 +360,19 @@ export function DocumentsList({ offerId, onOpen, onDeleted }: Props) {
           message={`«${toDelete.name}»: ${v.deleteMessage}`}
           confirmLabel={strings.common.delete}
           cancelLabel={strings.common.cancel}
-          pending={removeCv.isPending || removeLetter.isPending || removeEmail.isPending}
+          pending={
+            removeCv.isPending ||
+            removeLetter.isPending ||
+            removeEmail.isPending
+          }
           onClose={() => setToDelete(null)}
           onConfirm={() =>
-            (toDelete.kind === "cv" ? removeCv : toDelete.kind === "letter" ? removeLetter : removeEmail).mutate(toDelete.id, {
+            (toDelete.kind === "cv"
+              ? removeCv
+              : toDelete.kind === "letter"
+                ? removeLetter
+                : removeEmail
+            ).mutate(toDelete.id, {
               onSuccess: () => {
                 onDeleted(docKindOf(toDelete.kind), toDelete.id);
                 setToDelete(null);

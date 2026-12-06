@@ -58,7 +58,9 @@ export const useUpdateProduct = () =>
   );
 
 export const useCreateSeason = () =>
-  useWrite((body: SeasonBody) => api.post(`${API}/seasons`, seasonSchema, body));
+  useWrite((body: SeasonBody) =>
+    api.post(`${API}/seasons`, seasonSchema, body),
+  );
 
 export const useUpdateSeason = () =>
   useWrite(({ id, body }: WithId<SeasonBody>) =>
@@ -67,8 +69,19 @@ export const useUpdateSeason = () =>
 
 export const useSetSeasonStatus = () =>
   useWrite(
-    ({ id, status, version }: { id: string; status: string; version: number }) =>
-      api.post(`${API}/seasons/${id}/status`, seasonSchema, { status, version }),
+    ({
+      id,
+      status,
+      version,
+    }: {
+      id: string;
+      status: string;
+      version: number;
+    }) =>
+      api.post(`${API}/seasons/${id}/status`, seasonSchema, {
+        status,
+        version,
+      }),
   );
 
 export const usePublishPaymentPolicy = () =>
@@ -94,7 +107,15 @@ export const useUpdateProducer = () =>
 
 export const useArchiveProducer = () =>
   useWrite(
-    ({ id, archived, version }: { id: string; archived: boolean; version: number }) =>
+    ({
+      id,
+      archived,
+      version,
+    }: {
+      id: string;
+      archived: boolean;
+      version: number;
+    }) =>
       api.post(`${API}/producers/${id}/archive`, producerDetailSchema, {
         archived,
         version,
@@ -128,7 +149,15 @@ export const useUpdateBuyer = () =>
 
 export const useArchiveBuyer = () =>
   useWrite(
-    ({ id, archived, version }: { id: string; archived: boolean; version: number }) =>
+    ({
+      id,
+      archived,
+      version,
+    }: {
+      id: string;
+      archived: boolean;
+      version: number;
+    }) =>
       api.post(`${API}/buyers/${id}/archive`, buyerDetailSchema, {
         archived,
         version,
@@ -153,7 +182,15 @@ export const useConfirmOrder = () =>
 
 export const useCancelOrder = () =>
   useWrite(
-    ({ id, reason, version }: { id: string; reason: string; version: number }) =>
+    ({
+      id,
+      reason,
+      version,
+    }: {
+      id: string;
+      reason: string;
+      version: number;
+    }) =>
       api.post(`${API}/orders/${id}/cancel`, orderDetailSchema, {
         reason,
         version,
@@ -213,9 +250,13 @@ export const useCloseShipment = () =>
 export function useSuggestAllocation() {
   return useMutation({
     mutationFn: (vars: { id: string; participants: ParticipantBody[] }) =>
-      api.post(`${API}/shipments/${vars.id}/allocation/suggest`, suggestionSchema, {
-        participants: vars.participants,
-      }),
+      api.post(
+        `${API}/shipments/${vars.id}/allocation/suggest`,
+        suggestionSchema,
+        {
+          participants: vars.participants,
+        },
+      ),
   });
 }
 
@@ -290,7 +331,15 @@ export const useRegisterPayment = () =>
 
 export const useVoidPayment = () =>
   useWrite(
-    ({ id, reason, version }: { id: string; reason: string; version: number }) =>
+    ({
+      id,
+      reason,
+      version,
+    }: {
+      id: string;
+      reason: string;
+      version: number;
+    }) =>
       api.post(`${API}/settlements/payments/${id}/void`, paymentSchema, {
         reason,
         version,

@@ -15,7 +15,15 @@ import { StatusBadge } from "../components/StatusBadge";
 import { formatCrc, formatDate, formatKg } from "../format";
 import { cosechaPaths, cosechaPermissions } from "../paths";
 import { strings } from "../strings";
-import { pageClass, statGrid, td, tdNumber, th, thNumber, densityClass } from "../styles";
+import {
+  pageClass,
+  statGrid,
+  td,
+  tdNumber,
+  th,
+  thNumber,
+  densityClass,
+} from "../styles";
 import { OrderForm } from "./orders/OrderForm";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
@@ -83,7 +91,11 @@ function OrderView({ detail }: { detail: OrderDetail }) {
       <div className={statGrid}>
         <Stat label={t.ordered} value={formatKg(summary.orderedKg)} />
         <Stat label={t.delivered} value={formatKg(summary.deliveredKg)} />
-        <Stat label={t.pending} value={formatKg(summary.pendingKg)} hint={`${t.unplanned}: ${formatKg(summary.unplannedKg)}`} />
+        <Stat
+          label={t.pending}
+          value={formatKg(summary.pendingKg)}
+          hint={`${t.unplanned}: ${formatKg(summary.unplannedKg)}`}
+        />
         <Stat label={t.total} value={formatCrc(summary.totalCrc)} />
       </div>
       {detail.notes ? (
@@ -93,64 +105,74 @@ function OrderView({ detail }: { detail: OrderDetail }) {
       ) : null}
       <Panel title={t.lines}>
         <DataTable>
-            <thead>
-              <tr>
-                <th className={th}>{t.product}</th>
-                <th className={thNumber}>{t.kilograms}</th>
-                <th className={thNumber}>{t.price}</th>
-                <th className={thNumber}>{t.subtotal}</th>
+          <thead>
+            <tr>
+              <th className={th}>{t.product}</th>
+              <th className={thNumber}>{t.kilograms}</th>
+              <th className={thNumber}>{t.price}</th>
+              <th className={thNumber}>{t.subtotal}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {detail.lines.map((line) => (
+              <tr key={line.id}>
+                <td className={td}>{line.productName}</td>
+                <td className={tdNumber}>{formatKg(line.kilograms)}</td>
+                <td className={tdNumber}>{formatCrc(line.pricePerKg)}</td>
+                <td className={tdNumber}>
+                  {formatCrc(line.kilograms * line.pricePerKg)}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {detail.lines.map((line) => (
-                <tr key={line.id}>
-                  <td className={td}>{line.productName}</td>
-                  <td className={tdNumber}>{formatKg(line.kilograms)}</td>
-                  <td className={tdNumber}>{formatCrc(line.pricePerKg)}</td>
-                  <td className={tdNumber}>{formatCrc(line.kilograms * line.pricePerKg)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+            ))}
+          </tbody>
+        </DataTable>
       </Panel>
       <Panel title={t.shipments}>
         {detail.shipments.length === 0 ? (
           <p className="text-sm text-muted">{t.shipmentsEmpty}</p>
         ) : (
           <DataTable>
-              <thead>
-                <tr>
-                  <th className={th}>{t.shipmentDate}</th>
-                  <th className={th}>{t.shipmentStatus}</th>
-                  <th className={thNumber}>{t.planned}</th>
-                  <th className={thNumber}>{t.deliveredKg}</th>
+            <thead>
+              <tr>
+                <th className={th}>{t.shipmentDate}</th>
+                <th className={th}>{t.shipmentStatus}</th>
+                <th className={thNumber}>{t.planned}</th>
+                <th className={thNumber}>{t.deliveredKg}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {detail.shipments.map((shipment) => (
+                <tr key={shipment.shipmentId}>
+                  <td className={td}>
+                    <Link
+                      to={cosechaPaths.shipment(shipment.shipmentId)}
+                      className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                    >
+                      {formatDate(shipment.shipmentDate)}
+                    </Link>
+                  </td>
+                  <td className={td}>
+                    <StatusBadge
+                      kind="shipment"
+                      value={shipment.shipmentStatus}
+                    />
+                  </td>
+                  <td className={tdNumber}>{formatKg(shipment.plannedKg)}</td>
+                  <td className={tdNumber}>{formatKg(shipment.deliveredKg)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {detail.shipments.map((shipment) => (
-                  <tr key={shipment.shipmentId}>
-                    <td className={td}>
-                      <Link
-                        to={cosechaPaths.shipment(shipment.shipmentId)}
-                        className="font-medium text-accent-strong underline-offset-2 hover:underline"
-                      >
-                        {formatDate(shipment.shipmentDate)}
-                      </Link>
-                    </td>
-                    <td className={td}>
-                      <StatusBadge kind="shipment" value={shipment.shipmentStatus} />
-                    </td>
-                    <td className={tdNumber}>{formatKg(shipment.plannedKg)}</td>
-                    <td className={tdNumber}>{formatKg(shipment.deliveredKg)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+              ))}
+            </tbody>
+          </DataTable>
         )}
       </Panel>
       <ChangesList changes={detail.changes} />
       {editing ? (
-        <Dialog className={densityClass} title={strings.orders.editTitle} onClose={() => setEditing(false)} maxWidthClassName="max-w-3xl">
+        <Dialog
+          className={densityClass}
+          title={strings.orders.editTitle}
+          onClose={() => setEditing(false)}
+          maxWidthClassName="max-w-3xl"
+        >
           <OrderForm
             order={detail}
             onDone={() => {
@@ -191,5 +213,9 @@ function OrderView({ detail }: { detail: OrderDetail }) {
 export function Component() {
   const { id } = useParams();
   const order = useOrder(id);
-  return <QueryState query={order}>{(detail) => <OrderView detail={detail} />}</QueryState>;
+  return (
+    <QueryState query={order}>
+      {(detail) => <OrderView detail={detail} />}
+    </QueryState>
+  );
 }

@@ -23,7 +23,11 @@ export function useDragScroll() {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       swallowClick.current = false;
       if (event.pointerType !== "mouse" || event.button !== 0) return;
-      drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft, moved: false };
+      drag.current = {
+        x: event.clientX,
+        left: event.currentTarget.scrollLeft,
+        moved: false,
+      };
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       const state = drag.current;

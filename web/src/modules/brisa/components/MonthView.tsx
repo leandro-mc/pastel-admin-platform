@@ -1,7 +1,13 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { MONTH_HEADERS, formatLongInline, formatMonthYear, monthGrid, shiftMonth } from "../domain/calendar";
+import {
+  MONTH_HEADERS,
+  formatLongInline,
+  formatMonthYear,
+  monthGrid,
+  shiftMonth,
+} from "../domain/calendar";
 import { effectiveDate } from "../domain/dates";
 import { useBrisa } from "../state/BrisaContext";
 import { strings } from "../strings";
@@ -25,7 +31,12 @@ export function MonthView() {
     }
     return map;
   }, [tasks, today, zone]);
-  const inMonth = grid.flat().reduce((sum, cell) => sum + (cell.inMonth ? (counts.get(cell.date) ?? 0) : 0), 0);
+  const inMonth = grid
+    .flat()
+    .reduce(
+      (sum, cell) => sum + (cell.inMonth ? (counts.get(cell.date) ?? 0) : 0),
+      0,
+    );
 
   const open = (date: string) => {
     setFocusDate(date);
@@ -62,31 +73,45 @@ export function MonthView() {
 
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {MONTH_HEADERS.map((header) => (
-          <p key={header} aria-hidden="true" className="text-center text-xs font-bold text-muted">
+          <p
+            key={header}
+            aria-hidden="true"
+            className="text-center text-xs font-bold text-muted"
+          >
             {header}
           </p>
         ))}
         {grid.flat().map((cell) => {
           const count = counts.get(cell.date) ?? 0;
           const isToday = cell.date === today;
-          const countText = count === 0 ? strings.week.none : strings.month.tasks(count);
+          const countText =
+            count === 0 ? strings.week.none : strings.month.tasks(count);
           return (
             <button
               key={cell.date}
               type="button"
               onClick={() => open(cell.date)}
-              aria-label={strings.month.openDay(formatLongInline(cell.date), countText)}
+              aria-label={strings.month.openDay(
+                formatLongInline(cell.date),
+                countText,
+              )}
               aria-current={isToday ? "date" : undefined}
               className={`flex h-14 min-w-0 flex-col items-start justify-between border p-1.5 text-left text-fg hover:border-accent hover:bg-accent-soft sm:h-[4.1rem] ${focusRing} ${
-                isToday ? "border-accent bg-accent-soft/60" : "border-line bg-surface"
+                isToday
+                  ? "border-accent bg-accent-soft/60"
+                  : "border-line bg-surface"
               } ${cell.inMonth ? "" : "opacity-40"}`}
             >
-              <span className="text-[0.82rem] leading-none font-bold">{Number(cell.date.slice(8))}</span>
+              <span className="text-[0.82rem] leading-none font-bold">
+                {Number(cell.date.slice(8))}
+              </span>
               <span className="flex w-full flex-wrap items-center justify-between gap-1">
                 {count > 0 ? (
                   <span
                     className={`inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-[0.7rem] font-bold ${
-                      count > 9 ? "bg-accent-strong text-on-accent" : "bg-accent-soft text-accent-strong"
+                      count > 9
+                        ? "bg-accent-strong text-on-accent"
+                        : "bg-accent-soft text-accent-strong"
                     }`}
                   >
                     {count > 99 ? "99+" : count}

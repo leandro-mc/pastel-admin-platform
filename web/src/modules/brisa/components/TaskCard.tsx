@@ -20,13 +20,22 @@ type TaskCardProps = {
  * Tarjeta de un día en la Semana: título (abre el editor), prioridad, fecha límite y marcar con un toque. En teléfono se ve
  * como en la app Android (prioridad arriba, toda la tarjeta abre el editor) con un círculo para marcar.
  */
-export function TaskCard({ task, today, zone, busy, onToggle, onOpen }: TaskCardProps) {
+export function TaskCard({
+  task,
+  today,
+  zone,
+  busy,
+  onToggle,
+  onOpen,
+}: TaskCardProps) {
   const overdue = isOverdue(task, today, zone);
   const toggleProps = {
     onClick: () => onToggle(task),
     disabled: busy,
     "aria-pressed": task.completed,
-    "aria-label": task.completed ? strings.task.markOpen(task.title) : strings.task.markDone(task.title),
+    "aria-label": task.completed
+      ? strings.task.markOpen(task.title)
+      : strings.task.markDone(task.title),
     title: task.completed ? strings.editor.markOpen : strings.editor.markDone,
   };
 
@@ -52,7 +61,9 @@ export function TaskCard({ task, today, zone, busy, onToggle, onOpen }: TaskCard
             {priorityNames[task.priority]}
           </span>
           {/* En teléfono lo hecho ya se ve en el círculo, el tachado y el grupo HECHAS. */}
-          {task.completed ? <span className="max-md:sr-only">· {strings.task.done}</span> : null}
+          {task.completed ? (
+            <span className="max-md:sr-only">· {strings.task.done}</span>
+          ) : null}
           {overdue ? (
             <span className="text-danger max-md:basis-full dark:text-fg">
               <span aria-hidden="true" className="max-md:hidden">
@@ -110,16 +121,28 @@ export function TaskCard({ task, today, zone, busy, onToggle, onOpen }: TaskCard
  * hecha, el círculo relleno.
  */
 export function DoneMark({ done }: { done: boolean }) {
-  if (!done) return <CircleCheck aria-hidden="true" className="size-6 opacity-55 md:hidden" />;
+  if (!done)
+    return (
+      <CircleCheck aria-hidden="true" className="size-6 opacity-55 md:hidden" />
+    );
   return (
-    <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-accent-strong text-on-accent md:hidden">
+    <span
+      aria-hidden="true"
+      className="grid size-5 place-items-center rounded-full bg-accent-strong text-on-accent md:hidden"
+    >
       <Check className="size-3.5" strokeWidth={3} />
     </span>
   );
 }
 
 /** Marca de estado de una tarea en las listas: icono o texto, nunca solo color. */
-export function StateBadge({ done, overdue }: { done: boolean; overdue: boolean }) {
+export function StateBadge({
+  done,
+  overdue,
+}: {
+  done: boolean;
+  overdue: boolean;
+}) {
   if (done)
     return (
       <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-1.5 py-0.5 text-[0.7rem] font-bold text-success">
@@ -129,6 +152,8 @@ export function StateBadge({ done, overdue }: { done: boolean; overdue: boolean 
     );
   if (!overdue) return null;
   return (
-    <span className="rounded-md bg-danger-soft px-1.5 py-0.5 text-[0.7rem] font-bold text-danger">{strings.task.overdue}</span>
+    <span className="rounded-md bg-danger-soft px-1.5 py-0.5 text-[0.7rem] font-bold text-danger">
+      {strings.task.overdue}
+    </span>
   );
 }

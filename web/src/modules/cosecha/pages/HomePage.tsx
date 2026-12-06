@@ -12,13 +12,18 @@ import { TodayPage } from "./TodayPage";
 export function Component() {
   const { hasPermission } = useAuth();
   if (hasPermission(cosechaPermissions.shipmentsRead)) return <TodayPage />;
-  if (hasPermission(cosechaPermissions.marketRead)) return <Navigate to={cosechaPaths.market} replace />;
+  if (hasPermission(cosechaPermissions.marketRead))
+    return <Navigate to={cosechaPaths.market} replace />;
   if (hasPermission(cosechaPermissions.ordersReadOwn)) {
     return <Navigate to={cosechaPaths.myOrders} replace />;
   }
   return (
     <section data-module="cosecha" className="mx-auto max-w-xl p-8">
-      <StateView status="empty" title={strings.name} description={strings.today.noAccess} />
+      <StateView
+        status="empty"
+        title={strings.name}
+        description={strings.today.noAccess}
+      />
     </section>
   );
 }

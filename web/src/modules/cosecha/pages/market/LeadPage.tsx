@@ -2,7 +2,15 @@ import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button, ConfirmDialog, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
+import {
+  Alert,
+  Button,
+  ConfirmDialog,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from "@/core/ui";
 import { useConvertLead, useLead, type LeadDetail } from "../../api/market";
 import { FormAlert } from "../../components/FormAlert";
 import { Panel } from "../../components/Panel";
@@ -27,7 +35,11 @@ function LeadView({ lead }: { lead: LeadDetail }) {
   const [converting, setConverting] = useState(false);
   const [params, setParams] = useSearchParams();
   const tab = params.get("pestana") === "datos" ? "datos" : "seguimiento";
-  const canConvert = canManage && hasPermission(cosechaPermissions.buyersManage) && !lead.buyerId && lead.stage !== "DoNotContact";
+  const canConvert =
+    canManage &&
+    hasPermission(cosechaPermissions.buyersManage) &&
+    !lead.buyerId &&
+    lead.stage !== "DoNotContact";
   const overdue = lead.nextActionOn !== null && lead.nextActionOn < todayIso();
 
   return (
@@ -36,7 +48,16 @@ function LeadView({ lead }: { lead: LeadDetail }) {
       description={
         <span className="inline-flex flex-wrap items-center gap-2">
           <StageBadge stage={lead.stage} />
-          <span>{[t.types[lead.type] ?? lead.type, lead.city, lead.country, t.rungs[lead.rung]].filter(Boolean).join(" · ")}</span>
+          <span>
+            {[
+              t.types[lead.type] ?? lead.type,
+              lead.city,
+              lead.country,
+              t.rungs[lead.rung],
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
           {lead.fairName ? <span>{f.fair(lead.fairName)}</span> : null}
         </span>
       }
@@ -48,14 +69,26 @@ function LeadView({ lead }: { lead: LeadDetail }) {
         ) : undefined
       }
     >
-      {lead.lostReason ? <Alert variant="warning" message={`${f.lostReason}: ${lead.lostReason}`} /> : null}
+      {lead.lostReason ? (
+        <Alert
+          variant="warning"
+          message={`${f.lostReason}: ${lead.lostReason}`}
+        />
+      ) : null}
       {lead.nextAction || lead.nextActionOn ? (
         <Alert
           variant={overdue ? "warning" : "info"}
           message={`${f.nextAction}: ${lead.nextAction ?? strings.common.none}${lead.nextActionOn ? ` · ${formatDate(lead.nextActionOn)}` : ""}`}
         />
       ) : null}
-      <Tabs selectedKey={tab} onSelectionChange={(key) => setParams(key === "datos" ? { pestana: "datos" } : {}, { replace: true })}>
+      <Tabs
+        selectedKey={tab}
+        onSelectionChange={(key) =>
+          setParams(key === "datos" ? { pestana: "datos" } : {}, {
+            replace: true,
+          })
+        }
+      >
         <TabList aria-label={f.tabsLabel}>
           <Tab id="seguimiento">{f.tabs.follow}</Tab>
           <Tab id="datos">{f.tabs.data}</Tab>
@@ -67,15 +100,28 @@ function LeadView({ lead }: { lead: LeadDetail }) {
               <FollowUp key={lead.version} lead={lead} canManage={canManage} />
             </div>
             <div className="flex min-w-0 flex-col gap-3">
-              <StagePanel key={lead.version} lead={lead} canManage={canManage} />
+              <StagePanel
+                key={lead.version}
+                lead={lead}
+                canManage={canManage}
+              />
               <SalesPanel lead={lead} canManage={canManage} />
-              <SequencePanel key={`${lead.contacts.length}`} lead={lead} canManage={canManage} />
+              <SequencePanel
+                key={`${lead.contacts.length}`}
+                lead={lead}
+                canManage={canManage}
+              />
             </div>
           </div>
         </TabPanel>
         <TabPanel id="datos">
           <Panel>
-            <LeadForm key={lead.version} lead={lead} canManage={canManage} onSaved={() => notify(f.saved)} />
+            <LeadForm
+              key={lead.version}
+              lead={lead}
+              canManage={canManage}
+              onSaved={() => notify(f.saved)}
+            />
           </Panel>
         </TabPanel>
       </Tabs>
@@ -87,7 +133,12 @@ function LeadView({ lead }: { lead: LeadDetail }) {
           cancelLabel={strings.common.cancel}
           pendingLabel={strings.common.saving}
           pending={convert.isPending}
-          onConfirm={() => convert.mutate({ leadId: lead.id, version: lead.version }, { onSuccess: () => setConverting(false) })}
+          onConfirm={() =>
+            convert.mutate(
+              { leadId: lead.id, version: lead.version },
+              { onSuccess: () => setConverting(false) },
+            )
+          }
           onClose={() => setConverting(false)}
         >
           <FormAlert error={convert.error} />
@@ -121,5 +172,9 @@ export function Component() {
   const { id } = useParams();
   const lead = useLead(id);
   if (!id) return <NewLead />;
-  return <QueryState query={lead}>{(data) => <LeadView key={data.id} lead={data} />}</QueryState>;
+  return (
+    <QueryState query={lead}>
+      {(data) => <LeadView key={data.id} lead={data} />}
+    </QueryState>
+  );
 }

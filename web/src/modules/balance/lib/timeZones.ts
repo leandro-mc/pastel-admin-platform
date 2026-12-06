@@ -2,9 +2,12 @@ export const DEFAULT_ZONE = "America/Costa_Rica";
 
 /** Zonas IANA que ofrece el navegador; el servidor valida la elegida. */
 export function timeZones(current?: string): string[] {
-  const all = "supportedValuesOf" in Intl ? Intl.supportedValuesOf("timeZone") : [];
+  const all =
+    "supportedValuesOf" in Intl ? Intl.supportedValuesOf("timeZone") : [];
   const zones = all.filter((zone) => zone.includes("/"));
-  const wanted = [DEFAULT_ZONE, current].filter((zone): zone is string => Boolean(zone));
+  const wanted = [DEFAULT_ZONE, current].filter((zone): zone is string =>
+    Boolean(zone),
+  );
   return [...new Set([...wanted, ...zones])];
 }
 

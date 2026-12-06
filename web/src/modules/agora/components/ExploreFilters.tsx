@@ -6,7 +6,8 @@ import { exploreUrl, type ExploreFilters as Filters } from "../paths";
 import { strings } from "../strings";
 import { cardClass } from "./styles";
 
-const focus = "focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
+const focus =
+  "focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -18,17 +19,31 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Fila de un tema o serie: pulsarla la aplica; pulsar la elegida la quita. */
-function Row({ to, active, name, count }: { to: string; active: boolean; name: string; count: number }) {
+function Row({
+  to,
+  active,
+  name,
+  count,
+}: {
+  to: string;
+  active: boolean;
+  name: string;
+  count: number;
+}) {
   return (
     <li>
       <Link
         to={to}
         aria-current={active ? "true" : undefined}
         className={`flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm ${focus} ${
-          active ? "bg-accent-soft font-bold text-accent-strong" : "text-fg-secondary hover:bg-accent-soft"
+          active
+            ? "bg-accent-soft font-bold text-accent-strong"
+            : "text-fg-secondary hover:bg-accent-soft"
         }`}
       >
-        {active ? <Check aria-hidden="true" size={15} className="shrink-0" /> : null}
+        {active ? (
+          <Check aria-hidden="true" size={15} className="shrink-0" />
+        ) : null}
         <span className="min-w-0 flex-1">{name}</span>
         <span className="text-xs text-muted">{count}</span>
       </Link>
@@ -37,8 +52,15 @@ function Row({ to, active, name, count }: { to: string; active: boolean; name: s
 }
 
 /** Filtros discretos de Explorar: temas, series y etiquetas. Viven en la dirección. */
-export function ExploreFilters({ taxonomy, filters }: { taxonomy: Taxonomy; filters: Filters }) {
-  const next = (patch: Filters) => exploreUrl({ ...filters, ...patch, pagina: 1 });
+export function ExploreFilters({
+  taxonomy,
+  filters,
+}: {
+  taxonomy: Taxonomy;
+  filters: Filters;
+}) {
+  const next = (patch: Filters) =>
+    exploreUrl({ ...filters, ...patch, pagina: 1 });
   return (
     <div className={`${cardClass} flex flex-col gap-4`}>
       <Group title={strings.explore.topics}>
@@ -46,7 +68,13 @@ export function ExploreFilters({ taxonomy, filters }: { taxonomy: Taxonomy; filt
           {taxonomy.categories.map((c) => {
             const active = filters.categoria === c.slug;
             return (
-              <Row key={c.slug} to={next({ categoria: active ? undefined : c.slug })} active={active} name={c.name} count={c.articleCount} />
+              <Row
+                key={c.slug}
+                to={next({ categoria: active ? undefined : c.slug })}
+                active={active}
+                name={c.name}
+                count={c.articleCount}
+              />
             );
           })}
         </ul>
@@ -57,7 +85,13 @@ export function ExploreFilters({ taxonomy, filters }: { taxonomy: Taxonomy; filt
             {taxonomy.series.map((s) => {
               const active = filters.serie === s.slug;
               return (
-                <Row key={s.slug} to={next({ serie: active ? undefined : s.slug })} active={active} name={s.name} count={s.articleCount} />
+                <Row
+                  key={s.slug}
+                  to={next({ serie: active ? undefined : s.slug })}
+                  active={active}
+                  name={s.name}
+                  count={s.articleCount}
+                />
               );
             })}
           </ul>

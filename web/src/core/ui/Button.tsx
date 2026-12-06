@@ -14,7 +14,13 @@ import {
  * → ghost / link (opcionales). danger confirma una destrucción; quietDanger la inicia desde una tarjeta.
  */
 export type ButtonVariant =
-  "primary" | "tonal" | "secondary" | "danger" | "quietDanger" | "ghost" | "link";
+  | "primary"
+  | "tonal"
+  | "secondary"
+  | "danger"
+  | "quietDanger"
+  | "ghost"
+  | "link";
 
 export type ButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,

@@ -110,7 +110,8 @@ export function useBuyerDetails(ids: string[], { enabled = true }: Gate = {}) {
   return useQueries({
     queries: ids.map((id) => ({
       queryKey: cosechaKeys.buyer(id),
-      queryFn: ({ signal }: { signal: AbortSignal }) => api.get(`${API}/buyers/${id}`, buyerDetailSchema, { signal }),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        api.get(`${API}/buyers/${id}`, buyerDetailSchema, { signal }),
       enabled,
     })),
   });
@@ -182,18 +183,28 @@ export function useShipment(id: string | undefined) {
   });
 }
 
-export function useCandidates(id: string | undefined, { enabled = true }: Gate = {}) {
+export function useCandidates(
+  id: string | undefined,
+  { enabled = true }: Gate = {},
+) {
   return useQuery({
     queryKey: cosechaKeys.candidates(id ?? ""),
     queryFn: ({ signal }) =>
-      api.get(`${API}/shipments/${id}/allocation/candidates`, candidatesSchema, {
-        signal,
-      }),
+      api.get(
+        `${API}/shipments/${id}/allocation/candidates`,
+        candidatesSchema,
+        {
+          signal,
+        },
+      ),
     enabled: Boolean(id) && enabled,
   });
 }
 
-export function usePendingOrders(params: Params, { enabled = true }: Gate = {}) {
+export function usePendingOrders(
+  params: Params,
+  { enabled = true }: Gate = {},
+) {
   return useQuery({
     queryKey: cosechaKeys.pendingOrders(keyOf(params)),
     queryFn: ({ signal }) =>

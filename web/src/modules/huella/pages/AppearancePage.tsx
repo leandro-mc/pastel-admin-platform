@@ -6,7 +6,12 @@ import { Badge, Button, ConfirmDialog, PageHeader, Panel } from "@/core/ui";
 import { PaletteChecks } from "../components/PaletteChecks";
 import { PaletteEditor } from "../components/PaletteEditor";
 import { PalettePreview } from "../components/PalettePreview";
-import { buildPalette, COLOR_KEYS, type BuiltPalette, type Mode } from "../lib/appearance/palette";
+import {
+  buildPalette,
+  COLOR_KEYS,
+  type BuiltPalette,
+  type Mode,
+} from "../lib/appearance/palette";
 import { type PaletteDef } from "../lib/appearance/presets";
 import {
   activePalette,
@@ -32,7 +37,9 @@ export function Component() {
   const { theme } = usePreferences();
   const notify = useNotify();
   const [mode, setMode] = useState<Mode>(theme);
-  const [editor, setEditor] = useState<{ editing: CustomPalette | null } | null>(null);
+  const [editor, setEditor] = useState<{
+    editing: CustomPalette | null;
+  } | null>(null);
   const [draft, setDraft] = useState<BuiltPalette | null>(null);
   const [toDelete, setToDelete] = useState<CustomPalette | null>(null);
 
@@ -84,7 +91,11 @@ export function Component() {
               <Plus aria-hidden="true" className="size-4" />
               {t.palettes.create}
             </Button>
-            {atLimit ? <p className="text-sm text-muted">{t.palettes.limit(MAX_CUSTOM)}</p> : null}
+            {atLimit ? (
+              <p className="text-sm text-muted">
+                {t.palettes.limit(MAX_CUSTOM)}
+              </p>
+            ) : null}
           </div>
         </div>
       </Panel>
@@ -140,7 +151,13 @@ export function Component() {
   );
 }
 
-function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
+function ModeSwitch({
+  mode,
+  onChange,
+}: {
+  mode: Mode;
+  onChange: (mode: Mode) => void;
+}) {
   return (
     <div role="group" aria-label={t.preview.modeLabel} className="flex gap-2">
       {(["light", "dark"] as const).map((value) => (
@@ -151,7 +168,9 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => 
           onClick={() => onChange(value)}
           className={chipClass(mode === value)}
         >
-          {mode === value ? <Check aria-hidden="true" className="size-4" /> : null}
+          {mode === value ? (
+            <Check aria-hidden="true" className="size-4" />
+          ) : null}
           {t.preview.modes[value]}
         </button>
       ))}
@@ -177,11 +196,12 @@ function PaletteCard({
   onDelete: () => void;
 }) {
   const id = useId();
-  const resolved = useMemo(() => buildPalette(palette.colors).resolved, [palette.colors]);
+  const resolved = useMemo(
+    () => buildPalette(palette.colors).resolved,
+    [palette.colors],
+  );
   return (
-    <li
-      className="flex flex-col rounded-xl border border-line bg-surface-sunken transition-colors has-[input:checked]:border-[var(--hl-edge)] has-[input:checked]:bg-[var(--hl-soft)] has-[input:checked]:ring-1 has-[input:checked]:ring-[var(--hl-edge)] has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-accent-strong/45 [&:not(:has(input:checked)):hover]:border-line-strong"
-    >
+    <li className="flex flex-col rounded-xl border border-line bg-surface-sunken transition-colors has-[input:checked]:border-[var(--hl-edge)] has-[input:checked]:bg-[var(--hl-soft)] has-[input:checked]:ring-1 has-[input:checked]:ring-[var(--hl-edge)] has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-accent-strong/45 [&:not(:has(input:checked)):hover]:border-line-strong">
       <input
         id={id}
         type="radio"
@@ -190,19 +210,30 @@ function PaletteCard({
         onChange={onSelect}
         className="peer sr-only"
       />
-      <label htmlFor={id} className="flex flex-1 cursor-pointer flex-col gap-3 p-4">
+      <label
+        htmlFor={id}
+        className="flex flex-1 cursor-pointer flex-col gap-3 p-4"
+      >
         <span className="flex items-center justify-between gap-2">
-          <span className="text-base font-semibold text-fg">{palette.name}</span>
+          <span className="text-base font-semibold text-fg">
+            {palette.name}
+          </span>
           {selected ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-[var(--hl-edge)] bg-[var(--hl)] px-2.5 py-0.5 text-xs font-semibold text-[var(--hl-ink)]">
               <Check aria-hidden="true" className="size-3.5" />
               {t.palettes.inUse}
             </span>
           ) : (
-            <Badge variant="neutral">{palette.builtIn ? t.palettes.builtIn : t.palettes.mine}</Badge>
+            <Badge variant="neutral">
+              {palette.builtIn ? t.palettes.builtIn : t.palettes.mine}
+            </Badge>
           )}
         </span>
-        <span role="img" aria-label={t.palettes.swatches(palette.name)} className="flex gap-1.5">
+        <span
+          role="img"
+          aria-label={t.palettes.swatches(palette.name)}
+          className="flex gap-1.5"
+        >
           {COLOR_KEYS.map((key) => (
             <span
               key={key}
@@ -212,15 +243,27 @@ function PaletteCard({
             />
           ))}
         </span>
-        {palette.description ? <span className="text-sm text-muted">{palette.description}</span> : null}
+        {palette.description ? (
+          <span className="text-sm text-muted">{palette.description}</span>
+        ) : null}
       </label>
       {palette.builtIn ? null : (
         <div className="flex flex-wrap gap-2 border-t border-line px-3 py-2">
-          <Button variant="secondary" type="button" onClick={onEdit} aria-label={`${t.palettes.edit}: ${palette.name}`}>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={onEdit}
+            aria-label={`${t.palettes.edit}: ${palette.name}`}
+          >
             <Pencil aria-hidden="true" className="size-4" />
             {t.palettes.edit}
           </Button>
-          <Button variant="quietDanger" type="button" onClick={onDelete} aria-label={`${t.palettes.delete}: ${palette.name}`}>
+          <Button
+            variant="quietDanger"
+            type="button"
+            onClick={onDelete}
+            aria-label={`${t.palettes.delete}: ${palette.name}`}
+          >
             <Trash2 aria-hidden="true" className="size-4" />
             {t.palettes.delete}
           </Button>
@@ -240,7 +283,11 @@ function Roles({ built }: { built: BuiltPalette }) {
   ] as const;
   const states = t.roles.rows.estados;
   return (
-    <Panel title={t.roles.title} description={t.roles.description} headingLevel="h3">
+    <Panel
+      title={t.roles.title}
+      description={t.roles.description}
+      headingLevel="h3"
+    >
       <ul className="flex flex-col divide-y divide-line">
         {rows.map(([key, row]) => (
           <li key={key} className="flex items-start gap-3 py-3">
@@ -249,16 +296,29 @@ function Roles({ built }: { built: BuiltPalette }) {
               className="mt-0.5 size-7 shrink-0 rounded-full border border-line-strong"
               style={{ backgroundColor: built.resolved[key] }}
             />
-            <RoleText name={row.name} level={row.level} share={row.share} text={row.text} />
+            <RoleText
+              name={row.name}
+              level={row.level}
+              share={row.share}
+              text={row.text}
+            />
           </li>
         ))}
         <li className="flex items-start gap-3 py-3">
-          <span aria-hidden="true" className="mt-0.5 flex w-7 shrink-0 flex-col gap-0.5">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex w-7 shrink-0 flex-col gap-0.5"
+          >
             <span className="h-2 rounded-full bg-success" />
             <span className="h-2 rounded-full bg-warning" />
             <span className="h-2 rounded-full bg-danger" />
           </span>
-          <RoleText name={states.name} level={states.level} share={states.share} text={states.text} />
+          <RoleText
+            name={states.name}
+            level={states.level}
+            share={states.share}
+            text={states.text}
+          />
         </li>
       </ul>
     </Panel>
@@ -280,7 +340,9 @@ function RoleText({
     <div className="min-w-0">
       <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-fg">
         {name}
-        <Badge variant={level === "accent" ? "accent" : "neutral"}>{t.roles.level[level]}</Badge>
+        <Badge variant={level === "accent" ? "accent" : "neutral"}>
+          {t.roles.level[level]}
+        </Badge>
         <span className="text-xs font-normal text-muted">{share}</span>
       </p>
       <p className="mt-0.5 text-sm text-fg-secondary">{text}</p>

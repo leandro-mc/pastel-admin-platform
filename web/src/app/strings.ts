@@ -21,7 +21,8 @@ export const strings = {
   },
   activate: {
     title: (app: string) => `Sume ${app} a su cuenta`,
-    message: "Esta aplicación se activa por cuenta propia. Podrá quitarla cuando quiera desde «Mi cuenta».",
+    message:
+      "Esta aplicación se activa por cuenta propia. Podrá quitarla cuando quiera desde «Mi cuenta».",
     button: (app: string) => `Activar ${app}`,
   },
   sessionError: {
@@ -44,8 +45,10 @@ export const shellStrings = {
   appAccess: {
     nav: "Accesos",
     title: (app: string) => `Accesos de ${app}`,
-    description: "Quién tiene cada rol en esta aplicación. Los cambios se guardan al marcar cada casilla.",
-    limited: "Solo puede dar o quitar los roles cuyos permisos usted tiene. Los demás se muestran sin poder cambiarlos.",
+    description:
+      "Quién tiene cada rol en esta aplicación. Los cambios se guardan al marcar cada casilla.",
+    limited:
+      "Solo puede dar o quitar los roles cuyos permisos usted tiene. Los demás se muestran sin poder cambiarlos.",
     search: "Buscar por nombre o correo",
     rolesOf: (name: string) => `Roles de ${name}`,
     saved: (name: string) => `Accesos de ${name} actualizados.`,

@@ -19,26 +19,43 @@ const PICKS_AFTER = 2;
 function DailyPicks({ data }: { data: Home }) {
   const [open, setOpen] = useState(false);
   return (
-    <section aria-label={strings.home.eyebrow} className={`${cardClass} ${flushClass} border-l-5 border-l-accent`}>
+    <section
+      aria-label={strings.home.eyebrow}
+      className={`${cardClass} ${flushClass} border-l-5 border-l-accent`}
+    >
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
       >
-        <Clock3 aria-hidden="true" size={22} className="shrink-0 text-accent-strong" />
+        <Clock3
+          aria-hidden="true"
+          size={22}
+          className="shrink-0 text-accent-strong"
+        />
         <span className="min-w-0 flex-1">
-          <span className="block text-base font-bold text-fg">{strings.home.eyebrow}</span>
+          <span className="block text-base font-bold text-fg">
+            {strings.home.eyebrow}
+          </span>
           <span className="block text-sm text-muted">
-            {strings.common.pieces(data.dailyPicks.length)} · {strings.home.totalTime(data.dailyPicksMinutes)}
+            {strings.common.pieces(data.dailyPicks.length)} ·{" "}
+            {strings.home.totalTime(data.dailyPicksMinutes)}
           </span>
         </span>
-        <ChevronDown aria-hidden="true" size={20} className={`shrink-0 text-muted ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          aria-hidden="true"
+          size={20}
+          className={`shrink-0 text-muted ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open ? (
         <ol className="mt-2">
           {data.dailyPicks.map((article) => (
-            <li key={article.id} className="flex flex-col gap-1 border-t border-line py-2.5">
+            <li
+              key={article.id}
+              className="flex flex-col gap-1 border-t border-line py-2.5"
+            >
               <Link
                 to={agoraPaths.article(article.slug)}
                 className="font-bold text-fg underline-offset-4 hover:underline"
@@ -64,15 +81,19 @@ function DailyPicks({ data }: { data: Home }) {
  */
 export function HomeView({ data }: { data: Home }) {
   const navigate = useNavigate();
-  const feed = [...new Map([...data.dailyPicks, ...data.recent].map((a) => [a.id, a])).values()].sort((a, b) =>
-    (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
-  );
+  const feed = [
+    ...new Map(
+      [...data.dailyPicks, ...data.recent].map((a) => [a.id, a]),
+    ).values(),
+  ].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
   const picksAt = Math.min(PICKS_AFTER, feed.length) - 1;
 
   return (
     <>
       <h1 className="sr-only">{strings.home.title}</h1>
-      <SearchBox onSearch={(q) => void navigate(exploreUrl({ q: q || undefined }))} />
+      <SearchBox
+        onSearch={(q) => void navigate(exploreUrl({ q: q || undefined }))}
+      />
 
       {feed.length === 0 ? (
         <StateView
@@ -85,11 +106,16 @@ export function HomeView({ data }: { data: Home }) {
       {feed.map((article, index) => (
         <Fragment key={article.id}>
           <ArticleCard article={article} headingLevel="h2" />
-          {index === picksAt && data.dailyPicks.length > 0 ? <DailyPicks data={data} /> : null}
+          {index === picksAt && data.dailyPicks.length > 0 ? (
+            <DailyPicks data={data} />
+          ) : null}
         </Fragment>
       ))}
 
-      <section aria-labelledby="agora-end" className="flex flex-col items-center gap-2 py-6 text-center">
+      <section
+        aria-labelledby="agora-end"
+        className="flex flex-col items-center gap-2 py-6 text-center"
+      >
         <h2 id="agora-end" className={`${serifClass} text-xl text-fg`}>
           {strings.home.endTitle}
         </h2>

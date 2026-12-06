@@ -9,11 +9,20 @@ export function Filters({ children }: { children: ReactNode }) {
   const id = useId();
   return (
     <div className="flex flex-col gap-2 print:hidden">
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)} className={`${secondaryButton} self-start md:hidden`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+        className={`${secondaryButton} self-start md:hidden`}
+      >
         <SlidersHorizontal aria-hidden="true" className="size-4" />
         {strings.common.filters}
       </button>
-      <div id={id} className={`flex flex-col gap-2 ${open ? "" : "max-md:hidden"}`}>
+      <div
+        id={id}
+        className={`flex flex-col gap-2 ${open ? "" : "max-md:hidden"}`}
+      >
         {children}
       </div>
     </div>

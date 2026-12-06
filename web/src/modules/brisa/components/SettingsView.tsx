@@ -41,16 +41,39 @@ const themes: { value: Theme; label: string }[] = [
 ];
 
 /** Opción de un grupo excluyente, con estado visible (texto y marca), no solo color. */
-function Choice({ selected, onSelect, children }: { selected: boolean; onSelect: () => void; children: string }) {
+function Choice({
+  selected,
+  onSelect,
+  children,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  children: string;
+}) {
   return (
-    <button type="button" aria-pressed={selected} onClick={onSelect} className={choiceClass(selected)}>
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={choiceClass(selected)}
+    >
       {selected ? "✓ " : ""}
       {children}
     </button>
   );
 }
 
-function Card({ icon: Icon, title, description, children }: { icon: LucideIcon; title: string; description: string; children?: ReactNode }) {
+function Card({
+  icon: Icon,
+  title,
+  description,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  children?: ReactNode;
+}) {
   return (
     <section className={`flex flex-col gap-3 p-4 ${panelClass}`}>
       <div>
@@ -76,7 +99,11 @@ export function SettingsView() {
 
   return (
     <div className="grid items-start gap-3 lg:grid-cols-2">
-      <Card icon={Globe} title={strings.settings.timeZoneTitle} description={strings.settings.timeZoneDescription}>
+      <Card
+        icon={Globe}
+        title={strings.settings.timeZoneTitle}
+        description={strings.settings.timeZoneDescription}
+      >
         <form
           className="flex flex-col gap-3"
           onSubmit={(event) => {
@@ -85,8 +112,12 @@ export function SettingsView() {
             update.mutate(selected, { onSuccess: () => setSaved(true) });
           }}
         >
-          {update.isError ? <Alert variant="error" message={brisaMessage(update.error)} /> : null}
-          {saved ? <Alert variant="success" message={strings.settings.saved} /> : null}
+          {update.isError ? (
+            <Alert variant="error" message={brisaMessage(update.error)} />
+          ) : null}
+          {saved ? (
+            <Alert variant="success" message={strings.settings.saved} />
+          ) : null}
           <SelectField
             label={strings.settings.timeZoneLabel}
             hint={strings.settings.timeZoneNow(formatLong(today))}
@@ -98,7 +129,12 @@ export function SettingsView() {
             options={zones.map((id) => ({ value: id, label: id }))}
           />
           <div>
-            <Button type="submit" loading={update.isPending} loadingLabel={strings.settings.saving} disabled={selected === zone}>
+            <Button
+              type="submit"
+              loading={update.isPending}
+              loadingLabel={strings.settings.saving}
+              disabled={selected === zone}
+            >
               {strings.settings.save}
             </Button>
           </div>
@@ -106,29 +142,49 @@ export function SettingsView() {
       </Card>
 
       <div className="flex flex-col gap-3">
-        <Card icon={Type} title={strings.settings.appearanceTitle} description={strings.settings.appearanceDescription}>
+        <Card
+          icon={Type}
+          title={strings.settings.appearanceTitle}
+          description={strings.settings.appearanceDescription}
+        >
           <fieldset>
-            <legend className={`mb-1.5 ${labelClass}`}>{strings.settings.textSizeTitle}</legend>
+            <legend className={`mb-1.5 ${labelClass}`}>
+              {strings.settings.textSizeTitle}
+            </legend>
             <div className="flex flex-wrap gap-2">
               {textSizes.map((size) => (
-                <Choice key={size} selected={textSize === size} onSelect={() => setTextSize(size)}>
+                <Choice
+                  key={size}
+                  selected={textSize === size}
+                  onSelect={() => setTextSize(size)}
+                >
                   {strings.settings.textSizes[size]}
                 </Choice>
               ))}
             </div>
           </fieldset>
           <fieldset>
-            <legend className={`mb-1.5 ${labelClass}`}>{strings.settings.themeTitle}</legend>
+            <legend className={`mb-1.5 ${labelClass}`}>
+              {strings.settings.themeTitle}
+            </legend>
             <div className="flex flex-wrap gap-2">
               {themes.map((option) => (
-                <Choice key={option.value} selected={theme === option.value} onSelect={() => setTheme(option.value)}>
+                <Choice
+                  key={option.value}
+                  selected={theme === option.value}
+                  onSelect={() => setTheme(option.value)}
+                >
                   {option.label}
                 </Choice>
               ))}
             </div>
           </fieldset>
         </Card>
-        <Card icon={Info} title={strings.settings.aboutTitle} description={strings.settings.about} />
+        <Card
+          icon={Info}
+          title={strings.settings.aboutTitle}
+          description={strings.settings.about}
+        />
       </div>
     </div>
   );

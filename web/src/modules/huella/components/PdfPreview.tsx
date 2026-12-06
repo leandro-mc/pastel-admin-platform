@@ -37,7 +37,9 @@ export function PdfPreview({ title, load, version, available }: Props) {
       .then((blob) => {
         if (!active) return;
         created = URL.createObjectURL(
-          blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" }),
+          blob.type === "application/pdf"
+            ? blob
+            : new Blob([blob], { type: "application/pdf" }),
         );
         setUrl(created);
       })
@@ -51,16 +53,17 @@ export function PdfPreview({ title, load, version, available }: Props) {
   }, [version, available, attempt]);
 
   return (
-    <Panel
-      title={t.title}
-      description={t.description}
-    >
+    <Panel title={t.title} description={t.description}>
       {!available ? (
         <p className="text-sm text-muted">{t.unavailable}</p>
       ) : error ? (
         <div className="flex flex-col items-start gap-3">
           <ErrorNotice error={error} />
-          <Button variant="secondary" type="button" onClick={() => setAttempt((n) => n + 1)}>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
             {t.retry}
           </Button>
         </div>

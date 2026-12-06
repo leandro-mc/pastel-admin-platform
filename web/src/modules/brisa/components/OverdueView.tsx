@@ -25,7 +25,11 @@ export function OverdueView() {
       description={strings.overdue.order}
       tag={strings.overdue.tag}
       rows={rows}
-      empty={{ icon: Sprout, title: strings.overdue.emptyTitle, description: strings.overdue.emptyDescription }}
+      empty={{
+        icon: Sprout,
+        title: strings.overdue.emptyTitle,
+        description: strings.overdue.emptyDescription,
+      }}
     />
   );
 }

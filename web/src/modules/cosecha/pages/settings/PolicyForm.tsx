@@ -33,7 +33,13 @@ type Props = {
  * Formulario de una versión nueva de parámetros. Todos los valores son opcionales: vacío significa «sin definir»
  * (el sistema no asume ninguno). El servidor valida rangos y vigencia.
  */
-export function PolicyForm({ fields, pending, error, onSubmit, onCancel }: Props) {
+export function PolicyForm({
+  fields,
+  pending,
+  error,
+  onSubmit,
+  onCancel,
+}: Props) {
   const [effectiveFrom, setEffectiveFrom] = useState(todayIso());
   const [ratified, setRatified] = useState(false);
   const [note, setNote] = useState("");
@@ -86,7 +92,10 @@ export function PolicyForm({ fields, pending, error, onSubmit, onCancel }: Props
               placeholder={strings.settings.policy.payment.weekdayNone}
               value={texts[field.key] ?? ""}
               onChange={(event) =>
-                setTexts((current) => ({ ...current, [field.key]: event.target.value }))
+                setTexts((current) => ({
+                  ...current,
+                  [field.key]: event.target.value,
+                }))
               }
               options={t.weekdays.map((name, index) => ({
                 value: String(index + 1),
@@ -101,7 +110,10 @@ export function PolicyForm({ fields, pending, error, onSubmit, onCancel }: Props
               inputMode="decimal"
               value={texts[field.key] ?? ""}
               onChange={(event) =>
-                setTexts((current) => ({ ...current, [field.key]: event.target.value }))
+                setTexts((current) => ({
+                  ...current,
+                  [field.key]: event.target.value,
+                }))
               }
               error={invalid[field.key] ?? fieldMessage(error, field.key)}
             />

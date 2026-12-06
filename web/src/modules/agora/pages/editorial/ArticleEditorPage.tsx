@@ -134,7 +134,12 @@ function EditorLoader({ id }: { id: string | undefined }) {
     return <LoadingState />;
   }
   if (taxonomy.isError) {
-    return <LoadError error={taxonomy.error} onRetry={() => void taxonomy.refetch()} />;
+    return (
+      <LoadError
+        error={taxonomy.error}
+        onRetry={() => void taxonomy.refetch()}
+      />
+    );
   }
   if (id !== undefined && article.isError) {
     return (
@@ -185,7 +190,9 @@ function ArticleEditor({
   const setSource = (index: number, patch: Partial<SourceInput>) =>
     setForm((current) => ({
       ...current,
-      sources: current.sources.map((source, i) => (i === index ? { ...source, ...patch } : source)),
+      sources: current.sources.map((source, i) =>
+        i === index ? { ...source, ...patch } : source,
+      ),
     }));
 
   const submit = (event: FormEvent) => {
@@ -200,11 +207,16 @@ function ArticleEditor({
         onSuccess: (saved) => {
           if (!existing) {
             notify(e.created);
-            void navigate(agoraPaths.editorialArticle(saved.detail.card.id), { replace: true });
+            void navigate(agoraPaths.editorialArticle(saved.detail.card.id), {
+              replace: true,
+            });
             return;
           }
           notify(strings.editorial.common.saved);
-          if (existing.status === "published" && saved.substantiveVersion > existing.substantiveVersion) {
+          if (
+            existing.status === "published" &&
+            saved.substantiveVersion > existing.substantiveVersion
+          ) {
             notify(e.substantiveChange);
           }
         },
@@ -262,11 +274,15 @@ function ArticleEditor({
                   value={form.contentType}
                   required
                   error={fieldError("contentType")}
-                  options={(Object.keys(contentTypeLabels) as ContentType[]).map((type) => ({
+                  options={(
+                    Object.keys(contentTypeLabels) as ContentType[]
+                  ).map((type) => ({
                     value: type,
                     label: contentTypeLabels[type],
                   }))}
-                  onChange={(event) => set("contentType", event.target.value as ContentType | "")}
+                  onChange={(event) =>
+                    set("contentType", event.target.value as ContentType | "")
+                  }
                 />
                 <SelectField
                   label={e.category}
@@ -275,7 +291,10 @@ function ArticleEditor({
                   required
                   hint={categories.length === 0 ? e.noCategories : undefined}
                   error={fieldError("categoryId")}
-                  options={categories.map((category) => ({ value: category.id, label: category.name }))}
+                  options={categories.map((category) => ({
+                    value: category.id,
+                    label: category.name,
+                  }))}
                   onChange={(event) => set("categoryId", event.target.value)}
                 />
                 <SelectField
@@ -284,7 +303,10 @@ function ArticleEditor({
                   error={fieldError("seriesId")}
                   options={[
                     { value: "", label: strings.editorial.common.none },
-                    ...series.map((item) => ({ value: item.id, label: item.name })),
+                    ...series.map((item) => ({
+                      value: item.id,
+                      label: item.name,
+                    })),
                   ]}
                   onChange={(event) => set("seriesId", event.target.value)}
                 />
@@ -352,7 +374,12 @@ function ArticleEditor({
             actions={
               <Button
                 variant="secondary"
-                onClick={() => setForm((c) => ({ ...c, sources: [...c.sources, emptySource()] }))}
+                onClick={() =>
+                  setForm((c) => ({
+                    ...c,
+                    sources: [...c.sources, emptySource()],
+                  }))
+                }
               >
                 <Plus aria-hidden="true" size={16} />
                 {e.addSource}
@@ -360,19 +387,31 @@ function ArticleEditor({
             }
           >
             {fieldError("sources") ? (
-              <p className="mb-3 text-sm text-danger">{fieldError("sources")}</p>
+              <p className="mb-3 text-sm text-danger">
+                {fieldError("sources")}
+              </p>
             ) : null}
-            {form.sources.length === 0 ? <p className="text-sm text-muted">{e.noSources}</p> : null}
+            {form.sources.length === 0 ? (
+              <p className="text-sm text-muted">{e.noSources}</p>
+            ) : null}
             <ol className="flex flex-col gap-5">
               {form.sources.map((source, index) => (
-                <li key={index} className="flex flex-col gap-3 rounded-xl border border-line p-4">
+                <li
+                  key={index}
+                  className="flex flex-col gap-3 rounded-xl border border-line p-4"
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-semibold text-fg">{e.sourceN(index + 1)}</h3>
+                    <h3 className="text-base font-semibold text-fg">
+                      {e.sourceN(index + 1)}
+                    </h3>
                     <Button
                       variant="ghost"
                       aria-label={e.removeSource(index + 1)}
                       onClick={() =>
-                        setForm((c) => ({ ...c, sources: c.sources.filter((_, i) => i !== index) }))
+                        setForm((c) => ({
+                          ...c,
+                          sources: c.sources.filter((_, i) => i !== index),
+                        }))
                       }
                     >
                       <Trash2 aria-hidden="true" size={16} />
@@ -384,7 +423,9 @@ function ArticleEditor({
                       value={source.title}
                       maxLength={200}
                       error={fieldError(`sources[${index}].title`)}
-                      onChange={(event) => setSource(index, { title: event.target.value })}
+                      onChange={(event) =>
+                        setSource(index, { title: event.target.value })
+                      }
                     />
                     <TextField
                       label={e.sourceUrl}
@@ -392,34 +433,46 @@ function ArticleEditor({
                       value={source.url}
                       maxLength={500}
                       error={fieldError(`sources[${index}].url`)}
-                      onChange={(event) => setSource(index, { url: event.target.value })}
+                      onChange={(event) =>
+                        setSource(index, { url: event.target.value })
+                      }
                     />
                     <SelectField
                       label={e.sourceKind}
                       value={source.kind}
                       options={sourceKinds}
                       error={fieldError(`sources[${index}].kind`)}
-                      onChange={(event) => setSource(index, { kind: event.target.value as SourceKind })}
+                      onChange={(event) =>
+                        setSource(index, {
+                          kind: event.target.value as SourceKind,
+                        })
+                      }
                     />
                     <TextField
                       label={`${e.sourceAuthor} ${strings.editorial.common.optional}`}
                       value={source.author}
                       maxLength={150}
                       error={fieldError(`sources[${index}].author`)}
-                      onChange={(event) => setSource(index, { author: event.target.value })}
+                      onChange={(event) =>
+                        setSource(index, { author: event.target.value })
+                      }
                     />
                     <TextField
                       label={`${e.sourceDate} ${strings.editorial.common.optional}`}
                       type="date"
                       value={source.publishedOn}
-                      onChange={(event) => setSource(index, { publishedOn: event.target.value })}
+                      onChange={(event) =>
+                        setSource(index, { publishedOn: event.target.value })
+                      }
                     />
                     <TextField
                       label={`${e.sourceNote} ${strings.editorial.common.optional}`}
                       value={source.contextNote}
                       maxLength={400}
                       error={fieldError(`sources[${index}].contextNote`)}
-                      onChange={(event) => setSource(index, { contextNote: event.target.value })}
+                      onChange={(event) =>
+                        setSource(index, { contextNote: event.target.value })
+                      }
                     />
                   </div>
                 </li>
@@ -427,20 +480,26 @@ function ArticleEditor({
             </ol>
           </Panel>
 
-          <Panel title={`${e.sectionVideo} ${strings.editorial.common.optional}`}>
+          <Panel
+            title={`${e.sectionVideo} ${strings.editorial.common.optional}`}
+          >
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField
                 label={e.videoUrl}
                 value={form.video.url}
                 error={fieldError("video.url")}
-                onChange={(event) => set("video", { ...form.video, url: event.target.value })}
+                onChange={(event) =>
+                  set("video", { ...form.video, url: event.target.value })
+                }
               />
               <TextField
                 label={e.videoTitle}
                 value={form.video.title}
                 maxLength={120}
                 error={fieldError("video.title")}
-                onChange={(event) => set("video", { ...form.video, title: event.target.value })}
+                onChange={(event) =>
+                  set("video", { ...form.video, title: event.target.value })
+                }
               />
               <div className="sm:col-span-2">
                 <TextField
@@ -448,7 +507,9 @@ function ArticleEditor({
                   value={form.video.note}
                   maxLength={300}
                   error={fieldError("video.note")}
-                  onChange={(event) => set("video", { ...form.video, note: event.target.value })}
+                  onChange={(event) =>
+                    set("video", { ...form.video, note: event.target.value })
+                  }
                 />
               </div>
             </div>
@@ -475,7 +536,13 @@ function ArticleEditor({
   );
 }
 
-function StatusPanel({ existing, dirty }: { existing: EditorialArticle; dirty: boolean }) {
+function StatusPanel({
+  existing,
+  dirty,
+}: {
+  existing: EditorialArticle;
+  dirty: boolean;
+}) {
   const notify = useNotify();
   const transition = useArticleTransition();
   const [confirm, setConfirm] = useState<"unpublish" | "archive" | null>(null);
@@ -508,7 +575,9 @@ function StatusPanel({ existing, dirty }: { existing: EditorialArticle; dirty: b
       actions={<Badge>{strings.editorial.status[existing.status]}</Badge>}
     >
       <div className="flex flex-col gap-5">
-        {existing.status === "published" ? <SealExplanation seal={detail.card.seal} /> : null}
+        {existing.status === "published" ? (
+          <SealExplanation seal={detail.card.seal} />
+        ) : null}
 
         {existing.status !== "published" ? (
           <section aria-labelledby="checklist" className="flex flex-col gap-2">
@@ -517,7 +586,10 @@ function StatusPanel({ existing, dirty }: { existing: EditorialArticle; dirty: b
             </h3>
             <ul className="flex flex-col gap-1 text-sm">
               {checks.map((check) => (
-                <li key={check.label} className={check.ok ? "text-fg" : "text-danger"}>
+                <li
+                  key={check.label}
+                  className={check.ok ? "text-fg" : "text-danger"}
+                >
                   {check.ok ? e.checkOk : e.checkMissing}: {check.label}
                 </li>
               ))}
@@ -525,9 +597,7 @@ function StatusPanel({ existing, dirty }: { existing: EditorialArticle; dirty: b
           </section>
         ) : null}
 
-        {dirty ? (
-          <Alert variant="info" message={e.saveFirst} />
-        ) : null}
+        {dirty ? <Alert variant="info" message={e.saveFirst} /> : null}
         {transition.isError ? (
           <Alert variant="error" message={describeError(transition.error)} />
         ) : null}
@@ -544,7 +614,11 @@ function StatusPanel({ existing, dirty }: { existing: EditorialArticle; dirty: b
             </Button>
           ) : null}
           {existing.status === "archived" ? (
-            <Button variant="secondary" disabled={dirty} onClick={() => run("unpublish", e.unpublished)}>
+            <Button
+              variant="secondary"
+              disabled={dirty}
+              onClick={() => run("unpublish", e.unpublished)}
+            >
               {e.restore}
             </Button>
           ) : null}
@@ -601,7 +675,9 @@ function CorrectionForm({ id }: { id: string }) {
   const notify = useNotify();
   const add = useAddCorrection();
   const [text, setText] = useState("");
-  const serverError = isApiError(add.error) ? add.error.errors.text?.[0] : undefined;
+  const serverError = isApiError(add.error)
+    ? add.error.errors.text?.[0]
+    : undefined;
 
   return (
     <form

@@ -1,10 +1,21 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
-import { Badge, Button, StateView, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
+import {
+  Badge,
+  Button,
+  StateView,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from "@/core/ui";
 import { useVerify, useWithdrawVerification } from "../../api/mutations";
 import { useReviewQueue, useReviewVerifications } from "../../api/queries";
-import type { ArticleCard as ArticleCardData, ReviewVerification } from "../../api/schemas";
+import type {
+  ArticleCard as ArticleCardData,
+  ReviewVerification,
+} from "../../api/schemas";
 import { ArticleCard } from "../../components/ArticleCard";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState, Pager } from "../../components/Feedback";
@@ -53,7 +64,10 @@ function QueueTab() {
   const [target, setTarget] = useState<ArticleCardData | null>(null);
 
   if (queue.isPending) return <LoadingState />;
-  if (queue.isError) return <LoadError error={queue.error} onRetry={() => void queue.refetch()} />;
+  if (queue.isError)
+    return (
+      <LoadError error={queue.error} onRetry={() => void queue.refetch()} />
+    );
   if (queue.data.items.length === 0)
     return <StateView status="success" title={r.queueEmpty} />;
 
@@ -80,22 +94,40 @@ function QueueTab() {
               </Link>
               {card.seal.requiredReviews > 1 ? (
                 <span className="text-sm text-muted">
-                  {r.progress(card.seal.activeReviews, card.seal.requiredReviews)}
+                  {r.progress(
+                    card.seal.activeReviews,
+                    card.seal.requiredReviews,
+                  )}
                 </span>
               ) : null}
             </div>
           </li>
         ))}
       </ul>
-      <Pager page={queue.data.page} totalPages={queue.data.totalPages} onPage={setPage} />
+      <Pager
+        page={queue.data.page}
+        totalPages={queue.data.totalPages}
+        onPage={setPage}
+      />
 
       {target ? (
         <PromptDialog
           title={`${r.verifyTitle}: ${target.title}`}
           description={r.verifyDescription}
           fields={[
-            { name: "scope", label: r.scope, hint: r.scopeHint, minLength: 10, maxLength: 500 },
-            { name: "note", label: `${r.note} ${strings.editorial.common.optional}`, minLength: 0, maxLength: 500 },
+            {
+              name: "scope",
+              label: r.scope,
+              hint: r.scopeHint,
+              minLength: 10,
+              maxLength: 500,
+            },
+            {
+              name: "note",
+              label: `${r.note} ${strings.editorial.common.optional}`,
+              minLength: 0,
+              maxLength: 500,
+            },
           ]}
           confirmLabel={r.verify}
           pending={verify.isPending}
@@ -103,7 +135,11 @@ function QueueTab() {
           onClose={() => setTarget(null)}
           onSubmit={(values) =>
             verify.mutate(
-              { id: target.id, scope: values.scope ?? "", note: values.note ?? "" },
+              {
+                id: target.id,
+                scope: values.scope ?? "",
+                note: values.note ?? "",
+              },
               {
                 onSuccess: () => {
                   notify(r.verified);
@@ -126,7 +162,8 @@ function VerificationsTab() {
   const [target, setTarget] = useState<ReviewVerification | null>(null);
 
   if (list.isPending) return <LoadingState />;
-  if (list.isError) return <LoadError error={list.error} onRetry={() => void list.refetch()} />;
+  if (list.isError)
+    return <LoadError error={list.error} onRetry={() => void list.refetch()} />;
   if (list.data.items.length === 0)
     return <StateView status="empty" title={r.verificationsEmpty} />;
 
@@ -134,7 +171,10 @@ function VerificationsTab() {
     <div className="flex flex-col gap-4">
       <ul className="flex flex-col gap-3">
         {list.data.items.map((item) => (
-          <li key={item.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4">
+          <li
+            key={item.id}
+            className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={agoraPaths.article(item.articleSlug)}
@@ -142,15 +182,21 @@ function VerificationsTab() {
               >
                 {item.articleTitle}
               </Link>
-              {item.isCurrent ? null : <Badge variant="warning">{r.previous}</Badge>}
+              {item.isCurrent ? null : (
+                <Badge variant="warning">{r.previous}</Badge>
+              )}
             </div>
-            <p className="text-sm text-muted">{r.verifiedBy(item.reviewerName, formatDate(item.verifiedAt))}</p>
+            <p className="text-sm text-muted">
+              {r.verifiedBy(item.reviewerName, formatDate(item.verifiedAt))}
+            </p>
             <p className="text-sm text-fg-secondary">
-              <span className="font-semibold">{strings.article.scope}:</span> {item.scope}
+              <span className="font-semibold">{strings.article.scope}:</span>{" "}
+              {item.scope}
             </p>
             {item.note ? (
               <p className="text-sm text-fg-secondary">
-                <span className="font-semibold">{strings.article.note}:</span> {item.note}
+                <span className="font-semibold">{strings.article.note}:</span>{" "}
+                {item.note}
               </p>
             ) : null}
             <div>
@@ -167,13 +213,24 @@ function VerificationsTab() {
           </li>
         ))}
       </ul>
-      <Pager page={list.data.page} totalPages={list.data.totalPages} onPage={setPage} />
+      <Pager
+        page={list.data.page}
+        totalPages={list.data.totalPages}
+        onPage={setPage}
+      />
 
       {target ? (
         <PromptDialog
           title={`${r.withdrawTitle}: ${target.articleTitle}`}
           description={r.withdrawDescription}
-          fields={[{ name: "note", label: r.withdrawNote, minLength: 10, maxLength: 500 }]}
+          fields={[
+            {
+              name: "note",
+              label: r.withdrawNote,
+              minLength: 10,
+              maxLength: 500,
+            },
+          ]}
           confirmLabel={r.withdraw}
           pending={withdraw.isPending}
           error={withdraw.error}

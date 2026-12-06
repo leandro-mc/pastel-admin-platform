@@ -1,4 +1,15 @@
-import { BedDouble, Car, HeartPulse, Lightbulb, ShoppingBag, ShoppingBasket, Tag, Ticket, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import {
+  BedDouble,
+  Car,
+  HeartPulse,
+  Lightbulb,
+  ShoppingBag,
+  ShoppingBasket,
+  Tag,
+  Ticket,
+  UtensilsCrossed,
+  type LucideIcon,
+} from "lucide-react";
 import { useCategories } from "../api/queries";
 import { chipClass } from "./styles";
 

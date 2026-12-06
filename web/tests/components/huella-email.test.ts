@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { gmailHref, isAddress, mailtoHref, wholeEmail } from "../../src/modules/huella/lib/email";
+import {
+  gmailHref,
+  isAddress,
+  mailtoHref,
+  wholeEmail,
+} from "../../src/modules/huella/lib/email";
 
 describe("enlaces del correo de postulación", () => {
   it("arma un mailto con el destinatario, el asunto y el cuerpo con saltos de línea de correo", () => {
-    const href = mailtoHref("seleccion@empresa.com", "Postulación: Dev - Ana", "Hola,\n\nAdjunto mi CV.");
+    const href = mailtoHref(
+      "seleccion@empresa.com",
+      "Postulación: Dev - Ana",
+      "Hola,\n\nAdjunto mi CV.",
+    );
 
     expect(href.startsWith("mailto:seleccion@empresa.com?")).toBe(true);
     expect(href).toContain("subject=Postulaci%C3%B3n%3A%20Dev%20-%20Ana");
@@ -11,9 +20,16 @@ describe("enlaces del correo de postulación", () => {
   });
 
   it("sin un destinatario válido deja el «Para» vacío en vez de armar un enlace con campos de más", () => {
-    for (const bad of ["", "no es correo", "a@b.com?bcc=otro@x.com", "a@b.com,otro@x.com"]) {
+    for (const bad of [
+      "",
+      "no es correo",
+      "a@b.com?bcc=otro@x.com",
+      "a@b.com,otro@x.com",
+    ]) {
       expect(isAddress(bad)).toBe(false);
-      expect(mailtoHref(bad, "Asunto", "Cuerpo").startsWith("mailto:?subject=")).toBe(true);
+      expect(
+        mailtoHref(bad, "Asunto", "Cuerpo").startsWith("mailto:?subject="),
+      ).toBe(true);
       expect(gmailHref(bad, "Asunto", "Cuerpo")).not.toContain("to=");
     }
   });

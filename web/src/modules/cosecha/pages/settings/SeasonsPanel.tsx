@@ -1,6 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { useNotify } from "@/core/notifications";
-import { Button, ConfirmDialog, Dialog, SelectField, StateView, TextField } from "@/core/ui";
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  SelectField,
+  StateView,
+  TextField,
+} from "@/core/ui";
 import {
   useCreateSeason,
   useSetSeasonStatus,
@@ -68,7 +75,11 @@ function SeasonDialog({
   };
 
   return (
-    <Dialog className={densityClass} title={season ? t.editTitle : t.newTitle} onClose={onClose}>
+    <Dialog
+      className={densityClass}
+      title={season ? t.editTitle : t.newTitle}
+      onClose={onClose}
+    >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField
           label={t.name}
@@ -116,7 +127,8 @@ function SeasonDialog({
           value={price}
           onChange={(event) => setPrice(event.target.value)}
           error={
-            priceError ?? fieldMessage(mutation.error, "defaultProducerPricePerKg")
+            priceError ??
+            fieldMessage(mutation.error, "defaultProducerPricePerKg")
           }
           required
         />
@@ -198,48 +210,55 @@ export function SeasonsPanel({ canManage }: { canManage: boolean }) {
             <StateView status="empty" title={t.empty} />
           ) : (
             <DataTable>
-                <thead>
-                  <tr>
-                    <th className={th}>{t.name}</th>
-                    <th className={th}>{t.product}</th>
-                    <th className={th}>
-                      {t.startsOn} – {t.endsOn}
-                    </th>
-                    <th className={thNumber}>{t.price}</th>
-                    <th className={th}>{t.status}</th>
-                    {canManage ? <th className={th}>{t.actions}</th> : null}
+              <thead>
+                <tr>
+                  <th className={th}>{t.name}</th>
+                  <th className={th}>{t.product}</th>
+                  <th className={th}>
+                    {t.startsOn} – {t.endsOn}
+                  </th>
+                  <th className={thNumber}>{t.price}</th>
+                  <th className={th}>{t.status}</th>
+                  {canManage ? <th className={th}>{t.actions}</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((season) => (
+                  <tr key={season.id}>
+                    <td className={td}>{season.name}</td>
+                    <td className={td}>{season.productName}</td>
+                    <td className={td}>
+                      {formatDate(season.startsOn)} –{" "}
+                      {formatDate(season.endsOn)}
+                    </td>
+                    <td className={tdNumber}>
+                      {formatCrc(season.defaultProducerPricePerKg)}
+                    </td>
+                    <td className={td}>
+                      <StatusBadge kind="season" value={season.status} />
+                    </td>
+                    {canManage ? (
+                      <td className={td}>
+                        <div className="flex flex-wrap gap-1">
+                          <Button
+                            variant="link"
+                            onClick={() => setEditing(season)}
+                          >
+                            {strings.common.edit}
+                          </Button>
+                          <Button
+                            variant="link"
+                            onClick={() => setToggling(season)}
+                          >
+                            {season.status === "Active" ? t.close : t.reopen}
+                          </Button>
+                        </div>
+                      </td>
+                    ) : null}
                   </tr>
-                </thead>
-                <tbody>
-                  {items.map((season) => (
-                    <tr key={season.id}>
-                      <td className={td}>{season.name}</td>
-                      <td className={td}>{season.productName}</td>
-                      <td className={td}>
-                        {formatDate(season.startsOn)} – {formatDate(season.endsOn)}
-                      </td>
-                      <td className={tdNumber}>
-                        {formatCrc(season.defaultProducerPricePerKg)}
-                      </td>
-                      <td className={td}>
-                        <StatusBadge kind="season" value={season.status} />
-                      </td>
-                      {canManage ? (
-                        <td className={td}>
-                          <div className="flex flex-wrap gap-1">
-                            <Button variant="link" onClick={() => setEditing(season)}>
-                              {strings.common.edit}
-                            </Button>
-                            <Button variant="link" onClick={() => setToggling(season)}>
-                              {season.status === "Active" ? t.close : t.reopen}
-                            </Button>
-                          </div>
-                        </td>
-                      ) : null}
-                    </tr>
-                  ))}
-                </tbody>
-              </DataTable>
+                ))}
+              </tbody>
+            </DataTable>
           )
         }
       </QueryState>
@@ -255,9 +274,7 @@ export function SeasonsPanel({ canManage }: { canManage: boolean }) {
           message={
             toggling.status === "Active" ? t.closeMessage : t.reopenMessage
           }
-          confirmLabel={
-            toggling.status === "Active" ? t.close : t.reopen
-          }
+          confirmLabel={toggling.status === "Active" ? t.close : t.reopen}
           cancelLabel={strings.common.cancel}
           pendingLabel={strings.common.saving}
           pending={setStatus.isPending}

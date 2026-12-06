@@ -6,9 +6,16 @@ import { axe } from "vitest-axe";
 import { HomeView } from "../../src/modules/agora/components/HomeView";
 import { SealBadge } from "../../src/modules/agora/components/SealBadge";
 import { VideoFacade } from "../../src/modules/agora/components/VideoFacade";
-import type { ArticleCard, Home, Seal } from "../../src/modules/agora/api/schemas";
+import type {
+  ArticleCard,
+  Home,
+  Seal,
+} from "../../src/modules/agora/api/schemas";
 import { MarkdownView } from "../../src/modules/agora/lib/MarkdownView";
-import { isSafeHref, parseMarkdown } from "../../src/modules/agora/lib/markdown";
+import {
+  isSafeHref,
+  parseMarkdown,
+} from "../../src/modules/agora/lib/markdown";
 import { strings } from "../../src/modules/agora/strings";
 import { AuthContext, type AuthContextValue } from "../../src/core/auth";
 
@@ -18,7 +25,10 @@ const seal = (state: Seal["state"], names: string[] = []): Seal => ({
   state,
   activeReviews: names.length,
   requiredReviews: 1,
-  verifiers: names.map((name) => ({ name, verifiedAt: "2026-11-02T12:00:00Z" })),
+  verifiers: names.map((name) => ({
+    name,
+    verifiedAt: "2026-11-02T12:00:00Z",
+  })),
 });
 
 describe("agora · Markdown seguro", () => {
@@ -30,7 +40,7 @@ describe("agora · Markdown seguro", () => {
     "[clic](data:text/html;base64,PHNjcmlwdD4=)",
     "[clic](&#106;avascript:alert(1))",
     "![pixel](https://evil.example/pixel.png)",
-    "<a href=\"javascript:alert(1)\">x</a>",
+    '<a href="javascript:alert(1)">x</a>',
   ].join("\n\n");
 
   it("no produce HTML ejecutable: el HTML crudo se ve como texto y los enlaces peligrosos se descartan", () => {
@@ -61,8 +71,15 @@ describe("agora · Markdown seguro", () => {
       "## Título\n\nTexto con **negrita** y [un enlace](https://example.org).\n\n- uno\n- dos\n\n> Cita\n",
     );
 
-    expect(blocks.map((block) => block.type)).toEqual(["heading", "paragraph", "list", "quote"]);
-    render(<MarkdownView source="Un [enlace](https://example.org) con **negrita**." />);
+    expect(blocks.map((block) => block.type)).toEqual([
+      "heading",
+      "paragraph",
+      "list",
+      "quote",
+    ]);
+    render(
+      <MarkdownView source="Un [enlace](https://example.org) con **negrita**." />,
+    );
     const link = screen.getByRole("link", { name: "enlace" });
     expect(link).toHaveAttribute("href", "https://example.org");
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
@@ -78,29 +95,39 @@ describe("agora · sello de verificación", () => {
     expect(screen.getByText(strings.seal.modified)).toBeInTheDocument();
 
     rerender(<SealBadge seal={seal("verified", ["Ana Rojas"])} />);
-    expect(screen.getByText(/^Verificado por Ana Rojas el .+/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Verificado por Ana Rojas el .+/),
+    ).toBeInTheDocument();
   });
 
   it("no tiene problemas de accesibilidad detectables", async () => {
-    const { container } = render(<SealBadge seal={seal("verified", ["Ana Rojas"])} />);
+    const { container } = render(
+      <SealBadge seal={seal("verified", ["Ana Rojas"])} />,
+    );
 
     expect(await axe(container)).toHaveNoViolations();
   });
 });
 
 describe("agora · video con fachada", () => {
-  const video = { provider: "youTube" as const, videoId: "dQw4w9WgXcQ", title: "Entrevista", note: null };
+  const video = {
+    provider: "youTube" as const,
+    videoId: "dQw4w9WgXcQ",
+    title: "Entrevista",
+    note: null,
+  };
 
   it("no carga YouTube hasta que la persona lo pide y siempre ofrece el enlace directo", async () => {
     const { container } = render(<VideoFacade video={video} />);
 
     expect(container.querySelector("iframe")).toBeNull();
-    expect(screen.getByRole("link", { name: /Ver en YouTube/ })).toHaveAttribute(
-      "href",
-      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-    );
+    expect(
+      screen.getByRole("link", { name: /Ver en YouTube/ }),
+    ).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
 
-    await userEvent.click(screen.getByRole("button", { name: /Reproducir video/ }));
+    await userEvent.click(
+      screen.getByRole("button", { name: /Reproducir video/ }),
+    );
 
     const frame = container.querySelector("iframe");
     expect(frame?.getAttribute("src")).toMatch(
@@ -110,7 +137,9 @@ describe("agora · video con fachada", () => {
 
   it("rechaza un identificador manipulado", () => {
     const { container } = render(
-      <VideoFacade video={{ ...video, videoId: 'x"><script>alert(1)</script>' }} />,
+      <VideoFacade
+        video={{ ...video, videoId: 'x"><script>alert(1)</script>' }}
+      />,
     );
 
     expect(container).toBeEmptyDOMElement();
@@ -140,7 +169,9 @@ const home: Home = {
   dailyPicksMinutes: 12,
   recent: [card(4), card(5, "filosofia")],
   series: [],
-  categories: [{ slug: "historia", name: "Historia", description: null, articleCount: 3 }],
+  categories: [
+    { slug: "historia", name: "Historia", description: null, articleCount: 3 },
+  ],
   news: [
     {
       id: "n1",
@@ -156,7 +187,10 @@ const home: Home = {
 };
 
 describe("agora · inicio finito (AG-INI-01)", () => {
-  const anonymous = { status: "anonymous", hasPermission: () => false } as unknown as AuthContextValue;
+  const anonymous = {
+    status: "anonymous",
+    hasPermission: () => false,
+  } as unknown as AuthContextValue;
   const view = () =>
     render(
       <AuthContext.Provider value={anonymous}>
@@ -169,8 +203,14 @@ describe("agora · inicio finito (AG-INI-01)", () => {
   it("termina con «Está al día» y no ofrece cargar más ni desplazamiento infinito", () => {
     view();
 
-    expect(screen.getByRole("heading", { name: strings.home.endTitle })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /cargar más|ver más|más resultados/i })).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: strings.home.endTitle }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: /cargar más|ver más|más resultados/i,
+      }),
+    ).toBeNull();
     expect(screen.getAllByRole("article")).toHaveLength(5);
   });
 });
@@ -178,7 +218,9 @@ describe("agora · inicio finito (AG-INI-01)", () => {
 describe("agora · voz de la interfaz (AG-TXT-01)", () => {
   it("usa el trato de usted: sin voseo ni tuteo en los textos", () => {
     const text = JSON.stringify(strings, (_key, value: unknown) =>
-      typeof value === "function" ? (value as (...args: never[]) => string).toString() : value,
+      typeof value === "function"
+        ? (value as (...args: never[]) => string).toString()
+        : value,
     );
     const voseoOTuteo =
       /\b(vos|tenés|querés|podés|sabés|hacé|mirá|elegí|escribí|iniciá|tú|tienes|quieres|puedes|sabes|haz|mira|elige|escribe tu|tu cuenta|tus )\b/i;

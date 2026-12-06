@@ -13,6 +13,10 @@ export function FormAlert({
   if (!error) return null;
   const shown = describeError(error, fallback);
   return (
-    <Alert variant="error" message={shown.message} supportCode={shown.traceId} />
+    <Alert
+      variant="error"
+      message={shown.message}
+      supportCode={shown.traceId}
+    />
   );
 }

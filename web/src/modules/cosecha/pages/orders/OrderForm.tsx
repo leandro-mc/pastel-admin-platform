@@ -27,10 +27,14 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
   const update = useUpdateOrder();
   const mutation = order ? update : create;
 
-  const activeSeason = seasons.data?.find((season) => season.status === "Active");
+  const activeSeason = seasons.data?.find(
+    (season) => season.status === "Active",
+  );
   const [buyerId, setBuyerId] = useState(order?.summary.buyerId ?? "");
   const [seasonId, setSeasonId] = useState(order?.summary.seasonId ?? "");
-  const [requiredOn, setRequiredOn] = useState(order?.summary.requiredOn ?? nextThursdayIso());
+  const [requiredOn, setRequiredOn] = useState(
+    order?.summary.requiredOn ?? nextThursdayIso(),
+  );
   const [notes, setNotes] = useState(order?.notes ?? "");
   const [note, setNote] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -46,7 +50,9 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
   const [invalid, setInvalid] = useState<Record<string, string>>({});
 
   const setLine = (index: number, patch: Partial<LineRow>) =>
-    setLines((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+    setLines((rows) =>
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -54,9 +60,15 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
     const parsed = lines.map((row, index) => {
       const kilograms = parseDecimal(row.kilograms);
       const price = parseDecimal(row.pricePerKg);
-      if (kilograms === null) problems[`lines[${index}].kilograms`] = strings.common.invalidNumber;
-      if (price === null) problems[`lines[${index}].pricePerKg`] = strings.common.invalidNumber;
-      return { productId: row.productId, kilograms: kilograms ?? 0, pricePerKg: price ?? 0 };
+      if (kilograms === null)
+        problems[`lines[${index}].kilograms`] = strings.common.invalidNumber;
+      if (price === null)
+        problems[`lines[${index}].pricePerKg`] = strings.common.invalidNumber;
+      return {
+        productId: row.productId,
+        kilograms: kilograms ?? 0,
+        pricePerKg: price ?? 0,
+      };
     });
     setInvalid(problems);
     if (Object.keys(problems).length > 0) return;
@@ -71,7 +83,8 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
       note: note.trim() || undefined,
       version: order?.summary.version,
     };
-    if (order) update.mutate({ id: order.summary.id, body }, { onSuccess: onDone });
+    if (order)
+      update.mutate({ id: order.summary.id, body }, { onSuccess: onDone });
     else create.mutate(body, { onSuccess: onDone });
   };
 
@@ -94,7 +107,11 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
             options={(buyers.data?.items ?? [])
               .filter((buyer) => !buyer.isArchived)
               .map((buyer) => ({ value: buyer.id, label: buyer.name }))}
-            hint={buyers.data && buyers.data.items.length === 0 ? t.needBuyers : undefined}
+            hint={
+              buyers.data && buyers.data.items.length === 0
+                ? t.needBuyers
+                : undefined
+            }
             error={fieldMessage(mutation.error, "buyerId")}
           />
           <SelectField
@@ -128,7 +145,9 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
               label={t.product}
               placeholder={t.productPlaceholder}
               value={row.productId}
-              onChange={(event) => setLine(index, { productId: event.target.value })}
+              onChange={(event) =>
+                setLine(index, { productId: event.target.value })
+              }
               options={productOptions(row.productId)}
               error={fieldMessage(mutation.error, `lines[${index}].productId`)}
             />
@@ -136,15 +155,25 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
               label={t.kilograms}
               inputMode="decimal"
               value={row.kilograms}
-              onChange={(event) => setLine(index, { kilograms: event.target.value })}
-              error={invalid[`lines[${index}].kilograms`] ?? fieldMessage(mutation.error, `lines[${index}].kilograms`)}
+              onChange={(event) =>
+                setLine(index, { kilograms: event.target.value })
+              }
+              error={
+                invalid[`lines[${index}].kilograms`] ??
+                fieldMessage(mutation.error, `lines[${index}].kilograms`)
+              }
             />
             <TextField
               label={t.pricePerKg}
               inputMode="decimal"
               value={row.pricePerKg}
-              onChange={(event) => setLine(index, { pricePerKg: event.target.value })}
-              error={invalid[`lines[${index}].pricePerKg`] ?? fieldMessage(mutation.error, `lines[${index}].pricePerKg`)}
+              onChange={(event) =>
+                setLine(index, { pricePerKg: event.target.value })
+              }
+              error={
+                invalid[`lines[${index}].pricePerKg`] ??
+                fieldMessage(mutation.error, `lines[${index}].pricePerKg`)
+              }
             />
           </div>
         ))}
@@ -183,7 +212,11 @@ export function OrderForm({ order, onDone, onCancel }: Props) {
         <Button variant="secondary" type="button" onClick={onCancel}>
           {strings.common.cancel}
         </Button>
-        <Button type="submit" loading={mutation.isPending} loadingLabel={strings.common.saving}>
+        <Button
+          type="submit"
+          loading={mutation.isPending}
+          loadingLabel={strings.common.saving}
+        >
           {strings.common.save}
         </Button>
       </div>

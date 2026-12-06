@@ -11,11 +11,7 @@ import {
 } from "@/core/ui";
 import { useSaveProfile } from "../api/hooks";
 import type { Profile } from "../api/schemas";
-import {
-  LinkGlyph,
-  linkIconKeys,
-  resolveLinkIcon,
-} from "../lib/linkIcons";
+import { LinkGlyph, linkIconKeys, resolveLinkIcon } from "../lib/linkIcons";
 import { strings } from "../strings";
 import { ErrorNotice, fieldError } from "./Form";
 import { newKey } from "./SectionEditor";
@@ -241,7 +237,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                   <CheckboxField
                     label={t.linkPublic}
                     checked={link.isPublic}
-                    onChange={(e) => setLink(index, { isPublic: e.target.checked })}
+                    onChange={(e) =>
+                      setLink(index, { isPublic: e.target.checked })
+                    }
                   />
                   <Button
                     variant="ghost"
