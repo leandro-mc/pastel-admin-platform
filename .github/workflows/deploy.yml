@@ -89,7 +89,7 @@ jobs:
           BACKUP_REPO: ${{ vars.BACKUP_REPO }}
           GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          ./scripts/install-age.sh
           ./scripts/backup-db.sh pre-deploy
       - name: Desplegar en Render
         id: render
