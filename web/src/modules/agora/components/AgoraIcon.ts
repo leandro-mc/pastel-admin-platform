@@ -1,8 +1,10 @@
 import { createLucideIcon } from "lucide-react";
 
-/** La marca de Ágora (una «Á» en forma de arco) como ícono de línea, para la navegación de Pastel. */
+/** Glifo de Ágora para la navegación de Pastel (24 px, trazo 2, hereda el color). */
 export const AgoraIcon = createLucideIcon("agora", [
-  ["path", { d: "M5 21v-6a7 7 0 0 1 14 0v6", key: "arco" }],
-  ["path", { d: "M5 16h14", key: "travesaño" }],
-  ["path", { d: "m10.5 4.5 4-2.5", key: "tilde" }],
+  ["path", { d: "M12 6 5 21", key: "agora-0" }],
+  ["path", { d: "M12 6 19 21", key: "agora-1" }],
+  ["path", { d: "M12 6 9 21", key: "agora-2" }],
+  ["path", { d: "M8.2 16h7.6", key: "agora-3" }],
+  ["path", { d: "m13 3.5 2.5-2", key: "agora-4" }],
 ]);

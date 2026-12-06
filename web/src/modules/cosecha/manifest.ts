@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   Package,
   Settings,
-  Sprout,
   Store,
   Target,
   Truck,
@@ -12,6 +11,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
+import { CosechaIcon } from "./components/CosechaIcon";
 import { cosechaPermissions } from "./paths";
 import { strings } from "./strings";
 
@@ -21,7 +21,7 @@ export default {
   code: "cosecha",
   name: strings.name,
   tagline: strings.tagline,
-  icon: Sprout,
+  icon: CosechaIcon,
   order: 40,
   basePath: "/cosecha",
   access: "permission",

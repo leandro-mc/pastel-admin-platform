@@ -1,12 +1,13 @@
-import { Calendar, CalendarClock, CalendarDays, Clock, ListChecks, Settings, Upload } from "lucide-react";
+import { Calendar, CalendarClock, CalendarDays, Clock, Settings, Upload } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
+import { BrisaIcon } from "./components/BrisaIcon";
 import { strings } from "./strings";
 
 export default {
   code: "brisa",
   name: strings.name,
   tagline: strings.tagline,
-  icon: ListChecks,
+  icon: BrisaIcon,
   order: 10,
   basePath: "/brisa",
   access: "permission",

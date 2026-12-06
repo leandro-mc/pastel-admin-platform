@@ -1,6 +1,6 @@
 # Huella — ficha de producto
 
-Perfil profesional y postulaciones del propietario. Icono `Footprints` · esquema `huella` · ruta `/huella` · API `/api/huella`.
+Perfil profesional y postulaciones del propietario. Icono propio (`HuellaIcon`) y logo · esquema `huella` · ruta `/huella` · API `/api/huella`.
 
 ## 1. Propósito
 Un **banco privado** con todo lo que el Owner/Superuser ha hecho, del que la IA redacta CV, cartas y correos a la medida de cada oferta, y un **perfil web** publicable con un único enlace secreto para reclutadores. No hay perfiles por usuario ni forma de descubrirlo (catálogo, búsqueda o directorio).
