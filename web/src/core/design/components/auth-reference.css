@@ -280,3 +280,72 @@
     transition: none;
   }
 }
+
+/*
+ * Ingreso y registro compactos: el formulario debe caber en pantalla sin desplazar. Si aun así hace falta desplazar,
+ * la historia de la izquierda queda fija y centrada, y solo se mueve el formulario. Todo en rem: sigue la escala del texto.
+ */
+.auth-page {
+  /* `clip` recorta igual que `hidden` pero no crea un contenedor de desplazamiento: así `sticky` actúa contra la ventana. */
+  overflow: clip;
+  /* Lo que rodea al cuerpo (barra superior, márgenes y pie) y la distancia a la que se ancla la historia. */
+  --auth-chrome: 9.5rem;
+  --auth-top: 5rem;
+}
+.auth-topbar {
+  min-height: 4.5rem;
+}
+.auth-main {
+  align-items: stretch;
+  padding: 0.5rem 0 1.25rem;
+}
+.auth-footer {
+  padding-block: 0.75rem;
+}
+.auth-orbit-art {
+  bottom: -2rem;
+}
+.auth-form-card {
+  gap: 0.75rem;
+  padding: 1.5rem clamp(1.4rem, 2.5vw, 2.25rem) 1.15rem;
+}
+.auth-card-eyebrow {
+  margin-bottom: 0.3rem;
+}
+.auth-form-heading {
+  margin: 0;
+}
+.auth-form-subtitle {
+  margin: 0.3rem 0 0.25rem;
+}
+/* La llave va a la derecha, en la línea del título, en vez de ocupar una fila propia. */
+.auth-card-kicker {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  margin: 0;
+  border-radius: 0.8rem;
+}
+.auth-card-kicker svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.auth-card-foot {
+  margin-top: 0;
+  padding-top: 0.7rem;
+}
+.auth-privacy-note {
+  margin-top: 0.7rem;
+}
+@media (min-width: 681px) {
+  .auth-story {
+    position: sticky;
+    top: var(--auth-top);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: start;
+    min-height: calc(100vh - var(--auth-chrome));
+    min-height: calc(100dvh - var(--auth-chrome));
+  }
+}

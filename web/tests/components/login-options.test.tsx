@@ -94,7 +94,11 @@ describe("LoginPage (F0-G11)", () => {
 });
 
 describe("RegisterForm password policy (F0-S211, client side)", () => {
-  async function fill(password: string, accept = true) {
+  async function fill(
+    password: string,
+    accept = true,
+    confirmation = password,
+  ) {
     const user = userEvent.setup();
     render(
       <RegisterForm
@@ -113,6 +117,10 @@ describe("RegisterForm password policy (F0-S211, client side)", () => {
     await user.type(
       screen.getByLabelText(identityStrings.login.password),
       password,
+    );
+    await user.type(
+      screen.getByLabelText(identityStrings.register.confirm),
+      confirmation,
     );
     if (accept) {
       await user.click(
@@ -149,6 +157,17 @@ describe("RegisterForm password policy (F0-S211, client side)", () => {
       "a".repeat(12),
       [], // sin aplicaciones elegidas
     );
+  });
+
+  it("does not register when the confirmation differs from the password", async () => {
+    state.register.mockResolvedValue(undefined);
+
+    await fill("a".repeat(12), true, "b".repeat(12));
+
+    expect(
+      await screen.findByText(identityStrings.validation.passwordMismatch),
+    ).toBeInTheDocument();
+    expect(state.register).not.toHaveBeenCalled();
   });
 
   it("does not register until the terms are accepted", async () => {

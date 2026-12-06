@@ -21,6 +21,7 @@ export const identityStrings = {
     nameLength: "El nombre debe tener entre 2 y 100 caracteres.",
     passwordLength: (min: number, max: number) =>
       `La contraseña debe tener entre ${min} y ${max} caracteres.`,
+    passwordMismatch: "Las contraseñas no coinciden.",
     termsRequired:
       "Debe aceptar los términos y condiciones para crear la cuenta.",
   },
@@ -54,10 +55,13 @@ export const identityStrings = {
     name: "Nombre completo",
     namePlaceholder: "Su nombre",
     submit: "Crear cuenta",
+    confirm: "Confirmar contraseña",
     apps: {
       title: "Aplicaciones que quiere usar",
       hint: "Podrá cambiarlas luego en «Mi cuenta».",
-      included: "Incluida en toda cuenta",
+      /** Las incluidas en toda cuenta salen marcadas y bloqueadas; este texto lo explica sin alargar la fila. */
+      includedHint: (names: string, count: number) =>
+        `${names} ${count === 1 ? "viene incluida" : "vienen incluidas"} en toda cuenta.`,
     },
     submitting: "Creando cuenta…",
     toLoginPrompt: "¿Ya tiene cuenta?",
