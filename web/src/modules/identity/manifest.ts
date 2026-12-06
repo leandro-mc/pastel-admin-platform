@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { routes } from "@/core/routes";
-import { identityPermissions, settingsPaths } from "./paths";
+import { identityPermissions, settingsPaths, termsPath } from "./paths";
 import { settingsStrings } from "./settings/strings";
 import { identityStrings } from "./strings";
 
@@ -94,6 +94,12 @@ export default {
       path: routes.login,
       session: false,
       lazy: () => import("./pages/LoginPage"),
+    },
+    {
+      path: termsPath,
+      session: false,
+      bare: true,
+      lazy: () => import("./pages/TermsPage"),
     },
     {
       path: routes.account,

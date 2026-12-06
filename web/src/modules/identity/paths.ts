@@ -12,6 +12,9 @@ export const settingsPaths = {
   roleAccess: (roleId: string) => `${routes.settings}/accesos/rol/${roleId}`,
 } as const;
 
+/** Términos y condiciones: página pública, sin sesión (`pages/TermsPage.tsx`). */
+export const termsPath = "/terminos";
+
 /** Códigos de permiso que usa la interfaz solo para mostrar u ocultar (la autorización real es del servidor). */
 export const identityPermissions = {
   usersRead: "settings.users.read",

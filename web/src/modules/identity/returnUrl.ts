@@ -12,8 +12,9 @@ const knownFirstSegments = new Set([
 ]);
 
 /**
- * Valida un retorno interno. Rechaza destinos externos, rutas dobles, backslashes
- * y la propia pantalla de login para evitar bucles de navegación.
+ * Valida un retorno interno. Rechaza destinos externos, rutas dobles, backslashes,
+ * la propia pantalla de login y la de cambio de contraseña (al guardarla se cierra
+ * la sesión: volver ahí tras ingresar confunde y deja en un bucle) para evitar bucles de navegación.
  */
 export function isSafeReturnUrl(value: string | null): value is string {
   if (!value) return false;
@@ -35,7 +36,9 @@ export function isSafeReturnUrl(value: string | null): value is string {
 
   const destination =
     (decoded.split(/[?#]/, 1)[0] || routes.home).replace(/\/+$/, "") || "/";
-  if (destination.toLowerCase() === routes.login.toLowerCase()) return false;
+  const lowered = destination.toLowerCase();
+  if (lowered === routes.login.toLowerCase()) return false;
+  if (lowered === routes.password.toLowerCase()) return false;
   const firstSegment = destination.split("/").filter(Boolean)[0];
   if (firstSegment && !knownFirstSegments.has(firstSegment)) return false;
 
