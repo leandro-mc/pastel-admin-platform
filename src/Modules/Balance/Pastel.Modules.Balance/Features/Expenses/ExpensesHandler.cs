@@ -123,9 +123,16 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
         var now = clock.UtcNow;
         var expense = new Expense
         {
-            GroupId = groupId, PayerParticipantId = payerId, Description = parsed.Value.Description, CategoryCode = parsed.Value.Category,
-            Amount = Money.ToDecimal(parsed.Value.Units, c.Currency), ExpenseDate = parsed.Value.Date,
-            CreatedAt = now, CreatedBy = access.AccountId, UpdatedAt = now, UpdatedBy = access.AccountId,
+            GroupId = groupId,
+            PayerParticipantId = payerId,
+            Description = parsed.Value.Description,
+            CategoryCode = parsed.Value.Category,
+            Amount = Money.ToDecimal(parsed.Value.Units, c.Currency),
+            ExpenseDate = parsed.Value.Date,
+            CreatedAt = now,
+            CreatedBy = access.AccountId,
+            UpdatedAt = now,
+            UpdatedBy = access.AccountId,
         };
         db.Expenses.Add(expense);
         journal.Record(groupId, GroupEventKinds.ExpenseCreated, Details(expense, c));
@@ -326,9 +333,16 @@ internal sealed class ExpensesHandler(BalanceDbContext db, GroupAccess access, G
             {
                 var expense = new Expense
                 {
-                    GroupId = groupId, PayerParticipantId = data.PayerId, Description = data.Description, CategoryCode = data.Category,
-                    Amount = Money.ToDecimal(data.Units, c.Currency), ExpenseDate = data.Date,
-                    CreatedAt = now, CreatedBy = access.AccountId, UpdatedAt = now, UpdatedBy = access.AccountId,
+                    GroupId = groupId,
+                    PayerParticipantId = data.PayerId,
+                    Description = data.Description,
+                    CategoryCode = data.Category,
+                    Amount = Money.ToDecimal(data.Units, c.Currency),
+                    ExpenseDate = data.Date,
+                    CreatedAt = now,
+                    CreatedBy = access.AccountId,
+                    UpdatedAt = now,
+                    UpdatedBy = access.AccountId,
                 };
                 db.Expenses.Add(expense);
                 journal.Record(groupId, GroupEventKinds.ExpenseCreated, Details(expense, c));

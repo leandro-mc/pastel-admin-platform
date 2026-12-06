@@ -16,7 +16,12 @@ public sealed class CvSectionRegenerationTests
         var profile = new Profile { Id = profileId, DisplayName = "Ana Pérez", Headline = "Ingeniera" };
         var current = new Experience
         {
-            Id = Guid.CreateVersion7(), ProfileId = profileId, Role = "Desarrolladora", Company = "Universidad X", StartDate = new(2026, 8, 1), IsVisible = true,
+            Id = Guid.CreateVersion7(),
+            ProfileId = profileId,
+            Role = "Desarrolladora",
+            Company = "Universidad X",
+            StartDate = new(2026, 8, 1),
+            IsVisible = true,
             Narrative = "Lideré el módulo de ensamblaje con 5 expertos.",
         };
         Skill S(string name, string category) => new() { Id = Guid.CreateVersion7(), ProfileId = profileId, Name = name, Category = category, IsVisible = true };

@@ -17,7 +17,13 @@ public sealed class CvCompetenciesTests
         var profile = new Profile { Id = profileId, DisplayName = "Ana Pérez", Headline = "Desarrolladora" };
         Experience Exp(string role, string company, DateOnly start, DateOnly? end) => new()
         {
-            Id = Guid.CreateVersion7(), ProfileId = profileId, Role = role, Company = company, StartDate = start, EndDate = end, IsVisible = true,
+            Id = Guid.CreateVersion7(),
+            ProfileId = profileId,
+            Role = role,
+            Company = company,
+            StartDate = start,
+            EndDate = end,
+            IsVisible = true,
             Narrative = "Coordiné reuniones semanales y entregué 14 requerimientos.",
         };
 
@@ -29,12 +35,22 @@ public sealed class CvCompetenciesTests
         project.EmploymentType = "internship";
         var achievement = new Achievement
         {
-            Id = Guid.CreateVersion7(), ExperienceId = current.Id, ShortText = "Apoyo al equipo de TI con pruebas y nuevas funcionalidades.",
-            LongText = "Apoyo al equipo de TI con pruebas, nuevas funcionalidades y refactorizaciones.", Visibility = "both", Strength = 3,
+            Id = Guid.CreateVersion7(),
+            ExperienceId = current.Id,
+            ShortText = "Apoyo al equipo de TI con pruebas y nuevas funcionalidades.",
+            LongText = "Apoyo al equipo de TI con pruebas, nuevas funcionalidades y refactorizaciones.",
+            Visibility = "both",
+            Strength = 3,
         };
         Competency Comp(string name, string kind) => new()
         {
-            Id = Guid.CreateVersion7(), ProfileId = profileId, Name = name, Kind = kind, Description = "d", Evidence = "Reuniones semanales y 14 requerimientos.", IsVisible = true,
+            Id = Guid.CreateVersion7(),
+            ProfileId = profileId,
+            Name = name,
+            Kind = kind,
+            Description = "d",
+            Evidence = "Reuniones semanales y 14 requerimientos.",
+            IsVisible = true,
         };
 
         var personal = Comp("Comunicación efectiva", CompetencyKinds.Personal);

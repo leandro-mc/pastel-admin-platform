@@ -229,8 +229,15 @@ internal sealed class MarketHandler(CosechaDbContext db, Stamper stamper, Market
 
         db.PriceObservations.Add(new PriceObservation
         {
-            ObservedOn = observed, Channel = channel!, Place = place, Currency = currency, PricePerKg = price!.Value, Source = source, Notes = notes,
-            CreatedAt = stamper.Now, CreatedBy = stamper.UserId,
+            ObservedOn = observed,
+            Channel = channel!,
+            Place = place,
+            Currency = currency,
+            PricePerKg = price!.Value,
+            Source = source,
+            Notes = notes,
+            CreatedAt = stamper.Now,
+            CreatedBy = stamper.UserId,
         });
         await db.SaveChangesAsync(ct);
         return await PricesAsync(ct);

@@ -67,8 +67,12 @@ internal sealed class JoinHandler(BalanceDbContext db, GroupAccess access, Group
         group.UpdatedAt = now;
         db.Participants.Add(new Participant
         {
-            GroupId = group.Id, AccountId = accountId, DisplayName = access.DisplayName,
-            Role = ParticipantRoles.Member, JoinOrder = group.ParticipantSeq, JoinedAt = now,
+            GroupId = group.Id,
+            AccountId = accountId,
+            DisplayName = access.DisplayName,
+            Role = ParticipantRoles.Member,
+            JoinOrder = group.ParticipantSeq,
+            JoinedAt = now,
         });
         journal.Record(group.Id, GroupEventKinds.ParticipantJoined, new { name = access.DisplayName });
         await db.SaveChangesAsync(cancellationToken);

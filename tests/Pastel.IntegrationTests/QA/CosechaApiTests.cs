@@ -198,7 +198,10 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
             commercial, "/api/cosecha/market/leads",
             new
             {
-                organization = $"Frutas {suffix}", type = "Fruteria", country = "CR", language = "es",
+                organization = $"Frutas {suffix}",
+                type = "Fruteria",
+                country = "CR",
+                language = "es",
                 contacts = new[] { new { name = "Compras", email, emailBasis = "LegitimateInterest", phoneBasis = "None", whatsAppBasis = "None", isPrimary = true } },
                 version = 0,
             });
