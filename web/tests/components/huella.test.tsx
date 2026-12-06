@@ -7,12 +7,14 @@ import {
   PublicProfileView,
   safeHref,
 } from "../../src/modules/huella/components/PublicProfileView";
+import { emailProvider } from "../../src/modules/huella/lib/emailLabel";
 import { fingerprintShape } from "../../src/modules/huella/lib/fingerprint";
 import {
   countEvidence,
   parseTerms,
   segments,
 } from "../../src/modules/huella/lib/highlight";
+import { activeIndex } from "../../src/modules/huella/lib/scrollSpy";
 
 const localized = (headline: string, summary: string, bullet: string) => ({
   headline,
@@ -100,6 +102,24 @@ describe("huella · huella generativa", () => {
   });
 });
 
+describe("huella · sección activa del perfil público", () => {
+  it("elige la última sección que pasó la línea de lectura", () => {
+    expect(activeIndex([-400, -120, 180, 520], 240, false)).toBe(2);
+    expect(activeIndex([300, 700], 240, false)).toBe(0);
+  });
+
+  it("al llegar al final deja activa la última, aunque su borde no alcance la línea", () => {
+    expect(activeIndex([-400, -120, 180, 520], 240, true)).toBe(3);
+    expect(activeIndex([], 240, true)).toBe(-1);
+  });
+
+  it("rotula el correo por su proveedor y no inventa uno desconocido", () => {
+    expect(emailProvider("ana@Gmail.com")).toBe("Gmail");
+    expect(emailProvider("ana@hotmail.com")).toBe("Outlook");
+    expect(emailProvider("ana@ejemplo.dev")).toBeNull();
+  });
+});
+
 describe("huella · perfil público", () => {
   it("solo enlaza direcciones http(s)", () => {
     expect(safeHref("https://ejemplo.dev")).toBe("https://ejemplo.dev/");
@@ -149,6 +169,48 @@ describe("huella · perfil público", () => {
     expect(
       results.getByRole("button", { name: /Kubernetes · sin evidencia/ }),
     ).toBeDisabled();
+  });
+
+  it("rotula el correo con su proveedor, como los demás enlaces", () => {
+    const view = (email: string) =>
+      render(
+        <PublicProfileView
+          profile={{ ...profile, contact: { email, phone: null } }}
+          seed="0123456789abcdef"
+          lang="es"
+          onLangChange={() => undefined}
+        />,
+        { wrapper: PreferencesProvider },
+      );
+    const contact = () =>
+      within(
+        screen.getByRole("heading", { name: "Contacto" }).closest("section")!,
+      );
+
+    view("marta@gmail.com");
+    expect(contact().getByText("Gmail")).toBeInTheDocument();
+    expect(
+      contact().getByRole("link", { name: "marta@gmail.com" }),
+    ).toHaveAttribute("href", "mailto:marta@gmail.com");
+    cleanup();
+
+    view("marta@ejemplo.dev");
+    expect(contact().getByText("Correo")).toBeInTheDocument();
+  });
+
+  it("no deja una columna vacía de cifras cuando una lista no tiene ninguna", () => {
+    const { container } = render(
+      <PublicProfileView
+        profile={profile}
+        seed="0123456789abcdef"
+        lang="es"
+        onLangChange={() => undefined}
+      />,
+      { wrapper: PreferencesProvider },
+    );
+    // Solo el resumen trae una cifra; los logros de la experiencia no tienen y no reservan columna.
+    expect(container.querySelectorAll(".hp-fig")).toHaveLength(1);
+    expect(container.querySelectorAll(".hp-ledger-solo")).toHaveLength(1);
   });
 
   it("muestra el idioma elegido y ofrece cambiarlo, junto con el tema", async () => {
