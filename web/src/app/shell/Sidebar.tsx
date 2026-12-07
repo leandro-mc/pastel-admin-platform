@@ -1,4 +1,4 @@
-import { Flower2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button, Link, Tooltip, TooltipTrigger } from "react-aria-components";
 import type { ModuleManifest, ModuleNavItem } from "@/core/modules/types";
 import { routes } from "../routes";
@@ -64,7 +64,13 @@ export default function Sidebar({
           className="shell-brand"
           aria-label={shellStrings.brandHome}
         >
-          <Flower2 aria-hidden="true" />
+          <img
+            src="/pastel-icono-128.png"
+            alt=""
+            width={28}
+            height={28}
+            className="shell-brand-logo"
+          />
           {collapsed ? null : <span>{shellStrings.brand.toLowerCase()}</span>}
         </Link>
         {collapsed ? null : toggle}

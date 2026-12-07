@@ -8,11 +8,9 @@
   flex-shrink: 0;
   padding: 0;
 }
-.auth-brand-mark {
+.auth-brand-logo {
   width: 2.9375rem;
   height: 2.9375rem;
-  border-radius: 0.875rem;
-  box-shadow: none;
 }
 .auth-brand-copy strong {
   font-size: 1.75rem;
@@ -360,5 +358,49 @@
     align-self: start;
     min-height: calc(100vh - var(--auth-chrome));
     min-height: calc(100dvh - var(--auth-chrome));
+  }
+}
+
+/*
+ * Teléfono (hasta 680 px): el formulario sube. Orden visual: titular, formulario y, debajo, la frase y los tres datos.
+ * La historia deja de ser un bloque propio (`display: contents`) para que sus partes se ordenen junto al formulario sin
+ * duplicar contenido; el orden del DOM (y del foco) no cambia. Va al final para ganar a las reglas de arriba.
+ */
+@media (max-width: 680px) {
+  .auth-main {
+    position: relative;
+    row-gap: 0;
+  }
+  .auth-story,
+  .auth-story-content {
+    display: contents;
+  }
+  .auth-story-head {
+    order: 1;
+    margin-bottom: 1rem;
+  }
+  .auth-card-column {
+    order: 2;
+    margin-bottom: 1.5rem;
+  }
+  .auth-story-body {
+    order: 3;
+  }
+  .auth-story .auth-eyebrow {
+    margin-bottom: 0.55rem;
+  }
+  .auth-hero-title {
+    font-size: clamp(1.6rem, 7.2vw, 2.1rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+  }
+  .auth-hero-copy {
+    margin: 0 0 1.1rem;
+  }
+  .auth-feature-list {
+    margin-top: 0;
+  }
+  .auth-orbit-art {
+    bottom: -1.5rem;
   }
 }

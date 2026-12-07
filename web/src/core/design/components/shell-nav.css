@@ -47,10 +47,12 @@
   letter-spacing: -0.01em;
   text-decoration: none;
 }
-.shell-brand svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--accent-strong);
+/* El icono propio de Pastel (public/pastel-icono-128.png); lleva su propio fondo y esquinas. */
+.shell-brand-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border-radius: 0.4rem;
 }
 
 .shell-sidebar-app {
