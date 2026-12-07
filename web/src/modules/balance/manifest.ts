@@ -1,6 +1,8 @@
 import { CircleHelp, UserPlus, Users } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { BalanceIcon } from "./components/BalanceIcon";
+import logoLight from "./assets/balance-logo.svg";
+import logoDark from "./assets/balance-logo-dark.svg";
 import { strings } from "./strings";
 
 export default {
@@ -8,6 +10,7 @@ export default {
   name: strings.name,
   tagline: strings.tagline,
   icon: BalanceIcon,
+  logo: { light: logoLight, dark: logoDark },
   order: 20,
   basePath: "/balance",
   access: "permission",

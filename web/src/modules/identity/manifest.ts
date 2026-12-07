@@ -28,6 +28,8 @@ export default {
   name: identityStrings.module.name,
   tagline: identityStrings.module.tagline,
   icon: Settings,
+  // La marca propia de Pastel: Workspace no es una app de producto y no tiene un logo de color propio.
+  logo: { light: "/pastel-icono-128.png", dark: "/pastel-icono-128.png" },
   order: 900,
   basePath: settingsPaths.root,
   access: "permission",

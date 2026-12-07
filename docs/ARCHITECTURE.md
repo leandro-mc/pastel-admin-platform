@@ -161,6 +161,7 @@ export default {
   name: "Cosecha",
   tagline: "De la finca al comprador",
   icon: CosechaIcon,                    // glifo propio del módulo (components/)
+  logo: { light, dark },                // logo de color del selector de apps (assets/); opcional
   basePath: "/cosecha",
   access: "permission",                 // "public" | "authenticated" | "permission"
   requiredPermission: "cosecha.access",
