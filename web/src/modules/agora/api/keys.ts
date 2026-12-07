@@ -30,6 +30,8 @@ export const agoraKeys = {
     ["agora", "editorial", "article", id] as const,
   editorialTaxonomy: ["agora", "editorial", "taxonomy"] as const,
   dailyPicks: ["agora", "editorial", "daily-picks"] as const,
+  researchBriefs: ["agora", "editorial", "research-briefs"] as const,
+  importCatalog: ["agora", "editorial", "import-catalog"] as const,
   reviewQueue: (page: number) =>
     ["agora", "editorial", "review", page] as const,
   reviewVerifications: (page: number) =>

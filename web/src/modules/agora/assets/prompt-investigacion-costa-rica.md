@@ -1,17 +1,12 @@
 # Prompt general: investigaciones de Costa Rica para Ágora
 
-Este documento es un prompt para una IA especializada en investigación (con acceso a la web). Las reglas son fijas; lo único que cambia en cada sesión es el bloque «Datos de esta sesión». Todo lo que entregue la IA se importa en Ágora, siempre como borrador, y una persona lo revisa antes de publicarlo.
+Este documento es un prompt para una IA especializada en investigación (con acceso a la web). Las reglas son fijas; lo que cambia en cada sesión es el bloque «Datos de esta sesión» y la lista de temas y series que ya existen (sección 8). Todo lo que entregue la IA se importa en Ágora, siempre como borrador, y una persona lo revisa antes de publicarlo.
 
 ---
 
-## DATOS DE ESTA SESIÓN (los completa la persona antes de enviar el prompt)
+## DATOS DE ESTA SESIÓN
 
-- **Tema(s) o serie(s) a investigar en esta sesión:** [ESCRIBA AQUÍ]
-- **Cantidad de investigaciones a entregar:** 5
-- **Temas y series que ya existen y se deben reutilizar con el nombre exacto (opcional):** [ESCRIBA AQUÍ o «ninguno»]
-- **Si es una serie ya empezada, número de orden por el que sigue (opcional):** [ESCRIBA AQUÍ o «desde 1»]
-- **Rango de fechas de publicación a asignar (opcional, hora de Costa Rica):** [ESCRIBA AQUÍ, por ejemplo «entre 2026-01-05 y 2026-03-30», o «sin fechas»]
-- **Titulares ya entregados o publicados, para no repetirlos (opcional):** [ESCRIBA AQUÍ o «ninguno»]
+{{DATOS_DE_LA_SESION}}
 
 ---
 
@@ -85,11 +80,11 @@ Los límites cuentan **caracteres, con espacios**. Al importar, el sistema recha
 | `unknownText` | Sí | hasta 400 | «Lo que no se sabe»: vacíos, debates abiertos, datos no confirmados o fuentes que se contradicen. |
 | `whyItMatters` | Sí | hasta 400 | «Por qué importa» a la población costarricense hoy. |
 | `body` | Sí | 2500 a 6000 (máximo 8000) | Texto completo en Markdown (ver más abajo). |
-| `topic` | Sí | 2 a 80 | Nombre **exacto** de un tema de la lista de la sección 8. |
-| `topicDescription` | Sí | hasta 300 | La descripción de ese tema tal como aparece en la sección 8. |
-| `series` | Solo si pertenece a una serie | 2 a 100 | Nombre de la serie; igual, letra por letra, en todas sus piezas. `null` si es una pieza suelta. |
-| `seriesDescription` | Si hay serie | hasta 300 | Qué cubre la serie; igual en todas sus piezas. |
-| `seriesOrder` | Si hay serie | número entero de 1 a 9999 | Posición de la pieza dentro de la serie. |
+| `topic` | Sí | 2 a 80 | Nombre **exacto** de un tema que ya existe (sección 8) o, solo si ninguno calza, el de uno nuevo. |
+| `topicDescription` | Sí | hasta 300 | La descripción del tema: la de la sección 8 si ya existe; una propia si es nuevo. |
+| `series` | Solo si pertenece a una serie | 2 a 100 | Nombre de la serie (exacto si ya existe en la sección 8); igual, letra por letra, en todas sus piezas. `null` si es una pieza suelta. |
+| `seriesDescription` | Si hay serie | hasta 300 | Qué cubre la serie; igual en todas sus piezas (la de la sección 8 si ya existe). |
+| `seriesOrder` | Si hay serie | número entero de 1 a 9999 | Posición de la pieza dentro de la serie; en una serie que ya existe, desde el número que sigue (sección 8). |
 | `periodLabel` | Recomendado | hasta 80 | Época o años que trata, por ejemplo «1948-1949». |
 | `tags` | Sí | de 3 a 8 etiquetas, cada una de 2 a 40 | Palabras clave en minúscula, sin `#`. |
 | `facts` | Sí | de 2 a 4 datos | Cada dato: `label` de 1 a 40 (por ejemplo «1 dic 1948») y `text` de 1 a 140. |
@@ -99,23 +94,13 @@ Los límites cuentan **caracteres, con espacios**. Al importar, el sistema recha
 
 **Markdown del cuerpo.** Permitido: subtítulos `##` y `###`, párrafos, **negrita**, *cursiva*, listas con `-` o con `1.`, citas con `>` y enlaces `[texto](https://...)`. **No uses** HTML, imágenes, tablas, el título `#` ni emojis. Empieza directamente con el contenido (el titular ya se muestra aparte). Estructura recomendada: contexto, desarrollo (con subtítulos), datos y consecuencias, y un cierre sobrio. Menciona las fuentes por su nombre dentro del texto.
 
-## 8. Temas (lista cerrada) y series
+## 8. Temas y series: reutiliza los que ya existen
 
-Usa **solo estos temas**, con estos nombres y estas descripciones exactos (el sistema crea el tema si no existe y compara el nombre sin distinguir tildes ni mayúsculas, pero escríbelo siempre igual):
+Ágora ya tiene los temas y las series que se listan abajo. **Antes de proponer algo nuevo, revisa si la pieza encaja en uno de ellos y, si encaja, escribe su nombre exacto, letra por letra** (el sistema compara el nombre sin distinguir tildes ni mayúsculas, pero escríbelo siempre igual). Solo si ninguno calza con claridad puedes proponer un tema o una serie nuevos: dale un nombre claro y una descripción propia, y el sistema lo crea al importar. No inventes variantes de un tema o de una serie que ya existe.
 
-| `topic` | `topicDescription` |
-|---|---|
-| Historia de Costa Rica | Hechos, procesos y personas que formaron al país, desde los pueblos originarios hasta hoy, explicados con fuentes. |
-| Política e instituciones | Cómo se organiza el Estado costarricense, cómo se toman las decisiones públicas y cómo funcionan sus poderes y sus elecciones. |
-| Economía y finanzas públicas | Presupuesto nacional, impuestos, deuda, inflación, empleo y otras cifras que afectan a la población, con datos oficiales. |
-| Seguridad y justicia | Seguridad ciudadana, sistema judicial y derechos, con cifras e instituciones oficiales. |
-| Salud y seguridad social | La Caja Costarricense de Seguro Social, el sistema de salud, las pensiones y los retos de la seguridad social. |
-| Educación | Sistema educativo, universidades, financiamiento y resultados de la educación costarricense. |
-| Ambiente y territorio | Biodiversidad, áreas protegidas, agua, energía, cambio climático y ordenamiento del territorio. |
-| Infraestructura y servicios públicos | Carreteras, transporte, agua, electricidad, telecomunicaciones y otros servicios que sostienen la vida diaria. |
-| Sociedad y cultura | Población, migración, identidad, tradiciones, derechos y vida en comunidad en Costa Rica. |
+{{TEMAS_Y_SERIES}}
 
-**Series.** Una serie son de 4 a 8 piezas conectadas, ordenadas con `seriesOrder` (1, 2, 3…), con el mismo `series` y el mismo `seriesDescription` en todas. Todas las piezas de una serie llevan el mismo `topic`. Si el bloque «Datos de esta sesión» indica series, úsalas con ese nombre exacto; si no, propón series claras y coherentes con el tema pedido. Si la serie ya empezó, continúa con el número que se indique. Una pieza suelta lleva `"series": null`, `"seriesDescription": null` y `"seriesOrder": null`.
+**Series.** Una serie nueva son de 4 a 8 piezas conectadas, ordenadas con `seriesOrder` (1, 2, 3…), con el mismo `series` y el mismo `seriesDescription` en todas. Todas las piezas de una serie llevan el mismo `topic`. Si «Datos de esta sesión» pide continuar una serie que ya existe (o la pieza encaja en una de la lista), usa su nombre exacto y numera desde el valor de «Sigue con `seriesOrder`». Si la sesión indica series nuevas, úsalas con ese nombre exacto; si no, propón series claras y coherentes con lo pedido. Una pieza suelta lleva `"series": null`, `"seriesDescription": null` y `"seriesOrder": null`.
 
 ## 9. Fecha y hora de publicación (`publishedAt`)
 
@@ -203,6 +188,6 @@ Comprueba, pieza por pieza:
 3. Ningún campo excede su límite y ningún campo obligatorio está vacío.
 4. Cada pieza tiene de 3 a 8 fuentes confiables, con enlaces que abriste y que funcionan, y cada afirmación importante se apoya en alguna.
 5. Cada pieza tiene un video de YouTube verificado, de un canal serio, que trata el mismo tema sobre Costa Rica (o cumple la excepción de la sección 5).
-6. El `topic` es uno de la lista cerrada, y las series usan el mismo nombre y la misma descripción en todas sus piezas.
+6. El `topic` y la `series` son los existentes de la sección 8 cuando la pieza encaja en uno; si creaste uno nuevo es porque ninguno calzaba, y lleva su descripción. Cada serie usa el mismo nombre y la misma descripción en todas sus piezas.
 7. El texto es neutral, está en tercera persona o de usted, y no contiene HTML, imágenes ni tablas.
 8. El JSON es válido y los nombres de campo son exactos.

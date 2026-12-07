@@ -549,14 +549,73 @@ export const strings = {
         "Solo administración. Cargue investigaciones completas preparadas por una IA de investigación. Todas entran como borrador, para revisarlas antes de publicarlas.",
       promptTitle: "Prompt para la IA de investigación",
       promptDescription:
-        "Las reglas completas para que la IA prepare las piezas en el formato que se importa aquí. Antes de enviarlo, complete el bloque «Datos de esta sesión» que está al inicio.",
+        "Las reglas completas para que la IA prepare las piezas en el formato que se importa aquí. Elija o cree las instrucciones de la sesión y se agregan solas, junto con los temas y las series que ya existen. Copie o descargue el prompt ya completo.",
       copy: "Copiar",
       copied: "Prompt copiado.",
       copyFailed: "No se pudo copiar. Descárguelo o selecciónelo a mano.",
       downloadMd: "Descargar .md",
       downloadTxt: "Descargar .txt",
-      showPrompt: "Ver el prompt",
+      showPrompt: "Ver el prompt completo",
       promptLabel: "Texto del prompt",
+      briefs: {
+        choose: "Seleccionar instrucciones",
+        create: "Nueva investigación",
+        activeLabel: "Instrucciones en uso",
+        noneActive:
+          "Ninguna. El prompt trae los datos de la sesión para completarlos a mano.",
+        clear: "Quitar",
+        edit: "Editar",
+        loadError: "No se pudieron cargar las instrucciones guardadas.",
+        catalogLoading: "Consultando los temas y las series que ya existen…",
+        catalogError:
+          "No se pudo consultar la lista de temas y series que ya existen. El prompt saldrá sin ella; intente de nuevo para incluirla.",
+        catalogReady: (topics: number, series: number) =>
+          `El prompt incluye ${topics === 1 ? "1 tema" : `${topics} temas`} y ${series === 1 ? "1 serie" : `${series} series`} que ya existen, para que la IA los reutilice.`,
+        picker: {
+          title: "Instrucciones guardadas",
+          description:
+            "Elija las que va a usar: se agregan al prompt de inmediato. También puede editarlas o hacer una copia.",
+          searchLabel: "Buscar instrucciones",
+          searchPlaceholder: "Nombre o contenido",
+          empty:
+            "Todavía no hay instrucciones guardadas. Cree las primeras con «Nueva investigación».",
+          noMatches: "Ninguna instrucción coincide con la búsqueda.",
+          use: "Usar",
+          inUse: "En uso",
+          edit: "Editar",
+          copy: "Hacer copia",
+          delete: "Eliminar",
+          deleteTitle: "¿Eliminar estas instrucciones?",
+          deleteMessage: (name: string) =>
+            `${name}. Se borran para todas las personas que usan esta pestaña.`,
+          deleted: "Instrucciones eliminadas.",
+          meta: (count: number, updated: string) =>
+            `${count === 1 ? "1 investigación" : `${count} investigaciones`} · actualizadas el ${updated}`,
+        },
+        form: {
+          createTitle: "Nueva investigación",
+          editTitle: "Editar instrucciones",
+          copyTitle: "Copia de instrucciones",
+          description:
+            "Complete lo que la IA necesita saber en esta sesión. Se guardan con un nombre para volver a usarlas.",
+          name: "Nombre",
+          nameHint:
+            "Solo para reconocerlas después; la IA no lo ve. Por ejemplo: «Hitos de la democracia, primera tanda».",
+          topics: "Tema(s) o serie(s) a investigar",
+          topicsHint:
+            "Qué debe investigar la IA en esta sesión. Si es una serie que ya existe, escriba su nombre exacto.",
+          count: "Cantidad de investigaciones",
+          countHint: "De 1 a 10. Se recomiendan 5 por sesión.",
+          dateRange: "Rango de fechas de publicación",
+          dateRangeHint:
+            "Hora de Costa Rica, por ejemplo «entre 2026-01-05 y 2026-03-30». Si lo deja vacío, la IA no asigna fechas.",
+          delivered: "Titulares ya entregados o publicados",
+          deliveredHint:
+            "Uno por línea, para que la IA no los repita.",
+          copyName: (name: string) => `${name.slice(0, 71)} (copia)`,
+          saved: "Instrucciones guardadas.",
+        },
+      },
       importTitle: "Importar",
       importDescription:
         "Suba el archivo JSON que entregó la IA o pegue su contenido (también sirve la respuesta completa, con su bloque de código). Hasta 30 investigaciones por vez. Si el tema o la serie no existen, se crean antes. Una pieza con el mismo titular que otra ya existente se omite.",

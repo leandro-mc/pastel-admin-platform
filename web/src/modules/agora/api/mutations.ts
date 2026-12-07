@@ -10,6 +10,7 @@ import {
   errorReportSchema,
   importResultSchema,
   newsSchema,
+  researchBriefSchema,
   taxonomyItemSchema,
   verificationSchema,
   type ContentType,
@@ -199,6 +200,53 @@ export function useImportArticles() {
     onSuccess: (result) => {
       if (!result.dryRun) return invalidate(agoraKeys.all);
     },
+  });
+}
+
+export type ResearchBriefInput = {
+  name: string;
+  topics: string;
+  count: string;
+  dateRange: string;
+  delivered: string;
+};
+
+/** Crea o edita unas instrucciones guardadas para la IA de investigación. */
+export function useSaveResearchBrief() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: ResearchBriefInput }) => {
+      const count = Number.parseInt(input.count, 10);
+      const orNull = (value: string) => (value.trim() === "" ? null : value);
+      const body = {
+        name: input.name,
+        topics: input.topics,
+        count: Number.isFinite(count) ? count : null,
+        dateRange: orNull(input.dateRange),
+        delivered: orNull(input.delivered),
+      };
+      return id === undefined
+        ? api.post(
+            "/api/agora/editorial/research-briefs",
+            researchBriefSchema,
+            body,
+          )
+        : api.put(
+            `/api/agora/editorial/research-briefs/${id}`,
+            researchBriefSchema,
+            body,
+          );
+    },
+    onSuccess: () => invalidate(agoraKeys.researchBriefs),
+  });
+}
+
+export function useDeleteResearchBrief() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.send("DELETE", `/api/agora/editorial/research-briefs/${id}`),
+    onSuccess: () => invalidate(agoraKeys.researchBriefs),
   });
 }
 

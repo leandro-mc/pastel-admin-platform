@@ -275,6 +275,36 @@ export const importResultSchema = z.object({
 });
 export type ImportResult = z.infer<typeof importResultSchema>;
 
+/** Instrucciones guardadas para la IA de investigación: lo que se completa antes de enviar el prompt. */
+export const researchBriefSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  topics: z.string(),
+  count: z.number(),
+  dateRange: z.string().nullable(),
+  delivered: z.string().nullable(),
+  updatedAt: z.string(),
+});
+export type ResearchBrief = z.infer<typeof researchBriefSchema>;
+
+/** Temas y series que ya existen: se agregan al prompt para que la IA los reutilice. */
+export const importCatalogSchema = z.object({
+  topics: z.array(
+    z.object({ name: z.string(), description: z.string().nullable() }),
+  ),
+  series: z.array(
+    z.object({
+      name: z.string(),
+      description: z.string().nullable(),
+      topic: z.string().nullable(),
+      pieces: z.number(),
+      /** Número que sigue dentro de la serie. */
+      nextOrder: z.number(),
+    }),
+  ),
+});
+export type ImportCatalog = z.infer<typeof importCatalogSchema>;
+
 export const errorReportSchema = z.object({
   id: z.string(),
   articleSlug: z.string(),

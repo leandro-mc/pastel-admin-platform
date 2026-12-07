@@ -1,15 +1,21 @@
-import { Copy, Download } from "lucide-react";
-import { useRef, useState } from "react";
+import { Copy, Download, ListChecks, Plus } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
 import { Alert, Button } from "@/core/ui";
 import { inputClass, labelClass } from "@/core/ui/styles";
 import { useImportArticles } from "../../api/mutations";
+import { useImportCatalog, useResearchBriefs } from "../../api/queries";
 import type { ImportItem, ImportResult, ImportStatus } from "../../api/schemas";
 import { Chip, type ChipTone } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LeaveGuard } from "../../components/LeaveGuard";
 import { Note } from "../../components/Note";
+import {
+  ResearchBriefForm,
+  type BriefFormMode,
+} from "../../components/ResearchBriefForm";
+import { ResearchBriefPicker } from "../../components/ResearchBriefPicker";
 import { Section } from "../../components/Section";
 import { compactButton, linkClass } from "../../components/styles";
 import { TextAreaField } from "../../components/TextAreaField";
@@ -19,8 +25,8 @@ import {
   type ImportParseFailure,
 } from "../../lib/importInput";
 import {
+  buildResearchPrompt,
   downloadTextFile,
-  researchPrompt,
   researchPromptFiles,
 } from "../../lib/researchPrompt";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
@@ -30,6 +36,7 @@ import { agoraPermissions } from "../../permissions";
 import { strings } from "../../strings";
 
 const t = strings.editorial.import;
+const b = t.briefs;
 const r = t.result;
 
 /** Importar investigaciones completas (solo administración): el prompt para la IA y la carga de lo que ella entrega. */
@@ -47,17 +54,37 @@ export function Component() {
   );
 }
 
+type PromptDialog =
+  | { view: "picker" }
+  | { view: "form"; mode: BriefFormMode; from: "picker" | "page" };
+
 function PromptSection() {
   const notify = useNotify();
+  const briefs = useResearchBriefs();
+  const catalog = useImportCatalog();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<PromptDialog | null>(null);
+
+  // Las instrucciones elegidas salen de la lista guardada: si se editan o se eliminan, el prompt se actualiza solo.
+  const brief = briefs.data?.find((item) => item.id === selectedId) ?? null;
+  const prompt = useMemo(
+    () => buildResearchPrompt(brief, catalog.data ?? null),
+    [brief, catalog.data],
+  );
+  // Copiar o descargar antes de tener la lista de temas y series entregaría un prompt incompleto.
+  const incomplete = catalog.isPending;
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(researchPrompt);
+      await navigator.clipboard.writeText(prompt);
       notify(t.copied);
     } catch {
       notify(t.copyFailed, "error");
     }
   };
+
+  const openForm = (mode: BriefFormMode, from: "picker" | "page") =>
+    setDialog({ view: "form", mode, from });
 
   return (
     <Section
@@ -68,6 +95,23 @@ function PromptSection() {
           <Button
             variant="secondary"
             className={compactButton}
+            onClick={() => setDialog({ view: "picker" })}
+          >
+            <ListChecks aria-hidden="true" size={16} />
+            {b.choose}
+          </Button>
+          <Button
+            variant="secondary"
+            className={compactButton}
+            onClick={() => openForm({ kind: "new" }, "page")}
+          >
+            <Plus aria-hidden="true" size={16} />
+            {b.create}
+          </Button>
+          <Button
+            variant="secondary"
+            className={compactButton}
+            disabled={incomplete}
             onClick={() => void copy()}
           >
             <Copy aria-hidden="true" size={16} />
@@ -76,9 +120,8 @@ function PromptSection() {
           <Button
             variant="secondary"
             className={compactButton}
-            onClick={() =>
-              downloadTextFile(researchPrompt, researchPromptFiles.md)
-            }
+            disabled={incomplete}
+            onClick={() => downloadTextFile(prompt, researchPromptFiles.md)}
           >
             <Download aria-hidden="true" size={16} />
             {t.downloadMd}
@@ -86,9 +129,8 @@ function PromptSection() {
           <Button
             variant="secondary"
             className={compactButton}
-            onClick={() =>
-              downloadTextFile(researchPrompt, researchPromptFiles.txt)
-            }
+            disabled={incomplete}
+            onClick={() => downloadTextFile(prompt, researchPromptFiles.txt)}
           >
             <Download aria-hidden="true" size={16} />
             {t.downloadTxt}
@@ -96,18 +138,89 @@ function PromptSection() {
         </div>
       }
     >
-      <details>
-        <summary className="cursor-pointer text-sm font-semibold text-accent-strong">
-          {t.showPrompt}
-        </summary>
-        <pre
-          tabIndex={0}
-          aria-label={t.promptLabel}
-          className="mt-2 max-h-96 overflow-auto rounded-lg border border-line bg-surface-sunken p-3 font-sans text-xs leading-snug whitespace-pre-wrap text-fg-secondary"
-        >
-          {researchPrompt}
-        </pre>
-      </details>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold text-fg">{b.activeLabel}:</span>
+          {brief ? (
+            <>
+              <Chip tone="accent">{brief.name}</Chip>
+              <Button
+                variant="ghost"
+                className={compactButton}
+                onClick={() => openForm({ kind: "edit", brief }, "page")}
+              >
+                {b.edit}
+              </Button>
+              <Button
+                variant="ghost"
+                className={compactButton}
+                onClick={() => setSelectedId(null)}
+              >
+                {b.clear}
+              </Button>
+            </>
+          ) : (
+            <span className="text-fg-secondary">{b.noneActive}</span>
+          )}
+        </div>
+
+        {catalog.isPending ? <Note>{b.catalogLoading}</Note> : null}
+        {catalog.isError ? (
+          <div className="flex flex-col items-start gap-2">
+            <Alert variant="warning" message={b.catalogError} />
+            <Button
+              variant="secondary"
+              className={compactButton}
+              onClick={() => void catalog.refetch()}
+            >
+              {strings.common.retry}
+            </Button>
+          </div>
+        ) : null}
+        {catalog.data ? (
+          <Note>
+            {b.catalogReady(catalog.data.topics.length, catalog.data.series.length)}
+          </Note>
+        ) : null}
+
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold text-accent-strong">
+            {t.showPrompt}
+          </summary>
+          <pre
+            tabIndex={0}
+            aria-label={t.promptLabel}
+            className="mt-2 max-h-96 overflow-auto rounded-lg border border-line bg-surface-sunken p-3 font-sans text-xs leading-snug whitespace-pre-wrap text-fg-secondary"
+          >
+            {prompt}
+          </pre>
+        </details>
+      </div>
+
+      {dialog?.view === "picker" ? (
+        <ResearchBriefPicker
+          selectedId={selectedId}
+          onUse={(chosen) => {
+            setSelectedId(chosen.id);
+            setDialog(null);
+          }}
+          onEdit={(chosen) => openForm({ kind: "edit", brief: chosen }, "picker")}
+          onCopy={(chosen) => openForm({ kind: "copy", brief: chosen }, "picker")}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog?.view === "form" ? (
+        <ResearchBriefForm
+          mode={dialog.mode}
+          onSaved={(saved) => {
+            setSelectedId(saved.id);
+            setDialog(null);
+          }}
+          onClose={() =>
+            setDialog(dialog.from === "picker" ? { view: "picker" } : null)
+          }
+        />
+      ) : null}
     </Section>
   );
 }

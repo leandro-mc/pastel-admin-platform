@@ -16,8 +16,10 @@ import {
   errorReportSchema,
   followedSchema,
   homeSchema,
+  importCatalogSchema,
   newsSchema,
   pageSchema,
+  researchBriefSchema,
   reviewVerificationSchema,
   savedSlugsSchema,
   taxonomySchema,
@@ -178,6 +180,31 @@ export function useEditorialTaxonomy() {
       api.get("/api/agora/editorial/taxonomy", editorialTaxonomySchema, {
         signal,
       }),
+  });
+}
+
+/** Instrucciones guardadas para la IA de investigación (solo con `agora.content.import`). */
+export function useResearchBriefs() {
+  return useQuery({
+    queryKey: agoraKeys.researchBriefs,
+    queryFn: ({ signal }) =>
+      api.get(
+        "/api/agora/editorial/research-briefs",
+        z.array(researchBriefSchema),
+        { signal },
+      ),
+  });
+}
+
+/** Temas y series que ya existen, para el prompt. Se refresca al importar (pueden haberse creado nuevos). */
+export function useImportCatalog() {
+  return useQuery({
+    queryKey: agoraKeys.importCatalog,
+    queryFn: ({ signal }) =>
+      api.get("/api/agora/editorial/import/catalog", importCatalogSchema, {
+        signal,
+      }),
+    retry: false,
   });
 }
 

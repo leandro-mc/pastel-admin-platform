@@ -576,6 +576,105 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         }
     }
 
+    private const string BriefsPath = "/api/agora/editorial/research-briefs";
+    private const string CatalogPath = "/api/agora/editorial/import/catalog";
+
+    [RequiresPostgresFact]
+    public async Task Research_instructions_and_the_catalog_need_the_import_permission()
+    {
+        var brief = new { name = "Intento sin permiso", topics = "Algo que investigar", count = 5 };
+        var someId = Guid.NewGuid();
+
+        using var anonymous = QaSupport.NewClient(_factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Get, BriefsPath));
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Get, CatalogPath));
+
+        // Toda cuenta tiene el permiso de interactuar y nada más: no basta para las instrucciones ni para el catálogo.
+        using var member = QaSupport.NewClient(_factory);
+        await QaSupport.LoginAsync(member, MemberEmail, MemberPassword);
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Get, BriefsPath));
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Post, BriefsPath, brief));
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Put, $"{BriefsPath}/{someId}", brief));
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Delete, $"{BriefsPath}/{someId}"));
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Get, CatalogPath));
+
+        var owner = await SharedOwnerAsync();
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(owner, HttpMethod.Get, BriefsPath));
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(owner, HttpMethod.Get, CatalogPath));
+    }
+
+    [RequiresPostgresFact]
+    public async Task Research_instructions_are_validated_saved_edited_and_deleted()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var owner = await SharedOwnerAsync();
+
+        using var invalid = await QaSupport.SendAsync(owner, HttpMethod.Post, BriefsPath, new { name = "", topics = "", count = 99 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var errors = (await ReadAsync(invalid)).GetProperty("errors");
+        Assert.True(errors.TryGetProperty("name", out _));
+        Assert.True(errors.TryGetProperty("topics", out _));
+        Assert.True(errors.TryGetProperty("count", out _));
+
+        using var created = await QaSupport.SendAsync(
+            owner, HttpMethod.Post, BriefsPath, new { name = $"Hitos {suffix}", topics = "Serie de hitos", count = 5, dateRange = "", delivered = "  " });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await ReadAsync(created)).GetProperty("id").GetGuid();
+
+        // El nombre no se repite, sin importar mayúsculas ni minúsculas.
+        Assert.Equal(
+            HttpStatusCode.Conflict,
+            await QaSupport.StatusOfAsync(owner, HttpMethod.Post, BriefsPath, new { name = $"HITOS {suffix}", topics = "Otra", count = 5 }));
+
+        using var other = await QaSupport.SendAsync(owner, HttpMethod.Post, BriefsPath, new { name = $"Otras {suffix}", topics = "Otra serie", count = 3 });
+        var otherId = (await ReadAsync(other)).GetProperty("id").GetGuid();
+        Assert.Equal(
+            HttpStatusCode.Conflict,
+            await QaSupport.StatusOfAsync(owner, HttpMethod.Put, $"{BriefsPath}/{otherId}", new { name = $"Hitos {suffix}", topics = "Otra serie", count = 3 }));
+
+        using var edited = await QaSupport.SendAsync(
+            owner, HttpMethod.Put, $"{BriefsPath}/{id}", new { name = $"Hitos {suffix}", topics = "Serie de hitos, segunda tanda", count = 7, dateRange = "sin fechas" });
+        var editedJson = await ReadAsync(edited);
+        Assert.Equal(7, editedJson.GetProperty("count").GetInt32());
+        Assert.Equal("sin fechas", editedJson.GetProperty("dateRange").GetString());
+        Assert.Equal(JsonValueKind.Null, editedJson.GetProperty("delivered").ValueKind); // lo vacío no se guarda
+
+        using var list = await QaSupport.SendAsync(owner, HttpMethod.Get, BriefsPath);
+        var listed = (await ReadAsync(list)).EnumerateArray().ToList();
+        Assert.Contains(listed, item => item.GetProperty("id").GetGuid() == id && item.GetProperty("topics").GetString() == "Serie de hitos, segunda tanda");
+
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"{BriefsPath}/{id}"));
+        Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"{BriefsPath}/{id}"));
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"{BriefsPath}/{otherId}"));
+    }
+
+    [RequiresPostgresFact]
+    public async Task The_catalog_lists_existing_topics_and_series_with_the_next_order()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var owner = await SharedOwnerAsync();
+        var topic = $"Tema del catálogo {suffix}";
+        var series = $"Serie del catálogo {suffix}";
+
+        using var import = await QaSupport.SendAsync(owner, HttpMethod.Post, ImportPath, new
+        {
+            items = new[]
+            {
+                ImportItem(topic, series, $"Primera del catálogo {suffix}", null, 1),
+                ImportItem(topic, series, $"Segunda del catálogo {suffix}", null, 4),
+            },
+        });
+        Assert.Equal(2, (await ReadAsync(import)).GetProperty("imported").GetInt32());
+
+        using var response = await QaSupport.SendAsync(owner, HttpMethod.Get, CatalogPath);
+        var catalog = await ReadAsync(response);
+        Assert.Contains(catalog.GetProperty("topics").EnumerateArray(), t => t.GetProperty("name").GetString() == topic);
+        var entry = catalog.GetProperty("series").EnumerateArray().Single(s => s.GetProperty("name").GetString() == series);
+        Assert.Equal(topic, entry.GetProperty("topic").GetString());
+        Assert.Equal(2, entry.GetProperty("pieces").GetInt32());
+        Assert.Equal(5, entry.GetProperty("nextOrder").GetInt32()); // sigue al número más alto, no a la cantidad
+    }
+
     private static readonly SemaphoreSlim OwnerGate = new(1, 1);
     private static HttpClient? _sharedOwner;
 
