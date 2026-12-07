@@ -1,22 +1,36 @@
-import { MessageCircle } from "lucide-react";
+import { ArrowRight, Bookmark } from "lucide-react";
 import { Link } from "react-router";
 import { useAuth } from "@/core/auth";
+import { loginPath } from "@/core/routes";
 import type { ArticleCard as ArticleCardData } from "../api/schemas";
 import { formatDate } from "../lib/format";
 import { agoraPaths } from "../paths";
 import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
-import { ContentTypeBadge, VideoChip } from "./ContentTypeBadge";
+import { ContentTypeBadge } from "./ContentTypeBadge";
+import { FactsRow } from "./FactsRow";
 import { SaveButton } from "./SaveButton";
-import { SealBar } from "./SealBadge";
+import { SealChip } from "./SealBadge";
+import { ShareButton } from "./ShareButton";
+import { SummaryBlock } from "./SummaryBlock";
 import { VideoFacade } from "./VideoFacade";
-import { cardClass, flushClass, linkClass, serifClass } from "./styles";
+import {
+  cardAction,
+  cardClass,
+  cardTitleText,
+  flushClass,
+  focusRing,
+  quietLinkClass,
+  titleClass,
+} from "./styles";
 
 const t = strings.card;
-const action =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-muted hover:bg-accent-soft hover:text-accent-strong focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
 
-/** Tarjeta de una pieza en el flujo: autoría, tipo, titular, «En 20 segundos», video, sello, fuentes y acciones. */
+/**
+ * Tarjeta de una pieza en el flujo, compacta: autoría con el sello y las fuentes arriba a la derecha, el tipo como
+ * etiqueta mínima al final de la línea de fecha y tema, titular, «En 20 segundos» (plegado si hay video), video o datos
+ * clave, y abajo una franja baja con guardar, compartir y «ver cómo lo sabemos». El video no lleva etiqueta: se ve.
+ */
 export function ArticleCard({
   article,
   headingLevel = "h3",
@@ -30,77 +44,83 @@ export function ArticleCard({
   const canSave =
     auth.status === "authenticated" &&
     auth.hasPermission(agoraPermissions.saved);
+  const facts = article.facts ?? [];
+
   return (
     <article className={`${cardClass} ${flushClass} flex flex-col gap-2.5`}>
-      <div className="flex items-center gap-2.5">
+      <header className="flex items-start gap-2.5">
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent-strong"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent-strong"
         >
           {article.authorName.slice(0, 1).toUpperCase()}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-fg">
             {article.authorName}
           </p>
-          <p className="text-sm text-muted">
+          <p className="text-xs text-muted">
             {[
               article.publishedAt ? formatDate(article.publishedAt) : null,
-              strings.common.readingMinutes(article.readingMinutes),
+              t.minutes(article.readingMinutes),
               article.categoryName,
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(" · ")}{" "}
+            <span className="ml-0.5 align-middle whitespace-nowrap">
+              <ContentTypeBadge type={article.contentType} size="mini" />
+            </span>
           </p>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <ContentTypeBadge type={article.contentType} />
-        {article.video ? <VideoChip /> : null}
-      </div>
-      <Heading className={`${serifClass} text-xl text-fg`}>
-        <Link
-          to={href}
-          className="rounded-md hover:underline focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
-        >
+        <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2.5">
+          <SealChip seal={article.seal} />
+          <Link to={href} className={`${quietLinkClass} text-xs`}>
+            {t.sources(article.sourceCount)}
+          </Link>
+        </div>
+      </header>
+
+      <Heading className={`${titleClass} ${cardTitleText}`}>
+        <Link to={href} className={`rounded-md hover:underline ${focusRing}`}>
           {article.title}
         </Link>
       </Heading>
-      <div className="rounded-lg bg-surface-sunken px-3.5 py-2.5">
-        <p className="text-xs font-bold text-muted">{t.inTwenty}</p>
-        <p className="leading-relaxed text-fg">{article.summary}</p>
-      </div>
+
+      <SummaryBlock
+        summary={article.summary}
+        collapsible={Boolean(article.video)}
+        href={href}
+      />
+
       {article.video ? (
         <VideoFacade video={{ ...article.video, note: null }} compact />
-      ) : null}
-      <SealBar seal={article.seal} />
-      <p className="text-sm text-muted">
-        {t.sources(article.sourceCount)} ·{" "}
-        <Link to={href} className={linkClass}>
-          {t.howWeKnow}
-        </Link>
-      </p>
-      <div className="flex flex-wrap items-center gap-1 border-t border-line pt-2">
-        {auth.status === "anonymous" ? (
-          <>
-            <span className="text-sm text-muted">{t.toInteract}</span>
-            <Link to={`${href}?accion=guardar`} className={action}>
-              {t.createAccount}
-            </Link>
-          </>
-        ) : null}
+      ) : (
+        <FactsRow facts={facts} />
+      )}
+
+      <footer className="-mt-1 -mb-2.5 flex flex-wrap items-center gap-0.5 border-t border-line pt-1">
         {canSave ? (
           <SaveButton
             slug={article.slug}
             title={article.title}
-            className={action}
+            className={cardAction}
           />
         ) : null}
-        <Link to={href} className={action}>
-          <MessageCircle aria-hidden="true" size={18} />
-          {t.share}
+        {auth.status === "anonymous" ? (
+          <Link to={loginPath(`${href}?accion=guardar`)} className={cardAction}>
+            <Bookmark aria-hidden="true" size={16} />
+            {t.save}
+          </Link>
+        ) : null}
+        <ShareButton slug={article.slug} title={article.title} />
+        <Link
+          to={href}
+          className={`${quietLinkClass} ml-auto px-2 text-sm max-sm:px-1`}
+        >
+          {t.howWeKnow}
+          <ArrowRight aria-hidden="true" size={14} className="max-sm:hidden" />
         </Link>
-      </div>
+      </footer>
     </article>
   );
 }

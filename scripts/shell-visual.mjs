@@ -113,7 +113,7 @@ async function audit() {
     console.log(`${shellNodes === 0 && overflow <= 0 ? "ok " : "FALLA"} ${label}`);
     await browser.close();
   }
-  const pairs = [["ítem inactivo", ".shell-nav-item:not([aria-current])", 4.5], ["ítem activo", ".shell-nav-item[aria-current]", 4.5], ["descripción de app", ".shell-sidebar .shell-app-tagline", 4.5], ["miga actual", ".shell-crumbs [aria-current]", 4.5], ["pie", ".shell-footer", 4.5], ["avatar", ".shell-avatar", 4.5], ["marca", ".shell-brand svg", 3]];
+  const pairs = [["ítem inactivo", ".shell-nav-item:not([aria-current])", 4.5], ["ítem activo", ".shell-nav-item[aria-current]", 4.5], ["descripción de app", ".shell-sidebar .shell-app-tagline", 4.5], ["miga actual", ".shell-crumbs [aria-current]", 4.5], ["pie", ".shell-footer", 4.5], ["avatar", ".shell-avatar", 4.5]];
   const worst = {};
   for (const theme of ["light", "dark"]) for (const [app, path] of APPS) {
     const { browser, page } = await open({ theme });

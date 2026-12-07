@@ -1,9 +1,19 @@
 import { Check, Copy, LogOut, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { Alert, Button, ConfirmDialog, StateView } from "@/core/ui";
 import {
+  Alert,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  SelectField,
+  StateView,
+  TextField,
+} from "@/core/ui";
+import {
+  useAddParticipant,
   useLeaveGroup,
+  useLinkParticipant,
   useRegenerateInvitation,
   useRemoveParticipant,
   useSetRole,
@@ -14,13 +24,16 @@ import { Avatar } from "../components/Avatar";
 import { Card } from "../components/Card";
 import { GroupFrame, useGroupId } from "../components/GroupFrame";
 import {
+  chipClass,
+  densityClass,
   iconButtonClass,
   roleChipClass,
   textLinkClass,
 } from "../components/styles";
 import { useCanWrite } from "../components/useCanWrite";
 import { useCopy } from "../components/useCopy";
-import { messageFor } from "../lib/errors";
+import { fieldError, messageFor } from "../lib/errors";
+import { participantLabel } from "../lib/people";
 import { strings } from "../strings";
 
 const CANNOT_REMOVE = "balance-cannot-remove";
@@ -43,6 +56,8 @@ function Content({ groupId }: { groupId: string }) {
   const setRole = useSetRole(groupId);
   const remove = useRemoveParticipant(groupId);
   const leave = useLeaveGroup(groupId);
+  const link = useLinkParticipant(groupId);
+  const [linking, setLinking] = useState<Participant | null>(null);
   const [removing, setRemoving] = useState<Participant | null>(null);
   const [leaving, setLeaving] = useState(false);
 
@@ -59,6 +74,7 @@ function Content({ groupId }: { groupId: string }) {
 
   const error = setRole.error ?? remove.error ?? leave.error;
   const admins = people.data.filter((p) => p.role === "admin");
+  const withoutAccount = people.data.filter((p) => !p.hasAccount).length;
   const someoneLocked =
     isAdmin &&
     canWrite &&
@@ -82,9 +98,15 @@ function Content({ groupId }: { groupId: string }) {
         </Card>
       )}
 
+      {isAdmin && canWrite ? <AddPerson groupId={groupId} /> : null}
+
       <Card
         title={strings.people.title}
-        description={strings.people.count(people.data.length, admins.length)}
+        description={strings.people.count(
+          people.data.length,
+          admins.length,
+          withoutAccount,
+        )}
       >
         <ul className="divide-y divide-line">
           {people.data.map((p) => (
@@ -103,13 +125,20 @@ function Content({ groupId }: { groupId: string }) {
                       {strings.summary.adminRole}
                     </span>
                   ) : null}
+                  {p.hasAccount ? null : (
+                    <span className={chipClass}>
+                      {strings.people.noAccount}
+                    </span>
+                  )}
                 </p>
                 <p className="text-xs text-muted">
                   {[
                     `#${p.joinOrder}`,
                     p.role === "admin"
                       ? strings.people.admin
-                      : strings.people.member,
+                      : p.hasAccount
+                        ? strings.people.member
+                        : strings.people.noAccountRole,
                   ].join(" · ")}
                 </p>
               </div>
@@ -123,25 +152,38 @@ function Content({ groupId }: { groupId: string }) {
                 </Link>
                 {isAdmin && canWrite ? (
                   <span className="flex justify-end sm:w-48">
-                    <Button
-                      variant="ghost"
-                      loading={
-                        setRole.isPending &&
-                        setRole.variables?.participantId === p.id
-                      }
-                      onClick={() =>
-                        setRole.mutate({
-                          participantId: p.id,
-                          role: p.role === "admin" ? "member" : "admin",
-                        })
-                      }
-                    >
-                      {p.role !== "admin"
-                        ? strings.people.makeAdmin
-                        : p.isMe
-                          ? strings.people.stopAdmin
-                          : strings.people.removeAdmin}
-                    </Button>
+                    {p.hasAccount ? (
+                      <Button
+                        variant="ghost"
+                        loading={
+                          setRole.isPending &&
+                          setRole.variables?.participantId === p.id
+                        }
+                        onClick={() =>
+                          setRole.mutate({
+                            participantId: p.id,
+                            role: p.role === "admin" ? "member" : "admin",
+                          })
+                        }
+                      >
+                        {p.role !== "admin"
+                          ? strings.people.makeAdmin
+                          : p.isMe
+                            ? strings.people.stopAdmin
+                            : strings.people.removeAdmin}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        aria-label={strings.people.linkAria(p.displayName)}
+                        onClick={() => {
+                          link.reset();
+                          setLinking(p);
+                        }}
+                      >
+                        {strings.people.link}
+                      </Button>
+                    )}
                   </span>
                 ) : null}
                 {canWrite && (isAdmin || p.isMe) ? (
@@ -164,7 +206,9 @@ function Content({ groupId }: { groupId: string }) {
                         }
                         title={
                           p.expenseCount > 0
-                            ? strings.people.cannotRemove
+                            ? p.hasAccount
+                              ? strings.people.cannotRemove
+                              : strings.people.cannotRemoveNoAccount
                             : undefined
                         }
                         onClick={() => setRemoving(p)}
@@ -191,13 +235,32 @@ function Content({ groupId }: { groupId: string }) {
       {removing ? (
         <ConfirmDialog
           title={strings.people.removeTitle}
-          message={strings.people.removeMessage(removing.displayName)}
+          message={
+            removing.hasAccount
+              ? strings.people.removeMessage(removing.displayName)
+              : strings.people.removeMessageNoAccount(removing.displayName)
+          }
           confirmLabel={strings.people.remove}
           cancelLabel={strings.common.cancel}
           pending={remove.isPending}
           onClose={() => setRemoving(null)}
           onConfirm={() =>
             remove.mutate(removing.id, { onSettled: () => setRemoving(null) })
+          }
+        />
+      ) : null}
+      {linking ? (
+        <LinkDialog
+          person={linking}
+          candidates={people.data.filter((p) => p.hasAccount)}
+          pending={link.isPending}
+          error={link.error}
+          onClose={() => setLinking(null)}
+          onLink={(intoParticipantId) =>
+            link.mutate(
+              { participantId: linking.id, intoParticipantId },
+              { onSuccess: () => setLinking(null) },
+            )
           }
         />
       ) : null}
@@ -218,6 +281,118 @@ function Content({ groupId }: { groupId: string }) {
         />
       ) : null}
     </div>
+  );
+}
+
+/** Alta de una persona sin cuenta: solo la administración. Cuenta en el reparto y puede figurar como pagadora. */
+function AddPerson({ groupId }: { groupId: string }) {
+  const add = useAddParticipant(groupId);
+  const [name, setName] = useState("");
+  const [local, setLocal] = useState<string>();
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const text = name.trim();
+    if (!text) {
+      setLocal(strings.people.addRequired);
+      return;
+    }
+    setLocal(undefined);
+    add.mutate(text, { onSuccess: () => setName("") });
+  }
+
+  const general =
+    add.error && !fieldError(add.error, "displayName")
+      ? messageFor(add.error)
+      : undefined;
+
+  return (
+    <Card title={strings.people.addTitle} description={strings.people.addHint}>
+      {general ? <Alert variant="error" message={general} /> : null}
+      <form
+        onSubmit={submit}
+        noValidate
+        className="flex flex-wrap items-end gap-2"
+      >
+        <div className="min-w-48 flex-1">
+          <TextField
+            label={strings.people.addLabel}
+            value={name}
+            maxLength={100}
+            autoComplete="off"
+            onChange={(event) => setName(event.target.value)}
+            error={local ?? fieldError(add.error, "displayName")}
+          />
+        </div>
+        <Button
+          type="submit"
+          loading={add.isPending}
+          loadingLabel={strings.common.saving}
+        >
+          {strings.people.addButton}
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+/** Elige a la persona con cuenta que hereda los gastos de una persona sin cuenta. */
+function LinkDialog({
+  person,
+  candidates,
+  pending,
+  error,
+  onClose,
+  onLink,
+}: {
+  person: Participant;
+  candidates: Participant[];
+  pending: boolean;
+  error: unknown;
+  onClose: () => void;
+  onLink: (intoParticipantId: string) => void;
+}) {
+  const [target, setTarget] = useState(candidates[0]?.id ?? "");
+  return (
+    <Dialog
+      title={strings.people.linkTitle(person.displayName)}
+      description={strings.people.linkMessage(person.displayName)}
+      onClose={onClose}
+      className={densityClass}
+    >
+      {error ? <Alert variant="error" message={messageFor(error)} /> : null}
+      {candidates.length === 0 ? (
+        <p className="text-muted">{strings.people.linkEmpty}</p>
+      ) : (
+        <>
+          <SelectField
+            label={strings.people.linkSelect}
+            value={target}
+            onChange={(event) => setTarget(event.target.value)}
+            options={candidates.map((p) => ({
+              value: p.id,
+              label: participantLabel(p),
+            }))}
+          />
+          <p className="text-xs text-muted">{strings.people.linkWarning}</p>
+        </>
+      )}
+      <div className="flex flex-wrap justify-end gap-3">
+        <Button variant="secondary" onClick={onClose}>
+          {strings.common.cancel}
+        </Button>
+        {candidates.length > 0 ? (
+          <Button
+            disabled={!target || pending}
+            loading={pending}
+            loadingLabel={strings.common.saving}
+            onClick={() => onLink(target)}
+          >
+            {strings.people.linkConfirm}
+          </Button>
+        ) : null}
+      </div>
+    </Dialog>
   );
 }
 

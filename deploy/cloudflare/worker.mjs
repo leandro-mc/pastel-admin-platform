@@ -3,6 +3,9 @@
  *  - Los archivos estáticos (`web/dist`) los sirve Cloudflare directamente, sin pasar por este código.
  *  - `/api/*` llega aquí (`run_worker_first` en wrangler.jsonc) y se reenvía a la API en Render desde el mismo dominio,
  *    para que las cookies `__Host-` funcionen. Se añade el secreto del borde y la IP real de la persona.
+ *  - `/huella/p/<clave>` (perfil público de Huella) también pasa por aquí, solo para personalizar la vista previa que los
+ *    rastreadores de WhatsApp, redes y mensajería leen del HTML: título y descripción propios del perfil en lugar de los
+ *    genéricos de Pastel. Cualquier fallo devuelve la página genérica; a las personas se les sirve la página sin cambios.
  *  - Un cron mantiene despierta la API (el plan gratuito de Render la duerme a los 15 min sin tráfico).
  * Contrato con la API: `src/BuildingBlocks/Pastel.Platform/Security/EdgeProxy.cs`.
  */
@@ -39,6 +42,92 @@ export function buildOriginRequest(request, env) {
   });
 }
 
+// Perfil público de Huella: `/huella/p/<clave>`. La clave viaja a la API en la cabecera, nunca en la ruta (como hace la web).
+const PROFILE_ROUTE = /^\/huella\/p\/([A-Za-z0-9_-]{16,128})\/?$/;
+// Quién lee las etiquetas de vista previa. Quien no esté aquí recibe la página genérica de Pastel.
+const PREVIEW_BOTS = /whatsapp|facebookexternalhit|facebot|twitterbot|slackbot|telegrambot|linkedinbot|discordbot|skypeuripreview|redditbot|pinterest|embedly|mastodon|bluesky/i;
+const PREVIEW_TIMEOUT_MS = 2500; // los rastreadores esperan poco; pasado esto se sirve la página genérica
+const FALLBACK_DESCRIPTION = "Professional profile";
+
+/**
+ * Cabeceras de la página del perfil. Cloudflare no documenta si `_headers` alcanza a lo que devuelve `env.ASSETS.fetch()`
+ * cuando el Worker corre primero, así que se ponen aquí. Son las mismas de `/*` y `/huella/p/*` en `_headers`
+ * (la prueba `worker.test.mjs` vigila que no se desvíen).
+ */
+export const PROFILE_PAGE_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Content-Security-Policy":
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self' blob: https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'",
+  "Referrer-Policy": "no-referrer",
+  // La clave es una capacidad: la página no se guarda en cachés compartidas ni se indexa.
+  "Cache-Control": "no-store",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+};
+
+/** Texto de una línea, sin controles y de a lo más `max` caracteres. */
+function plain(value, max) {
+  const clean = String(value ?? "")
+    .replace(/\p{Cc}+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const chars = Array.from(clean);
+  return chars.length > max ? `${chars.slice(0, max - 1).join("").trimEnd()}…` : clean;
+}
+
+/** Lo que dice la vista previa de un perfil publicado (nombre y titular en inglés, el idioma por defecto de la página), o `null`. */
+export function previewCard(view) {
+  const profile = view?.profile;
+  const title = plain(profile?.name, 90);
+  if (!title) return null;
+  return { title, description: plain(profile?.en?.headline || profile?.es?.headline, 200) || FALLBACK_DESCRIPTION };
+}
+
+async function loadCard(request, env, token) {
+  try {
+    const headers = { "X-Huella-Token": token, Accept: "application/json" };
+    const ip = request.headers.get("CF-Connecting-IP");
+    if (ip) headers["CF-Connecting-IP"] = ip;
+    const probe = new Request(new URL("/api/huella/public/profile", request.url), { headers });
+    const response = await fetch(buildOriginRequest(probe, env), { signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS) });
+    return response.ok ? previewCard(await response.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Cambia solo la vista previa de la página (título y descripción) y quita la imagen genérica de Pastel. */
+function personalize(response, card) {
+  const content = (value) => ({ element: (element) => element.setAttribute("content", value) });
+  const remove = { element: (element) => element.remove() };
+  return new HTMLRewriter()
+    .on("title", { element: (element) => element.setInnerContent(card.title) })
+    .on('meta[property="og:title"]', content(card.title))
+    .on('meta[property="og:description"]', content(card.description))
+    .on('meta[name="description"]', content(card.description))
+    .on('meta[property="og:image"]', remove)
+    .on('meta[property="og:image:width"]', remove)
+    .on('meta[property="og:image:height"]', remove)
+    .on('meta[property="og:image:alt"]', remove)
+    .on('meta[name="twitter:card"]', content("summary"))
+    .transform(response);
+}
+
+/** La aplicación de Huella, con cabeceras propias y, para los rastreadores de vistas previas, con el título del perfil. */
+async function profilePage(request, env, token) {
+  const page = await env.ASSETS.fetch(request);
+  const headers = new Headers(page.headers);
+  for (const [name, value] of Object.entries(PROFILE_PAGE_HEADERS)) headers.set(name, value);
+  const wantsCard = page.ok && PREVIEW_BOTS.test(request.headers.get("User-Agent") ?? "") && env.API_ORIGIN && env.EDGE_SECRET;
+  const card = wantsCard ? await loadCard(request, env, token) : null;
+  if (card) headers.delete("Content-Length");
+  const secured = new Response(page.body, { status: page.status, statusText: page.statusText, headers });
+  return card ? personalize(secured, card) : secured;
+}
+
 function problem(status, code) {
   return new Response(JSON.stringify({ status, code }), {
     status,
@@ -50,7 +139,8 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (!pathname.startsWith("/api/")) {
-      return env.ASSETS.fetch(request);
+      const profile = request.method === "GET" ? PROFILE_ROUTE.exec(pathname) : null;
+      return profile ? profilePage(request, env, profile[1]) : env.ASSETS.fetch(request);
     }
     if (!env.API_ORIGIN || !env.EDGE_SECRET) {
       return problem(500, "platform.edge_misconfigured");

@@ -132,7 +132,6 @@
 .hp-bar-id strong {
   font-family: "Archivo", system-ui, sans-serif;
   font-weight: 800;
-  white-space: nowrap;
 }
 .hp-bar-headline {
   color: var(--hp-mut);
@@ -141,6 +140,14 @@
 .hp-bar-id a {
   color: var(--hp-ink);
   font-size: 0.92rem;
+}
+/* Nombre y correo nunca pasan por debajo de las herramientas: si no caben, se recortan con puntos suspensivos. */
+.hp-bar-id strong,
+.hp-bar-id a {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .hp-bar-tools {
   display: flex;
@@ -167,6 +174,9 @@
 .hp-toggle button[aria-pressed="true"] {
   background: var(--hp-ink);
   color: var(--hp-paper);
+}
+.hp-lang-short {
+  display: none;
 }
 .hp-theme {
   display: inline-flex;
@@ -403,10 +413,28 @@
 .hp-fig {
   font-stretch: 112%;
   font-weight: 850;
-  font-size: 1.7rem;
+  font-size: 1.5rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+/* Logros: con cifras, una columna lo bastante ancha para que «3 módulos» no pise el texto; sin cifras, ancho completo. */
+.hp-ledger-fig li {
+  grid-template-columns: 8rem minmax(0, 1fr);
+}
+.hp-ledger-solo li {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hp-ledger-edu li {
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+}
+/* Contacto: la columna del rótulo cabe el icono y «LinkedIn»; los enlaces largos se parten en vez de desbordar. */
+.hp-ledger-contact li {
+  grid-template-columns: 8rem minmax(0, 1fr);
+}
+.hp-ledger-contact li > :last-child {
+  overflow-wrap: anywhere;
 }
 .hp-proj {
   border-top: 2px solid var(--hp-ink);
@@ -515,15 +543,39 @@
   .hp-theme span {
     display: none;
   }
+  /* Secciones en el teléfono: tira de botones que se desplaza; el activo va en el marcador amarillo y la vista lo centra. */
   .hp-rail nav {
+    position: relative;
     display: flex;
+    gap: 0.4rem;
     overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 0.5rem 2rem 0.5rem 0;
     border-left: 0;
-    border-bottom: 2px solid var(--hp-ink);
+    border-bottom: 1px solid var(--hp-rule);
+    /* El desvanecido de la derecha avisa de que hay más secciones; el relleno deja libre el último botón. */
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+  .hp-rail nav::-webkit-scrollbar {
+    display: none;
   }
   .hp-rail nav a {
+    flex: none;
+    margin: 0;
+    padding: 0.3rem 0.85rem;
+    border: 2px solid var(--hp-rule);
+    scroll-snap-align: center;
     white-space: nowrap;
-    border-left: 0;
+  }
+  .hp-rail nav a[aria-current="location"],
+  .hp-rail nav a:hover {
+    border-color: var(--hp-ink);
+    box-shadow: none;
+  }
+  .hp-rail nav a[aria-current="location"] {
+    background: var(--hp-hl);
+    color: var(--hp-hl-ink);
   }
   .hp-rail .hp-fps {
     display: none;
@@ -534,8 +586,22 @@
   .hp-fact {
     grid-template-columns: 6.5rem 1fr;
   }
-  .hp-ledger li {
-    grid-template-columns: 4.2rem 1fr;
+  /* Logros: la cifra va sobre el texto, no a su izquierda, para que no se encimen. */
+  .hp-ledger-fig li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .hp-fig {
+    font-size: 1.3rem;
+  }
+  .hp-fig:empty {
+    display: none;
+  }
+  .hp-ledger-edu li {
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+  }
+  .hp-ledger-contact li {
+    grid-template-columns: 6.8rem minmax(0, 1fr);
   }
   .hp-top {
     flex-direction: column-reverse;
@@ -543,6 +609,40 @@
   .hp-fp {
     align-self: flex-end;
     width: 6.5rem;
+  }
+}
+/* Teléfono: la barra fija cabe en una línea de nombre y otra de correo, con el idioma como «EN»/«ES». */
+@media (max-width: 560px) {
+  .hp-bar-in {
+    gap: 0.6rem;
+    padding-inline: 1rem;
+  }
+  .hp-bar-id {
+    flex: 1 1 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    line-height: 1.25;
+  }
+  .hp-bar-id strong {
+    font-size: 0.95rem;
+  }
+  .hp-bar-id a {
+    font-size: 0.78rem;
+  }
+  .hp-bar-tools {
+    gap: 0.4rem;
+  }
+  .hp-lang-long {
+    display: none;
+  }
+  .hp-lang-short {
+    display: inline;
+  }
+  .hp-toggle button,
+  .hp-theme {
+    padding-inline: 0.5rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

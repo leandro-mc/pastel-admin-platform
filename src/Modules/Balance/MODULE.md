@@ -23,6 +23,7 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 | `PATCH /groups/{id}` · `PUT …/currency` | Administra · `version`; moneda sin conversión |
 | `POST …/close` · `/reopen` · `DELETE /groups/{id}` · `GET …/history` | Administra · borrar solo sin gastos |
 | `PUT …/participants/{pid}/role` · `DELETE …/participants/{pid}` | Administra · no quita a quien pagó ni a la última administración |
+| `POST …/participants` (`displayName`) · `POST …/participants/{pid}/link` (`intoParticipantId`) | Administra · crea a una persona **sin cuenta** (`account_id` nulo, siempre miembro; nombre único sin distinguir mayúsculas) · asocia a una persona sin cuenta con otra que sí la tiene: pasa sus gastos y la borra, en una transacción |
 | `POST …/leave` | Miembro sin gastos pagados |
 | `GET …/invitation` · `POST …/invitation/regenerate` | Administra |
 | `POST /join` (`token`, `code`) | `access`, con límite de intentos · quien ya es miembro entra |
@@ -35,6 +36,7 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 - `ShareCalculator` lanza `BalanceInvariantException` si partes o saldos no cuadran.
 - El **orden de alta** sale de `groups.participant_seq`, que nunca retrocede. Quien sale se elimina y su rastro queda en `group_events`.
 - La base garantiza: pagador del mismo grupo (FK compuesta), sin borrar grupos con gastos ni a quien pagó (`RESTRICT`) y **al menos una persona administradora** (disparador diferido `trg_participants_keep_admin`).
+- **Personas sin cuenta:** `participants.account_id` admite nulo, con `CHECK` de que no administran. Cuentan en el reparto y pueden pagar gastos que registra la administración. Al asociarlas, quien hereda conserva su propio número de alta; el reparto pasa a una persona menos y las unidades sobrantes se reasignan. No se asocian dos personas con cuenta.
 - Escrituras en transacción serializable con reintento (`TransactionRunner`); `xmin` como `version` → 409.
 - El token (192 bits) viaja en el cuerpo y en el `#` del enlace, nunca en la ruta ni en registros; `join_credentials` va aparte de `groups`. Un fallo de ingreso responde siempre igual.
 - Cuentas solo como `account_id`: sin claves foráneas a otros esquemas. El nombre visible es una copia tomada al ingresar.
@@ -50,5 +52,5 @@ Tablas: `currencies`, `expense_categories`, `groups`, `join_credentials`, `parti
 | 400 | `balance.validation_failed` (hoja: `rows.N.campo`), `balance.join.invalid`, `balance.currency.unknown`, `balance.group.time_zone_invalid`, `balance.amount.{required,invalid,not_positive,too_large,too_many_decimals}` |
 | 403 | `balance.forbidden` |
 | 404 | `balance.{resource,group,participant,expense}.not_found` (`group`: también si no es miembro) |
-| 409 | `balance.group.{closed,already_closed,not_closed,last_admin,has_expenses,currency_decimals_incompatible}`, `balance.participant.has_expenses`, `platform.concurrency_conflict` |
+| 409 | `balance.group.{closed,already_closed,not_closed,last_admin,has_expenses,currency_decimals_incompatible}`, `balance.participant.{has_expenses,no_account,has_account,link_target_needs_account}`, `platform.concurrency_conflict` |
 | 429 | `balance.join.rate_limited` (`Retry-After`) |

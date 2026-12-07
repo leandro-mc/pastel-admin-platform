@@ -34,6 +34,13 @@ internal static class IdentityErrors
         "identity.password.weak", "La contraseña no cumple los requisitos de seguridad.",
         new Dictionary<string, string[]> { [field] = [PasswordPolicy.Description] });
 
+    // Recuperación de contraseña
+    public static readonly Error PasswordResetUnavailable = Error.Forbidden(
+        "identity.password_reset.unavailable", "La recuperación de contraseña no está disponible. Comuníquese con administración.");
+
+    public static readonly Error PasswordResetInvalid = Error.Validation(
+        "identity.password_reset.invalid", "El enlace no es válido o ya venció. Solicite uno nuevo desde la pantalla de ingreso.");
+
     // Usuarios
     public static readonly Error UserNotFound = Error.NotFound("identity.user.not_found", "No se encontró la persona usuaria.");
 

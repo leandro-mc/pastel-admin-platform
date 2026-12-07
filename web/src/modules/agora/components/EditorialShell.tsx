@@ -8,6 +8,7 @@ import { agoraPaths } from "../paths";
 import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
 import { AgoraPage, LoadingState } from "./Feedback";
+import { focusRing } from "./styles";
 
 const navItems = [
   {
@@ -115,7 +116,7 @@ export function EditorialShell({
         </div>
       ) : null}
       <nav aria-label={strings.editorial.navLabel}>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-1.5">
           {navItems
             .filter((item) => auth.hasPermission(item.permission))
             .map((item) => (
@@ -125,10 +126,10 @@ export function EditorialShell({
                   replace
                   end={item.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none ${
+                    `inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm font-semibold pointer-coarse:min-h-11 ${focusRing} ${
                       isActive
                         ? "border-accent-strong bg-accent-soft text-accent-strong"
-                        : "border-line bg-surface text-fg hover:bg-accent-soft"
+                        : "border-line bg-surface text-fg-secondary hover:bg-accent-soft hover:text-fg"
                     }`
                   }
                 >

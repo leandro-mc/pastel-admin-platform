@@ -26,4 +26,4 @@ Cuentas, contraseñas y protección: `docs/TESTING.md` §5 y `docs/SECURITY.md`,
 
 ## Fuera de alcance o pendiente
 
-No están implementadas confirmación por correo, recuperación de contraseña vía email ni MFA. La administración específica de membresías por aplicación, Cosecha y las funciones del perfil público de Huella siguen pendientes. La existencia de páginas o contratos de documentación no implica validación de seguridad/UX; Build/QA debe probar endpoints, permisos, migraciones y escenarios de seguridad.
+No están implementadas confirmación por correo ni MFA. La recuperación de contraseña por correo existe solo cuando hay un proveedor de correo configurado (`docs/SECURITY.md`). La administración específica de membresías por aplicación, Cosecha y las funciones del perfil público de Huella siguen pendientes. La existencia de páginas o contratos de documentación no implica validación de seguridad/UX; Build/QA debe probar endpoints, permisos, migraciones y escenarios de seguridad.

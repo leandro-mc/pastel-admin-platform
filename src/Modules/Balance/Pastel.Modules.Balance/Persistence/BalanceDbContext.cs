@@ -96,6 +96,8 @@ internal sealed class BalanceDbContext(DbContextOptions<BalanceDbContext> option
                 t.HasCheckConstraint("ck_participants_role", "role IN ('admin', 'member')");
                 t.HasCheckConstraint("ck_participants_join_order", "join_order > 0");
                 t.HasCheckConstraint("ck_participants_display_name_not_blank", "btrim(display_name) <> ''");
+                // Una persona sin cuenta nunca administra: la administración exige iniciar sesión.
+                t.HasCheckConstraint("ck_participants_no_account_is_member", "account_id IS NOT NULL OR role = 'member'");
             });
             e.HasKey(x => x.Id);
             // Clave alterna que permite la clave foránea compuesta de los gastos: el pagador pertenece al grupo del gasto.

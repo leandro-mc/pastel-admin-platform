@@ -27,6 +27,11 @@ internal static class BalanceErrors
     public static readonly Error GroupHasExpenses = Error.Conflict("balance.group.has_expenses", "No se puede borrar un grupo con gastos. Elimine primero todos los gastos.");
     public static readonly Error ParticipantHasExpenses = Error.Conflict("balance.participant.has_expenses", "No se puede quitar ni sacar a una persona que pagó gastos. Elimine o reasigne primero sus gastos.");
 
+    // ── Personas sin cuenta ──
+    public static readonly Error ParticipantWithoutAccount = Error.Conflict("balance.participant.no_account", "Esa persona no tiene cuenta, así que no puede administrar el grupo. Asóciela primero con alguien que ya haya ingresado.");
+    public static readonly Error ParticipantHasAccount = Error.Conflict("balance.participant.has_account", "Esa persona ya tiene cuenta. Solo se puede asociar a una persona creada sin cuenta.");
+    public static readonly Error LinkTargetNeedsAccount = Error.Conflict("balance.participant.link_target_needs_account", "Elija a una persona que ya haya ingresado al grupo con su cuenta.");
+
     public static readonly Error LeaveWithExpenses = Error.Conflict("balance.participant.has_expenses", "No puede salir mientras tenga gastos registrados. Pida que eliminen o reasignen sus gastos y luego salga.");
 
     public static Error CurrencyDecimalsIncompatible(string currencyCode) => Error.Conflict(

@@ -33,6 +33,8 @@ type PublicText = {
     present: string;
   };
   actions: { contact: string; cv: string; print: string };
+  /** Rótulos de la sección de contacto cuando el dato no es de un proveedor conocido. */
+  contactLabels: { email: string; phone: string };
   highlighter: {
     title: string;
     description: string;
@@ -82,6 +84,7 @@ export const publicText: Record<Lang, PublicText> = {
       present: "Present",
     },
     actions: { contact: "Contact", cv: "View résumé", print: "Print" },
+    contactLabels: { email: "Email", phone: "Phone" },
     highlighter: {
       title: "What are you looking for?",
       description:
@@ -136,6 +139,7 @@ export const publicText: Record<Lang, PublicText> = {
       present: "Presente",
     },
     actions: { contact: "Contacto", cv: "Ver CV", print: "Imprimir" },
+    contactLabels: { email: "Correo", phone: "Teléfono" },
     highlighter: {
       title: "¿Qué busca usted?",
       description:

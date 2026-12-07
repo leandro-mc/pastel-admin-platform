@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { Link } from "react-router";
 import { z } from "zod";
 import { useAuth } from "@/core/auth";
 import { describeError, type ShownError } from "../errors";
+import { forgotPasswordPath } from "../paths";
 import { identityStrings } from "../strings";
 import { primaryButton } from "../styles";
 import { FormAlert } from "./FormAlert";
@@ -17,8 +19,17 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-/** Ingreso con correo y contraseña. Al terminar llama a `onSuccess` (navegar al `returnUrl`). */
-export function PasswordLoginForm({ onSuccess }: { onSuccess: () => void }) {
+/**
+ * Ingreso con correo y contraseña. Al terminar llama a `onSuccess` (navegar al `returnUrl`). Con `canRecover` muestra el
+ * enlace «¿Olvidó su contraseña?» (solo si el servidor puede enviar el correo de recuperación).
+ */
+export function PasswordLoginForm({
+  onSuccess,
+  canRecover = false,
+}: {
+  onSuccess: () => void;
+  canRecover?: boolean;
+}) {
   const auth = useAuth();
   const [failure, setFailure] = useState<ShownError | null>(null);
   const {
@@ -58,6 +69,14 @@ export function PasswordLoginForm({ onSuccess }: { onSuccess: () => void }) {
         error={errors.password?.message}
         {...register("password")}
       />
+      {canRecover ? (
+        <Link
+          to={forgotPasswordPath}
+          className="-mt-2 self-end text-sm font-semibold text-accent-strong underline underline-offset-2"
+        >
+          {t.forgot}
+        </Link>
+      ) : null}
       <button type="submit" disabled={isSubmitting} className={primaryButton}>
         {isSubmitting ? t.submitting : t.submit}
       </button>

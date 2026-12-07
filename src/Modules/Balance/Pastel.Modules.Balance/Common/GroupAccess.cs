@@ -49,7 +49,7 @@ internal sealed class GroupAccess(BalanceDbContext db, ICurrentUser currentUser)
         var state = new GroupState(
             group.ClosedAt is not null,
             counts.Values.Sum(),
-            [.. members.Select(m => new MemberState(m.Id, ParticipantRoles.ToRole(m.Role), counts.GetValueOrDefault(m.Id)))]);
+            [.. members.Select(m => new MemberState(m.Id, ParticipantRoles.ToRole(m.Role), counts.GetValueOrDefault(m.Id), m.HasAccount))]);
         return new GroupContext(group, me, CurrencyCatalog.Get(group.CurrencyCode), state, members);
     }
 

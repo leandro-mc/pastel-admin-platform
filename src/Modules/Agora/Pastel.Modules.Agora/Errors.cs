@@ -49,6 +49,14 @@ internal static class AgoraErrors
     public static readonly Error TaxonomyNameTaken = Error.Conflict(
         "agora.taxonomy.name_taken", "Ya existe un elemento con ese nombre. Use otro nombre.");
 
+    public static readonly Error CategoryInUse = Error.Conflict(
+        "agora.category.in_use",
+        "No se puede eliminar este tema porque todavía tiene piezas (también cuentan los borradores y las archivadas). Cámbieles el tema primero.");
+
+    public static readonly Error SeriesInUse = Error.Conflict(
+        "agora.series.in_use",
+        "No se puede eliminar esta serie porque todavía tiene piezas (también cuentan los borradores y las archivadas). Quíteles la serie primero.");
+
     public static readonly Error Unauthenticated = Error.Unauthorized(
         "agora.session.required", "Inicie sesión para continuar.");
 

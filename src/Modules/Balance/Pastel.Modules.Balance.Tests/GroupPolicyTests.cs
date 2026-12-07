@@ -89,6 +89,65 @@ public sealed class GroupPolicyTests
         Assert.Null(GroupPolicy.Check(GroupAction.RemoveParticipant, state, Admin, new ActionTarget(ParticipantId: Beto)));
     }
 
+    /// <summary>El grupo de siempre más «Cris», una persona que la administración creó sin cuenta y que ya pagó un gasto.</summary>
+    private static readonly Guid Cris = new(4, 0, 0, new byte[8]);
+
+    private static GroupState StateWithPlaceholder(bool closed = false) => new(
+        closed,
+        1,
+        [
+            new MemberState(Admin, ParticipantRole.Admin, 0),
+            new MemberState(Ana, ParticipantRole.Member, 0),
+            new MemberState(Cris, ParticipantRole.Member, 1, HasAccount: false),
+        ]);
+
+    [Theory]
+    [InlineData("AddParticipant")]
+    [InlineData("LinkParticipant")]
+    public void SoloLaAdministracionSumaOAsociaPersonasSinCuenta(string actionName)
+    {
+        var action = Enum.Parse<GroupAction>(actionName);
+        var target = new ActionTarget(ParticipantId: Cris, IntoParticipantId: Ana);
+
+        var denied = GroupPolicy.Check(action, StateWithPlaceholder(), Ana, target)!;
+        Assert.Equal(ErrorType.Forbidden, denied.Type);
+        Assert.Equal("balance.forbidden", denied.Code);
+        Assert.Equal(ErrorType.NotFound, GroupPolicy.Check(action, StateWithPlaceholder(), Outsider, target)!.Type);
+        Assert.Null(GroupPolicy.Check(action, StateWithPlaceholder(), Admin, target));
+        Assert.Equal("balance.group.closed", GroupPolicy.Check(action, StateWithPlaceholder(closed: true), Admin, target)!.Code);
+    }
+
+    [Fact]
+    public void UnaPersonaSinCuentaNuncaAdministra_AunqueSePidaNombrarla()
+    {
+        Assert.Equal("balance.participant.no_account", GroupPolicy.Check(GroupAction.ManageAdmins, StateWithPlaceholder(), Admin, new ActionTarget(ParticipantId: Cris))!.Code);
+        Assert.Null(GroupPolicy.Check(GroupAction.ManageAdmins, StateWithPlaceholder(), Admin, new ActionTarget(ParticipantId: Ana)));
+    }
+
+    [Fact]
+    public void AsociarExigeOrigenSinCuentaYDestinoConCuenta_DentroDelMismoGrupo()
+    {
+        var state = StateWithPlaceholder();
+        Assert.Null(GroupPolicy.Check(GroupAction.LinkParticipant, state, Admin, new ActionTarget(ParticipantId: Cris, IntoParticipantId: Ana)));
+
+        // El origen ya tiene cuenta: no se puede fundir a dos personas reales.
+        Assert.Equal("balance.participant.has_account", GroupPolicy.Check(GroupAction.LinkParticipant, state, Admin, new ActionTarget(ParticipantId: Ana, IntoParticipantId: Admin))!.Code);
+        // El destino no tiene cuenta: no hay a quién heredar los gastos.
+        Assert.Equal("balance.participant.link_target_needs_account", GroupPolicy.Check(GroupAction.LinkParticipant, state, Admin, new ActionTarget(ParticipantId: Cris, IntoParticipantId: Cris))!.Code);
+        // Una persona de otro grupo (o inexistente) no se reconoce en ninguno de los dos extremos.
+        Assert.Equal("balance.participant.not_found", GroupPolicy.Check(GroupAction.LinkParticipant, state, Admin, new ActionTarget(ParticipantId: Cris, IntoParticipantId: Outsider))!.Code);
+        Assert.Equal("balance.participant.not_found", GroupPolicy.Check(GroupAction.LinkParticipant, state, Admin, new ActionTarget(ParticipantId: Outsider, IntoParticipantId: Ana))!.Code);
+        Assert.Equal("balance.participant.not_found", GroupPolicy.Check(GroupAction.LinkParticipant, state, Admin, new ActionTarget(ParticipantId: Cris))!.Code);
+    }
+
+    [Fact]
+    public void UnaPersonaSinCuentaConGastosNoSeQuita_SinGastosSi()
+    {
+        Assert.Equal("balance.participant.has_expenses", GroupPolicy.Check(GroupAction.RemoveParticipant, StateWithPlaceholder(), Admin, new ActionTarget(ParticipantId: Cris))!.Code);
+        var withoutExpenses = new GroupState(false, 0, [new MemberState(Admin, ParticipantRole.Admin, 0), new MemberState(Cris, ParticipantRole.Member, 0, HasAccount: false)]);
+        Assert.Null(GroupPolicy.Check(GroupAction.RemoveParticipant, withoutExpenses, Admin, new ActionTarget(ParticipantId: Cris)));
+    }
+
     [Fact]
     public void HojaDeGastos_UnBorradorConAlgoNoPermitidoNoGuardaNada()
     {

@@ -7,9 +7,19 @@ namespace Pastel.Modules.Agora.Domain;
 /// <summary>Fuente tal como cuenta para la huella del contenido sustantivo.</summary>
 internal sealed record SourceContent(string Title, string Url, SourceKind Kind, string? Author, DateOnly? PublishedOn, string? ContextNote);
 
+/// <summary>Dato clave tal como cuenta para la huella del contenido sustantivo.</summary>
+internal sealed record FactContent(string Label, string Text);
+
+internal static class ArticleRules
+{
+    /// <summary>Datos clave por pieza (se muestran en una fila de tarjetas).</summary>
+    public const int MaxFacts = 4;
+}
+
 /// <summary>
 /// Contenido que una verificación avala. Si su <see cref="Fingerprint"/> cambia, la pieza cambió de forma material y
-/// su <see cref="Article.SubstantiveVersion"/> sube (ficha §3). Etiquetas, categoría, serie y video no cuentan.
+/// su <see cref="Article.SubstantiveVersion"/> sube (ficha §3). Etiquetas, categoría, serie y video no cuentan. Los datos
+/// clave sí cuentan, pero solo si los hay: una pieza sin ellos conserva la huella que ya tenía.
 /// </summary>
 internal sealed record SubstantiveContent(
     string Title,
@@ -19,7 +29,8 @@ internal sealed record SubstantiveContent(
     string? UnknownText,
     string? WhyItMatters,
     string Body,
-    IReadOnlyList<SourceContent> Sources)
+    IReadOnlyList<SourceContent> Sources,
+    IReadOnlyList<FactContent>? Facts = null)
 {
     public string Fingerprint()
     {
@@ -39,6 +50,12 @@ internal sealed record SubstantiveContent(
             Append(builder, source.Author);
             Append(builder, source.PublishedOn?.ToString("O", CultureInfo.InvariantCulture));
             Append(builder, source.ContextNote);
+        }
+
+        foreach (var fact in Facts ?? [])
+        {
+            Append(builder, fact.Label);
+            Append(builder, fact.Text);
         }
 
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString())));

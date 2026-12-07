@@ -86,10 +86,15 @@ internal sealed class Participant
 
     public Guid GroupId { get; set; }
 
-    /// <summary>Cuenta de Identity (sin clave foránea: esquemas separados).</summary>
-    public Guid AccountId { get; set; }
+    /// <summary>
+    /// Cuenta de Identity (sin clave foránea: esquemas separados). <c>null</c> en una persona que la administración creó sin
+    /// cuenta: no entra a Pastel, solo figura en el reparto y puede pagar gastos que otra persona registra a su nombre.
+    /// </summary>
+    public Guid? AccountId { get; set; }
 
-    /// <summary>Nombre visible dentro del grupo, tomado de la cuenta al ingresar.</summary>
+    public bool HasAccount => AccountId is not null;
+
+    /// <summary>Nombre visible dentro del grupo: el de la cuenta al ingresar, o el que escribió la administración.</summary>
     public required string DisplayName { get; set; }
 
     /// <summary>Rol dentro del grupo: <see cref="ParticipantRoles"/>. No es un rol de plataforma.</summary>
@@ -171,6 +176,8 @@ internal static class GroupEventKinds
     public const string GroupReopened = "group.reopened";
     public const string InvitationRegenerated = "invitation.regenerated";
     public const string ParticipantJoined = "participant.joined";
+    public const string ParticipantAdded = "participant.added";
+    public const string ParticipantLinked = "participant.linked";
     public const string ParticipantLeft = "participant.left";
     public const string ParticipantRemoved = "participant.removed";
     public const string RoleChanged = "participant.role_changed";

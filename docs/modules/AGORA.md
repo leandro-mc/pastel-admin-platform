@@ -19,7 +19,7 @@ Nadie verifica lo que escribió o editó. Sin moderación, comentarios, foros ni
 ## 3. Alcance
 - **Inicio:** flujo de publicaciones finito y por fecha, búsqueda, «Hoy en 5 minutos» plegado y cierre «Está al día».
 - **Explorar:** temas, series, etiquetas y búsqueda (título y etiquetas), con filtros en el panel lateral.
-- **Pieza:** resumen, tipo (Hechos · Análisis · Opinión), qué se sabe, qué no y por qué importa, video, cuerpo, fuentes, sello y correcciones.
+- **Pieza:** resumen, tipo (Hechos · Análisis · Opinión), datos clave (hasta 4), qué se sabe, qué no y por qué importa, video, cuerpo, fuentes, sello y correcciones.
 - **Actualidad enlazada:** titular, medio, fecha, enlace y contexto propio; nunca el texto ajeno.
 - **Además:** modo calma, guardados, reacciones privadas (sin contadores públicos) y aviso de error.
 - **Panel editorial:** piezas, «Hoy en 5 minutos», revisión, actualidad, errores, temas y series.
@@ -28,12 +28,14 @@ Nadie verifica lo que escribió o editó. Sin moderación, comentarios, foros ni
 - **Sello:** «Verificado por <nombre> el <fecha>» solo con las verificaciones vigentes requeridas, de personas distintas, para la versión actual. Si cambia el contenido sustantivo, «Modificada tras la verificación»; sin verificación, «Pendiente de verificación». La cantidad de revisores es configurable (propietario, 2026-11-13).
 - **Publicar** exige resumen, tipo, cuerpo y al menos dos fuentes.
 - **Video:** YouTube, Vimeo y TikTok (Facebook e Instagram no; propietario, 2026-11-28). Se incrusta solo al pulsar, nunca se aloja y suena uno a la vez.
-- **Texto:** Markdown sin HTML, scripts ni imágenes remotas; solo enlaces seguros.
+- **Texto:** Markdown sin HTML, scripts ni imágenes remotas; solo enlaces seguros. Quien redacta usa un editor de texto enriquecido (sin saber Markdown) que limpia lo pegado de Word, Google Docs o Markdown y guarda Markdown.
+- **Tarjeta y pieza** (propietario, 2026-12-06): compactas; el sello (verificado o pendiente) va arriba a la derecha junto a «Fuentes»; abajo solo Guardar, Compartir (copia el enlace de la pieza) y «ver cómo lo sabemos». «En 20 segundos» llega plegado si hay video; sin video siempre se ve y la tarjeta muestra los datos clave. Sello y etiquetas sin relleno de color.
+- **Temas y series:** solo aparecen en Inicio y en los filtros de Explorar si tienen al menos una pieza publicada (propietario, 2026-12-06). Se pueden eliminar solo si no tienen ninguna pieza, de cualquier estado.
 - Lo público nunca muestra borradores ni archivadas. Se auditan publicar, despublicar, archivar, corregir, verificar, retirar y cambiar «Hoy en 5 minutos».
 - Sin ranking oculto ni desplazamiento infinito. Trato de **usted**.
 
 ## 5. Identidad visual (prototipo aprobado, archivado; propietario, 2026-11-28)
-Azul sobre neutros, titulares en serifa, claro y oscuro; logo «Á» en arco. Inicio como flujo de red social, sin títulos grandes en el cuerpo, botón Volver; en el teléfono las publicaciones y los videos van de borde a borde.
+Azul sobre neutros, Inter en todo el módulo (titulares en negrita; propietario, 2026-12-06), claro y oscuro; logo «Á» en arco. Inicio como flujo de red social, sin títulos grandes en el cuerpo, botón Volver; en el teléfono las publicaciones y los videos van de borde a borde.
 
 ## 6. Fuera del MVP
 Foros, comentarios y moderación; aprobación previa; escucha ciudadana, preguntas al especialista, glosario, mini-comprobación, perspectivas y secciones Videos y Guías (estaban en el prototipo; no tienen backend); líneas de tiempo, historial completo, analítica y búsqueda avanzada; resumen semanal por correo (F2, opcional y con consentimiento).

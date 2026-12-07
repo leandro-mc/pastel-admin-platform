@@ -126,6 +126,31 @@ export function useSetRole(groupId: string) {
   });
 }
 
+export function useAddParticipant(groupId: string) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (displayName: string) =>
+      api.post(`${base}/groups/${groupId}/participants`, participantSchema, {
+        displayName,
+      }),
+    onSuccess: () => invalidate(groupId),
+  });
+}
+
+/** Asocia a una persona sin cuenta con otra que ya ingresó: esta hereda sus gastos y la primera sale del grupo. */
+export function useLinkParticipant(groupId: string) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (input: { participantId: string; intoParticipantId: string }) =>
+      api.post(
+        `${base}/groups/${groupId}/participants/${input.participantId}/link`,
+        participantSchema,
+        { intoParticipantId: input.intoParticipantId },
+      ),
+    onSuccess: () => invalidate(groupId),
+  });
+}
+
 export function useRemoveParticipant(groupId: string) {
   const invalidate = useInvalidate();
   return useMutation({
