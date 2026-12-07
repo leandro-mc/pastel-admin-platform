@@ -625,6 +625,60 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         Assert.Equal("draft", (await ReadAsync(draft)).GetProperty("status").GetString());
     }
 
+    [Fact]
+    public async Task The_feed_pages_by_cursor_without_repeating_or_skipping_and_rejects_a_foreign_cursor()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var category = $"flujo-{suffix}";
+        using (var scope = OpenScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AgoraDbContext>();
+            var topic = new Category { Slug = category, Name = $"Flujo {suffix}" };
+            db.Categories.Add(topic);
+            // Cinco publicadas en el mismo instante (como una importación): el identificador desempata. Más un borrador que no sale.
+            var at = DateTimeOffset.UtcNow.AddMinutes(-1);
+            for (var i = 0; i < 5; i++)
+            {
+                var article = NewArticle($"flujo-{suffix}-{i}", ArticleStatus.Published, topic.Id);
+                article.PublishedAt = at;
+                db.Articles.Add(article);
+            }
+
+            db.Articles.Add(NewArticle($"flujo-{suffix}-borrador", ArticleStatus.Draft, topic.Id));
+            await db.SaveChangesAsync();
+        }
+
+        using var anonymous = QaSupport.NewClient(_factory);
+        var seen = new List<string?>();
+        string? cursor = null;
+        for (var page = 0; page < 5; page++)
+        {
+            var path = $"/api/agora/feed?category={category}&limit=2" + (cursor is null ? "" : $"&cursor={cursor}");
+            var json = await ReadAsync(await anonymous.GetAsync(path));
+            seen.AddRange(SlugsOf(json, "items"));
+            // Solo la primera tanda cuenta el total.
+            Assert.Equal(page == 0 ? JsonValueKind.Number : JsonValueKind.Null, json.GetProperty("totalCount").ValueKind);
+            if (page == 0)
+            {
+                Assert.Equal(5, json.GetProperty("totalCount").GetInt32());
+            }
+
+            cursor = json.GetProperty("nextCursor").GetString();
+            if (cursor is null)
+            {
+                break;
+            }
+        }
+
+        Assert.Null(cursor);
+        Assert.Equal(5, seen.Count);
+        Assert.Equal(5, seen.Distinct().Count());
+        Assert.DoesNotContain($"flujo-{suffix}-borrador", seen);
+
+        using var foreign = await anonymous.GetAsync($"/api/agora/feed?category={category}&cursor=no-es-un-cursor");
+        Assert.Equal(HttpStatusCode.BadRequest, foreign.StatusCode);
+    }
+
     private const string BriefsPath = "/api/agora/editorial/research-briefs";
     private const string CatalogPath = "/api/agora/editorial/import/catalog";
 

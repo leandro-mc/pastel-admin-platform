@@ -3,11 +3,12 @@ import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { StateView } from "@/core/ui";
 import { secondaryButton } from "@/core/ui/styles";
-import type { Home } from "../api/schemas";
+import type { ArticleCard, Home } from "../api/schemas";
 import { agoraPaths, exploreUrl } from "../paths";
 import { strings } from "../strings";
-import { ArticleCard } from "./ArticleCard";
+import { ArticleCard as ArticleCardView } from "./ArticleCard";
 import { ContentTypeBadge } from "./ContentTypeBadge";
+import { FeedMore, type FeedControl } from "./FeedMore";
 import { SealChip } from "./SealBadge";
 import { SearchBox } from "./SearchBox";
 import { cardClass, flushClass, focusRing, titleClass } from "./styles";
@@ -77,17 +78,20 @@ function DailyPicks({ data }: { data: Home }) {
 }
 
 /**
- * Inicio como un flujo de publicaciones: búsqueda y piezas de la más nueva a la más antigua, con «Hoy en 5 minutos»
- * plegado entre ellas. Es finito (AG-INI-01): tope fijo y cierre explícito, sin desplazamiento infinito ni ranking oculto.
+ * Inicio como un flujo de publicaciones: búsqueda y piezas de la más nueva a la más antigua, con «Hoy en 5 minutos» plegado
+ * entre ellas. Las piezas llegan por tandas a medida que la persona baja (`FeedMore`); al terminar lo publicado, un cierre claro.
  */
-export function HomeView({ data }: { data: Home }) {
+export function HomeView({
+  data,
+  items,
+  more,
+}: {
+  data: Home;
+  items: ArticleCard[];
+  more: FeedControl;
+}) {
   const navigate = useNavigate();
-  const feed = [
-    ...new Map(
-      [...data.dailyPicks, ...data.recent].map((a) => [a.id, a]),
-    ).values(),
-  ].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
-  const picksAt = Math.min(PICKS_AFTER, feed.length) - 1;
+  const picksAt = Math.min(PICKS_AFTER, items.length) - 1;
 
   return (
     <>
@@ -96,7 +100,7 @@ export function HomeView({ data }: { data: Home }) {
         onSearch={(q) => void navigate(exploreUrl({ q: q || undefined }))}
       />
 
-      {feed.length === 0 ? (
+      {items.length === 0 && !more.hasNextPage ? (
         <StateView
           status="empty"
           title={strings.home.emptyTitle}
@@ -105,9 +109,9 @@ export function HomeView({ data }: { data: Home }) {
       ) : null}
 
       <div className="flex flex-col gap-2">
-        {feed.map((article, index) => (
+        {items.map((article, index) => (
           <Fragment key={article.id}>
-            <ArticleCard article={article} headingLevel="h2" />
+            <ArticleCardView article={article} headingLevel="h2" />
             {index === picksAt && data.dailyPicks.length > 0 ? (
               <DailyPicks data={data} />
             ) : null}
@@ -115,19 +119,23 @@ export function HomeView({ data }: { data: Home }) {
         ))}
       </div>
 
-      <section
-        aria-labelledby="agora-end"
-        className="flex flex-col items-center gap-2 py-6 text-center"
-      >
-        <h2 id="agora-end" className={`${titleClass} text-lg`}>
-          {strings.home.endTitle}
-        </h2>
-        <p className="text-muted">{strings.rail.endShort}</p>
-        <Link to={agoraPaths.explore} className={secondaryButton}>
-          {strings.home.exploreCta}
-          <ArrowRight aria-hidden="true" size={16} />
-        </Link>
-      </section>
+      <FeedMore feed={more} loaded={items.length} />
+
+      {!more.hasNextPage && items.length > 0 ? (
+        <section
+          aria-labelledby="agora-end"
+          className="flex flex-col items-center gap-2 py-6 text-center"
+        >
+          <h2 id="agora-end" className={`${titleClass} text-lg`}>
+            {strings.home.endTitle}
+          </h2>
+          <p className="text-muted">{strings.rail.endShort}</p>
+          <Link to={agoraPaths.explore} className={secondaryButton}>
+            {strings.home.exploreCta}
+            <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+        </section>
+      ) : null}
     </>
   );
 }

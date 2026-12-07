@@ -7,11 +7,13 @@ import {
   pauseOtherPlayers,
   registerPlayer,
 } from "../lib/videoPlayers";
+import { formatVideoTime, videoResumeAt } from "../lib/videoPositions";
 import { strings } from "../strings";
 
 /**
  * Video con fachada (AG-PIE-01): no se carga nada de YouTube, Vimeo ni TikTok hasta que la persona lo pide. El enlace directo
- * sirve si el navegador bloquea la incrustación. `compact` (tarjetas del flujo) omite el pie.
+ * sirve si el navegador bloquea la incrustación. `compact` (tarjetas del flujo) omite el pie. Si la persona ya lo había visto en
+ * esta pestaña, retoma desde ese segundo y lo dice en la fachada.
  */
 export function VideoFacade({
   video,
@@ -20,16 +22,19 @@ export function VideoFacade({
   video: Video;
   compact?: boolean;
 }) {
-  const [playing, setPlaying] = useState(false);
-  const { provider } = video;
-  // Mientras el reproductor está en pantalla participa de «un solo video a la vez».
+  // Se fija al pulsar «reproducir»: el marco no se recarga mientras el video avanza.
+  const [startAt, setStartAt] = useState<number | null | undefined>(undefined);
+  const playing = startAt !== undefined;
+  const { provider, videoId } = video;
+  // Mientras el reproductor está en pantalla participa de «un solo video a la vez» y anota por dónde va.
   const track = useCallback(
     (frame: HTMLIFrameElement | null) =>
-      frame ? registerPlayer(frame, provider) : undefined,
-    [provider],
+      frame ? registerPlayer(frame, provider, videoId) : undefined,
+    [provider, videoId],
   );
-  const src = embedUrl(provider, video.videoId);
-  const link = watchUrl(provider, video.videoId);
+  const resumeAt = provider === "tikTok" ? null : videoResumeAt(provider, videoId);
+  const src = embedUrl(provider, videoId, startAt);
+  const link = watchUrl(provider, videoId);
   if (src === null || link === null) return null;
   const name = strings.video.providers[provider];
   // TikTok es vertical: marco angosto y alto, centrado; en el teléfono usa todo el ancho sin pasar del alto de la pantalla.
@@ -62,9 +67,13 @@ export function VideoFacade({
             type="button"
             onClick={() => {
               pauseOtherPlayers();
-              setPlaying(true);
+              setStartAt(resumeAt);
             }}
-            aria-label={strings.video.play(video.title)}
+            aria-label={
+              resumeAt === null
+                ? strings.video.play(video.title)
+                : `${strings.video.play(video.title)}. ${strings.video.resume(formatVideoTime(resumeAt))}`
+            }
             className="group flex size-full flex-col items-center justify-center gap-3 p-4 text-center text-white focus-visible:ring-3 focus-visible:ring-accent-strong focus-visible:outline-none focus-visible:ring-inset"
           >
             <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black group-hover:bg-white/90">
@@ -74,6 +83,11 @@ export function VideoFacade({
             <span className="max-w-md text-sm text-white/85">
               {video.title}
             </span>
+            {resumeAt !== null ? (
+              <span className="text-xs font-medium text-white/85">
+                {strings.video.resume(formatVideoTime(resumeAt))}
+              </span>
+            ) : null}
           </button>
         )}
       </div>

@@ -120,12 +120,19 @@ export type News = z.infer<typeof newsSchema>;
 export const homeSchema = z.object({
   dailyPicks: z.array(articleCardSchema),
   dailyPicksMinutes: z.number(),
-  recent: z.array(articleCardSchema),
   series: z.array(seriesSchema),
   categories: z.array(categorySchema),
   news: z.array(newsSchema),
 });
 export type Home = z.infer<typeof homeSchema>;
+
+/** Una tanda del flujo (`GET /feed`): `nextCursor` pide la siguiente; `totalCount` solo viene en la primera. */
+export const feedPageSchema = z.object({
+  items: z.array(articleCardSchema),
+  nextCursor: z.string().nullable(),
+  totalCount: z.number().nullable(),
+});
+export type FeedPage = z.infer<typeof feedPageSchema>;
 
 export const taxonomySchema = z.object({
   categories: z.array(categorySchema),

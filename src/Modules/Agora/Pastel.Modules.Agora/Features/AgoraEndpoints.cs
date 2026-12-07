@@ -16,6 +16,7 @@ internal static class AgoraEndpoints
         HomeEndpoint.Map(api);
         TaxonomyEndpoint.Map(api);
         ArticlesEndpoints.Map(api);
+        FeedEndpoint.Map(api);
         NewsEndpoint.Map(api);
         ShareEndpoints.Map(api);
         SavedAndFollowEndpoints.Map(api);

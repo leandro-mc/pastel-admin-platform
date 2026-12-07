@@ -1,10 +1,14 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/core/api";
 import {
   agoraKeys,
   toQuery,
-  type ArticleFilters,
+  type FeedFilters,
   type EditorialFilters,
 } from "./keys";
 import {
@@ -14,6 +18,7 @@ import {
   editorialListItemSchema,
   editorialTaxonomySchema,
   errorReportSchema,
+  feedPageSchema,
   followedSchema,
   homeSchema,
   importCatalogSchema,
@@ -29,6 +34,9 @@ import {
 type Gate = { enabled?: boolean };
 
 const PAGE_SIZE = 12;
+/** Piezas por tanda del flujo y por página de Guardadas. */
+export const FEED_BATCH = 10;
+export const SAVED_PAGE_SIZE = 10;
 const articlePage = pageSchema(articleCardSchema);
 
 /* ----- Lectura pública ----- */
@@ -48,23 +56,31 @@ export function useTaxonomy() {
   });
 }
 
-export function useArticles(filters: ArticleFilters) {
-  return useQuery({
-    queryKey: agoraKeys.articles(filters),
-    queryFn: ({ signal }) =>
+/**
+ * El flujo de Inicio y Explorar, por tandas (`GET /feed` con cursor). Las tandas ya cargadas se conservan un buen rato en memoria:
+ * al volver de una pieza se ven al instante y en el mismo lugar, sin volver a pedirlas al servidor.
+ */
+export function useFeed(filters: FeedFilters) {
+  return useInfiniteQuery({
+    queryKey: agoraKeys.feed(filters),
+    queryFn: ({ pageParam, signal }) =>
       api.get(
-        `/api/agora/articles${toQuery({
+        `/api/agora/feed${toQuery({
           category: filters.category,
           series: filters.series,
           tag: filters.tag,
           q: filters.q,
-          page: filters.page,
-          pageSize: PAGE_SIZE,
+          cursor: pageParam,
+          limit: FEED_BATCH,
         })}`,
-        articlePage,
+        feedPageSchema,
         { signal },
       ),
-    placeholderData: keepPreviousData,
+    initialPageParam: "",
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -114,7 +130,7 @@ export function useSaved(page: number, { enabled = true }: Gate = {}) {
     queryKey: agoraKeys.saved(page),
     queryFn: ({ signal }) =>
       api.get(
-        `/api/agora/me/saved${toQuery({ page, pageSize: PAGE_SIZE })}`,
+        `/api/agora/me/saved${toQuery({ page, pageSize: SAVED_PAGE_SIZE })}`,
         articlePage,
         { signal },
       ),

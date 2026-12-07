@@ -181,6 +181,14 @@ export const strings = {
     play: (title: string) => `Reproducir video: ${title}`,
     privacy: (name: string) => `Al reproducirlo se carga ${name}.`,
     openOn: (name: string) => `Ver en ${name}`,
+    resume: (time: string) => `Continuar desde ${time}`,
+  },
+
+  feed: {
+    loadMore: "Cargar más",
+    loadingMore: "Cargando más publicaciones…",
+    loadMoreError: "No se pudieron cargar más publicaciones.",
+    exploreEnd: "No hay más resultados.",
   },
 
   explore: {

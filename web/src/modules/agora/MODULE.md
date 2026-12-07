@@ -8,16 +8,16 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 ## Rutas
 | Ruta | Pantalla |
 |---|---|
-| `/agora` | Inicio: flujo finito por fecha, búsqueda y «Hoy en 5 minutos» plegado tras la segunda pieza |
-| `/agora/explorar` | Filtros en la dirección (`?categoria=&serie=&etiqueta=&q=&pagina=`) |
+| `/agora` | Inicio: flujo por tandas, búsqueda y «Hoy en 5 minutos» plegado tras la segunda pieza |
+| `/agora/explorar` | Filtros en la dirección (`?categoria=&serie=&etiqueta=&q=`), flujo por tandas |
 | `/agora/p/:slug` · `actualidad` · `estandares` | Pieza · actualidad (oculta en modo calma) · sello y correcciones |
-| `/agora/guardados` | Sesión y `agora.saved.manage` |
+| `/agora/guardados` | Sesión y `agora.saved.manage`; de a 10 (`?pagina=`) |
 | `/agora/editorial` | Piezas (quien solo revisa pasa a la cola). Con `agora.content.manage`: `piezas/nueva`, `piezas/:id`, `hoy`, `actualidad`, `errores`, `organizacion`; con `agora.content.review`: `revision`; con `agora.content.import`: `importar` |
 
 ## Reglas
 - Solo se importa de `@/core/*`. El servidor autoriza; `EditorialShell` y la UI solo ocultan.
 - Sin sesión se lee todo; guardar y reaccionar llevan a iniciar sesión y retoman la acción (`?accion=guardar|ayudo|fuentes`).
-- `localStorage` solo guarda el modo calma y los temas seguidos de quien no tiene sesión (`lib/preferences.ts`).
+- `localStorage` solo guarda el modo calma y los temas seguidos de quien no tiene sesión (`lib/preferences.ts`); `sessionStorage`, solo el segundo de cada video (`lib/videoPositions.ts`).
 - **Markdown propio sin HTML** (`lib/markdown.ts`, `MarkdownView.tsx`); `react-markdown` no está instalado.
 - **Editor del cuerpo** (`components/RichTextEditor.tsx`, `lib/richText/`): `contenteditable` propio, sin dependencias; el formato en línea lo hace el navegador (`execCommand`, solo en `exec()`) y los bloques `editing.ts`. Lo guardado sigue siendo Markdown: `domToMarkdown` (también limpia el HTML de Word y Google Docs), `markdownToDom` (solo API del DOM, nunca `innerHTML` con texto ajeno) y `paste.ts` (HTML, Markdown o texto). Lleva su propio historial de deshacer. Una librería (TipTap) exigiría autorizar una dependencia.
 - **Video** (`lib/video.ts`, `VideoFacade`): nada del proveedor se carga hasta pulsar; el identificador se valida; YouTube sin cookies; TikTok en vertical. Uno a la vez por `postMessage` (`lib/videoPlayers.ts`). Un proveedor nuevo exige también el servidor (`VideoLink`) y `frame-src` en `deploy/nginx/security-headers.conf`.
@@ -29,7 +29,9 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 - **Cambios sin guardar** (panel editorial): `useLeaveGuard(dirty)` (`lib/useLeaveGuard.ts`) bloquea cambiar de pantalla y avisa al cerrar la pestaña; `LeaveGuard` pregunta «Volver» o «Salir y descartar cambios». Lo usan el editor de piezas (con la corrección a medias), «Hoy en 5 minutos» y los diálogos, que además preguntan al cerrarse con datos (`useCloseGuard`, `DiscardDialog`). Una navegación propia tras guardar va por `leaveFreely`.
 - **Tarjeta y pieza:** sello (`SealChip`) y «Fuentes» arriba a la derecha; abajo, Guardar, Compartir (copia el enlace) y «ver cómo lo sabemos». `SummaryBlock` va plegado si hay video; sin video, la tarjeta muestra `FactsRow`.
 - **Pestaña:** `useDocumentTitle` con el nombre de la sección, nunca el titular; `AgoraPage` pone el logo.
-- El inicio es finito: sin «cargar más» ni desplazamiento infinito.
+- **Flujo por tandas** (Inicio y Explorar): `useFeed` (`useInfiniteQuery` sobre `GET /feed`, de a `FEED_BATCH` = 10, en caché 30 min y sin recargar al volver a la pestaña) y `FeedMore`, que pide la siguiente al acercarse al final (`IntersectionObserver`, 900 px antes) y deja «Cargar más». Sin virtualizar. Inicio cierra con «Está al día» solo al agotarse.
+- **Lugar al volver:** `usePageScroll(ready)` (Inicio, Explorar, Guardados y la pieza) recuerda el desplazamiento por entrada del historial: con «atrás» vuelve al mismo punto (las tandas siguen en caché; si el shell enfoca el `h1` y sube la página, se corrige antes de pintar); por un enlace, arriba.
+- **Video retomado:** `lib/videoPlayers.ts` anota el segundo que informan YouTube (`infoDelivery`) y Vimeo (`timeupdate`) y lo olvida al terminar; `VideoFacade` arranca desde ahí (`start=` / `#t=`) si pasa de 5 s y lo dice en la fachada. TikTok no lo informa.
 - **Importar investigaciones** (`editorial/importar`, solo con `agora.content.import`): el prompt para la IA de investigación y la carga del JSON. El prompt es una plantilla (`assets/prompt-investigacion-costa-rica.md`, única copia, con `?raw`) con dos marcas que `buildResearchPrompt` (`lib/researchPrompt.ts`) completa: las **instrucciones guardadas** que se eligen (`ResearchBriefPicker`, con buscador, usar, editar, copiar y eliminar; `ResearchBriefForm` para crear o editar; se guardan en el servidor y las comparten quienes pueden importar) y los **temas y series que ya existen** (`useImportCatalog`), que la IA debe reutilizar con su nombre exacto antes de crear otros. Lo que se ve, se copia y se baja (`.md` o `.txt`) es el prompt ya completo; mientras no llegue la lista de temas y series, copiar y descargar quedan deshabilitados. `lib/importInput.ts` lee lo que entrega la IA (arreglo, objeto suelto o lista en `items`; con bloque de código o notas después); «Revisar sin importar» y «Importar como borradores» llaman a `POST …/import`; la casilla «Publicar de una vez» (apagada por defecto, solo con `agora.content.manage`; el botón pasa a «Importar y publicar») envía `publish` y se muestra por pieza tema, serie, fecha y avisos o errores. Si cambia un límite de `ArticleInput`, se actualiza ese prompt.
 - **Pieza archivada** (`piezas/:id`): el formulario queda de solo lectura y `RelocateArchived` permite cambiarle tema y serie (`useReassignArchived`), para liberar los que ya no se usan.
 - **Temas y series** (`editorial/organizacion`): «Eliminar» solo aparece si no tienen ninguna pieza (`articleCount` 0); sin piezas publicadas llevan «No visible». Inicio y los filtros de Explorar ya reciben solo los que tienen una publicada: el cliente no filtra.

@@ -30,6 +30,7 @@ import { MarkdownView } from "../lib/MarkdownView";
 import { formatDate, formatDateOnly } from "../lib/format";
 import { scrollToSection } from "../lib/scrollToSection";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { usePageScroll } from "../lib/usePageScroll";
 import { agoraPaths, exploreUrl } from "../paths";
 import { strings } from "../strings";
 
@@ -43,6 +44,8 @@ export function Component() {
   const query = useArticle(slug);
   useDocumentTitle(strings.article.tabTitle);
   useCrumbLabel(query.data?.card.title);
+  // Una pieza abre arriba; con «atrás» desde otra pantalla vuelve al párrafo donde se dejó.
+  usePageScroll(!query.isPending);
 
   return (
     <AgoraPage rail={<Rail />}>

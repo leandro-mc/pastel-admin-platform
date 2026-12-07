@@ -20,7 +20,8 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 
 | Ruta | Para qué |
 |---|---|
-| `GET /home` | Inicio finito: hasta 5 elegidas, 12 recientes, series, categorías y 5 noticias |
+| `GET /home` | Lo fijo del inicio: hasta 5 elegidas, series, categorías y 5 noticias (el flujo va por `/feed`) |
+| `GET /feed` | Flujo de Inicio y Explorar por tandas (mismos filtros que `/articles`, `limit` 10, máx. 30) con **cursor** opaco (`nextCursor`; keyset por fecha e id, o número de serie): no repite ni salta piezas y no usa `OFFSET`. `totalCount` solo en la primera tanda. Cursor inválido: 400 `agora.feed.invalid` |
 | `GET /taxonomy` · `GET /news` | Temas, series y etiquetas · actualidad (destacadas primero, `topic`). Temas y series (también en `/home`) solo si tienen al menos una pieza publicada |
 | `GET /articles` · `/articles/{slug}` | Listado (`category`, `series`, `tag`, `q`; paginado) · pieza con fuentes, video, correcciones y sello (borrador o archivada: 404) |
 | `GET /share/{slug}` · `/share/{slug}/card.png` | HTML con `og:*` que lleva a la pieza · tarjeta aún no disponible (404) |
@@ -67,7 +68,7 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 ## Códigos de error (`Errors.cs` y validación)
 | Estado | Códigos |
 |---|---|
-| 400 | `agora.{article,news,taxonomy,correction,verification,error_report,reaction,import,research_brief}.invalid`, `agora.article.not_ready` |
+| 400 | `agora.{article,news,taxonomy,correction,verification,error_report,reaction,import,research_brief,feed}.invalid`, `agora.article.not_ready` |
 | 401 / 403 | `agora.session.required` / `agora.verification.self`, `agora.import.publish_forbidden` |
 | 404 | `agora.{resource,article,category,series,news,error_report,verification,research_brief}.not_found`, `agora.share_card.unavailable` |
 | 409 | `agora.article.{invalid_state,concurrency}`, `agora.{category,series}.in_use`, `agora.verification.{not_published,duplicate,already_withdrawn}`, `agora.daily_pick.{limit,not_published}`, `agora.taxonomy.name_taken`, `agora.research_brief.{name_taken,limit}`, `agora.error_report.{limit,already_closed}` |

@@ -25,7 +25,6 @@ export type ExploreFilters = {
   serie?: string;
   etiqueta?: string;
   q?: string;
-  pagina?: number;
 };
 
 /** Dirección de Explorar con los filtros dados (solo los que tienen valor). */
@@ -35,8 +34,6 @@ export function exploreUrl(filters: ExploreFilters = {}): string {
   if (filters.serie) params.set("serie", filters.serie);
   if (filters.etiqueta) params.set("etiqueta", filters.etiqueta);
   if (filters.q) params.set("q", filters.q);
-  if (filters.pagina && filters.pagina > 1)
-    params.set("pagina", String(filters.pagina));
   const query = params.toString();
   return query ? `${agoraPaths.explore}?${query}` : agoraPaths.explore;
 }

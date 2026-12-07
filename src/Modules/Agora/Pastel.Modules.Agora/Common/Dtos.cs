@@ -64,7 +64,6 @@ internal sealed record NewsDto(Guid Id, string Headline, string Outlet, DateOnly
 internal sealed record HomeDto(
     IReadOnlyList<ArticleCardDto> DailyPicks,
     int DailyPicksMinutes,
-    IReadOnlyList<ArticleCardDto> Recent,
     IReadOnlyList<SeriesDto> Series,
     IReadOnlyList<CategoryDto> Categories,
     IReadOnlyList<NewsDto> News);

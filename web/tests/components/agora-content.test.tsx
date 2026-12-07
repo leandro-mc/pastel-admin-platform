@@ -168,7 +168,6 @@ const card = (n: number, category = "historia"): ArticleCard => ({
 const home: Home = {
   dailyPicks: [card(1), card(2), card(3)],
   dailyPicksMinutes: 12,
-  recent: [card(4), card(5, "filosofia")],
   series: [],
   categories: [
     { slug: "historia", name: "Historia", description: null, articleCount: 3 },
@@ -187,32 +186,50 @@ const home: Home = {
   ],
 };
 
-describe("agora · inicio finito (AG-INI-01)", () => {
+describe("agora · inicio por tandas (AG-INI-01)", () => {
   const anonymous = {
     status: "anonymous",
     hasPermission: () => false,
   } as unknown as AuthContextValue;
-  const view = () =>
+  const view = (hasNextPage: boolean) =>
     render(
       <AuthContext.Provider value={anonymous}>
         <NotificationsProvider>
           <MemoryRouter>
-            <HomeView data={home} />
+            <HomeView
+              data={home}
+              items={[card(4), card(5, "filosofia")]}
+              more={{
+                hasNextPage,
+                isFetchingNextPage: false,
+                isFetchNextPageError: false,
+                fetchNextPage: () => undefined,
+              }}
+            />
           </MemoryRouter>
         </NotificationsProvider>
       </AuthContext.Provider>,
     );
 
-  it("termina con «Está al día» y no ofrece cargar más ni desplazamiento infinito", () => {
-    view();
+  it("con más publicaciones ofrece «Cargar más» y todavía no dice «Está al día»", () => {
+    view(true);
+
+    expect(
+      screen.getByRole("button", { name: strings.feed.loadMore }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: strings.home.endTitle }),
+    ).toBeNull();
+  });
+
+  it("al agotar el flujo termina con «Está al día» y sin cargar más", () => {
+    view(false);
 
     expect(
       screen.getByRole("heading", { name: strings.home.endTitle }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", {
-        name: /cargar más|ver más|más resultados/i,
-      }),
+      screen.queryByRole("button", { name: strings.feed.loadMore }),
     ).toBeNull();
     expect(screen.getAllByRole("article")).toHaveLength(5);
   });
