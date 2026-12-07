@@ -298,13 +298,8 @@ export function useSaveTaxonomy() {
 export function useDeleteTaxonomy() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({
-      kind,
-      id,
-    }: {
-      kind: "categories" | "series";
-      id: string;
-    }) => api.send("DELETE", `/api/agora/editorial/${kind}/${id}`),
+    mutationFn: ({ kind, id }: { kind: "categories" | "series"; id: string }) =>
+      api.send("DELETE", `/api/agora/editorial/${kind}/${id}`),
     onSuccess: () => invalidate(agoraKeys.all),
   });
 }

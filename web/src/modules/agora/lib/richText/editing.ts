@@ -17,7 +17,10 @@ export function getOffsets(root: HTMLElement): SelectionOffsets | null {
   const selection = root.ownerDocument.getSelection();
   if (!selection || selection.rangeCount === 0) return null;
   const range = selection.getRangeAt(0);
-  if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) {
+  if (
+    !root.contains(range.startContainer) ||
+    !root.contains(range.endContainer)
+  ) {
     return null;
   }
   const before = range.cloneRange();
@@ -140,7 +143,11 @@ export function selectedBlocks(root: HTMLElement): HTMLElement[] {
   if (!selection || selection.rangeCount === 0) return [];
   const range = selection.getRangeAt(0);
 
-  const topOf = (node: Node, offset: number, isEnd: boolean): Element | null => {
+  const topOf = (
+    node: Node,
+    offset: number,
+    isEnd: boolean,
+  ): Element | null => {
     if (node === root) {
       const index = Math.min(
         Math.max(isEnd ? offset - 1 : offset, 0),
@@ -207,7 +214,8 @@ export function activeBlock(root: HTMLElement): ActiveBlock {
 
 export function closestLink(root: HTMLElement): HTMLAnchorElement | null {
   const node = root.ownerDocument.getSelection()?.anchorNode ?? null;
-  const element = node?.nodeType === 1 ? (node as Element) : node?.parentElement;
+  const element =
+    node?.nodeType === 1 ? (node as Element) : node?.parentElement;
   const link = element?.closest("a") ?? null;
   return link && root.contains(link) ? (link as HTMLAnchorElement) : null;
 }
@@ -220,7 +228,9 @@ function toBlocks(container: Element, tag: string): HTMLElement[] {
   const result: HTMLElement[] = [];
   let run: Node[] = [];
   const flush = () => {
-    if (run.some((n) => n.nodeType !== 3 || (n.nodeValue ?? "").trim() !== "")) {
+    if (
+      run.some((n) => n.nodeType !== 3 || (n.nodeValue ?? "").trim() !== "")
+    ) {
       const el = doc.createElement(tag);
       el.append(...run);
       result.push(el);
@@ -232,7 +242,8 @@ function toBlocks(container: Element, tag: string): HTMLElement[] {
     if (el && (TOP_BLOCKS.has(el.tagName) || el.tagName === "DIV")) {
       flush();
       if (LISTS.has(el.tagName)) {
-        for (const li of Array.from(el.children)) result.push(...toBlocks(li, tag));
+        for (const li of Array.from(el.children))
+          result.push(...toBlocks(li, tag));
       } else {
         const next = doc.createElement(tag);
         next.append(...Array.from(el.childNodes));
@@ -253,7 +264,8 @@ function toBlocks(container: Element, tag: string): HTMLElement[] {
 function setTag(blocks: HTMLElement[], kind: "p" | "h2" | "h3"): void {
   const wanted = kind.toUpperCase();
   // Pulsar «Título» sobre un título lo devuelve a párrafo.
-  const tag = kind !== "p" && blocks.every((b) => b.tagName === wanted) ? "p" : kind;
+  const tag =
+    kind !== "p" && blocks.every((b) => b.tagName === wanted) ? "p" : kind;
   for (const block of blocks) {
     if (LISTS.has(block.tagName) || block.tagName === "BLOCKQUOTE") {
       block.replaceWith(...toBlocks(block, tag));

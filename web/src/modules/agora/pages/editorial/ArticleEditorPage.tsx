@@ -255,9 +255,7 @@ function FactsEditor({
                   variant="ghost"
                   className="size-10 shrink-0 px-0! pointer-coarse:size-11"
                   aria-label={e.removeFact(index + 1)}
-                  onClick={() =>
-                    onChange(facts.filter((_, i) => i !== index))
-                  }
+                  onClick={() => onChange(facts.filter((_, i) => i !== index))}
                 >
                   <Trash2 aria-hidden="true" size={16} />
                 </Button>
@@ -803,7 +801,10 @@ function StatusPanel({
         ) : null}
 
         {existing.status !== "published" ? (
-          <section aria-labelledby="checklist" className="flex flex-col gap-1.5">
+          <section
+            aria-labelledby="checklist"
+            className="flex flex-col gap-1.5"
+          >
             <h3 id="checklist" className="text-sm font-bold text-fg">
               {e.checklist}
             </h3>

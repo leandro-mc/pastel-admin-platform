@@ -126,7 +126,9 @@ function Content({ groupId }: { groupId: string }) {
                     </span>
                   ) : null}
                   {p.hasAccount ? null : (
-                    <span className={chipClass}>{strings.people.noAccount}</span>
+                    <span className={chipClass}>
+                      {strings.people.noAccount}
+                    </span>
                   )}
                 </p>
                 <p className="text-xs text-muted">
@@ -305,10 +307,7 @@ function AddPerson({ groupId }: { groupId: string }) {
       : undefined;
 
   return (
-    <Card
-      title={strings.people.addTitle}
-      description={strings.people.addHint}
-    >
+    <Card title={strings.people.addTitle} description={strings.people.addHint}>
       {general ? <Alert variant="error" message={general} /> : null}
       <form
         onSubmit={submit}

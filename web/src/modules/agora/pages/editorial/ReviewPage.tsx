@@ -1,14 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
-import {
-  Button,
-  StateView,
-  Tab,
-  TabList,
-  TabPanel,
-  Tabs,
-} from "@/core/ui";
+import { Button, StateView, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
 import { useVerify, useWithdrawVerification } from "../../api/mutations";
 import { useReviewQueue, useReviewVerifications } from "../../api/queries";
 import type {

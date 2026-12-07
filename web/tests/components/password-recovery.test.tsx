@@ -220,9 +220,7 @@ describe("ResetPasswordPage", () => {
     expect(
       await screen.findByText("El servidor rechazó esa contraseña."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: r.submit }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: r.submit })).toBeInTheDocument();
   });
 
   it("no envía nada si la confirmación no coincide con la contraseña", async () => {

@@ -1,11 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Flower2,
-  LayoutGrid,
-  Moon,
-  ShieldCheck,
-  Sun,
-} from "lucide-react";
+import { Flower2, LayoutGrid, Moon, ShieldCheck, Sun } from "lucide-react";
 import { Link } from "react-router";
 import { usePreferences, useTextScale } from "@/core/preferences";
 import { routes } from "@/core/routes";

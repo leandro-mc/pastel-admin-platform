@@ -37,7 +37,9 @@ describe("agora · cambios sin guardar en el panel editorial", () => {
   it("sin cambios se puede salir sin preguntar", async () => {
     open(false);
 
-    await userEvent.click(screen.getByRole("link", { name: "Ir a otra sección" }));
+    await userEvent.click(
+      screen.getByRole("link", { name: "Ir a otra sección" }),
+    );
 
     expect(await screen.findByText("Otra sección")).toBeInTheDocument();
     expect(screen.queryByText(t.title)).toBeNull();
@@ -46,7 +48,9 @@ describe("agora · cambios sin guardar en el panel editorial", () => {
   it("con cambios pregunta: «Volver» se queda y «Salir y descartar cambios» sale", async () => {
     const router = open(true);
 
-    await userEvent.click(screen.getByRole("link", { name: "Ir a otra sección" }));
+    await userEvent.click(
+      screen.getByRole("link", { name: "Ir a otra sección" }),
+    );
     expect(await screen.findByText(t.title)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/");
 
@@ -54,8 +58,12 @@ describe("agora · cambios sin guardar en el panel editorial", () => {
     expect(screen.queryByText(t.title)).toBeNull();
     expect(screen.getByText("Pantalla del editor")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("link", { name: "Ir a otra sección" }));
-    await userEvent.click(await screen.findByRole("button", { name: t.confirm }));
+    await userEvent.click(
+      screen.getByRole("link", { name: "Ir a otra sección" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: t.confirm }),
+    );
 
     expect(await screen.findByText("Otra sección")).toBeInTheDocument();
   });

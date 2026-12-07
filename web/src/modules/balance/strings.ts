@@ -283,7 +283,8 @@ export const strings = {
     addButton: "Agregar",
     addRequired: "Escriba el nombre de la persona.",
     link: "Asociar con una cuenta",
-    linkAria: (name: string) => `Asociar a ${name} con una persona que ya ingresó`,
+    linkAria: (name: string) =>
+      `Asociar a ${name} con una persona que ya ingresó`,
     linkTitle: (name: string) => `Asociar a ${name}`,
     linkMessage: (name: string) =>
       `Elija a la persona que ingresó con su cuenta. Heredará los gastos de ${name} y ${name} saldrá del grupo.`,

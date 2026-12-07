@@ -217,7 +217,9 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
       </div>
 
       {auth.status === "anonymous" ? (
-        <p className="px-2.5 text-xs text-muted">{strings.article.loginToAct}</p>
+        <p className="px-2.5 text-xs text-muted">
+          {strings.article.loginToAct}
+        </p>
       ) : null}
       {signedIn && !canInteract ? (
         <Note>{strings.common.noPermission}</Note>

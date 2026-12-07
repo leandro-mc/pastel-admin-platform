@@ -76,9 +76,7 @@ function renderBlock(block: Block, key: number): ReactNode {
           className={`${block.ordered ? "list-decimal" : "list-disc"} flex flex-col gap-1 pl-5 text-fg`}
         >
           {block.items.map((item, index) => (
-            <li key={index}>
-              {renderInline(item)}
-            </li>
+            <li key={index}>{renderInline(item)}</li>
           ))}
         </Tag>
       );

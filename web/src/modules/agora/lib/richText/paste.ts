@@ -54,7 +54,12 @@ export function pastedContent(
   // VS Code y otros editores de código copian el texto con colores en HTML: lo que vale es el texto.
   const fromCodeEditor = Array.from(data.types).includes("vscode-editor-data");
 
-  if (html && html.length <= MAX_HTML && !fromCodeEditor && hasStructure(html)) {
+  if (
+    html &&
+    html.length <= MAX_HTML &&
+    !fromCodeEditor &&
+    hasStructure(html)
+  ) {
     const markdown = htmlToMarkdown(html);
     if (markdown !== "") return { markdown, source: "html" };
   }

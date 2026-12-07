@@ -1,8 +1,4 @@
-import {
-  parseMarkdown,
-  type Block,
-  type Inline,
-} from "../markdown";
+import { parseMarkdown, type Block, type Inline } from "../markdown";
 
 /**
  * Markdown de Ágora → elementos del editor. Se construye con la API del DOM (nunca con `innerHTML` sobre texto de la

@@ -114,7 +114,10 @@ function PieceList() {
       {articles.data && articles.data.items.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {articles.data.items.map((item) => (
-            <li key={item.card.id} className={`${cardClass} flex flex-col gap-1.5`}>
+            <li
+              key={item.card.id}
+              className={`${cardClass} flex flex-col gap-1.5`}
+            >
               <div className="flex flex-wrap items-center gap-1.5">
                 <Chip
                   tone={item.status === "published" ? "success" : "neutral"}

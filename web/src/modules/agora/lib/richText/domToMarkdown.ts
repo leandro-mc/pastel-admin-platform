@@ -119,7 +119,7 @@ export function escapeLineStart(paragraph: string): string {
     .replace(/^(~~~)/, "\\$1");
 }
 
-const collapse = (text: string) => text.replace(/[\s ​]+/g, " ");
+const collapse = (text: string) => text.replace(/[\s\u00a0\u200b]+/g, " ");
 
 /* ----- Estilos en línea (Word y Google Docs formatean con `style`, no con etiquetas) ----- */
 
@@ -128,14 +128,17 @@ const isBoldStyle = (style: string) =>
   /font-weight:\s*(bold|bolder|[6-9]00)\b/i.test(style);
 const isNormalWeight = (style: string) =>
   /font-weight:\s*(normal|[1-5]00|lighter)\b/i.test(style);
-const isItalicStyle = (style: string) => /font-style:\s*(italic|oblique)/i.test(style);
+const isItalicStyle = (style: string) =>
+  /font-style:\s*(italic|oblique)/i.test(style);
 const isNormalStyle = (style: string) => /font-style:\s*normal/i.test(style);
 
 function emphasisOf(el: Element): Emphasis {
   const style = styleOf(el);
   const tag = el.tagName;
   const bold =
-    tag === "B" || tag === "STRONG" ? !isNormalWeight(style) : isBoldStyle(style);
+    tag === "B" || tag === "STRONG"
+      ? !isNormalWeight(style)
+      : isBoldStyle(style);
   const italic =
     tag === "I" || tag === "EM" ? !isNormalStyle(style) : isItalicStyle(style);
   return { bold, italic };
@@ -156,7 +159,10 @@ function cleanHref(raw: string | null): string | null {
   let href = (raw ?? "").trim();
   try {
     const url = new URL(href);
-    if (/^(www\.)?google\.[a-z.]+$/i.test(url.hostname) && url.pathname === "/url") {
+    if (
+      /^(www\.)?google\.[a-z.]+$/i.test(url.hostname) &&
+      url.pathname === "/url"
+    ) {
       href = url.searchParams.get("q") ?? href;
     }
   } catch {
@@ -278,7 +284,8 @@ function wordListOrdered(el: Element): boolean {
 
 /* ----- Bloques ----- */
 
-const containsBlock = (el: Element) => el.querySelector(BLOCK_SELECTOR) !== null;
+const containsBlock = (el: Element) =>
+  el.querySelector(BLOCK_SELECTOR) !== null;
 
 function collectBlocks(parent: Node, out: string[], base: number): void {
   const children = Array.from(parent.childNodes);
@@ -317,11 +324,15 @@ function collectBlocks(parent: Node, out: string[], base: number): void {
         if (sibling.nodeType === 3 && (sibling.nodeValue ?? "").trim() === "") {
           continue;
         }
-        if (sibling.nodeType !== 1 || !isWordListParagraph(sibling as Element)) {
+        if (
+          sibling.nodeType !== 1 ||
+          !isWordListParagraph(sibling as Element)
+        ) {
           break;
         }
         const text = oneLine(inlineOf([sibling], NO_EMPHASIS));
-        if (text !== "") lines.push(ordered ? `${number++}. ${text}` : `- ${text}`);
+        if (text !== "")
+          lines.push(ordered ? `${number++}. ${text}` : `- ${text}`);
       }
       i = j - 1;
       if (lines.length > 0) out.push(lines.join("\n"));
@@ -367,7 +378,9 @@ function collectBlocks(parent: Node, out: string[], base: number): void {
         break;
       }
       case "PRE": {
-        const code = (el.textContent ?? "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+        const code = (el.textContent ?? "")
+          .replace(/\r\n?/g, "\n")
+          .replace(/\n+$/, "");
         if (code.trim() !== "") out.push(`\`\`\`\n${code}\n\`\`\``);
         break;
       }
@@ -377,7 +390,9 @@ function collectBlocks(parent: Node, out: string[], base: number): void {
       case "TABLE": {
         for (const row of Array.from(el.querySelectorAll("tr"))) {
           const cells = Array.from(row.children)
-            .map((cell) => oneLine(inlineOf(Array.from(cell.childNodes), NO_EMPHASIS)))
+            .map((cell) =>
+              oneLine(inlineOf(Array.from(cell.childNodes), NO_EMPHASIS)),
+            )
             .filter((cell) => cell !== "");
           if (cells.length > 0) out.push(escapeLineStart(cells.join(" · ")));
         }
@@ -393,7 +408,9 @@ function collectBlocks(parent: Node, out: string[], base: number): void {
 /** Nivel de título más alto (el menor número) que hay en el árbol; 2 si no hay títulos. */
 export function lowestHeadingLevel(root: ParentNode): number {
   let lowest = 7;
-  for (const heading of Array.from(root.querySelectorAll("h1,h2,h3,h4,h5,h6"))) {
+  for (const heading of Array.from(
+    root.querySelectorAll("h1,h2,h3,h4,h5,h6"),
+  )) {
     if ((heading.textContent ?? "").trim() === "") continue;
     lowest = Math.min(lowest, Number(heading.tagName.slice(1)));
   }

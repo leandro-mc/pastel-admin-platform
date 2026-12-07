@@ -42,7 +42,7 @@ export function SummaryBlock({
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- solo comodidad con el ratón; el titular es la entrada accesible
     <div
-      className={`${box} px-3 py-2 ${href ? "cursor-pointer hover:bg-accent-subtle" : ""}`}
+      className={`${box} px-3 py-2 ${href ? "hover:bg-accent-subtle cursor-pointer" : ""}`}
       onClick={
         href
           ? () => {

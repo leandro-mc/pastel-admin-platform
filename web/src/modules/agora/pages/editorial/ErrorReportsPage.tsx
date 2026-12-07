@@ -79,7 +79,10 @@ function ReportList() {
       {reports.data && reports.data.items.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {reports.data.items.map((report) => (
-            <li key={report.id} className={`${cardClass} flex flex-col gap-1.5`}>
+            <li
+              key={report.id}
+              className={`${cardClass} flex flex-col gap-1.5`}
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to={agoraPaths.article(report.articleSlug)}
@@ -87,7 +90,9 @@ function ReportList() {
                 >
                   {report.articleTitle}
                 </Link>
-                <Chip tone={report.status === "received" ? "warning" : "neutral"}>
+                <Chip
+                  tone={report.status === "received" ? "warning" : "neutral"}
+                >
                   {report.status === "received"
                     ? r.received
                     : report.status === "resolved"

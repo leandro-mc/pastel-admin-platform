@@ -15,7 +15,10 @@ import { parseMarkdown } from "../../src/modules/agora/lib/markdown";
 
 afterEach(cleanup);
 
-const clipboard = (data: Record<string, string>, extraTypes: string[] = []) => ({
+const clipboard = (
+  data: Record<string, string>,
+  extraTypes: string[] = [],
+) => ({
   getData: (type: string) => data[type] ?? "",
   types: [...Object.keys(data), ...extraTypes],
 });
@@ -46,7 +49,9 @@ describe("agora · editor de texto enriquecido: pegado", () => {
       "<p class=MsoListParagraph style='mso-list:l0 level1 lfo1'><span style='mso-list:Ignore'>·<span>&nbsp;&nbsp;</span></span>Primero</p>" +
       "<p class=MsoListParagraph style='mso-list:l0 level1 lfo1'><span style='mso-list:Ignore'>·<span>&nbsp;&nbsp;</span></span>Segundo</p></body></html>";
 
-    expect(htmlToMarkdown(html)).toBe("**Dato** importante\n\n- Primero\n- Segundo");
+    expect(htmlToMarkdown(html)).toBe(
+      "**Dato** importante\n\n- Primero\n- Segundo",
+    );
   });
 
   it("aplana las listas anidadas en una sola, con el mismo marcador", () => {
@@ -73,7 +78,10 @@ describe("agora · editor de texto enriquecido: pegado", () => {
     );
 
     expect(markdown?.source).toBe("markdown");
-    expect(plain).toEqual({ markdown: "Línea uno\n\nLínea dos", source: "text" });
+    expect(plain).toEqual({
+      markdown: "Línea uno\n\nLínea dos",
+      source: "text",
+    });
     expect(looksLikeMarkdown("Una frase sin formato.")).toBe(false);
   });
 
@@ -110,7 +118,9 @@ describe("agora · editor de texto enriquecido: Markdown", () => {
 
   it("el HTML escrito a mano queda como texto y no crea elementos", () => {
     const root = document.createElement("div");
-    root.append(markdownToFragment("Hola <b>x</b> <script>alert(1)</script>", document));
+    root.append(
+      markdownToFragment("Hola <b>x</b> <script>alert(1)</script>", document),
+    );
 
     expect(root.querySelector("script, b")).toBeNull();
     expect(root.textContent).toContain("<script>");
@@ -118,7 +128,9 @@ describe("agora · editor de texto enriquecido: Markdown", () => {
 
   it("solo acepta direcciones seguras para los enlaces y completa las que faltan", () => {
     expect(normalizeLink("example.org/ley")).toBe("https://example.org/ley");
-    expect(normalizeLink("equipo@example.org")).toBe("mailto:equipo@example.org");
+    expect(normalizeLink("equipo@example.org")).toBe(
+      "mailto:equipo@example.org",
+    );
     expect(normalizeLink("javascript:alert(1)")).toBeNull();
     expect(normalizeLink("   ")).toBeNull();
   });

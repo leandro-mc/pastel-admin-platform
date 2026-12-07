@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { KeyRound } from "lucide-react";
-import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { useAuth, useAuthOptions } from "@/core/auth";
 import { routes } from "@/core/routes";
 import {

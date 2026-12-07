@@ -63,7 +63,10 @@ export function Component() {
           {news.data && news.data.items.length > 0 ? (
             <ul className="flex flex-col gap-3">
               {news.data.items.map((item) => (
-                <li key={item.id} className={`${cardClass} flex flex-col gap-1.5`}>
+                <li
+                  key={item.id}
+                  className={`${cardClass} flex flex-col gap-1.5`}
+                >
                   {item.isFeatured || item.topic ? (
                     <div className="flex flex-wrap items-center gap-1.5">
                       {item.isFeatured ? (

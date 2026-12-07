@@ -288,8 +288,7 @@ export const strings = {
     },
     leave: {
       title: "¿Salir sin guardar?",
-      message:
-        "Hay cambios sin guardar. Si sale ahora, se perderán.",
+      message: "Hay cambios sin guardar. Si sale ahora, se perderán.",
       confirm: "Salir y descartar cambios",
       stay: "Volver",
     },

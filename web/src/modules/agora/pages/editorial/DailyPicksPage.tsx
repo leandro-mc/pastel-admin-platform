@@ -18,7 +18,7 @@ import { strings } from "../../strings";
 
 const MAX = 5;
 const p = strings.editorial.picks;
-/** Botón de icono compacto: 36 px con puntero fino y 44 px al tocar. */
+/** Acción de icono compacta: 36 px con puntero fino y 44 px al tocar. */
 const iconAction = "size-9! px-0! pointer-coarse:size-11!";
 
 /** «Hoy en 5 minutos»: el equipo elige, en orden, hasta 5 piezas publicadas. */

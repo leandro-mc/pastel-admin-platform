@@ -75,7 +75,7 @@ type LinkDraft = {
 /** Único punto que usa `execCommand`: no hay otra API del navegador para dar formato a texto editable. */
 function exec(command: string, value?: string): boolean {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- sin alternativa estándar para editar texto enriquecido
+    // Sin alternativa estándar para editar texto enriquecido.
     return document.execCommand(command, false, value);
   } catch {
     return false;
@@ -84,7 +84,7 @@ function exec(command: string, value?: string): boolean {
 
 function commandState(command: "bold" | "italic"): boolean {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- ver `exec`
+    // Ver `exec`.
     return document.queryCommandState(command);
   } catch {
     return false;
@@ -296,9 +296,7 @@ export function RichTextEditor({
   const restore = (entry: Snapshot) => {
     const root = rootRef.current;
     if (!root) return;
-    root.replaceChildren(
-      ...Array.from(entry.nodes.cloneNode(true).childNodes),
-    );
+    root.replaceChildren(...Array.from(entry.nodes.cloneNode(true).childNodes));
     if (entry.offsets) setOffsets(root, entry.offsets);
     history.current.at = 0;
     publish();
@@ -513,8 +511,7 @@ export function RichTextEditor({
     }
 
     const fragment = markdownToFragment(pasted.markdown, document);
-    const only =
-      fragment.childNodes.length === 1 ? fragment.firstChild : null;
+    const only = fragment.childNodes.length === 1 ? fragment.firstChild : null;
     const holder = document.createElement("div");
     if (only?.nodeName === "P") holder.append(...Array.from(only.childNodes));
     else holder.append(fragment);

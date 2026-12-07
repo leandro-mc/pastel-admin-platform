@@ -142,7 +142,10 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         <h1 className={`${titleClass} ${pageTitleText}`}>{card.title}</h1>
       </header>
 
-      <SummaryBlock summary={card.summary} collapsible={Boolean(article.video)} />
+      <SummaryBlock
+        summary={card.summary}
+        collapsible={Boolean(article.video)}
+      />
 
       {article.video ? (
         <section aria-label={strings.article.video}>
@@ -157,7 +160,10 @@ function ArticleView({ article }: { article: ArticleDetail }) {
           aria-labelledby="art-corrections"
           className="flex flex-col gap-2 rounded-lg border border-line bg-surface-sunken p-3.5"
         >
-          <h2 id="art-corrections" className={`${h2} flex items-center gap-1.5`}>
+          <h2
+            id="art-corrections"
+            className={`${h2} flex items-center gap-1.5`}
+          >
             <PencilLine aria-hidden="true" size={16} className="text-muted" />
             {strings.article.corrections}
           </h2>
