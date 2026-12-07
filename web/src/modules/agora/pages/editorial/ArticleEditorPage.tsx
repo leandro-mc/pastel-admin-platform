@@ -32,6 +32,7 @@ import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState } from "../../components/Feedback";
 import { LeaveGuard } from "../../components/LeaveGuard";
 import { Note } from "../../components/Note";
+import { RelocateArchived } from "../../components/RelocateArchived";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { Section } from "../../components/Section";
 import { SealExplanation } from "../../components/SealBadge";
@@ -693,6 +694,14 @@ function ArticleEditor({
               </div>
             </Section>
           </fieldset>
+
+          {existing && archived ? (
+            <RelocateArchived
+              article={existing}
+              categories={categories}
+              series={series}
+            />
+          ) : null}
 
           {existing ? <StatusPanel existing={existing} dirty={dirty} /> : null}
         </aside>

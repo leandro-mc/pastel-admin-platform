@@ -7,13 +7,14 @@ Estado actual (no es un diario). Actualizado: 2026-12-06.
 - Datos de demostración: solo en la base de Docker del propietario.
 - **Temas y series** (2026-12-06, `feat/agora-improvements`): se eliminan si no tienen piezas y lo público solo muestra los que tienen una publicada. Compila (API, pruebas de integración y `tsc`); las pruebas nuevas (`AgoraApiTests`) están escritas y sin ejecutar.
 
+- **Archivadas reasignables** (2026-12-06, `feat/improvements`): una pieza archivada puede cambiar de tema y serie desde su ficha (`PUT …/placement`), así se liberan los que ya no se usan. Pruebas HTTP con PostgreSQL de Ágora 13/13 y `tsc`; sin ver la pantalla en el navegador.
 - **Rediseño visual y editor** (2026-12-06, `feat/agora-improvements`): Inter autoalojada, tarjetas y pieza compactas, sello y etiquetas de contorno, datos clave (hasta 4, migración `AddArticleFacts`), «En 20 segundos» plegado con video, panel editorial compacto y editor de texto enriquecido propio (pega Word, Google Docs y Markdown). Compila (API, pruebas y `tsc`); los conversores del editor se probaron a mano en jsdom. Pruebas nuevas escritas y sin ejecutar: `agora-rich-text.test.tsx` y `AgoraApiTests` (datos clave).
 
 ## Última validación completa
 2026-11-28, antes del rediseño: pruebas unitarias, HTTP con PostgreSQL, arquitectura, Vitest, `tsc`, `check-design` y fronteras en verde. Lo posterior se verificó compilando y con pruebas a mano en Chrome y Firefox.
 
 ## Por verificar
-- Las pruebas del módulo (unitarias, HTTP y Vitest) pasaron el 2026-11-29; sin ESLint, Prettier ni guardas.
+- Las pruebas del módulo (unitarias, HTTP y Vitest) pasaron el 2026-11-29. El 2026-12-06 pasaron las HTTP con PostgreSQL de Ágora (13/13: temas y series, datos clave, reasignar archivadas) y los Vitest del editor enriquecido y del aviso de cambios sin guardar (14/14); sin ESLint, Prettier ni guardas.
 - Panel editorial y flujo completo en el navegador (escribir, guardar un video, publicar, verificar con otra persona); guardar y quitar con sesión.
 - Editor de texto enriquecido en Chrome, Firefox y Safari: pegar desde Word y Google Docs, deshacer y rehacer, enlace (Ctrl+K), teléfono. Sin ver aún el rediseño visual en el navegador.
 - TikTok en teléfono, un iPhone real, claro/oscuro, 320 px, texto «Muy grande» y teclado.

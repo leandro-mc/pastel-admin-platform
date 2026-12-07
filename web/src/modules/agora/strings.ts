@@ -416,7 +416,12 @@ export const strings = {
       archived: "Pieza archivada.",
       restore: "Pasar a borrador",
       archivedNote:
-        "Esta pieza está archivada. Pásela a borrador para volver a editarla.",
+        "Esta pieza está archivada. Solo se le puede cambiar el tema y la serie; para editarla, pásela a borrador.",
+      relocateTitle: "Cambiar tema y serie",
+      relocateHint:
+        "Sirve para liberar un tema o una serie que ya no se usa: solo se eliminan los que no tienen piezas.",
+      relocateSave: "Guardar tema y serie",
+      relocated: "Tema y serie actualizados.",
       viewPublic: "Ver en Ágora",
       correctionTitle: "Agregar una corrección",
       correctionField: "Texto de la corrección",
@@ -512,7 +517,7 @@ export const strings = {
     },
     organization: {
       description:
-        "Los temas y las series ordenan las piezas. El enlace de cada uno no cambia al renombrarlo. Solo se pueden eliminar los que no tienen ninguna pieza (cuentan también borradores y archivadas). En Inicio y Explorar aparecen solo los que tienen al menos una pieza publicada.",
+        "Los temas y las series ordenan las piezas. El enlace de cada uno no cambia al renombrarlo. Solo se pueden eliminar los que no tienen ninguna pieza (cuentan también borradores y archivadas); para liberar uno, cambie el tema o la serie de esas piezas desde su ficha. En Inicio y Explorar aparecen solo los que tienen al menos una pieza publicada.",
       categories: "Temas (categorías)",
       series: "Series",
       add: "Agregar",

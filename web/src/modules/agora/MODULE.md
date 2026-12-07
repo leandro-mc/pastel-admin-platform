@@ -29,4 +29,5 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 - **Tarjeta y pieza:** sello (`SealChip`) y «Fuentes» arriba a la derecha; abajo, Guardar, Compartir (copia el enlace) y «ver cómo lo sabemos». `SummaryBlock` va plegado si hay video; sin video, la tarjeta muestra `FactsRow`.
 - **Pestaña:** `useDocumentTitle` con el nombre de la sección, nunca el titular; `AgoraPage` pone el logo.
 - El inicio es finito: sin «cargar más» ni desplazamiento infinito.
+- **Pieza archivada** (`piezas/:id`): el formulario queda de solo lectura y `RelocateArchived` permite cambiarle tema y serie (`useReassignArchived`), para liberar los que ya no se usan.
 - **Temas y series** (`editorial/organizacion`): «Eliminar» solo aparece si no tienen ninguna pieza (`articleCount` 0); sin piezas publicadas llevan «No visible». Inicio y los filtros de Explorar ya reciben solo los que tienen una publicada: el cliente no filtra.

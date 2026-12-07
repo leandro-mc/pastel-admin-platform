@@ -90,14 +90,19 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         await QaSupport.LoginAsync(member, MemberEmail, MemberPassword);
         Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Get, "/api/agora/editorial/articles"));
         Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Post, "/api/agora/editorial/articles", new { title = "Intento sin permiso" }));
+
+        // Cambiar el tema y la serie de una archivada exige lo mismo.
+        var placement = $"/api/agora/editorial/articles/{Guid.NewGuid()}/placement";
+        var body = new { categoryId = Guid.NewGuid(), version = 1 };
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Put, placement, body));
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Put, placement, body));
     }
 
     [RequiresPostgresFact]
     public async Task A_piece_needs_two_sources_to_be_published_and_then_it_is_public_and_pending_verification()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
-        using var author = QaSupport.NewClient(_factory);
-        await QaSupport.LoginAsync(author, OwnerEmail, OwnerPassword);
+        var author = await SharedOwnerAsync();
 
         using var categoryResponse = await QaSupport.SendAsync(author, HttpMethod.Post, "/api/agora/editorial/categories", new { name = $"Historia {suffix}" });
         Assert.Equal(HttpStatusCode.Created, categoryResponse.StatusCode);
@@ -269,8 +274,7 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
             archivedSeriesId = archivedSeries.Id;
         }
 
-        using var owner = QaSupport.NewClient(_factory);
-        await QaSupport.LoginAsync(owner, OwnerEmail, OwnerPassword);
+        var owner = await SharedOwnerAsync();
 
         // Con una pieza (borrador o archivada) no se puede eliminar.
         using var blockedCategory = await QaSupport.SendAsync(owner, HttpMethod.Delete, $"/api/agora/editorial/categories/{draftCategoryId}");
@@ -295,6 +299,78 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"/api/agora/editorial/series/{emptySeriesId}"));
         Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"/api/agora/editorial/categories/{emptyCategoryId}"));
         Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"/api/agora/editorial/series/{emptySeriesId}"));
+    }
+
+    [RequiresPostgresFact]
+    public async Task An_archived_piece_can_change_topic_and_series_and_that_frees_the_old_ones_for_deletion()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        Guid oldCategoryId, oldSeriesId, newCategoryId, newSeriesId, archivedId, draftId;
+        using (var scope = OpenScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AgoraDbContext>();
+            var oldCategory = new Category { Slug = $"vieja-{suffix}", Name = $"Vieja {suffix}" };
+            var oldSeries = new Series { Slug = $"vieja-serie-{suffix}", Name = $"Vieja serie {suffix}" };
+            var newCategory = new Category { Slug = $"nueva-{suffix}", Name = $"Nueva {suffix}" };
+            var newSeries = new Series { Slug = $"nueva-serie-{suffix}", Name = $"Nueva serie {suffix}" };
+            db.Categories.AddRange(oldCategory, newCategory);
+            db.Series.AddRange(oldSeries, newSeries);
+            var archived = NewArticle($"archivada-{suffix}", ArticleStatus.Archived, oldCategory.Id, oldSeries.Id);
+            var draft = NewArticle($"borrador-{suffix}", ArticleStatus.Draft, oldCategory.Id);
+            db.Articles.AddRange(archived, draft);
+            await db.SaveChangesAsync();
+            (oldCategoryId, oldSeriesId, newCategoryId, newSeriesId, archivedId, draftId) =
+                (oldCategory.Id, oldSeries.Id, newCategory.Id, newSeries.Id, archived.Id, draft.Id);
+        }
+
+        var owner = await SharedOwnerAsync();
+        var path = $"/api/agora/editorial/articles/{archivedId}/placement";
+        async Task<long> VersionOfAsync(Guid id)
+        {
+            using var response = await owner.GetAsync($"/api/agora/editorial/articles/{id}");
+            return (await ReadAsync(response)).GetProperty("version").GetInt64();
+        }
+
+        var version = await VersionOfAsync(archivedId);
+
+        // Con el tema viejo ocupado por la archivada no se puede eliminar.
+        Assert.Equal(HttpStatusCode.Conflict, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"/api/agora/editorial/series/{oldSeriesId}"));
+
+        // Rechazos: sin versión, tema o serie que no existen, número de serie fuera de rango y versión ajena.
+        using var noVersion = await QaSupport.SendAsync(owner, HttpMethod.Put, path, new { categoryId = newCategoryId });
+        Assert.Contains("version", (await QaSupport.AssertProblemAsync(noVersion, HttpStatusCode.BadRequest)).GetProperty("errors").EnumerateObject().Select(e => e.Name));
+        using var noCategory = await QaSupport.SendAsync(owner, HttpMethod.Put, path, new { categoryId = Guid.NewGuid(), version });
+        Assert.Contains("categoryId", (await QaSupport.AssertProblemAsync(noCategory, HttpStatusCode.BadRequest)).GetProperty("errors").EnumerateObject().Select(e => e.Name));
+        using var noSeries = await QaSupport.SendAsync(owner, HttpMethod.Put, path, new { categoryId = newCategoryId, seriesId = Guid.NewGuid(), version });
+        Assert.Contains("seriesId", (await QaSupport.AssertProblemAsync(noSeries, HttpStatusCode.BadRequest)).GetProperty("errors").EnumerateObject().Select(e => e.Name));
+        using var badOrder = await QaSupport.SendAsync(owner, HttpMethod.Put, path, new { categoryId = newCategoryId, seriesId = newSeriesId, seriesOrder = 0, version });
+        Assert.Contains("seriesOrder", (await QaSupport.AssertProblemAsync(badOrder, HttpStatusCode.BadRequest)).GetProperty("errors").EnumerateObject().Select(e => e.Name));
+        using var stale = await QaSupport.SendAsync(owner, HttpMethod.Put, path, new { categoryId = newCategoryId, version = version + 1000 });
+        Assert.Equal("agora.article.concurrency", (await QaSupport.AssertProblemAsync(stale, HttpStatusCode.Conflict)).GetProperty("code").GetString());
+
+        // Solo vale para archivadas: un borrador se edita por la vía normal.
+        using var notArchived = await QaSupport.SendAsync(
+            owner, HttpMethod.Put, $"/api/agora/editorial/articles/{draftId}/placement", new { categoryId = newCategoryId, version = await VersionOfAsync(draftId) });
+        Assert.Equal("agora.article.invalid_state", (await QaSupport.AssertProblemAsync(notArchived, HttpStatusCode.Conflict)).GetProperty("code").GetString());
+
+        // El cambio válido mueve la pieza, la deja archivada y no toca el contenido sustantivo.
+        using var moved = await QaSupport.SendAsync(owner, HttpMethod.Put, path, new { categoryId = newCategoryId, seriesId = newSeriesId, seriesOrder = 2, version });
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        var result = await ReadAsync(moved);
+        Assert.Equal("archived", result.GetProperty("status").GetString());
+        Assert.Equal(newCategoryId, result.GetProperty("categoryId").GetGuid());
+        Assert.Equal(newSeriesId, result.GetProperty("seriesId").GetGuid());
+        Assert.Equal(1, result.GetProperty("substantiveVersion").GetInt32());
+
+        // La serie vieja ya no tiene piezas: se puede eliminar. El tema viejo sigue en uso por el borrador.
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"/api/agora/editorial/series/{oldSeriesId}"));
+        Assert.Equal(HttpStatusCode.Conflict, await QaSupport.StatusOfAsync(owner, HttpMethod.Delete, $"/api/agora/editorial/categories/{oldCategoryId}"));
+
+        // Una pieza sin serie la quita del todo.
+        using var withoutSeries = await QaSupport.SendAsync(
+            owner, HttpMethod.Put, path, new { categoryId = newCategoryId, seriesId = (Guid?)null, version = await VersionOfAsync(archivedId) });
+        Assert.Equal(HttpStatusCode.OK, withoutSeries.StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await ReadAsync(withoutSeries)).GetProperty("seriesId").ValueKind);
     }
 
     [RequiresPostgresFact]
@@ -348,8 +424,7 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
 
         // Vacío o solo con un borrador: no se ve. El panel, en cambio, los lista todos con sus cuentas.
         await AssertPublicAsync(draftVisible: false);
-        using var owner = QaSupport.NewClient(_factory);
-        await QaSupport.LoginAsync(owner, OwnerEmail, OwnerPassword);
+        var owner = await SharedOwnerAsync();
         using var panel = await owner.GetAsync("/api/agora/editorial/taxonomy");
         var panelJson = await ReadAsync(panel);
         var draftItem = panelJson.GetProperty("categories").EnumerateArray().Single(item => item.GetProperty("slug").GetString() == draftTopic);
@@ -368,6 +443,33 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         }
 
         await AssertPublicAsync(draftVisible: true);
+    }
+
+    private static readonly SemaphoreSlim OwnerGate = new(1, 1);
+    private static HttpClient? _sharedOwner;
+
+    /// <summary>
+    /// Una sola sesión de la persona propietaria para varias pruebas: el limitador admite 12 inicios por minuto por IP y esta clase
+    /// ya hace varios (docs/TESTING.md §3). El cliente vive hasta que termina el proceso de pruebas.
+    /// </summary>
+    private async Task<HttpClient> SharedOwnerAsync()
+    {
+        await OwnerGate.WaitAsync();
+        try
+        {
+            if (_sharedOwner is null)
+            {
+                var client = QaSupport.NewClient(_factory);
+                await QaSupport.LoginAsync(client, OwnerEmail, OwnerPassword);
+                _sharedOwner = client;
+            }
+
+            return _sharedOwner;
+        }
+        finally
+        {
+            OwnerGate.Release();
+        }
     }
 
     private static List<string?> SlugsOf(JsonElement json, string property) =>

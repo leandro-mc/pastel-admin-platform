@@ -48,6 +48,10 @@ internal static class EditorialSupport
         }
     }
 
+    /// <summary>Marca la versión que la persona vio al abrir la pieza; si otra persona la cambió, el guardado falla con conflicto.</summary>
+    public static void ExpectVersion(AgoraDbContext db, Article article, long version) =>
+        db.Entry(article).Property(a => a.Version).OriginalValue = (version is >= 0 and <= uint.MaxValue) ? (uint)version : uint.MaxValue;
+
     /// <summary>Slug único y estable a partir del titular (<c>titular</c>, <c>titular-2</c>…). No cambia si luego se edita el titular.</summary>
     public static async Task<string> UniqueSlugAsync(AgoraDbContext db, string title, CancellationToken cancellationToken)
     {

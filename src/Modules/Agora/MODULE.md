@@ -40,6 +40,7 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 | Ruta | Para qué |
 |---|---|
 | `GET/POST /articles` · `GET/PUT /articles/{id}` | Piezas; editar exige `version` (concurrencia `xmin`) |
+| `PUT /articles/{id}/placement` | Tema y serie de una pieza **archivada** (lo único que de ella se cambia; exige `version`; otro estado: 409 `invalid_state`). No sube la versión sustantiva |
 | `POST /articles/{id}/publish\|unpublish\|archive\|corrections` | Estado y correcciones visibles |
 | `GET/PUT /daily-picks` | «Hoy en 5 minutos»: reemplaza el conjunto ordenado |
 | `GET /taxonomy` · `POST/PUT/DELETE /categories`, `/series` | Lista todos, con `articleCount` (piezas de cualquier estado) y `publishedCount`. El `slug` sale del nombre al crear y no cambia. `DELETE` (204) solo si no tiene ninguna pieza, de cualquier estado; si no, 409 |
@@ -54,7 +55,7 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 - **Datos clave** (`article_facts`, `Facts` en la entrada y en la tarjeta): hasta 4 pares rótulo (1–40) y texto (1–140); las filas en blanco se ignoran y los errores salen como `facts`, `facts[i].label` y `facts[i].text`.
 - **Separación de funciones:** quien está en `article_contributors` no verifica esa pieza; solo se verifican publicadas y una vez por versión.
 - Publicar exige dos fuentes, cuerpo, tipo y resumen. Despublicar o archivar saca la pieza de «Hoy en 5 minutos».
-- **Temas y series:** lo público (`ArticleProjection.CategoriesAsync/SeriesAsync`) solo los muestra con al menos una pieza publicada; vacíos o con solo borradores o archivadas se ocultan. Solo se eliminan sin piezas de ningún estado: una archivada no se puede editar ni borrar, así que lo mantiene en uso. Al eliminar un tema, quien lo seguía deja de seguirlo (cascada).
+- **Temas y series:** lo público (`ArticleProjection.CategoriesAsync/SeriesAsync`) solo los muestra con al menos una pieza publicada; vacíos o con solo borradores o archivadas se ocultan. Solo se eliminan sin piezas de ningún estado: las piezas no se borran, así que una archivada mantiene en uso su tema y su serie hasta que se reasigne con `placement` (o vuelva a borrador y se edite). Al eliminar un tema, quien lo seguía deja de seguirlo (cascada).
 - El cuerpo se **guarda sanitizado** (sin HTML, scripts ni imágenes remotas; enlaces `http`, `https`, `mailto` o ancla).
 - Del video solo se guardan proveedor (YouTube, Vimeo, TikTok) e identificador validado.
 - Sin claves foráneas hacia otros esquemas. Auditoría: `agora.article.{published,unpublished,archived,corrected}`, `agora.daily_picks.updated`, `agora.verification.{verified,withdrawn}`, `agora.{category,series}.deleted`.

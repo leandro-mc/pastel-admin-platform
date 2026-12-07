@@ -99,23 +99,7 @@ internal static class ArticleInputValidator
 
         var body = rawBody.Length > MarkdownSanitizer.MaxLength ? string.Empty : MarkdownSanitizer.Sanitize(rawBody);
 
-        if (input.CategoryId is not { } categoryId || !await db.Categories.AnyAsync(c => c.Id == categoryId, cancellationToken))
-        {
-            errors.Add("categoryId", "Elija una categoría existente.");
-        }
-
-        Guid? seriesId = null;
-        if (input.SeriesId is { } requestedSeries)
-        {
-            if (await db.Series.AnyAsync(s => s.Id == requestedSeries, cancellationToken))
-            {
-                seriesId = requestedSeries;
-            }
-            else
-            {
-                errors.Add("seriesId", "La serie elegida no existe.");
-            }
-        }
+        var seriesId = await CheckPlacementAsync(db, input.CategoryId, input.SeriesId, errors, cancellationToken);
 
         var tags = ParseTags(input.Tags, errors);
         var sources = ParseSources(input.Sources, errors);
@@ -130,6 +114,29 @@ internal static class ArticleInputValidator
         return new ValidArticle(
             title, summary, contentType, known, unknown, why, body, input.CategoryId!.Value, seriesId,
             seriesId is null ? null : input.SeriesOrder, period, tags, sources, video, facts);
+    }
+
+    /// <summary>Comprueba que el tema y la serie existan (errores por campo) y devuelve la serie válida, si hay. La comparten crear, editar y reubicar.</summary>
+    public static async Task<Guid?> CheckPlacementAsync(
+        AgoraDbContext db, Guid? categoryId, Guid? seriesId, FieldErrors errors, CancellationToken cancellationToken)
+    {
+        if (categoryId is not { } category || !await db.Categories.AnyAsync(c => c.Id == category, cancellationToken))
+        {
+            errors.Add("categoryId", "Elija una categoría existente.");
+        }
+
+        if (seriesId is not { } requested)
+        {
+            return null;
+        }
+
+        if (await db.Series.AnyAsync(s => s.Id == requested, cancellationToken))
+        {
+            return requested;
+        }
+
+        errors.Add("seriesId", "La serie elegida no existe.");
+        return null;
     }
 
     private static string Clean(string? value) => (value ?? string.Empty).Trim();

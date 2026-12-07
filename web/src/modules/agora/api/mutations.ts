@@ -183,6 +183,39 @@ export function useSaveArticle() {
   });
 }
 
+/** Tema y serie de una pieza archivada: lo único de ella que se puede cambiar (`PUT …/placement`). */
+export function useReassignArchived() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({
+      id,
+      categoryId,
+      seriesId,
+      seriesOrder,
+      version,
+    }: {
+      id: string;
+      categoryId: string;
+      seriesId: string;
+      seriesOrder: string;
+      version: number;
+    }) => {
+      const order = Number.parseInt(seriesOrder, 10);
+      return api.put(
+        `/api/agora/editorial/articles/${id}/placement`,
+        editorialArticleSchema,
+        {
+          categoryId: categoryId === "" ? null : categoryId,
+          seriesId: seriesId === "" ? null : seriesId,
+          seriesOrder: seriesId !== "" && Number.isFinite(order) ? order : null,
+          version,
+        },
+      );
+    },
+    onSuccess: () => invalidate(agoraKeys.all),
+  });
+}
+
 export function useArticleTransition() {
   const invalidate = useInvalidate();
   return useMutation({
