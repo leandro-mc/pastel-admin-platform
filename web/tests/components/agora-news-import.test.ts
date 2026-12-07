@@ -57,7 +57,12 @@ describe("agora · prompt para la IA de noticias", () => {
           },
         ],
       },
-      { name: "Educación", count: 5, lastPublishedOn: "2026-11-20", recent: [] },
+      {
+        name: "Educación",
+        count: 5,
+        lastPublishedOn: "2026-11-20",
+        recent: [],
+      },
     ],
     untopiced: [
       {
@@ -87,7 +92,9 @@ describe("agora · prompt para la IA de noticias", () => {
   });
 
   it("prefiere lo oficial, acepta la prensa costarricense confiable y excluye redes, agregadores y acortadores", () => {
-    expect(newsPromptTemplate).toContain("oficiales primero, prensa confiable también");
+    expect(newsPromptTemplate).toContain(
+      "oficiales primero, prensa confiable también",
+    );
     expect(newsPromptTemplate).toContain("Prensa costarricense confiable");
     expect(newsPromptTemplate).toContain("no opinión, editoriales, columnas");
     expect(newsPromptTemplate).toContain("redes sociales");
@@ -99,8 +106,12 @@ describe("agora · prompt para la IA de noticias", () => {
   it("no deja a la IA sin salida cuando no puede abrir los sitios: busca, usa prensa, no inventa y avisa", () => {
     expect(newsPromptTemplate).toContain("Si tu entorno limita el acceso");
     expect(newsPromptTemplate).toContain("**búsqueda web**");
-    expect(newsPromptTemplate).toContain("busca el mismo hecho en la prensa de la lista B");
-    expect(newsPromptTemplate).toContain("Nunca lo construyas, lo completes ni lo adivines");
+    expect(newsPromptTemplate).toContain(
+      "busca el mismo hecho en la prensa de la lista B",
+    );
+    expect(newsPromptTemplate).toContain(
+      "Nunca lo construyas, lo completes ni lo adivines",
+    );
     expect(newsPromptTemplate).toContain("no entregues ningún JSON");
     expect(newsPromptTemplate).toContain("Para revisión humana");
   });
@@ -127,13 +138,18 @@ describe("agora · prompt para la IA de noticias", () => {
       "| Política monetaria | 9 | 2026-12-03 | «El Banco Central / mantiene la tasa» (Banco Central de Costa Rica, 2026-12-03) |",
     );
     expect(prompt).toContain("| Educación | 5 | 2026-11-20 | — |");
-    expect(prompt).toContain("«Aviso sin tema» (Ministerio de Salud, 2026-11-02)");
+    expect(prompt).toContain(
+      "«Aviso sin tema» (Ministerio de Salud, 2026-11-02)",
+    );
   });
 
   it("sin instrucciones deja los campos por llenar, y sin temas ni periodo dice qué se hace", () => {
     expect(buildNewsPrompt(null, catalog)).toContain("[ESCRIBA AQUÍ");
 
-    const bare = buildNewsPrompt({ ...brief, topics: " ", dateRange: null }, catalog);
+    const bare = buildNewsPrompt(
+      { ...brief, topics: " ", dateRange: null },
+      catalog,
+    );
     expect(bare).toContain("todos los temas en seguimiento de la sección 7");
     expect(bare).toContain("desde la última fecha de cada tema hasta hoy");
   });
@@ -149,12 +165,22 @@ describe("agora · prompt para la IA de noticias", () => {
     expect(empty).toContain("- Economía y finanzas públicas");
 
     // Las 03:00 UTC del 8 de diciembre son las 21:00 del 7 en Costa Rica.
-    const offline = buildNewsPrompt(brief, null, new Date("2026-12-08T03:00:00Z"));
-    expect(offline).toContain("No se pudo consultar la lista exacta que acepta el sistema");
+    const offline = buildNewsPrompt(
+      brief,
+      null,
+      new Date("2026-12-08T03:00:00Z"),
+    );
+    expect(offline).toContain(
+      "No se pudo consultar la lista exacta que acepta el sistema",
+    );
     expect(offline).toContain("No se pudo consultar la lista exacta de medios");
-    expect(offline).toContain("No se pudo consultar la lista de temas en seguimiento");
+    expect(offline).toContain(
+      "No se pudo consultar la lista de temas en seguimiento",
+    );
     expect(offline).toContain("Hoy es **2026-12-07**");
-    expect(todayInCostaRica(new Date("2026-12-08T07:00:00Z"))).toBe("2026-12-08");
+    expect(todayInCostaRica(new Date("2026-12-08T07:00:00Z"))).toBe(
+      "2026-12-08",
+    );
   });
 
   it("inserta el texto de la persona tal cual: sin patrones de reemplazo ni marcas repetidas", () => {

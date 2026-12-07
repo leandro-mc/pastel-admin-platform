@@ -88,7 +88,11 @@ function ImportSection({ canImport }: { canImport: boolean }) {
           {
             // Si todo entró, se vacía el campo: volver a pulsar no repite nada (lo ya registrado se omite de todos modos).
             onSuccess: (result) => {
-              if (!result.dryRun && result.invalid === 0 && result.duplicates === 0)
+              if (
+                !result.dryRun &&
+                result.invalid === 0 &&
+                result.duplicates === 0
+              )
                 clear();
             },
           },
@@ -147,7 +151,12 @@ function ResultItem({ item }: { item: NewsImportItem }) {
       {failed ? null : (
         <>
           <p className="text-sm text-fg-secondary">
-            {[item.outlet, item.publishedOn ? `${r.date} ${formatDateOnly(item.publishedOn)}` : ""]
+            {[
+              item.outlet,
+              item.publishedOn
+                ? `${r.date} ${formatDateOnly(item.publishedOn)}`
+                : "",
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>

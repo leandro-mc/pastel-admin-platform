@@ -105,7 +105,11 @@ function ImportSection() {
           {
             // Si todo entró, se vacía el campo: volver a pulsar no repite nada (los titulares repetidos se omiten de todos modos).
             onSuccess: (result) => {
-              if (!result.dryRun && result.invalid === 0 && result.duplicates === 0)
+              if (
+                !result.dryRun &&
+                result.invalid === 0 &&
+                result.duplicates === 0
+              )
                 clear();
             },
           },
