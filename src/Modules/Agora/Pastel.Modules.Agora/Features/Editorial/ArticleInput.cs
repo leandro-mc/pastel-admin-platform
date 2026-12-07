@@ -27,7 +27,11 @@ internal sealed record ArticleInput(
     string[]? Tags,
     SourceInput[]? Sources,
     VideoInput? Video,
-    long? Version);
+    long? Version,
+    FactInput[]? Facts = null);
+
+/// <summary>Dato clave: <c>Label</c> (hasta 40 caracteres) y <c>Text</c> (hasta 140). Una fila vacía se ignora.</summary>
+internal sealed record FactInput(string? Label, string? Text);
 
 internal sealed record TagValue(string Slug, string Name);
 
@@ -48,10 +52,11 @@ internal sealed record ValidArticle(
     string? PeriodLabel,
     IReadOnlyList<TagValue> Tags,
     IReadOnlyList<SourceContent> Sources,
-    VideoValue? Video)
+    VideoValue? Video,
+    IReadOnlyList<FactContent> Facts)
 {
     public SubstantiveContent Substantive() =>
-        new(Title, Summary, ContentType, KnownText, UnknownText, WhyItMatters, Body, Sources);
+        new(Title, Summary, ContentType, KnownText, UnknownText, WhyItMatters, Body, Sources, Facts);
 }
 
 /// <summary>Validación de una pieza (AG-EDI-01). Devuelve todos los errores a la vez, por campo, en español de Costa Rica.</summary>
@@ -115,6 +120,7 @@ internal static class ArticleInputValidator
         var tags = ParseTags(input.Tags, errors);
         var sources = ParseSources(input.Sources, errors);
         var video = ParseVideo(input.Video, errors);
+        var facts = ParseFacts(input.Facts, errors);
 
         if (errors.Any)
         {
@@ -123,7 +129,7 @@ internal static class ArticleInputValidator
 
         return new ValidArticle(
             title, summary, contentType, known, unknown, why, body, input.CategoryId!.Value, seriesId,
-            seriesId is null ? null : input.SeriesOrder, period, tags, sources, video);
+            seriesId is null ? null : input.SeriesOrder, period, tags, sources, video, facts);
     }
 
     private static string Clean(string? value) => (value ?? string.Empty).Trim();
@@ -202,6 +208,42 @@ internal static class ArticleInputValidator
         }
 
         return sources;
+    }
+
+    /// <summary>Datos clave: las filas totalmente vacías se ignoran; una fila a medias es un error en su campo vacío.</summary>
+    private static List<FactContent> ParseFacts(FactInput[]? raw, FieldErrors errors)
+    {
+        var facts = new List<FactContent>();
+        var items = raw ?? [];
+        for (var i = 0; i < items.Length; i++)
+        {
+            var label = Clean(items[i]?.Label);
+            var text = Clean(items[i]?.Text);
+            if (label.Length == 0 && text.Length == 0)
+            {
+                continue;
+            }
+
+            if (facts.Count == ArticleRules.MaxFacts)
+            {
+                errors.Add("facts", $"Use hasta {ArticleRules.MaxFacts} datos clave.");
+                break;
+            }
+
+            if (label.Length is 0 or > 40)
+            {
+                errors.Add($"facts[{i}].label", "El encabezado del dato es obligatorio (hasta 40 caracteres).");
+            }
+
+            if (text.Length is 0 or > 140)
+            {
+                errors.Add($"facts[{i}].text", "La explicación del dato es obligatoria (hasta 140 caracteres).");
+            }
+
+            facts.Add(new FactContent(label, text));
+        }
+
+        return facts;
     }
 
     private static VideoValue? ParseVideo(VideoInput? raw, FieldErrors errors)

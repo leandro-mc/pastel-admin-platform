@@ -42,14 +42,21 @@ internal static class ArticleProjection
             .GroupBy(v => v.ArticleId)
             .ToDictionary(g => g.Key, g => new CardVideoDto(Wire.Of(g.First().Provider), g.First().VideoId, g.First().Title));
 
+        var facts = (await db.ArticleFacts.AsNoTracking()
+                .Where(f => ids.Contains(f.ArticleId))
+                .OrderBy(f => f.Position)
+                .ToListAsync(cancellationToken))
+            .GroupBy(f => f.ArticleId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<FactDto>)g.Select(f => new FactDto(f.Label, f.Text)).ToList());
+
         var required = options.Verification.EffectiveRequiredReviewers;
         var cards = new List<ArticleCardDto>(articles.Count);
         foreach (var article in articles)
         {
-            IEnumerable<VerificationFact> facts = verifications.TryGetValue(article.Id, out var list)
+            IEnumerable<VerificationFact> verified = verifications.TryGetValue(article.Id, out var list)
                 ? list.Select(ToFact)
                 : Enumerable.Empty<VerificationFact>();
-            var seal = SealCalculator.Compute(facts, article.SubstantiveVersion, required);
+            var seal = SealCalculator.Compute(verified, article.SubstantiveVersion, required);
             categories.TryGetValue(article.CategoryId, out var category);
             Series? serie = null;
             if (article.SeriesId is { } seriesId)
@@ -73,7 +80,8 @@ internal static class ArticleProjection
                 article.ReadingMinutes,
                 sourceCounts.GetValueOrDefault(article.Id),
                 ToDto(seal),
-                videos.GetValueOrDefault(article.Id)));
+                videos.GetValueOrDefault(article.Id),
+                facts.GetValueOrDefault(article.Id) ?? []));
         }
 
         return cards;

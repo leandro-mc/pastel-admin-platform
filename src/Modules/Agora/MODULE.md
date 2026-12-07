@@ -10,7 +10,7 @@ Código `agora` · esquema `agora` · API `/api/agora` · proyecto `Pastel.Modul
 | `Common/` | DTO, proyección de piezas, opciones, enums como texto camelCase (`Wire`), escape de búsquedas (`LikePattern`) |
 | `Persistence/` | `AgoraDbContext` y migraciones |
 
-Tablas: `articles` (con `article_tags`, `article_contributors`, `sources`, `video_embeds`, `corrections`, `verifications`), `categories`, `series`, `tags`, `news_links` y, por persona, `saved_articles`, `followed_categories`, `reactions`, `error_reports`.
+Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`, `sources`, `video_embeds`, `corrections`, `verifications`), `categories`, `series`, `tags`, `news_links` y, por persona, `saved_articles`, `followed_categories`, `reactions`, `error_reports`.
 
 ## Permisos y aislamiento
 `agora.access` (panel), `agora.content.manage` (autor), `agora.content.review` (revisor) y `agora.saved.manage` (persona registrada). Roles sugeridos: `Ágora — Autor` y `Ágora — Revisor`; se crean si no existen y no se sobrescriben. Toda cuenta tiene `agora.saved.manage` (`EveryAccountPermissions`); los otros se asignan en «Accesos» (`docs/SECURITY.md`). Lo personal siempre es de la persona de la sesión.
@@ -50,7 +50,8 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `sources`, `vide
 
 ## Reglas que no se rompen
 - **Sello:** verificaciones vigentes de `Agora:Verification:RequiredReviewers` personas distintas (variable `Agora__Verification__RequiredReviewers`; 1 por defecto, entre 1 y 10) para la `SubstantiveVersion` actual.
-- **Contenido sustantivo** (sube la versión): titular, resumen, tipo, «se sabe / no se sabe / por qué importa», cuerpo y fuentes. No cuentan etiquetas, categoría, serie ni video.
+- **Contenido sustantivo** (sube la versión): titular, resumen, tipo, «se sabe / no se sabe / por qué importa», cuerpo, fuentes y datos clave. No cuentan etiquetas, categoría, serie ni video. Los datos clave solo entran en la huella si existen, así que las piezas anteriores conservan su sello.
+- **Datos clave** (`article_facts`, `Facts` en la entrada y en la tarjeta): hasta 4 pares rótulo (1–40) y texto (1–140); las filas en blanco se ignoran y los errores salen como `facts`, `facts[i].label` y `facts[i].text`.
 - **Separación de funciones:** quien está en `article_contributors` no verifica esa pieza; solo se verifican publicadas y una vez por versión.
 - Publicar exige dos fuentes, cuerpo, tipo y resumen. Despublicar o archivar saca la pieza de «Hoy en 5 minutos».
 - **Temas y series:** lo público (`ArticleProjection.CategoriesAsync/SeriesAsync`) solo los muestra con al menos una pieza publicada; vacíos o con solo borradores o archivadas se ocultan. Solo se eliminan sin piezas de ningún estado: una archivada no se puede editar ni borrar, así que lo mantiene en uso. Al eliminar un tema, quien lo seguía deja de seguirlo (cascada).

@@ -72,6 +72,19 @@ internal sealed class Source
     public string? ContextNote { get; set; }
 }
 
+/// <summary>
+/// «Dato clave» de la pieza: una etiqueta corta (una fecha, una cifra) con su explicación. Se muestra junto al resumen, hasta
+/// <see cref="ArticleRules.MaxFacts"/> por pieza.
+/// </summary>
+internal sealed class ArticleFact
+{
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid ArticleId { get; set; }
+    public int Position { get; set; }
+    public required string Label { get; set; }
+    public required string Text { get; set; }
+}
+
 internal sealed class VideoEmbed
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();

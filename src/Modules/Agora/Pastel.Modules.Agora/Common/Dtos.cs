@@ -21,7 +21,11 @@ internal sealed record ArticleCardDto(
     int ReadingMinutes,
     int SourceCount,
     SealDto Seal,
-    CardVideoDto? Video = null);
+    CardVideoDto? Video = null,
+    IReadOnlyList<FactDto>? Facts = null);
+
+/// <summary>Dato clave de una pieza: un encabezado corto (fecha, cifra) y su explicación.</summary>
+internal sealed record FactDto(string Label, string Text);
 
 /// <summary>Video de una pieza en su tarjeta. <c>Provider</c>: <c>youTube</c>, <c>vimeo</c> o <c>tikTok</c>.</summary>
 internal sealed record CardVideoDto(string Provider, string VideoId, string Title);

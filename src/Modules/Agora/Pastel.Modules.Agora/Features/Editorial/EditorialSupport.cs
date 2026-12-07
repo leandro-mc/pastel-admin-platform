@@ -77,9 +77,21 @@ internal static class EditorialSupport
         article.ReadingMinutes = ReadingTime.Minutes(valid.Summary, valid.KnownText, valid.UnknownText, valid.WhyItMatters, valid.Body);
     }
 
-    /// <summary>Reemplaza fuentes, etiquetas y video de la pieza. Las etiquetas se comparan por diferencia para no repetir claves.</summary>
+    /// <summary>Reemplaza fuentes, datos clave, etiquetas y video de la pieza. Las etiquetas se comparan por diferencia para no repetir claves.</summary>
     public static async Task ReplaceRelatedAsync(AgoraDbContext db, Guid articleId, ValidArticle valid, CancellationToken cancellationToken)
     {
+        db.ArticleFacts.RemoveRange(await db.ArticleFacts.Where(f => f.ArticleId == articleId).ToListAsync(cancellationToken));
+        for (var position = 0; position < valid.Facts.Count; position++)
+        {
+            db.ArticleFacts.Add(new ArticleFact
+            {
+                ArticleId = articleId,
+                Position = position,
+                Label = valid.Facts[position].Label,
+                Text = valid.Facts[position].Text,
+            });
+        }
+
         var oldSources = await db.Sources.Where(s => s.ArticleId == articleId).ToListAsync(cancellationToken);
         db.Sources.RemoveRange(oldSources);
         for (var position = 0; position < valid.Sources.Count; position++)

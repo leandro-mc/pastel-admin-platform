@@ -171,9 +171,12 @@ internal static class ArticleEditorialEndpoints
         var valid = validation.Value;
         var oldSources = await db.Sources.AsNoTracking()
             .Where(s => s.ArticleId == id).OrderBy(s => s.Position).ToListAsync(cancellationToken);
+        var oldFacts = await db.ArticleFacts.AsNoTracking()
+            .Where(f => f.ArticleId == id).OrderBy(f => f.Position).ToListAsync(cancellationToken);
         var before = new SubstantiveContent(
             article.Title, article.Summary, article.ContentType, article.KnownText, article.UnknownText, article.WhyItMatters, article.Body,
-            oldSources.Select(s => new SourceContent(s.Title, s.Url, s.Kind, s.Author, s.PublishedOn, s.ContextNote)).ToList());
+            oldSources.Select(s => new SourceContent(s.Title, s.Url, s.Kind, s.Author, s.PublishedOn, s.ContextNote)).ToList(),
+            oldFacts.Select(f => new FactContent(f.Label, f.Text)).ToList());
         var substantive = before.Fingerprint() != valid.Substantive().Fingerprint();
 
         EditorialSupport.ApplyContent(article, valid);

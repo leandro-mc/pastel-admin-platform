@@ -148,6 +148,67 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
     }
 
     [RequiresPostgresFact]
+    public async Task Key_facts_are_trimmed_limited_to_four_and_shown_on_the_public_card()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        using var author = QaSupport.NewClient(_factory);
+        await QaSupport.LoginAsync(author, OwnerEmail, OwnerPassword);
+
+        using var categoryResponse = await QaSupport.SendAsync(author, HttpMethod.Post, "/api/agora/editorial/categories", new { name = $"Datos {suffix}" });
+        var categoryId = (await ReadAsync(categoryResponse)).GetProperty("id").GetGuid();
+
+        object Article(object[] facts) => new
+        {
+            title = $"Datos clave de la pieza {suffix}",
+            summary = "Un resumen breve de la pieza.",
+            contentType = "facts",
+            body = "Cuerpo de la pieza.",
+            categoryId,
+            facts,
+            sources = new object[]
+            {
+                new { title = "Fuente uno", url = "https://example.org/uno" },
+                new { title = "Fuente dos", url = "https://example.org/dos" },
+            },
+        };
+
+        // Más de cuatro, o un rótulo demasiado largo, se rechazan con el error en su campo.
+        var five = Enumerable.Range(1, 5).Select(n => (object)new { label = $"Dato {n}", text = $"Valor {n}" }).ToArray();
+        using var tooMany = await QaSupport.SendAsync(author, HttpMethod.Post, "/api/agora/editorial/articles", Article(five));
+        var tooManyProblem = await QaSupport.AssertProblemAsync(tooMany, HttpStatusCode.BadRequest);
+        Assert.True(tooManyProblem.GetProperty("errors").TryGetProperty("facts", out _));
+
+        using var tooLong = await QaSupport.SendAsync(
+            author,
+            HttpMethod.Post,
+            "/api/agora/editorial/articles",
+            Article([new { label = new string('x', 41), text = "Valor" }]));
+        var tooLongProblem = await QaSupport.AssertProblemAsync(tooLong, HttpStatusCode.BadRequest);
+        Assert.True(tooLongProblem.GetProperty("errors").TryGetProperty("facts[0].label", out _));
+
+        // Las filas en blanco se ignoran y el resto se guarda recortado y en orden.
+        using var created = await QaSupport.SendAsync(
+            author,
+            HttpMethod.Post,
+            "/api/agora/editorial/articles",
+            Article([new { label = "  Inicio ", text = " 1 dic 1948 " }, new { label = "", text = "" }, new { label = "Cierre", text = "7 nov 1949" }]));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var card = (await ReadAsync(created)).GetProperty("detail").GetProperty("card");
+        var id = card.GetProperty("id").GetGuid();
+        var slug = card.GetProperty("slug").GetString()!;
+
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(author, HttpMethod.Post, $"/api/agora/editorial/articles/{id}/publish"));
+        using var anonymous = QaSupport.NewClient(_factory);
+        using var publicPiece = await anonymous.GetAsync($"/api/agora/articles/{slug}");
+        var facts = (await ReadAsync(publicPiece)).GetProperty("card").GetProperty("facts").EnumerateArray().ToList();
+
+        Assert.Equal(2, facts.Count);
+        Assert.Equal("Inicio", facts[0].GetProperty("label").GetString());
+        Assert.Equal("1 dic 1948", facts[0].GetProperty("text").GetString());
+        Assert.Equal("Cierre", facts[1].GetProperty("label").GetString());
+    }
+
+    [RequiresPostgresFact]
     public async Task Nobody_verifies_their_own_piece_and_verifying_needs_the_review_permission()
     {
         using var author = QaSupport.NewClient(_factory);
