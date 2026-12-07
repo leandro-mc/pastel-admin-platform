@@ -7,6 +7,23 @@ export const fontClass =
 /** Tarjeta blanca del flujo y de la columna lateral. */
 export const cardClass = "rounded-xl border border-line bg-surface p-4";
 
+/*
+ * Posición estable al colapsar la barra lateral del shell. El contenido va centrado en el espacio que deja la barra, así que
+ * al colapsarla todo se corría a la izquierda y el panel derecho cambiaba de sitio. En escritorio, con la barra colapsada
+ * (`.shell[data-collapsed]`), la página recibe un margen izquierdo igual al ancho que la barra libera (las variables
+ * `--shell-sidebar-*` son las del shell), y el contenido queda donde estaba. Si la pantalla es justa, el margen se reduce
+ * hasta que el contenido cabe (`--agora-fit`): ahí sí aprovecha el espacio liberado, sin mover el borde derecho.
+ * La transición copia la del shell (160 ms, `ease`) para que la suma de ambos anchos no varíe mientras se mueve.
+ */
+const stayPut =
+  "lg:[.shell[data-collapsed]_&]:pl-[min(calc(var(--shell-sidebar-width)_-_var(--shell-sidebar-rail-width)),max(0px,calc(100%_-_var(--agora-fit))))] lg:motion-safe:transition-[padding-left] lg:motion-safe:duration-[160ms] lg:motion-safe:ease-[ease]";
+
+/** Página con columna lateral: ancho mínimo para no apretar el contenido (columnas 62 rem + márgenes; una columna: 45 rem). */
+export const stayPutRail = `[--agora-fit:45rem] xl:[--agora-fit:65rem] ${stayPut}`;
+
+/** Página de una sola columna ancha (panel editorial): tope de 72 rem (`max-w-6xl`). */
+export const stayPutWide = `[--agora-fit:72rem] ${stayPut}`;
+
 /** Publicaciones en el teléfono: de borde a borde (anula el margen `px-3` de la página) para no perder ancho. */
 export const flushClass = "max-sm:-mx-3 max-sm:rounded-none max-sm:border-x-0";
 

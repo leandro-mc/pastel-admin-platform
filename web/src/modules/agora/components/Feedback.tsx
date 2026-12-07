@@ -6,7 +6,13 @@ import { describeError } from "../lib/format";
 import { useCalmMode } from "../lib/preferences";
 import { useAgoraFavicon } from "../lib/useDocumentTitle";
 import { strings } from "../strings";
-import { cardClass, fontClass, focusRing } from "./styles";
+import {
+  cardClass,
+  focusRing,
+  fontClass,
+  stayPutRail,
+  stayPutWide,
+} from "./styles";
 
 export function LoadingState() {
   return <StateView status="loading" title={strings.common.loading} />;
@@ -129,25 +135,29 @@ export function AgoraPage({
   useAgoraFavicon();
   if (!rail) {
     return (
-      <div
-        data-module="agora"
-        className={`${fontClass} mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 py-4 sm:px-6`}
-      >
-        {children}
+      <div className={stayPutWide}>
+        <div
+          data-module="agora"
+          className={`${fontClass} mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 py-4 sm:px-6`}
+        >
+          {children}
+        </div>
       </div>
     );
   }
   return (
-    <div
-      data-module="agora"
-      className={`${fontClass} mx-auto grid w-full max-w-6xl items-start justify-center gap-4 px-3 py-4 sm:px-6 xl:grid-cols-[minmax(0,42rem)_19rem]`}
-    >
-      <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">
-        {children}
-      </div>
-      {/* En escritorio la columna lateral se queda fija y se desplaza por su cuenta, sin esperar al final del flujo. */}
-      <div className="mx-auto w-full max-w-2xl xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:[scrollbar-width:thin] xl:overflow-y-auto xl:overscroll-contain">
-        {rail}
+    <div className={stayPutRail}>
+      <div
+        data-module="agora"
+        className={`${fontClass} mx-auto grid w-full max-w-6xl items-start justify-center gap-4 px-3 py-4 sm:px-6 xl:grid-cols-[minmax(0,42rem)_19rem]`}
+      >
+        <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">
+          {children}
+        </div>
+        {/* En escritorio la columna lateral se queda fija y se desplaza por su cuenta, sin esperar al final del flujo. */}
+        <div className="mx-auto w-full max-w-2xl xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:[scrollbar-width:thin] xl:overflow-y-auto xl:overscroll-contain">
+          {rail}
+        </div>
       </div>
     </div>
   );
