@@ -21,7 +21,7 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 | Ruta | Para qué |
 |---|---|
 | `GET /home` | Lo fijo del inicio: hasta 5 elegidas, series, categorías y 5 noticias (el flujo va por `/feed`) |
-| `GET /feed` | Flujo de Inicio y Explorar por tandas (mismos filtros que `/articles`, `limit` 10, máx. 30) con **cursor** opaco (`nextCursor`; keyset por fecha e id, o número de serie): no repite ni salta piezas y no usa `OFFSET`. `totalCount` solo en la primera tanda. Cursor inválido: 400 `agora.feed.invalid` |
+| `GET /feed` | Flujo por tandas (mismos filtros que `/articles`, `limit` 10, máx. 30) con **cursor** opaco (`nextCursor`): por fecha e id (o número de serie), keyset sin `OFFSET`; `totalCount` solo en la primera tanda. Con `order=mixed`, `seed` y sin filtros, el inicio mezclado (`FeedRanking`; `topics`: temas seguidos sin sesión): ordena en memoria solo los datos de orden de las 2000 más recientes y el cursor guarda semilla, instante y posición. Cursor inválido: 400 `agora.feed.invalid` |
 | `GET /taxonomy` · `GET /news` | Temas, series y etiquetas · actualidad (destacadas primero, `topic`). Temas y series (también en `/home`) solo si tienen al menos una pieza publicada |
 | `GET /articles` · `/articles/{slug}` | Listado (`category`, `series`, `tag`, `q`; paginado) · pieza con fuentes, video, correcciones y sello (borrador o archivada: 404) |
 | `GET /share/{slug}` · `/share/{slug}/card.png` | HTML con `og:*` que lleva a la pieza · tarjeta aún no disponible (404) |
@@ -32,6 +32,7 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 |---|---|
 | `GET /me/saved` · `/me/saved/slugs` · `/me/followed` | Guardadas, sus slugs (marcan las tarjetas) y temas seguidos |
 | `PUT/DELETE /articles/{slug}/saved` · `/categories/{slug}/follow` | Guardar y seguir |
+| `PUT /articles/{slug}/seen` | Pieza leída por la persona (`article_views`): solo ordena su inicio; idempotente; borra sus lecturas de más de 90 días |
 | `GET /articles/{slug}/viewer` | Estado de la persona ante la pieza |
 | `PUT/DELETE /articles/{slug}/reactions/{kind}` | `helped` o `moreSources` |
 | `POST /articles/{slug}/error-reports` | Aviso de 10 a 500 caracteres; máximo 3 pendientes por pieza |
@@ -63,6 +64,7 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 - **Temas y series:** lo público (`ArticleProjection.CategoriesAsync/SeriesAsync`) solo los muestra con al menos una pieza publicada; vacíos o con solo borradores o archivadas se ocultan. Solo se eliminan sin piezas de ningún estado: las piezas no se borran, así que una archivada mantiene en uso su tema y su serie hasta que se reasigne con `placement` (o vuelva a borrador y se edite). Al eliminar un tema, quien lo seguía deja de seguirlo (cascada).
 - El cuerpo se **guarda sanitizado** (sin HTML, scripts ni imágenes remotas; enlaces `http`, `https`, `mailto` o ancla).
 - Del video solo se guardan proveedor (YouTube, Vimeo, TikTok) e identificador validado.
+- **Inicio mezclado** (`FeedRanking`, puro y determinista por semilla e instante): grupos nuevo (72 h) · anterior · ya leído, guardado o marcado (30 días); dentro, sorteo ponderado por antigüedad (vida media 14 días) y temas seguidos (×2); luego variedad de tema y serie. Nada de lo que hacen otras personas. `article_views` es privada: no se expone ni se cuenta.
 - Sin claves foráneas hacia otros esquemas. Auditoría: `agora.article.{published,unpublished,archived,corrected,imported}` (importar con `publish` registra también `published`), `agora.daily_picks.updated`, `agora.verification.{verified,withdrawn}`, `agora.{category,series,research_brief}.deleted`.
 
 ## Códigos de error (`Errors.cs` y validación)

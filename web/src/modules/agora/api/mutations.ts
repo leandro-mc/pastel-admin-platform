@@ -42,6 +42,14 @@ export function useSetSaved() {
   });
 }
 
+/** Pieza leída (abierta un rato): solo ordena el inicio de la persona; no cambia nada en pantalla, así que no invalida. */
+export function useMarkSeen() {
+  return useMutation({
+    mutationFn: (slug: string) =>
+      api.send("PUT", `/api/agora/articles/${slugPath(slug)}/seen`),
+  });
+}
+
 export function useSetFollow() {
   const invalidate = useInvalidate();
   return useMutation({

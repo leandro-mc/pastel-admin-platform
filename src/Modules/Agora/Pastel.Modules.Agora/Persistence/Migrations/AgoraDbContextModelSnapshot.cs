@@ -186,6 +186,26 @@ namespace Pastel.Modules.Agora.Persistence.Migrations
                     b.ToTable("article_tags", "agora");
                 });
 
+            modelBuilder.Entity("Pastel.Modules.Agora.Domain.ArticleView", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArticleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "ArticleId");
+
+                    b.HasIndex("ArticleId");
+
+                    b.HasIndex("UserId", "SeenAt");
+
+                    b.ToTable("article_views", "agora");
+                });
+
             modelBuilder.Entity("Pastel.Modules.Agora.Domain.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -665,6 +685,15 @@ namespace Pastel.Modules.Agora.Persistence.Migrations
                     b.HasOne("Pastel.Modules.Agora.Domain.Tag", null)
                         .WithMany()
                         .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Pastel.Modules.Agora.Domain.ArticleView", b =>
+                {
+                    b.HasOne("Pastel.Modules.Agora.Domain.Article", null)
+                        .WithMany()
+                        .HasForeignKey("ArticleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

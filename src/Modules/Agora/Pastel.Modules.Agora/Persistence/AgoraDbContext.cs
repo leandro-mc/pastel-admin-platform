@@ -22,6 +22,7 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
     public DbSet<NewsLink> NewsLinks => Set<NewsLink>();
     public DbSet<SavedArticle> SavedArticles => Set<SavedArticle>();
     public DbSet<FollowedCategory> FollowedCategories => Set<FollowedCategory>();
+    public DbSet<ArticleView> ArticleViews => Set<ArticleView>();
     public DbSet<Reaction> Reactions => Set<Reaction>();
     public DbSet<ErrorReport> ErrorReports => Set<ErrorReport>();
     public DbSet<ResearchBrief> ResearchBriefs => Set<ResearchBrief>();
@@ -166,6 +167,14 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
         {
             e.ToTable("saved_articles");
             e.HasKey(x => new { x.UserId, x.ArticleId });
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ArticleView>(e =>
+        {
+            e.ToTable("article_views");
+            e.HasKey(x => new { x.UserId, x.ArticleId });
+            e.HasIndex(x => new { x.UserId, x.SeenAt });
             e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
         });
 

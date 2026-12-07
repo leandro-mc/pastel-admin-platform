@@ -38,6 +38,8 @@ export const strings = {
     emptyTitle: "Ágora todavía no tiene piezas publicadas",
     emptyDescription: "Cuando se publique la primera, aparecerá aquí.",
     endTitle: "Está al día",
+    orderNote:
+      "El inicio muestra primero lo publicado en los últimos 3 días y luego lo anterior, en otro orden cada vez que se carga; lo que ya leyó queda al final. Para verlo todo por fecha, use Explorar.",
     exploreCta: "Explorar por tema",
   },
 

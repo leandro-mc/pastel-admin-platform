@@ -130,6 +130,9 @@ export function HomeView({
             {strings.home.endTitle}
           </h2>
           <p className="text-muted">{strings.rail.endShort}</p>
+          <p className="max-w-md text-xs text-muted">
+            {strings.home.orderNote}
+          </p>
           <Link to={agoraPaths.explore} className={secondaryButton}>
             {strings.home.exploreCta}
             <ArrowRight aria-hidden="true" size={16} />

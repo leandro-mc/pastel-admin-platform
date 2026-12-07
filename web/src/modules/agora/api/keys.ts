@@ -6,6 +6,12 @@ export type FeedFilters = {
   q: string;
 };
 
+/**
+ * Inicio mezclado: la semilla cambia al recargar la página (otro orden) y `viewer` separa la caché de cada sesión, porque con
+ * sesión lo ya leído baja al final. `topics`: temas seguidos en este navegador, sin sesión.
+ */
+export type FeedMix = { seed: number; viewer: string; topics: string };
+
 export type EditorialFilters = { status: string; q: string; page: number };
 
 /** Claves de TanStack Query de Ágora. Invalidar `agoraKeys.all` refresca todo el módulo. */
@@ -13,7 +19,8 @@ export const agoraKeys = {
   all: ["agora"] as const,
   home: ["agora", "home"] as const,
   taxonomy: ["agora", "taxonomy"] as const,
-  feed: (filters: FeedFilters) => ["agora", "feed", filters] as const,
+  feed: (filters: FeedFilters, mix?: FeedMix) =>
+    ["agora", "feed", filters, mix ?? null] as const,
   article: (slug: string) => ["agora", "article", slug] as const,
   viewer: (slug: string) => ["agora", "viewer", slug] as const,
   news: (topic: string, page: number) =>

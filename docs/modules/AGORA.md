@@ -18,7 +18,7 @@ Ayudar a comprender hechos, procesos y decisiones públicas, con foco en Costa R
 Nadie verifica lo que escribió o editó. Sin moderación, comentarios, foros ni aprobación previa: el autor publica directo y la diferencia de confianza la da el sello.
 
 ## 3. Alcance
-- **Inicio:** flujo de publicaciones por fecha que llega por tandas al desplazarse (propietario, 2026-12-07), búsqueda, «Hoy en 5 minutos» plegado y cierre «Está al día» al agotarse.
+- **Inicio:** flujo de publicaciones mezclado que llega por tandas al desplazarse (propietario, 2026-12-07), búsqueda, «Hoy en 5 minutos» plegado y cierre «Está al día» al agotarse.
 - **Explorar:** temas, series, etiquetas y búsqueda (título y etiquetas), con filtros en el panel lateral.
 - **Pieza:** resumen, tipo (Hechos · Análisis · Opinión), datos clave (hasta 4), qué se sabe, qué no y por qué importa, video, cuerpo, fuentes, sello y correcciones.
 - **Actualidad enlazada:** titular, medio, fecha, enlace y contexto propio; nunca el texto ajeno.
@@ -35,7 +35,8 @@ Nadie verifica lo que escribió o editó. Sin moderación, comentarios, foros ni
 - **Importación:** por defecto todo entra como borrador, para revisarlo antes de publicar; con la casilla «Publicar de una vez» (quien también puede gestionar contenido) se publican al importar las piezas completas (2 fuentes y cuerpo) y las demás quedan en borrador con aviso. Si el tema o la serie no existen, se crean antes. Puede traer una fecha y hora de publicación (formato fijo); si falta o no cumple el formato, la pieza toma la hora en que se publique. Un titular ya existente se omite. El prompt lista los temas y las series que ya existen (con el número que sigue en cada serie) y pide reutilizarlos con su nombre exacto.
 - **Temas y series:** solo aparecen en Inicio y en los filtros de Explorar si tienen al menos una pieza publicada (propietario, 2026-12-06). Se pueden eliminar solo si no tienen ninguna pieza, de cualquier estado.
 - Lo público nunca muestra borradores ni archivadas. Se auditan publicar, despublicar, archivar, corregir, verificar, retirar y cambiar «Hoy en 5 minutos».
-- **Flujo** (Inicio y Explorar; propietario, 2026-12-07): llega de a 10 piezas al acercarse al final (con botón «Cargar más»), sin ranking oculto: más reciente primero (en una serie, por su número). Al volver de una pieza se conserva lo cargado y el lugar. Guardados se pagina de a 10. Un video de YouTube o Vimeo retoma, en la misma pestaña, el segundo en que se dejó.
+- **Flujo** (propietario, 2026-12-07): llega de a 10 piezas al acercarse al final (con «Cargar más»). Al volver de una pieza se conserva lo cargado y el lugar. Guardados se pagina de a 10. Un video de YouTube o Vimeo retoma, en la misma pestaña, el segundo en que se dejó.
+- **Orden del inicio** (propietario, 2026-12-07): primero lo publicado en los últimos 3 días, luego lo anterior (más probable lo reciente y los temas que la persona sigue), en otro orden cada vez que se carga la página; sin dos piezas seguidas del mismo tema o serie; lo que la persona ya leyó (12 s con la pieza abierta), guardó o marcó en los últimos 30 días, al final. No usa popularidad ni lo que hacen otras personas, y se explica al pie del inicio. Explorar sigue por fecha (y una serie, en su orden). Las lecturas solo se guardan con sesión, son privadas y se olvidan a los 90 días.
 - Trato de **usted**.
 
 ## 5. Identidad visual (prototipo aprobado, archivado; propietario, 2026-11-28)

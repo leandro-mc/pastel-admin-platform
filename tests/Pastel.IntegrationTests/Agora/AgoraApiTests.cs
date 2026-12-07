@@ -679,6 +679,66 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, foreign.StatusCode);
     }
 
+    [Fact]
+    public async Task The_mixed_home_pages_without_repeating_and_puts_what_the_person_read_at_the_end()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var slugs = Enumerable.Range(0, 4).Select(i => $"mezcla-{suffix}-{i}").ToList();
+        using (var scope = OpenScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AgoraDbContext>();
+            var topic = new Category { Slug = $"mezcla-{suffix}", Name = $"Mezcla {suffix}" };
+            db.Categories.Add(topic);
+            foreach (var slug in slugs)
+            {
+                var article = NewArticle(slug, ArticleStatus.Published, topic.Id);
+                article.PublishedAt = DateTimeOffset.UtcNow.AddHours(-1);
+                db.Articles.Add(article);
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        using var anonymous = QaSupport.NewClient(_factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Put, $"/api/agora/articles/{slugs[0]}/seen"));
+
+        var owner = await SharedOwnerAsync();
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Put, $"/api/agora/articles/{slugs[0]}/seen"));
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Put, $"/api/agora/articles/{slugs[0]}/seen"));
+
+        async Task<(List<string?> Slugs, int Total)> ReadAllAsync(int seed)
+        {
+            var seen = new List<string?>();
+            var total = 0;
+            string? cursor = null;
+            for (var page = 0; page < 500; page++)
+            {
+                using var response = await QaSupport.SendAsync(
+                    owner, HttpMethod.Get, $"/api/agora/feed?order=mixed&seed={seed}&limit=5" + (cursor is null ? "" : $"&cursor={cursor}"));
+                var json = await ReadAsync(response);
+                if (page == 0)
+                {
+                    total = json.GetProperty("totalCount").GetInt32();
+                }
+
+                seen.AddRange(SlugsOf(json, "items"));
+                cursor = json.GetProperty("nextCursor").GetString();
+                if (cursor is null)
+                {
+                    break;
+                }
+            }
+
+            return (seen, total);
+        }
+
+        var (order, total) = await ReadAllAsync(42);
+        Assert.Equal(total, order.Count);
+        Assert.Equal(order.Count, order.Distinct().Count());
+        // Lo leído baja al final; lo nuevo sin leer va antes.
+        Assert.All(slugs.Skip(1), slug => Assert.True(order.IndexOf(slug) < order.IndexOf(slugs[0])));
+    }
+
     private const string BriefsPath = "/api/agora/editorial/research-briefs";
     private const string CatalogPath = "/api/agora/editorial/import/catalog";
 
