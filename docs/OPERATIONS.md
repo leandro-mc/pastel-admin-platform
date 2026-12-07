@@ -61,7 +61,7 @@ Decisión y alternativas descartadas: `docs/DECISIONS.md`. Todo en planes sin ta
 
 | Pieza | Servicio | Qué hace |
 |---|---|---|
-| Web y borde | Cloudflare Workers (`deploy/cloudflare`) | Sirve `web/dist` con las cabeceras de `_headers` y reenvía `/api/*` a la API desde el mismo dominio (las cookies `__Host-` lo exigen). Un cron cada 10 min consulta `/health/live` para que Render no duerma la API |
+| Web y borde | Cloudflare Workers (`deploy/cloudflare`) | Sirve `web/dist` con las cabeceras de `_headers` y reenvía `/api/*` a la API desde el mismo dominio (las cookies `__Host-` lo exigen). En `/huella/p/<clave>` solo personaliza el título y la descripción que leen WhatsApp y redes (nombre y titular del perfil; sin imagen); a las personas les sirve la página sin cambios y ante cualquier fallo queda el título genérico «Pastel». Un cron cada 10 min consulta `/health/live` para que Render no duerma la API |
 | API | Render Free, imagen `ghcr.io/<dueño>/pastel-api` | 0,1 CPU y 512 MB; disco efímero (Pastel no guarda archivos); aplica las migraciones al iniciar |
 | Base | Neon Free (PostgreSQL 17, conexión **directa**, no `-pooler`) | 1 GB y 100 h de cómputo al mes; duerme a los 5 min sin consultas |
 | Respaldo | `scripts/backup-db.sh` → releases de un repositorio privado | `pg_dump` cifrado con `age`; diario y antes de cada despliegue; 30 días y el último de cada mes |
