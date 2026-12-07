@@ -1,4 +1,4 @@
-import { Moon, Sun } from "lucide-react";
+import { Moon, Phone, Sun } from "lucide-react";
 import {
   createContext,
   useContext,
@@ -10,10 +10,12 @@ import {
 } from "react";
 import { usePreferences } from "@/core/preferences";
 import type { PublicLocalized, PublicProfile } from "../api/schemas";
+import { emailProvider } from "../lib/emailLabel";
 import { countEvidence, parseTerms, segments } from "../lib/highlight";
 import { LinkGlyph } from "../lib/linkIcons";
 import { safeHref } from "../lib/safeHref";
 import { formatMonth, publicText, type Lang } from "../lib/publicText";
+import { activeIndex } from "../lib/scrollSpy";
 import { Fingerprint } from "./Fingerprint";
 import "./public-profile.css";
 
@@ -68,11 +70,17 @@ function texts(loc: PublicLocalized): string[] {
 }
 
 function Ledger({ items }: { items: PublicLocalized["highlights"] }) {
+  // Sin ninguna cifra el texto ocupa todo el ancho; con alguna, todas las filas comparten la columna de cifras.
+  const figures = items.some((item) => item.figure);
   return (
-    <ul className="hp-ledger">
+    <ul
+      className={
+        figures ? "hp-ledger hp-ledger-fig" : "hp-ledger hp-ledger-solo"
+      }
+    >
       {items.map((item, i) => (
         <li key={i}>
-          <span className="hp-fig">{item.figure ?? ""}</span>
+          {figures ? <span className="hp-fig">{item.figure ?? ""}</span> : null}
           <span>
             <Hl text={item.text} />
           </span>
@@ -149,6 +157,21 @@ export function PublicProfileView({
     sections.map((s) => s.id),
   );
 
+  // En el teléfono las secciones son una tira que se desplaza: la activa se mantiene centrada a la vista.
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector<HTMLElement>('a[aria-current="location"]');
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+    const left = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    const calm =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof nav.scrollTo === "function")
+      nav.scrollTo({ left, behavior: calm ? "auto" : "smooth" });
+    else nav.scrollLeft = left;
+  }, [active]);
+
   const jump = (term: number) => {
     document
       .querySelector(`.hp mark[data-term="${term}"]`)
@@ -191,7 +214,7 @@ export function PublicProfileView({
 
         <div className="hp-wrap">
           <aside className="hp-rail">
-            <nav aria-label={`${p.menu} · ${profile.name}`}>
+            <nav ref={navRef} aria-label={`${p.menu} · ${profile.name}`}>
               {sections.map((s) => (
                 <a
                   key={s.id}
@@ -430,7 +453,7 @@ export function PublicProfileView({
             0 ? (
               <section id="formacion" aria-labelledby="t-formacion">
                 <h2 id="t-formacion">{p.sections.education}</h2>
-                <ul className="hp-ledger">
+                <ul className="hp-ledger hp-ledger-edu">
                   {loc.education.map((e, i) => (
                     <li key={`e${i}`}>
                       <span className="hp-yr">
@@ -474,10 +497,14 @@ export function PublicProfileView({
             {hasContact || profile.links.length > 0 ? (
               <section id="contacto" aria-labelledby="t-contacto">
                 <h2 id="t-contacto">{p.sections.contact}</h2>
-                <ul className="hp-ledger">
+                <ul className="hp-ledger hp-ledger-contact">
                   {profile.contact.email ? (
                     <li>
-                      <span className="hp-yr">@</span>
+                      <span className="hp-yr hp-linklabel">
+                        <LinkGlyph kind="email" icon="mail" />
+                        {emailProvider(profile.contact.email) ??
+                          p.contactLabels.email}
+                      </span>
                       <a href={`mailto:${profile.contact.email}`}>
                         {profile.contact.email}
                       </a>
@@ -485,7 +512,10 @@ export function PublicProfileView({
                   ) : null}
                   {profile.contact.phone ? (
                     <li>
-                      <span className="hp-yr">Tel.</span>
+                      <span className="hp-yr hp-linklabel">
+                        <Phone aria-hidden="true" size={18} />
+                        {p.contactLabels.phone}
+                      </span>
                       <span>{profile.contact.phone}</span>
                     </li>
                   ) : null}
@@ -533,24 +563,39 @@ function useScrollState(ids: string[]) {
     return () => observer.disconnect();
   }, []);
 
+  // La sección activa se calcula por posición (no con un observador): así «Contacto», tan corta que su borde nunca
+  // llega a la línea de lectura, queda activa al terminar la página.
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const targets = key
-      .split("|")
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        const first = visible.sort(
-          (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-        )[0];
-        if (first) setActive(first.target.id);
-      },
-      { rootMargin: "-20% 0px -65% 0px" },
-    );
-    targets.forEach((t) => observer.observe(t));
-    return () => observer.disconnect();
+    const ids = key.split("|");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const found = ids
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => el !== null);
+      const root = document.documentElement;
+      const atBottom =
+        root.scrollHeight > window.innerHeight &&
+        window.scrollY + window.innerHeight >= root.scrollHeight - 4;
+      const index = activeIndex(
+        found.map((el) => el.getBoundingClientRect().top),
+        window.innerHeight * 0.3,
+        atBottom,
+      );
+      const target = found[index];
+      if (target) setActive(target.id);
+    };
+    const schedule = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
   }, [key]);
 
   return { condensed, heroRef, active };
@@ -571,10 +616,17 @@ function LanguageToggle({
           key={code}
           type="button"
           lang={code}
+          aria-label={p.language[code]}
           aria-pressed={lang === code}
           onClick={() => onChange(code)}
         >
-          {p.language[code]}
+          {/* En pantallas angostas se muestra «EN»/«ES»; el nombre completo sigue siendo el nombre accesible. */}
+          <span className="hp-lang-long" aria-hidden="true">
+            {p.language[code]}
+          </span>
+          <span className="hp-lang-short" aria-hidden="true">
+            {code.toUpperCase()}
+          </span>
         </button>
       ))}
     </div>

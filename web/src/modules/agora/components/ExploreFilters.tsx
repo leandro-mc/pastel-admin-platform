@@ -35,7 +35,7 @@ function Row({
       <Link
         to={to}
         aria-current={active ? "true" : undefined}
-        className={`flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm ${focus} ${
+        className={`flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm pointer-coarse:min-h-11 ${focus} ${
           active
             ? "bg-accent-soft font-bold text-accent-strong"
             : "text-fg-secondary hover:bg-accent-soft"
@@ -107,7 +107,7 @@ export function ExploreFilters({
                   <Link
                     to={next({ etiqueta: active ? undefined : tag.slug })}
                     aria-current={active ? "true" : undefined}
-                    className={`inline-flex min-h-8 items-center rounded-full border px-2.5 text-xs font-semibold ${focus} ${
+                    className={`inline-flex min-h-8 items-center rounded-full border px-2.5 text-xs font-semibold pointer-coarse:min-h-11 ${focus} ${
                       active
                         ? "border-accent-strong bg-accent-soft text-accent-strong"
                         : "border-line text-muted hover:bg-accent-soft"

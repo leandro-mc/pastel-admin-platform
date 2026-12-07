@@ -18,6 +18,7 @@ import type { Expense } from "../api/schemas";
 import { Card } from "../components/Card";
 import { cardClass, cellInputClass, thClass } from "../components/styles";
 import { messageFor } from "../lib/errors";
+import { participantLabel } from "../lib/people";
 import { parseAmount, fromUnits, toUnits } from "../lib/money";
 import { strings } from "../strings";
 
@@ -386,7 +387,7 @@ function Content({ groupId }: { groupId: string }) {
                         >
                           {people.data.map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.displayName}
+                              {participantLabel(p)}
                             </option>
                           ))}
                         </select>

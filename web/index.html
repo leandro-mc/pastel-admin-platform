@@ -6,7 +6,22 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#e5eee6" />
     <meta name="description" content="Pastel — una plataforma administrativa segura y extensible." />
-    <title>Pastel | Administración</title>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" data-base-icon />
+    <link rel="icon" href="/pastel-icono-512.png" type="image/png" sizes="512x512" data-base-icon />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Vista previa al compartir un enlace (WhatsApp, redes). Los rastreadores no ejecutan JavaScript: ven esto en toda ruta.
+         Sin og:url para que cada enlace se muestre como lo que es. El perfil público de Huella lo personaliza el borde
+         (deploy/cloudflare/worker.mjs). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pastel" />
+    <meta property="og:title" content="Pastel" />
+    <meta property="og:description" content="Plataforma administrativa segura y extensible." />
+    <meta property="og:image" content="https://pastel.moras.workers.dev/pastel-enlace.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo de Pastel con los iconos de sus cinco aplicaciones" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Pastel</title>
   </head>
   <body>
     <div id="root"></div>

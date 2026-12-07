@@ -54,6 +54,8 @@ export const strings = {
       `Verificado por ${names} el ${date}`,
     pending: "Pendiente de verificación",
     modified: "Modificada tras la verificación",
+    pendingShort: "Pendiente",
+    modifiedShort: "Modificada",
     progress: (current: number, required: number) =>
       `${current} de ${required} verificaciones necesarias`,
     explainVerified:
@@ -118,6 +120,8 @@ export const strings = {
     reportTooShort: (min: number) =>
       `Cuéntelo con un poco más de detalle: al menos ${min} caracteres.`,
     share: "Compartir por WhatsApp",
+    whatsapp: "WhatsApp",
+    actions: "Acciones",
     copyLink: "Copiar enlace",
     linkCopied: "Enlace copiado",
     linkCopyFailed: "No se pudo copiar. Copie la dirección desde el navegador.",
@@ -141,16 +145,16 @@ export const strings = {
 
   card: {
     inTwenty: "En 20 segundos",
+    keyFacts: "Datos clave",
     videoChip: "Video",
     sources: (n: number) => `Fuentes (${n})`,
     howWeKnow: "ver cómo lo sabemos",
-    toInteract: "Para guardar y reaccionar:",
-    createAccount: "Cree su cuenta",
     save: "Guardar",
     saved: "Guardado",
     saveNamed: (title: string) => `Guardar «${title}»`,
     unsave: (title: string) => `Quitar «${title}» de guardados`,
     share: "Compartir",
+    shareNamed: (title: string) => `Copiar el enlace de «${title}»`,
     read: "Leer con fuentes",
     minutes: (n: number) => `${n} min`,
   },
@@ -282,6 +286,12 @@ export const strings = {
       requiredHint: (min: number, max: number) =>
         `Entre ${min} y ${max} caracteres.`,
     },
+    leave: {
+      title: "¿Salir sin guardar?",
+      message: "Hay cambios sin guardar. Si sale ahora, se perderán.",
+      confirm: "Salir y descartar cambios",
+      stay: "Volver",
+    },
     list: {
       newPiece: "Nueva pieza",
       statusFilter: "Estado",
@@ -320,9 +330,49 @@ export const strings = {
       known: "Lo que se sabe",
       unknown: "Lo que no se sabe",
       why: "Por qué importa",
-      body: "Cuerpo (Markdown)",
+      body: "Cuerpo",
       bodyHint:
-        "Admite títulos, listas, citas, **negrita**, *cursiva* y enlaces. No se admite HTML ni imágenes.",
+        "Títulos, listas, citas, negrita, cursiva y enlaces. Lo pegado desde Word, Google Docs o Markdown se limpia solo. No se admiten imágenes.",
+      facts: "Datos clave",
+      factsHint:
+        "Hasta 4 datos breves (una fecha, una cifra). Salen en la tarjeta de las piezas sin video.",
+      factLabel: "Rótulo",
+      factText: "Dato",
+      addFact: "Agregar dato",
+      removeFact: (n: number) => `Quitar el dato ${n}`,
+      factLabelN: (n: number) => `Rótulo del dato ${n}`,
+      factTextN: (n: number) => `Texto del dato ${n}`,
+      factLabelPlaceholder: "Rótulo (Inicio)",
+      factTextPlaceholder: "Dato (1 dic 1948)",
+      unsaved: "Cambios sin guardar",
+      upToDate: "Todo guardado",
+      sectionClassify: "Clasificación",
+      sectionOptional: "Más contexto",
+      sectionOptionalHint: "Lo que se sabe, lo que no y por qué importa.",
+      rich: {
+        toolbar: "Formato del texto",
+        paragraph: "Párrafo",
+        title: "Título",
+        subtitle: "Subtítulo",
+        bold: "Negrita",
+        italic: "Cursiva",
+        link: "Enlace (Ctrl+K)",
+        bullets: "Lista con viñetas",
+        numbers: "Lista numerada",
+        quote: "Cita",
+        undo: "Deshacer",
+        redo: "Rehacer",
+        placeholder:
+          "Escriba aquí. También puede pegar desde Word, Google Docs o Markdown.",
+        counter: (used: number, max: number) =>
+          `${used.toLocaleString("es")} de ${max.toLocaleString("es")} caracteres`,
+        linkTitle: "Enlace",
+        linkHint: "Dirección a la que lleva el texto seleccionado.",
+        linkField: "Dirección",
+        linkInvalid: "Escriba una dirección válida (http, https o correo).",
+        linkApply: "Aplicar",
+        linkRemove: "Quitar enlace",
+      },
       tags: "Etiquetas",
       tagsHint: "Separadas por coma. Hasta 8.",
       addSource: "Agregar fuente",
@@ -365,7 +415,12 @@ export const strings = {
       archived: "Pieza archivada.",
       restore: "Pasar a borrador",
       archivedNote:
-        "Esta pieza está archivada. Pásela a borrador para volver a editarla.",
+        "Esta pieza está archivada. Solo se le puede cambiar el tema y la serie; para editarla, pásela a borrador.",
+      relocateTitle: "Cambiar tema y serie",
+      relocateHint:
+        "Sirve para liberar un tema o una serie que ya no se usa: solo se eliminan los que no tienen piezas.",
+      relocateSave: "Guardar tema y serie",
+      relocated: "Tema y serie actualizados.",
       viewPublic: "Ver en Ágora",
       correctionTitle: "Agregar una corrección",
       correctionField: "Texto de la corrección",
@@ -461,7 +516,7 @@ export const strings = {
     },
     organization: {
       description:
-        "Los temas y las series ordenan las piezas. El enlace de cada uno no cambia al renombrarlo.",
+        "Los temas y las series ordenan las piezas. El enlace de cada uno no cambia al renombrarlo. Solo se pueden eliminar los que no tienen ninguna pieza (cuentan también borradores y archivadas); para liberar uno, cambie el tema o la serie de esas piezas desde su ficha. En Inicio y Explorar aparecen solo los que tienen al menos una pieza publicada.",
       categories: "Temas (categorías)",
       series: "Series",
       add: "Agregar",
@@ -472,8 +527,16 @@ export const strings = {
       orderHint: "Los números menores van primero.",
       empty: "Todavía no hay elementos.",
       saved: "Guardado.",
-      pieces: (count: number) =>
-        count === 1 ? "1 pieza publicada" : `${count} piezas publicadas`,
+      pieces: (total: number, published: number) =>
+        total === 0
+          ? "Sin piezas"
+          : `${total === 1 ? "1 pieza" : `${total} piezas`} · ${published === 1 ? "1 publicada" : `${published} publicadas`}`,
+      hidden: "No visible: sin piezas publicadas",
+      deleteCategoryTitle: "¿Eliminar este tema?",
+      deleteSeriesTitle: "¿Eliminar esta serie?",
+      deleteMessage:
+        "No tiene piezas. Se eliminará y su enlace dejará de existir.",
+      deleted: "Eliminado.",
       newCategory: "Nuevo tema",
       newSeries: "Nueva serie",
       editCategory: "Editar tema",

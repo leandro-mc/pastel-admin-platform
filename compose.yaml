@@ -39,6 +39,11 @@ services:
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
       Auth__Google__AllowSignUp: ${AUTH_GOOGLE_ALLOW_SIGNUP:-true}
+      # Correo de recuperación de contraseña. Vacío = Log en desarrollo (el enlace sale en el registro de la API) y None en Production.
+      Email__Provider: ${EMAIL_PROVIDER:-}
+      Email__FromAddress: ${EMAIL_FROM_ADDRESS:-}
+      Email__FromName: ${EMAIL_FROM_NAME:-Pastel}
+      Email__Brevo__ApiKey: ${BREVO_API_KEY:-}
       Identity__Retention__ExpiredRefreshTokenDays: ${EXPIRED_REFRESH_TOKEN_DAYS:-30}
       Identity__Retention__AuditLogRetentionDays: ${AUDIT_LOG_RETENTION_DAYS:-365}
       Identity__Retention__CleanupIntervalHours: ${IDENTITY_CLEANUP_INTERVAL_HOURS:-24}

@@ -1,7 +1,8 @@
 // Pruebas del borde sin dependencias: `node --test deploy/cloudflare/worker.test.mjs`.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import worker, { buildOriginRequest } from "./worker.mjs";
+import worker, { buildOriginRequest, PROFILE_PAGE_HEADERS, previewCard } from "./worker.mjs";
 
 const env = { API_ORIGIN: "https://pastel-api.example.com", EDGE_SECRET: "s".repeat(40), ASSETS: { fetch: async () => new Response("estático") } };
 
@@ -75,5 +76,116 @@ test("el cron consulta /health/live", async () => {
     assert.deepEqual(seen, ["https://pastel-api.example.com/health/live"]);
   } finally {
     globalThis.fetch = original;
+  }
+});
+
+// --- Vista previa del perfil público de Huella (/huella/p/<clave>) ---
+
+const TOKEN = "Grz4BoNhP1EF6QOk7JfHwPM9o00YhJI7ykDU8yW4CkU";
+const pageEnv = {
+  ...env,
+  ASSETS: { fetch: async () => new Response("<html></html>", { headers: { "content-type": "text/html", "content-length": "13" } }) },
+};
+const profileRequest = (userAgent) =>
+  new Request(`https://pastel.example/huella/p/${TOKEN}`, { headers: { "User-Agent": userAgent, "CF-Connecting-IP": "203.0.113.5" } });
+
+/** Sustituye `fetch` y `HTMLRewriter` (el de Cloudflare no existe en Node) y devuelve lo que se pidió y lo que se reescribió. */
+async function withEdge(apiResponse, run) {
+  const originalFetch = globalThis.fetch;
+  const originalRewriter = globalThis.HTMLRewriter;
+  const sent = [];
+  const rewritten = [];
+  globalThis.fetch = async (request) => {
+    sent.push(request);
+    if (apiResponse instanceof Error) throw apiResponse;
+    return apiResponse.clone();
+  };
+  globalThis.HTMLRewriter = class {
+    rules = [];
+    on(selector, handlers) {
+      this.rules.push([selector, handlers]);
+      return this;
+    }
+    transform(response) {
+      rewritten.push(this.rules);
+      return response;
+    }
+  };
+  try {
+    return await run({ sent, rewritten });
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.HTMLRewriter = originalRewriter;
+  }
+}
+
+const profileJson = (profile) => new Response(JSON.stringify({ profile }), { headers: { "content-type": "application/json" } });
+
+test("el rastreador de WhatsApp recibe el título del perfil; la clave va en la cabecera y no en la ruta", async () => {
+  await withEdge(profileJson({ name: "Ada Lovelace", en: { headline: "Mathematician" } }), async ({ sent, rewritten }) => {
+    await worker.fetch(profileRequest("WhatsApp/2.23.20"), pageEnv);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].url, "https://pastel-api.example.com/api/huella/public/profile");
+    assert.equal(sent[0].headers.get("X-Huella-Token"), TOKEN);
+    assert.equal(sent[0].headers.get("X-Pastel-Edge-Secret"), env.EDGE_SECRET);
+    assert.equal(sent[0].headers.get("X-Pastel-Client-Ip"), "203.0.113.5");
+
+    const values = [];
+    const element = { setInnerContent: (value) => values.push(value), setAttribute: (_name, value) => values.push(value), remove: () => values.push("quitado") };
+    for (const [, handlers] of rewritten[0]) handlers.element(element);
+    assert.ok(values.includes("Ada Lovelace"));
+    assert.ok(values.includes("Mathematician"));
+    assert.ok(rewritten[0].some(([selector]) => selector === 'meta[property="og:image"]'));
+  });
+});
+
+test("una persona que abre el enlace recibe la página sin consultar la API, con las cabeceras del perfil", async () => {
+  await withEdge(profileJson({ name: "Ada Lovelace" }), async ({ sent, rewritten }) => {
+    const response = await worker.fetch(profileRequest("Mozilla/5.0 (Windows NT 10.0) Chrome/130.0"), pageEnv);
+    assert.equal(sent.length, 0);
+    assert.equal(rewritten.length, 0);
+    assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.match(response.headers.get("Content-Security-Policy"), /^default-src 'self'/);
+    assert.equal(await response.text(), "<html></html>");
+  });
+});
+
+test("si la API dice 404, falla o no contesta, el rastreador recibe la página genérica sin distinguir el motivo", async () => {
+  for (const api of [new Response("{}", { status: 404 }), new Response("no es json", { status: 200 }), new Error("sin red")]) {
+    await withEdge(api, async ({ rewritten }) => {
+      const response = await worker.fetch(profileRequest("facebookexternalhit/1.1"), pageEnv);
+      assert.equal(response.status, 200);
+      assert.equal(rewritten.length, 0);
+      assert.equal(response.headers.get("X-Robots-Tag"), "noindex, nofollow, noarchive");
+    });
+  }
+});
+
+test("solo se consulta la API con una clave bien formada y por GET", async () => {
+  await withEdge(profileJson({ name: "Ada" }), async ({ sent }) => {
+    await worker.fetch(new Request("https://pastel.example/huella/p/corta", { headers: { "User-Agent": "WhatsApp" } }), pageEnv);
+    await worker.fetch(new Request(`https://pastel.example/huella/p/${TOKEN}`, { method: "HEAD", headers: { "User-Agent": "WhatsApp" } }), pageEnv);
+    assert.equal(sent.length, 0);
+  });
+});
+
+test("el texto de la vista previa queda en una línea, sin controles y acotado; sin nombre no hay tarjeta", () => {
+  assert.deepEqual(previewCard({ profile: { name: "  Ada\u0000\n Lovelace ", es: { headline: "Matemática" } } }), {
+    title: "Ada Lovelace",
+    description: "Matemática",
+  });
+  assert.equal(previewCard({ profile: { name: "Ada" } }).description, "Professional profile");
+  assert.equal(previewCard({ profile: { name: "   " } }), null);
+  assert.equal(previewCard(null), null);
+  const long = previewCard({ profile: { name: "x".repeat(300), en: { headline: "y".repeat(900) } } });
+  assert.ok(Array.from(long.title).length <= 90 && Array.from(long.description).length <= 200);
+});
+
+test("las cabeceras del perfil coinciden con las de _headers", () => {
+  const file = readFileSync(new URL("./_headers", import.meta.url), "utf8");
+  for (const [name, value] of Object.entries(PROFILE_PAGE_HEADERS)) {
+    if (name === "Cache-Control" || name === "X-Robots-Tag") continue; // solo existen en el Worker
+    assert.ok(file.includes(`${name}: ${value}`), `${name} se desvió de _headers`);
   }
 });

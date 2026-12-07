@@ -1,6 +1,6 @@
 import type { ContentType } from "../api/schemas";
 import { strings } from "../strings";
-import { chipClass } from "./styles";
+import { Chip, type ChipTone } from "./Chip";
 
 export const contentTypeLabels: Record<ContentType, string> = {
   facts: strings.contentType.facts,
@@ -14,26 +14,27 @@ export const contentTypeHints: Record<ContentType, string> = {
   opinion: strings.contentType.opinionHint,
 };
 
-const tones: Record<ContentType, string> = {
-  facts: "text-success",
-  analysis: "text-info",
-  opinion: "text-warning",
+const tones: Record<ContentType, ChipTone> = {
+  facts: "success",
+  analysis: "info",
+  opinion: "warning",
 };
 
 /** Tipo de contenido (hechos, análisis u opinión), siempre visible para no confundir hechos con opinión. */
-export function ContentTypeBadge({ type }: { type: ContentType }) {
+export function ContentTypeBadge({
+  type,
+  size,
+}: {
+  type: ContentType;
+  size?: "default" | "mini";
+}) {
   return (
-    <span
-      title={contentTypeHints[type]}
-      className={`${chipClass} ${tones[type]}`}
-    >
+    <Chip tone={tones[type]} size={size} title={contentTypeHints[type]}>
       {contentTypeLabels[type]}
-    </span>
+    </Chip>
   );
 }
 
 export function VideoChip() {
-  return (
-    <span className={`${chipClass} text-fg`}>{strings.card.videoChip}</span>
-  );
+  return <Chip>{strings.card.videoChip}</Chip>;
 }

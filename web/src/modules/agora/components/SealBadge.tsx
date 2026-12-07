@@ -1,8 +1,8 @@
-import { Clock, FilePenLine, ShieldCheck } from "lucide-react";
-import { Badge } from "@/core/ui";
+import { BadgeCheck, Clock, FilePenLine } from "lucide-react";
 import { formatDate } from "../lib/format";
 import type { Seal } from "../api/schemas";
 import { strings } from "../strings";
+import { Chip, type ChipTone } from "./Chip";
 
 /** Texto del sello: el estado nunca se comunica solo con color. */
 export function sealLabel(seal: Seal, compact = false): string {
@@ -22,18 +22,24 @@ export function sealLabel(seal: Seal, compact = false): string {
 }
 
 const icons = {
-  verified: ShieldCheck,
+  verified: BadgeCheck,
   pending: Clock,
   modifiedAfterVerification: FilePenLine,
 } as const;
 
-const variants = {
+const tones: Record<Seal["state"], ChipTone> = {
   verified: "success",
   pending: "warning",
   modifiedAfterVerification: "info",
-} as const;
+};
 
-/** Sello de verificación: ícono y texto, con tres estados (Verificado, Pendiente, Modificada tras la verificación). */
+const shortLabels: Record<Seal["state"], string> = {
+  verified: strings.seal.verified,
+  pending: strings.seal.pendingShort,
+  modifiedAfterVerification: strings.seal.modifiedShort,
+};
+
+/** Sello de verificación con su texto completo (estándares, «Cómo sabemos esto»): icono y texto, sin relleno. */
 export function SealBadge({
   seal,
   compact = false,
@@ -43,29 +49,28 @@ export function SealBadge({
 }) {
   const Icon = icons[seal.state];
   return (
-    <Badge variant={variants[seal.state]}>
-      <Icon aria-hidden="true" size={14} />
+    <Chip tone={tones[seal.state]} icon={<Icon aria-hidden="true" size={14} />}>
       {sealLabel(seal, compact)}
-    </Badge>
+    </Chip>
   );
 }
 
-const barTones = {
-  verified: "bg-success-soft text-success",
-  pending: "bg-warning-soft text-warning",
-  modifiedAfterVerification: "bg-info-soft text-info",
-} as const;
-
-/** Sello de una tarjeta o pieza: franja con icono, estado y, si está verificada, quién y cuándo. */
-export function SealBar({ seal }: { seal: Seal }) {
+/**
+ * Sello abreviado para el encabezado de una tarjeta o pieza («Verificado», «Pendiente»). Quien usa un lector de pantalla
+ * oye el texto completo y, con el cursor encima, se ve quién verificó y cuándo.
+ */
+export function SealChip({ seal }: { seal: Seal }) {
   const Icon = icons[seal.state];
+  const full = sealLabel(seal);
   return (
-    <p
-      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${barTones[seal.state]}`}
+    <Chip
+      tone={tones[seal.state]}
+      icon={<Icon aria-hidden="true" size={14} />}
+      title={full}
     >
-      <Icon aria-hidden="true" size={18} className="shrink-0" />
-      <span>{sealLabel(seal)}</span>
-    </p>
+      <span aria-hidden="true">{shortLabels[seal.state]}</span>
+      <span className="sr-only">{full}</span>
+    </Chip>
   );
 }
 
@@ -77,7 +82,7 @@ export function SealExplanation({ seal }: { seal: Seal }) {
     modifiedAfterVerification: strings.seal.explainModified,
   }[seal.state];
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-start gap-2">
       <SealBadge seal={seal} />
       <p className="text-sm leading-relaxed text-fg-secondary">{explanation}</p>
       {seal.requiredReviews > 1 && seal.state !== "verified" ? (

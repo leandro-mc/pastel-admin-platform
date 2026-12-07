@@ -72,6 +72,8 @@ export const participantSchema = z.object({
   joinedAt: z.string(),
   isMe: z.boolean(),
   expenseCount: z.number(),
+  /** `false`: la administración la creó sin cuenta y todavía no se asocia con nadie. */
+  hasAccount: z.boolean(),
 });
 export type Participant = z.infer<typeof participantSchema>;
 

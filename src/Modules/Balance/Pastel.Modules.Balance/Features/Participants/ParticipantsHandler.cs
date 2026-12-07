@@ -25,6 +25,108 @@ internal sealed class ParticipantsHandler(BalanceDbContext db, GroupAccess acces
         return Result<IReadOnlyList<ParticipantDto>>.Success(items);
     }
 
+    public Task<Result<ParticipantDto>> AddAsync(Guid groupId, AddParticipantRequest request, CancellationToken cancellationToken) =>
+        TransactionRunner.RunSerializableAsync(db, token => ApplyAddAsync(groupId, request, token), cancellationToken);
+
+    /// <summary>
+    /// La administración suma a una persona sin cuenta (no usará la app, no sabe usarla o solo espera que le cobren). Entra al final del
+    /// orden de alta, como miembro, y puede figurar como pagadora de gastos que registra la administración.
+    /// </summary>
+    private async Task<Result<ParticipantDto>> ApplyAddAsync(Guid groupId, AddParticipantRequest request, CancellationToken cancellationToken)
+    {
+        var loaded = await access.LoadAuthorizedAsync(groupId, GroupAction.AddParticipant, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var c = loaded.Value;
+        var name = request.DisplayName?.Trim() ?? string.Empty;
+        var errors = new FieldErrors();
+        if (name.Length == 0)
+        {
+            errors.Add("displayName", "Escriba el nombre de la persona.");
+        }
+        else if (name.Length > Parsing.ParticipantNameMax)
+        {
+            errors.Add("displayName", $"El nombre admite hasta {Parsing.ParticipantNameMax} caracteres.");
+        }
+        else if (c.Members.Any(m => string.Equals(m.DisplayName, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            errors.Add("displayName", "Ya hay una persona con ese nombre en el grupo. Agregue un apellido o una inicial para distinguirlas.");
+        }
+
+        if (errors.Any)
+        {
+            return errors.ToError();
+        }
+
+        var now = clock.UtcNow;
+        c.Group.ParticipantSeq++;
+        c.Group.UpdatedAt = now;
+        var person = new Participant
+        {
+            GroupId = groupId,
+            AccountId = null,
+            DisplayName = name,
+            Role = ParticipantRoles.Member,
+            JoinOrder = c.Group.ParticipantSeq,
+            JoinedAt = now,
+        };
+        db.Participants.Add(person);
+        journal.Record(groupId, GroupEventKinds.ParticipantAdded, new { participantId = person.Id, name });
+        await db.SaveChangesAsync(cancellationToken);
+        await journal.AuditAsync("participant.added", groupId, new { participantId = person.Id, name }, cancellationToken);
+        return ToDto(person, c, 0);
+    }
+
+    public Task<Result<ParticipantDto>> LinkAsync(Guid groupId, Guid participantId, LinkParticipantRequest request, CancellationToken cancellationToken) =>
+        TransactionRunner.RunSerializableAsync(db, token => ApplyLinkAsync(groupId, participantId, request, token), cancellationToken);
+
+    /// <summary>
+    /// Asocia a una persona creada sin cuenta con otra que ya ingresó con la suya: la persona con cuenta hereda los gastos y la
+    /// asociada desaparece del grupo. Todo ocurre en una sola transacción; el reparto se recalcula con una persona menos.
+    /// </summary>
+    private async Task<Result<ParticipantDto>> ApplyLinkAsync(Guid groupId, Guid participantId, LinkParticipantRequest request, CancellationToken cancellationToken)
+    {
+        if (request.IntoParticipantId is not { } intoId)
+        {
+            return new FieldErrors().Add("intoParticipantId", "Elija a la persona con cuenta.").ToError();
+        }
+
+        var target = new ActionTarget(ParticipantId: participantId, IntoParticipantId: intoId);
+        var loaded = await access.LoadAuthorizedAsync(groupId, GroupAction.LinkParticipant, cancellationToken, target);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var c = loaded.Value;
+        var source = c.Members.First(m => m.Id == participantId);
+        var into = c.Members.First(m => m.Id == intoId);
+        var moved = await db.Expenses.Where(e => e.GroupId == groupId && e.PayerParticipantId == source.Id).ToListAsync(cancellationToken);
+        var now = clock.UtcNow;
+        foreach (var expense in moved)
+        {
+            expense.PayerParticipantId = into.Id;
+            expense.UpdatedAt = now;
+            expense.UpdatedBy = access.AccountId;
+        }
+
+        if (moved.Count > 0)
+        {
+            await db.SaveChangesAsync(cancellationToken); // primero los gastos: la clave foránea impide borrar a quien aún figura como pagador
+        }
+
+        var details = new { fromParticipantId = source.Id, from = source.DisplayName, toParticipantId = into.Id, to = into.DisplayName, expenses = moved.Count };
+        db.Participants.Remove(source);
+        c.Group.UpdatedAt = now;
+        journal.Record(groupId, GroupEventKinds.ParticipantLinked, details);
+        await db.SaveChangesAsync(cancellationToken);
+        await journal.AuditAsync("participant.linked", groupId, details, cancellationToken);
+        return ToDto(into, c, c.State.Members.First(s => s.Id == into.Id).ExpenseCount + moved.Count);
+    }
+
     public Task<Result<ParticipantDto>> SetRoleAsync(Guid groupId, Guid participantId, SetRoleRequest request, CancellationToken cancellationToken) =>
         TransactionRunner.RunSerializableAsync(db, token => ApplyRoleAsync(groupId, participantId, request, token), cancellationToken);
 
@@ -130,5 +232,5 @@ internal sealed class ParticipantsHandler(BalanceDbContext db, GroupAccess acces
     }
 
     private static ParticipantDto ToDto(Participant p, GroupContext c, int expenseCount) =>
-        new(p.Id, p.DisplayName, p.Role, p.JoinOrder, p.JoinedAt, p.Id == c.Me.Id, expenseCount);
+        new(p.Id, p.DisplayName, p.Role, p.JoinOrder, p.JoinedAt, p.Id == c.Me.Id, expenseCount, p.HasAccount);
 }

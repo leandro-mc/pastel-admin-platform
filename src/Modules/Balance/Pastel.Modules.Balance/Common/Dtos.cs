@@ -33,7 +33,8 @@ internal sealed record GroupDetailDto(
 
 internal sealed record CreatedGroupDto(Guid Id);
 
-internal sealed record ParticipantDto(Guid Id, string DisplayName, string Role, int JoinOrder, DateTimeOffset JoinedAt, bool IsMe, int ExpenseCount);
+internal sealed record ParticipantDto(
+    Guid Id, string DisplayName, string Role, int JoinOrder, DateTimeOffset JoinedAt, bool IsMe, int ExpenseCount, bool HasAccount);
 
 internal sealed record InvitationDto(string Token, string Code, DateTimeOffset RotatedAt);
 

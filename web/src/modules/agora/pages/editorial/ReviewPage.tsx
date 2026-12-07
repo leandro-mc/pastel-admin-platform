@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
-import {
-  Badge,
-  Button,
-  StateView,
-  Tab,
-  TabList,
-  TabPanel,
-  Tabs,
-} from "@/core/ui";
+import { Button, StateView, Tab, TabList, TabPanel, Tabs } from "@/core/ui";
 import { useVerify, useWithdrawVerification } from "../../api/mutations";
 import { useReviewQueue, useReviewVerifications } from "../../api/queries";
 import type {
@@ -17,9 +9,16 @@ import type {
   ReviewVerification,
 } from "../../api/schemas";
 import { ArticleCard } from "../../components/ArticleCard";
+import { Chip } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState, Pager } from "../../components/Feedback";
 import { PromptDialog } from "../../components/PromptDialog";
+import {
+  cardClass,
+  compactButton,
+  focusRing,
+  linkClass,
+} from "../../components/styles";
 import { formatDate } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { agoraPaths } from "../../paths";
@@ -73,12 +72,13 @@ function QueueTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-5">
+      <ul className="flex flex-col gap-4">
         {queue.data.items.map((card) => (
-          <li key={card.id} className="flex flex-col gap-2">
+          <li key={card.id} className="flex flex-col gap-1.5">
             <ArticleCard article={card} />
             <div className="flex flex-wrap items-center gap-3">
               <Button
+                className={compactButton}
                 onClick={() => {
                   verify.reset();
                   setTarget(card);
@@ -88,7 +88,7 @@ function QueueTab() {
               </Button>
               <Link
                 to={agoraPaths.article(card.slug)}
-                className="text-sm font-medium text-accent-strong underline underline-offset-4 hover:no-underline"
+                className={`inline-flex min-h-9 items-center rounded-md text-sm pointer-coarse:min-h-11 ${linkClass} ${focusRing}`}
               >
                 {strings.editorial.common.viewPiece}
               </Link>
@@ -169,22 +169,17 @@ function VerificationsTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
         {list.data.items.map((item) => (
-          <li
-            key={item.id}
-            className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4"
-          >
+          <li key={item.id} className={`${cardClass} flex flex-col gap-1.5`}>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={agoraPaths.article(item.articleSlug)}
-                className="font-semibold text-fg hover:underline"
+                className={`rounded-sm font-bold text-fg hover:underline ${focusRing}`}
               >
                 {item.articleTitle}
               </Link>
-              {item.isCurrent ? null : (
-                <Badge variant="warning">{r.previous}</Badge>
-              )}
+              {item.isCurrent ? null : <Chip tone="warning">{r.previous}</Chip>}
             </div>
             <p className="text-sm text-muted">
               {r.verifiedBy(item.reviewerName, formatDate(item.verifiedAt))}
@@ -201,7 +196,8 @@ function VerificationsTab() {
             ) : null}
             <div>
               <Button
-                variant="danger"
+                variant="quietDanger"
+                className={compactButton}
                 onClick={() => {
                   withdraw.reset();
                   setTarget(item);

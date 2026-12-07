@@ -338,6 +338,19 @@
   margin-top: 0.7rem;
 }
 @media (min-width: 681px) {
+  /*
+   * La barra superior (marca, tamaño del texto y tema) también queda fija: solo se mueve el formulario. Sus controles
+   * tienen fondo propio y pasan por encima de él. La barra no captura clics: lo que queda debajo sigue accesible.
+   */
+  .auth-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .auth-topbar > * {
+    pointer-events: auto;
+  }
   .auth-story {
     position: sticky;
     top: var(--auth-top);

@@ -32,6 +32,7 @@ import {
   thClass,
 } from "../components/styles";
 import { formatDay } from "../lib/format";
+import { participantLabel } from "../lib/people";
 import { strings } from "../strings";
 
 const emptyFilters: ExpenseFilters = {
@@ -122,7 +123,7 @@ function Content({ groupId }: { groupId: string }) {
               placeholder={strings.expenses.anyone}
               options={(participants.data ?? []).map((p) => ({
                 value: p.id,
-                label: p.displayName,
+                label: participantLabel(p),
               }))}
             />
             <SelectField

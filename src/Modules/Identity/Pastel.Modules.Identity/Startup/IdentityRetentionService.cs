@@ -96,6 +96,10 @@ internal sealed class IdentityRetentionService(
                 deletedTokens = await db.RefreshTokens
                     .Where(x => x.ExpiresAt < expiredRefreshCutoff)
                     .ExecuteDeleteAsync(cancellationToken);
+                // Enlaces de recuperación ya usados o vencidos: no hace falta conservarlos más de una semana.
+                await db.PasswordResetTokens
+                    .Where(x => x.ExpiresAt < now.AddDays(-7))
+                    .ExecuteDeleteAsync(cancellationToken);
                 deletedAuditRecords = await db.AuditLogs
                     .Where(x => x.CreatedAt < auditCutoff)
                     .ExecuteDeleteAsync(cancellationToken);

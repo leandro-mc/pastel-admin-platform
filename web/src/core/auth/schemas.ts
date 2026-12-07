@@ -28,6 +28,8 @@ export const authOptionsSchema = z.object({
   google: z.boolean(),
   localLogin: z.boolean(),
   localRegistration: z.boolean(),
+  /** El servidor puede enviar correos de recuperación (hay proveedor de correo y dirección pública). */
+  passwordReset: z.boolean().default(false),
   passwordPolicy: z.object({
     minLength: z.number(),
     maxLength: z.number(),

@@ -42,14 +42,21 @@ internal static class ArticleProjection
             .GroupBy(v => v.ArticleId)
             .ToDictionary(g => g.Key, g => new CardVideoDto(Wire.Of(g.First().Provider), g.First().VideoId, g.First().Title));
 
+        var facts = (await db.ArticleFacts.AsNoTracking()
+                .Where(f => ids.Contains(f.ArticleId))
+                .OrderBy(f => f.Position)
+                .ToListAsync(cancellationToken))
+            .GroupBy(f => f.ArticleId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<FactDto>)g.Select(f => new FactDto(f.Label, f.Text)).ToList());
+
         var required = options.Verification.EffectiveRequiredReviewers;
         var cards = new List<ArticleCardDto>(articles.Count);
         foreach (var article in articles)
         {
-            IEnumerable<VerificationFact> facts = verifications.TryGetValue(article.Id, out var list)
+            IEnumerable<VerificationFact> verified = verifications.TryGetValue(article.Id, out var list)
                 ? list.Select(ToFact)
                 : Enumerable.Empty<VerificationFact>();
-            var seal = SealCalculator.Compute(facts, article.SubstantiveVersion, required);
+            var seal = SealCalculator.Compute(verified, article.SubstantiveVersion, required);
             categories.TryGetValue(article.CategoryId, out var category);
             Series? serie = null;
             if (article.SeriesId is { } seriesId)
@@ -73,7 +80,8 @@ internal static class ArticleProjection
                 article.ReadingMinutes,
                 sourceCounts.GetValueOrDefault(article.Id),
                 ToDto(seal),
-                videos.GetValueOrDefault(article.Id)));
+                videos.GetValueOrDefault(article.Id),
+                facts.GetValueOrDefault(article.Id) ?? []));
         }
 
         return cards;
@@ -82,6 +90,10 @@ internal static class ArticleProjection
     public static VerificationFact ToFact(Verification v) =>
         new(v.ReviewerUserId, v.ReviewerName, v.VerifiedAt, v.SubstantiveVersion, v.Status == VerificationStatus.Active);
 
+    /// <summary>
+    /// Temas para lo público (Inicio y filtros de Explorar): <b>solo los que tienen al menos una pieza publicada</b>. Uno vacío, o
+    /// con solo borradores o archivadas, no aparece. El panel editorial usa su propia lista, que sí los trae todos.
+    /// </summary>
     public static async Task<List<CategoryDto>> CategoriesAsync(AgoraDbContext db, CancellationToken cancellationToken)
     {
         var counts = await db.Articles.AsNoTracking()
@@ -89,10 +101,15 @@ internal static class ArticleProjection
             .GroupBy(a => a.CategoryId)
             .Select(g => new { CategoryId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.CategoryId, x => x.Count, cancellationToken);
-        var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(cancellationToken);
-        return categories.Select(c => new CategoryDto(c.Slug, c.Name, c.Description, counts.GetValueOrDefault(c.Id))).ToList();
+        var visibleIds = counts.Keys.ToList();
+        var categories = await db.Categories.AsNoTracking()
+            .Where(c => visibleIds.Contains(c.Id))
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
+            .ToListAsync(cancellationToken);
+        return categories.Select(c => new CategoryDto(c.Slug, c.Name, c.Description, counts[c.Id])).ToList();
     }
 
+    /// <summary>Series para lo público: igual que los temas, solo las que tienen al menos una pieza publicada.</summary>
     public static async Task<List<SeriesDto>> SeriesAsync(AgoraDbContext db, CancellationToken cancellationToken)
     {
         var counts = await db.Articles.AsNoTracking()
@@ -100,8 +117,12 @@ internal static class ArticleProjection
             .GroupBy(a => a.SeriesId!.Value)
             .Select(g => new { SeriesId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.SeriesId, x => x.Count, cancellationToken);
-        var series = await db.Series.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.Name).ToListAsync(cancellationToken);
-        return series.Select(s => new SeriesDto(s.Slug, s.Name, s.Description, counts.GetValueOrDefault(s.Id))).ToList();
+        var visibleIds = counts.Keys.ToList();
+        var series = await db.Series.AsNoTracking()
+            .Where(s => visibleIds.Contains(s.Id))
+            .OrderBy(s => s.SortOrder).ThenBy(s => s.Name)
+            .ToListAsync(cancellationToken);
+        return series.Select(s => new SeriesDto(s.Slug, s.Name, s.Description, counts[s.Id])).ToList();
     }
 
     public static NewsDto ToDto(NewsLink n) =>

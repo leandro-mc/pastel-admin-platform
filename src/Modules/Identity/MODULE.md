@@ -12,6 +12,7 @@ Estado: **implementación completa y validada en lo esencial** (backend 51/51, P
 
 - `/api/auth/options`, `/api/auth/csrf`, login, registro si está habilitado, refresh, logout, cuenta actual y cambio de contraseña.
 - Google opcional: `/api/auth/google/start` y `/api/auth/google/complete`, con callback según `App:PublicBaseUrl`.
+- Recuperación de contraseña por correo: `POST /api/auth/forgot-password` (siempre 202) y `POST /api/auth/reset-password` (204, no abre sesión); `passwordReset` en las opciones. Códigos: `identity.password_reset.unavailable` (403), `.invalid` (400, enlace malo, vencido o usado) y `.email_invalid` (400). Enlace de un uso, 30 min, solo su hash en `identity.password_reset_tokens`; la retención lo borra 7 días tras vencer. Correo en `Email/`: `IEmailSender` (Brevo por HTTPS o Log), `EmailOutbox` y `EmailDispatchService` (envío en segundo plano), `EmailTemplates`; `PasswordResetRequestLimiter` (3 por correo y hora). Reglas y configuración: `docs/SECURITY.md`, `docs/OPERATIONS.md` §8.
 - Administración: usuarios, roles, permisos, módulos y auditoría en `/api/admin/*`.
 - Accesos por aplicación: `GET /api/auth/apps` y `PUT`/`DELETE /api/auth/apps/{code}` (propia cuenta); `GET /api/admin/apps`, `GET /api/admin/apps/{code}/access` y `PUT …/access/{userId}`. Códigos: `identity.app.not_found` (404), `identity.app.activation_unavailable` (409), `identity.app.role_not_in_app` (400). El registro acepta `apps` y las opciones de ingreso las listan. Reglas en `docs/SECURITY.md`.
 - Modo desarrollador: `GET /api/admin/developer/roles?app=<código>` (permiso `platform.developer.mode`) con las definiciones de rol de una app para la vista previa de la interfaz; no concede nada. Códigos propios: `identity.developer.app_not_found` (404) e `identity.privilege.developer_mode_individual_only` (403, no se concede a roles). Ver `docs/SECURITY.md`.
@@ -22,7 +23,7 @@ Estado: **implementación completa y validada en lo esencial** (backend 51/51, P
 
 ## Arranque y privilegios
 
-- `ProductionSecurityValidationTask` (orden -100) rechaza secretos de ejemplo y `TestingSeed:Enabled=true` en Production.
+- `ProductionSecurityValidationTask` (orden -100) rechaza secretos de ejemplo, `TestingSeed:Enabled=true` y `Email:Provider=Log` en Production.
 - `CatalogSyncTask` (10) sincroniza permisos y roles de sistema.
 - `BootstrapAdminTask` (20) crea/restaura el administrador de arranque y el rol Owner/Superuser.
 - `TestingSeedUsersTask` (30) crea tres fixtures únicamente cuando `TestingSeed:Enabled=true` y el entorno es Development/Testing.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { bodyText } from "../components/styles";
 import { parseMarkdown, type Block, type Inline } from "./markdown";
 
 function renderInline(nodes: Inline[]): ReactNode[] {
@@ -43,8 +44,8 @@ function renderBlock(block: Block, key: number): ReactNode {
     case "heading": {
       const className =
         block.level === 2
-          ? "mt-8 text-xl font-bold tracking-tight text-fg"
-          : "mt-6 text-lg font-semibold text-fg";
+          ? "mt-3 text-lg font-bold tracking-tight text-fg"
+          : "mt-2 text-base font-semibold text-fg";
       const Tag = `h${block.level}` as "h2" | "h3" | "h4";
       return (
         <Tag key={key} className={className}>
@@ -54,7 +55,7 @@ function renderBlock(block: Block, key: number): ReactNode {
     }
     case "paragraph":
       return (
-        <p key={key} className="leading-relaxed text-fg">
+        <p key={key} className="text-fg">
           {renderInline(block.children)}
         </p>
       );
@@ -62,7 +63,7 @@ function renderBlock(block: Block, key: number): ReactNode {
       return (
         <blockquote
           key={key}
-          className="flex flex-col gap-3 border-l-4 border-accent pl-4 text-fg-secondary"
+          className="flex flex-col gap-2 border-l-4 border-accent pl-3 text-fg-secondary"
         >
           {block.blocks.map(renderBlock)}
         </blockquote>
@@ -72,12 +73,10 @@ function renderBlock(block: Block, key: number): ReactNode {
       return (
         <Tag
           key={key}
-          className={`${block.ordered ? "list-decimal" : "list-disc"} flex flex-col gap-1.5 pl-6 text-fg`}
+          className={`${block.ordered ? "list-decimal" : "list-disc"} flex flex-col gap-1 pl-5 text-fg`}
         >
           {block.items.map((item, index) => (
-            <li key={index} className="leading-relaxed">
-              {renderInline(item)}
-            </li>
+            <li key={index}>{renderInline(item)}</li>
           ))}
         </Tag>
       );
@@ -101,7 +100,7 @@ function renderBlock(block: Block, key: number): ReactNode {
 /** Cuerpo de una pieza. Nunca inserta HTML: todo se construye como elementos de React. */
 export function MarkdownView({ source }: { source: string }) {
   return (
-    <div className="flex max-w-prose flex-col gap-4 text-base">
+    <div className={`flex max-w-prose flex-col gap-2 ${bodyText}`}>
       {parseMarkdown(source).map(renderBlock)}
     </div>
   );

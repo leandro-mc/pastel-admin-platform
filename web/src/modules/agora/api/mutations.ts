@@ -94,6 +94,9 @@ export type SourceInput = {
   contextNote: string;
 };
 
+/** Dato clave: encabezado corto y explicación. Las filas totalmente vacías las ignora el servidor. */
+export type FactInput = { label: string; text: string };
+
 export type ArticleInput = {
   title: string;
   summary: string;
@@ -108,6 +111,7 @@ export type ArticleInput = {
   periodLabel: string;
   tags: string[];
   sources: SourceInput[];
+  facts: FactInput[];
   video: { url: string; title: string; note: string };
 };
 
@@ -139,6 +143,7 @@ export function toArticleBody(input: ArticleInput, version?: number) {
       kind: source.kind,
       contextNote: orNull(source.contextNote),
     })),
+    facts: input.facts.map((fact) => ({ label: fact.label, text: fact.text })),
     video:
       input.video.url.trim() === ""
         ? null
@@ -174,6 +179,39 @@ export function useSaveArticle() {
             editorialArticleSchema,
             toArticleBody(input, version),
           ),
+    onSuccess: () => invalidate(agoraKeys.all),
+  });
+}
+
+/** Tema y serie de una pieza archivada: lo único de ella que se puede cambiar (`PUT …/placement`). */
+export function useReassignArchived() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({
+      id,
+      categoryId,
+      seriesId,
+      seriesOrder,
+      version,
+    }: {
+      id: string;
+      categoryId: string;
+      seriesId: string;
+      seriesOrder: string;
+      version: number;
+    }) => {
+      const order = Number.parseInt(seriesOrder, 10);
+      return api.put(
+        `/api/agora/editorial/articles/${id}/placement`,
+        editorialArticleSchema,
+        {
+          categoryId: categoryId === "" ? null : categoryId,
+          seriesId: seriesId === "" ? null : seriesId,
+          seriesOrder: seriesId !== "" && Number.isFinite(order) ? order : null,
+          version,
+        },
+      );
+    },
     onSuccess: () => invalidate(agoraKeys.all),
   });
 }
@@ -252,6 +290,16 @@ export function useSaveTaxonomy() {
             body,
           );
     },
+    onSuccess: () => invalidate(agoraKeys.all),
+  });
+}
+
+/** Elimina un tema o una serie sin piezas (el servidor rechaza con 409 si todavía tiene alguna). */
+export function useDeleteTaxonomy() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ kind, id }: { kind: "categories" | "series"; id: string }) =>
+      api.send("DELETE", `/api/agora/editorial/${kind}/${id}`),
     onSuccess: () => invalidate(agoraKeys.all),
   });
 }

@@ -48,6 +48,10 @@ internal static class EditorialSupport
         }
     }
 
+    /// <summary>Marca la versión que la persona vio al abrir la pieza; si otra persona la cambió, el guardado falla con conflicto.</summary>
+    public static void ExpectVersion(AgoraDbContext db, Article article, long version) =>
+        db.Entry(article).Property(a => a.Version).OriginalValue = (version is >= 0 and <= uint.MaxValue) ? (uint)version : uint.MaxValue;
+
     /// <summary>Slug único y estable a partir del titular (<c>titular</c>, <c>titular-2</c>…). No cambia si luego se edita el titular.</summary>
     public static async Task<string> UniqueSlugAsync(AgoraDbContext db, string title, CancellationToken cancellationToken)
     {
@@ -77,9 +81,21 @@ internal static class EditorialSupport
         article.ReadingMinutes = ReadingTime.Minutes(valid.Summary, valid.KnownText, valid.UnknownText, valid.WhyItMatters, valid.Body);
     }
 
-    /// <summary>Reemplaza fuentes, etiquetas y video de la pieza. Las etiquetas se comparan por diferencia para no repetir claves.</summary>
+    /// <summary>Reemplaza fuentes, datos clave, etiquetas y video de la pieza. Las etiquetas se comparan por diferencia para no repetir claves.</summary>
     public static async Task ReplaceRelatedAsync(AgoraDbContext db, Guid articleId, ValidArticle valid, CancellationToken cancellationToken)
     {
+        db.ArticleFacts.RemoveRange(await db.ArticleFacts.Where(f => f.ArticleId == articleId).ToListAsync(cancellationToken));
+        for (var position = 0; position < valid.Facts.Count; position++)
+        {
+            db.ArticleFacts.Add(new ArticleFact
+            {
+                ArticleId = articleId,
+                Position = position,
+                Label = valid.Facts[position].Label,
+                Text = valid.Facts[position].Text,
+            });
+        }
+
         var oldSources = await db.Sources.Where(s => s.ArticleId == articleId).ToListAsync(cancellationToken);
         db.Sources.RemoveRange(oldSources);
         for (var position = 0; position < valid.Sources.Count; position++)

@@ -18,6 +18,9 @@ internal sealed record EditorialListQuery(string? Status, string? Q, int? Page, 
 
 internal sealed record CorrectionRequest(string? Text);
 
+/// <summary>Cuerpo de <c>PUT /articles/{id}/placement</c>: el tema y la serie de una pieza archivada. <c>Version</c> es obligatoria.</summary>
+internal sealed record PlacementInput(Guid? CategoryId, Guid? SeriesId, int? SeriesOrder, long? Version);
+
 /// <summary>
 /// Piezas del panel editorial (<c>agora.content.manage</c>): crear, editar, publicar, despublicar, archivar y corregir. Publicar exige
 /// al menos 2 fuentes, tipo y resumen (AG-EDI-01). Si el contenido sustantivo cambia, la versión sube y el sello lo refleja; quien
@@ -26,6 +29,7 @@ internal sealed record CorrectionRequest(string? Text);
 internal static class ArticleEditorialEndpoints
 {
     public const int MinSourcesToPublish = 2;
+    public const int MaxSeriesOrder = 9999;
     public const int MinCorrectionLength = 10;
     public const int MaxCorrectionLength = 600;
 
@@ -35,6 +39,7 @@ internal static class ArticleEditorialEndpoints
         EditorialSupport.Manage(editorial.MapGet("/articles/{id:guid}", GetAsync));
         EditorialSupport.Manage(editorial.MapPost("/articles", CreateAsync));
         EditorialSupport.Manage(editorial.MapPut("/articles/{id:guid}", UpdateAsync));
+        EditorialSupport.Manage(editorial.MapPut("/articles/{id:guid}/placement", PlaceArchivedAsync));
         EditorialSupport.Manage(editorial.MapPost("/articles/{id:guid}/publish", PublishAsync));
         EditorialSupport.Manage(editorial.MapPost("/articles/{id:guid}/unpublish", UnpublishAsync));
         EditorialSupport.Manage(editorial.MapPost("/articles/{id:guid}/archive", ArchiveAsync));
@@ -171,9 +176,12 @@ internal static class ArticleEditorialEndpoints
         var valid = validation.Value;
         var oldSources = await db.Sources.AsNoTracking()
             .Where(s => s.ArticleId == id).OrderBy(s => s.Position).ToListAsync(cancellationToken);
+        var oldFacts = await db.ArticleFacts.AsNoTracking()
+            .Where(f => f.ArticleId == id).OrderBy(f => f.Position).ToListAsync(cancellationToken);
         var before = new SubstantiveContent(
             article.Title, article.Summary, article.ContentType, article.KnownText, article.UnknownText, article.WhyItMatters, article.Body,
-            oldSources.Select(s => new SourceContent(s.Title, s.Url, s.Kind, s.Author, s.PublishedOn, s.ContextNote)).ToList());
+            oldSources.Select(s => new SourceContent(s.Title, s.Url, s.Kind, s.Author, s.PublishedOn, s.ContextNote)).ToList(),
+            oldFacts.Select(f => new FactContent(f.Label, f.Text)).ToList());
         var substantive = before.Fingerprint() != valid.Substantive().Fingerprint();
 
         EditorialSupport.ApplyContent(article, valid);
@@ -188,7 +196,61 @@ internal static class ArticleEditorialEndpoints
         }
 
         await EditorialSupport.ReplaceRelatedAsync(db, id, valid, cancellationToken);
-        db.Entry(article).Property(a => a.Version).OriginalValue = (version is >= 0 and <= uint.MaxValue) ? (uint)version : uint.MaxValue;
+        EditorialSupport.ExpectVersion(db, article, version);
+        if (await EditorialSupport.TrySaveAsync(db, cancellationToken) is { } conflict)
+        {
+            return PastelProblem.From(conflict, http);
+        }
+
+        return Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken));
+    }
+
+    /// <summary>
+    /// Cambia solo el tema y la serie de una pieza <b>archivada</b>, que por lo demás no se edita. Sirve para liberar un tema o una serie
+    /// que ya no se usa (solo se eliminan vacíos). No toca el contenido sustantivo: el sello y las verificaciones siguen igual.
+    /// </summary>
+    private static async Task<IResult> PlaceArchivedAsync(
+        Guid id,
+        PlacementInput input,
+        AgoraDbContext db,
+        IClock clock,
+        IOptions<AgoraOptions> options,
+        HttpContext http,
+        CancellationToken cancellationToken)
+    {
+        var article = await db.Articles.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+        if (article is null)
+        {
+            return PastelProblem.From(AgoraErrors.ArticleNotFound, http);
+        }
+
+        if (article.Status != ArticleStatus.Archived)
+        {
+            return PastelProblem.From(AgoraErrors.ArticleInvalidState, http);
+        }
+
+        var errors = new FieldErrors();
+        if (input.Version is null)
+        {
+            errors.Add("version", "Falta la versión de la pieza. Recargue la página e intente de nuevo.");
+        }
+
+        var seriesId = await ArticleInputValidator.CheckPlacementAsync(db, input.CategoryId, input.SeriesId, errors, cancellationToken);
+        if (seriesId is not null && input.SeriesOrder is < 1 or > MaxSeriesOrder)
+        {
+            errors.Add("seriesOrder", $"El número dentro de la serie va de 1 a {MaxSeriesOrder}.");
+        }
+
+        if (errors.Any)
+        {
+            return PastelProblem.From(errors.ToError("agora.article.invalid"), http);
+        }
+
+        article.CategoryId = input.CategoryId!.Value;
+        article.SeriesId = seriesId;
+        article.SeriesOrder = seriesId is null ? null : input.SeriesOrder;
+        article.UpdatedAt = clock.UtcNow;
+        EditorialSupport.ExpectVersion(db, article, input.Version!.Value);
         if (await EditorialSupport.TrySaveAsync(db, cancellationToken) is { } conflict)
         {
             return PastelProblem.From(conflict, http);

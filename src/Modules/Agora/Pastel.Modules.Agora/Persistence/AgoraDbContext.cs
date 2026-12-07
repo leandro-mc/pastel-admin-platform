@@ -15,6 +15,7 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
     public DbSet<ArticleTag> ArticleTags => Set<ArticleTag>();
     public DbSet<ArticleContributor> ArticleContributors => Set<ArticleContributor>();
     public DbSet<Source> Sources => Set<Source>();
+    public DbSet<ArticleFact> ArticleFacts => Set<ArticleFact>();
     public DbSet<VideoEmbed> VideoEmbeds => Set<VideoEmbed>();
     public DbSet<Correction> Corrections => Set<Correction>();
     public DbSet<Verification> Verifications => Set<Verification>();
@@ -104,6 +105,16 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
             e.Property(x => x.Url).HasMaxLength(500).IsRequired();
             e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(16).IsRequired();
             e.Property(x => x.ContextNote).HasMaxLength(400);
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ArticleFact>(e =>
+        {
+            e.ToTable("article_facts");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Label).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Text).HasMaxLength(140).IsRequired();
+            e.HasIndex(x => new { x.ArticleId, x.Position });
             e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
         });
 

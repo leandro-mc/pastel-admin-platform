@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router";
 import { useAuth } from "@/core/auth";
-import { Badge, SelectField, StateView, TextField } from "@/core/ui";
+import { SelectField, StateView, TextField } from "@/core/ui";
 import { primaryButton } from "@/core/ui/styles";
 import { useEditorialArticles } from "../../api/queries";
 import type { ArticleStatus } from "../../api/schemas";
+import { Chip } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState, Pager } from "../../components/Feedback";
-import { SealBadge } from "../../components/SealBadge";
+import { SealChip } from "../../components/SealBadge";
+import {
+  cardClass,
+  compactButton,
+  compactFields,
+  focusRing,
+  titleClass,
+} from "../../components/styles";
 import { formatDate } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { agoraPaths } from "../../paths";
@@ -38,7 +46,10 @@ export function Component() {
       title={strings.editorial.nav.pieces}
       description={strings.editorial.description}
       actions={
-        <Link to={agoraPaths.editorialNew} className={primaryButton}>
+        <Link
+          to={agoraPaths.editorialNew}
+          className={`${primaryButton} ${compactButton}`}
+        >
           {strings.editorial.list.newPiece}
         </Link>
       }
@@ -56,7 +67,7 @@ function PieceList() {
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 sm:grid-cols-2 ${compactFields}`}>
         <SelectField
           label={strings.editorial.list.statusFilter}
           value={status}
@@ -101,36 +112,36 @@ function PieceList() {
         />
       ) : null}
       {articles.data && articles.data.items.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-2">
           {articles.data.items.map((item) => (
             <li
               key={item.card.id}
-              className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-sm"
+              className={`${cardClass} flex flex-col gap-1.5`}
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge
-                  variant={item.status === "published" ? "success" : "neutral"}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Chip
+                  tone={item.status === "published" ? "success" : "neutral"}
                 >
                   {statusLabel[item.status]}
-                </Badge>
+                </Chip>
                 {item.status === "published" ? (
-                  <SealBadge seal={item.card.seal} compact />
+                  <SealChip seal={item.card.seal} />
                 ) : null}
                 {item.dailyPickOrder !== null ? (
-                  <Badge variant="accent">
+                  <Chip tone="accent">
                     {strings.editorial.list.pickBadge(item.dailyPickOrder)}
-                  </Badge>
+                  </Chip>
                 ) : null}
                 {item.openErrorReports > 0 ? (
-                  <Badge variant="warning">
+                  <Chip tone="warning">
                     {strings.editorial.list.openReports(item.openErrorReports)}
-                  </Badge>
+                  </Chip>
                 ) : null}
               </div>
-              <h2 className="text-lg font-bold tracking-tight text-fg">
+              <h2 className={`text-base ${titleClass}`}>
                 <Link
                   to={agoraPaths.editorialArticle(item.card.id)}
-                  className="hover:underline focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
+                  className={`rounded-sm hover:underline ${focusRing}`}
                 >
                   {item.card.title}
                 </Link>

@@ -13,6 +13,7 @@ La app pide `balance.access`; toda escritura, además, `balance.groups.manage` (
 | Registrar, editar y borrar gastos (también en la hoja) | Todos, con cualquier pagador | Solo los que pagó, a su nombre |
 | Salir del grupo (sin gastos pagados) | Sí | Sí |
 | Roles, quitar personas sin gastos, ver y regenerar enlace y código | Sí | No |
+| Agregar personas sin cuenta y asociarlas con una cuenta | Sí | No |
 | Datos, moneda, zona, cerrar, reabrir, historial y borrar (sin gastos) | Sí | No |
 
 Quien no es miembro recibe **404**; un miembro sin derecho, **403** con el motivo. En un grupo cerrado nadie escribe (409) hasta reabrirlo.
@@ -21,7 +22,7 @@ Quien no es miembro recibe **404**; un miembro sin derecho, **403** con el motiv
 Mis grupos · resumen (liquidación sugerida completa con «Copiar monto» y aviso de verificar el pago, desglose por integrante y comprobación de cuentas) · gastos con filtros (incluida la categoría) · hoja de gestión (borrador y guardado atómico) · categoría de cada gasto, de un catálogo en la base · personas e invitación · ajustes e historial · ayuda.
 
 ## 3. Invitación
-Toda persona participante **tiene cuenta de Pastel**. Entra con el **enlace y un código de 4 dígitos** (hacen falta ambos); no vencen salvo que se regeneren. Un enlace o código incorrectos responden igual; 5 fallos bloquean 15 minutos. Quien llega sin sesión ingresa o se registra (Balance marcada) y continúa en la invitación.
+Quien administra puede **agregar a una persona sin cuenta** (no usará la app, no sabe usarla o solo espera que le cobren): cuenta en el reparto, nunca administra y sus gastos los registra la administración. Cuando esa persona ingresa con su cuenta, la administración las **asocia**: la cuenta hereda los gastos y la persona sin cuenta sale del grupo (se asigna, no se pierde nada); el reparto se recalcula con una persona menos. Toda otra persona **tiene cuenta de Pastel** y entra con el **enlace y un código de 4 dígitos** (hacen falta ambos); no vencen salvo que se regeneren. Un enlace o código incorrectos responden igual; 5 fallos bloquean 15 minutos. Quien llega sin sesión ingresa o se registra (Balance marcada) y continúa en la invitación.
 
 ## 4. Reglas aprobadas (propietario; prevalecen sobre SaldApp)
 - **D1 · Unidades sobrantes:** partes iguales en unidades mínimas; lo que sobra va una a una por **orden de alta**. Las partes suman el total y los saldos suman 0. Nunca coma flotante.

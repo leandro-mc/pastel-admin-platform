@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
+using Pastel.Modules.Identity.Email;
+using Pastel.Modules.Identity.Features.ForgotPassword;
 using Pastel.Modules.Identity.Features.MyApps;
 using Pastel.Modules.Identity.Security;
 using Pastel.Platform.Hosting;
@@ -22,7 +24,12 @@ internal static class GetAuthOptionsEndpoint
             .RequireRateLimiting(PastelHostingExtensions.AuthRateLimit);
 
     private static async Task<IResult> Handle(
-        IOptions<AuthOptions> options, IAuthenticationSchemeProvider schemes, SelfServiceApps apps, CancellationToken cancellationToken)
+        IOptions<AuthOptions> options,
+        IOptions<EmailOptions> email,
+        IOptions<PublicBaseUrlOptions> publicBase,
+        IAuthenticationSchemeProvider schemes,
+        SelfServiceApps apps,
+        CancellationToken cancellationToken)
     {
         var local = options.Value.Local;
         var google = await schemes.GetSchemeAsync(ExternalSchemes.Google) is not null;
@@ -40,6 +47,7 @@ internal static class GetAuthOptionsEndpoint
             Google: google,
             LocalLogin: local.Enabled,
             LocalRegistration: registration,
+            PasswordReset: PasswordResetLinks.IsAvailable(options.Value, email.Value, publicBase.Value),
             PasswordPolicy: new PasswordPolicyInfo(
                 PasswordPolicy.MinLength,
                 PasswordPolicy.MaxLength,
@@ -52,6 +60,7 @@ internal sealed record AuthOptionsResponse(
     bool Google,
     bool LocalLogin,
     bool LocalRegistration,
+    bool PasswordReset,
     PasswordPolicyInfo PasswordPolicy,
     IReadOnlyList<RegistrationApp> Apps);
 

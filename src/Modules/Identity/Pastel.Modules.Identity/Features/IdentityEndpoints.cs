@@ -5,6 +5,7 @@ using Pastel.Modules.Identity.Features.BlockUser;
 using Pastel.Modules.Identity.Features.ChangePassword;
 using Pastel.Modules.Identity.Features.CreateRole;
 using Pastel.Modules.Identity.Features.CreateUser;
+using Pastel.Modules.Identity.Features.ForgotPassword;
 using Pastel.Modules.Identity.Features.GetCsrfToken;
 using Pastel.Modules.Identity.Features.GetCurrentUser;
 using Pastel.Modules.Identity.Features.GetAuthOptions;
@@ -24,6 +25,7 @@ using Pastel.Modules.Identity.Features.Logout;
 using Pastel.Modules.Identity.Features.MyApps;
 using Pastel.Modules.Identity.Features.Refresh;
 using Pastel.Modules.Identity.Features.Register;
+using Pastel.Modules.Identity.Features.ResetPassword;
 using Pastel.Modules.Identity.Features.ResetUserPassword;
 using Pastel.Modules.Identity.Features.SetModuleEnabled;
 using Pastel.Modules.Identity.Features.SetRolePermissions;
@@ -50,6 +52,8 @@ internal static class IdentityEndpoints
         services.AddScoped<RefreshHandler>();
         services.AddScoped<LogoutHandler>();
         services.AddScoped<ChangePasswordHandler>();
+        services.AddScoped<ForgotPasswordHandler>();
+        services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<GoogleCompleteHandler>();
         services.AddScoped<ListUsersHandler>();
         services.AddScoped<CreateUserHandler>();
@@ -79,6 +83,8 @@ internal static class IdentityEndpoints
         GetCurrentUserEndpoint.Map(auth);
         MyAppsEndpoint.Map(auth);
         ChangePasswordEndpoint.Map(auth);
+        ForgotPasswordEndpoint.Map(auth);
+        ResetPasswordEndpoint.Map(auth);
         GoogleStartEndpoint.Map(auth);
         GoogleCompleteEndpoint.Map(auth);
 

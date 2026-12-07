@@ -18,6 +18,7 @@ import {
 } from "../../src/modules/agora/lib/markdown";
 import { strings } from "../../src/modules/agora/strings";
 import { AuthContext, type AuthContextValue } from "../../src/core/auth";
+import { NotificationsProvider } from "../../src/core/notifications";
 
 afterEach(cleanup);
 
@@ -194,9 +195,11 @@ describe("agora · inicio finito (AG-INI-01)", () => {
   const view = () =>
     render(
       <AuthContext.Provider value={anonymous}>
-        <MemoryRouter>
-          <HomeView data={home} />
-        </MemoryRouter>
+        <NotificationsProvider>
+          <MemoryRouter>
+            <HomeView data={home} />
+          </MemoryRouter>
+        </NotificationsProvider>
       </AuthContext.Provider>,
     );
 

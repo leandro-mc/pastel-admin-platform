@@ -298,6 +298,9 @@ function PersonRow({
                   {strings.summary.adminRole}
                 </span>
               ) : null}
+              {person && !person.hasAccount ? (
+                <span className={chipClass}>{strings.people.noAccount}</span>
+              ) : null}
             </span>
             <span className="block text-xs text-muted">
               {detail}

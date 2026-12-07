@@ -364,6 +364,8 @@ function describeEvent(event: GroupEvent): string {
       detail = `${String(after.description ?? "")} (${String(after.amount ?? "")})`;
     } else if (event.kind === "participant.role_changed")
       detail = `${text("name")}: ${text("from")} → ${text("to")}`;
+    else if (event.kind === "participant.linked")
+      detail = `${text("from")} → ${text("to")}`;
     else if (event.kind.startsWith("participant.")) detail = text("name");
     else if (event.kind === "group.currency_changed")
       detail = `${text("from")} → ${text("to")}`;
