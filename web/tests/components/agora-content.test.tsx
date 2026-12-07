@@ -231,7 +231,7 @@ describe("agora · inicio por tandas (AG-INI-01)", () => {
     expect(
       screen.queryByRole("button", { name: strings.feed.loadMore }),
     ).toBeNull();
-    expect(screen.getAllByRole("article")).toHaveLength(5);
+    expect(screen.getAllByRole("article")).toHaveLength(2);
   });
 });
 

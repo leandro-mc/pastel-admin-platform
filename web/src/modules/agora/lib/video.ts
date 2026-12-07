@@ -28,7 +28,9 @@ export function embedUrl(
 ): string | null {
   if (!isValidVideoId(provider, videoId)) return null;
   const start =
-    startAt && Number.isFinite(startAt) && startAt > 0 ? Math.floor(startAt) : 0;
+    startAt && Number.isFinite(startAt) && startAt > 0
+      ? Math.floor(startAt)
+      : 0;
   switch (provider) {
     case "youTube":
       return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1${start ? `&start=${start}` : ""}`;

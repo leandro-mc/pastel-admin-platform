@@ -21,10 +21,7 @@ import { Section } from "../../components/Section";
 import { compactButton, linkClass } from "../../components/styles";
 import { TextAreaField } from "../../components/TextAreaField";
 import { describeError, formatDateTime } from "../../lib/format";
-import {
-  readImportText,
-  type ImportParseFailure,
-} from "../../lib/importInput";
+import { readImportText, type ImportParseFailure } from "../../lib/importInput";
 import {
   buildResearchPrompt,
   downloadTextFile,
@@ -180,7 +177,10 @@ function PromptSection() {
         ) : null}
         {catalog.data ? (
           <Note>
-            {b.catalogReady(catalog.data.topics.length, catalog.data.series.length)}
+            {b.catalogReady(
+              catalog.data.topics.length,
+              catalog.data.series.length,
+            )}
           </Note>
         ) : null}
 
@@ -189,6 +189,7 @@ function PromptSection() {
             {t.showPrompt}
           </summary>
           <pre
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- región desplazable: debe poder enfocarse con el teclado (WCAG 2.1.1)
             tabIndex={0}
             aria-label={t.promptLabel}
             className="mt-2 max-h-96 overflow-auto rounded-lg border border-line bg-surface-sunken p-3 font-sans text-xs leading-snug whitespace-pre-wrap text-fg-secondary"
@@ -205,8 +206,12 @@ function PromptSection() {
             setSelectedId(chosen.id);
             setDialog(null);
           }}
-          onEdit={(chosen) => openForm({ kind: "edit", brief: chosen }, "picker")}
-          onCopy={(chosen) => openForm({ kind: "copy", brief: chosen }, "picker")}
+          onEdit={(chosen) =>
+            openForm({ kind: "edit", brief: chosen }, "picker")
+          }
+          onCopy={(chosen) =>
+            openForm({ kind: "copy", brief: chosen }, "picker")
+          }
           onClose={() => setDialog(null)}
         />
       ) : null}
@@ -376,8 +381,7 @@ function ResultView({ result }: { result: ImportResult }) {
 function statusLabel(item: ImportItem): string {
   if (item.status === "created")
     return item.published ? r.createdPublished : r.created;
-  if (item.status === "ready")
-    return item.published ? r.readyPublish : r.ready;
+  if (item.status === "ready") return item.published ? r.readyPublish : r.ready;
   return r[item.status];
 }
 

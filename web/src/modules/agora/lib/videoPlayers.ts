@@ -1,8 +1,5 @@
 import type { VideoProvider } from "../api/schemas";
-import {
-  forgetVideoPosition,
-  rememberVideoPosition,
-} from "./videoPositions";
+import { forgetVideoPosition, rememberVideoPosition } from "./videoPositions";
 
 /*
  * Un solo video a la vez. Cada reproductor se controla con mensajes entre ventanas, sin cargar scripts externos: cuando uno
@@ -50,10 +47,16 @@ const protocols: Record<VideoProvider, Protocol> = {
       return null;
     },
     progress: (m) => {
-      if (m.event === "onStateChange") return m.info === 0 ? { ended: true } : null;
+      if (m.event === "onStateChange")
+        return m.info === 0 ? { ended: true } : null;
       if (m.event !== "infoDelivery") return null;
-      const info = m.info as { currentTime?: unknown; playerState?: unknown } | null;
-      return info?.playerState === 0 ? { ended: true } : secondsOf(info?.currentTime);
+      const info = m.info as {
+        currentTime?: unknown;
+        playerState?: unknown;
+      } | null;
+      return info?.playerState === 0
+        ? { ended: true }
+        : secondsOf(info?.currentTime);
     },
   },
   vimeo: {

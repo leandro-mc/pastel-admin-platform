@@ -59,8 +59,7 @@ export function ExploreFilters({
   taxonomy: Taxonomy;
   filters: Filters;
 }) {
-  const next = (patch: Filters) =>
-    exploreUrl({ ...filters, ...patch });
+  const next = (patch: Filters) => exploreUrl({ ...filters, ...patch });
   return (
     <div className={`${cardClass} flex flex-col gap-4`}>
       <Group title={strings.explore.topics}>

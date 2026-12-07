@@ -98,7 +98,9 @@ describe("agora · prompt para la IA de investigación", () => {
     expect(prompt).not.toContain("{{");
     expect(prompt).toContain("DATOS DE ESTA SESIÓN");
     // Lo que sigue a la primera línea queda sangrado dentro de su elemento de lista.
-    expect(prompt).toContain("Serie «Hitos de la democracia»\n  Con énfasis en 1948");
+    expect(prompt).toContain(
+      "Serie «Hitos de la democracia»\n  Con énfasis en 1948",
+    );
     expect(prompt).toContain("**Cantidad de investigaciones a entregar:** 5");
     expect(prompt).toContain("entre 2026-01-05 y 2026-03-30");
     expect(prompt).toContain("Cómo y por qué Costa Rica abolió su ejército");
@@ -141,7 +143,9 @@ describe("agora · prompt para la IA de investigación", () => {
     };
     const prompt = buildResearchPrompt(tricky, catalog);
 
-    expect(prompt).toContain("Costos en $& y $1 con {{TEMAS_Y_SERIES}} adentro");
+    expect(prompt).toContain(
+      "Costos en $& y $1 con {{TEMAS_Y_SERIES}} adentro",
+    );
     // La marca verdadera sí se reemplazó: la lista existe y solo hay la que escribió la persona.
     expect(prompt).toContain("### Temas que ya existen");
     expect(prompt.split("{{TEMAS_Y_SERIES}}")).toHaveLength(2);

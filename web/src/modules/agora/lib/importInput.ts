@@ -8,8 +8,7 @@ export const MAX_IMPORT_ITEMS = 30;
 export type ImportParseFailure = "empty" | "invalid" | "none" | "tooMany";
 
 export type ImportParse =
-  | { ok: true; items: unknown[] }
-  | { ok: false; reason: ImportParseFailure };
+  { ok: true; items: unknown[] } | { ok: false; reason: ImportParseFailure };
 
 const LIST_KEYS = ["items", "investigaciones", "articles", "piezas"] as const;
 
@@ -75,7 +74,7 @@ function itemsOf(value: unknown): unknown[] {
 }
 
 export function readImportText(raw: string): ImportParse {
-  const text = raw.replace(/^﻿/, "").trim();
+  const text = raw.replace(/^\uFEFF/, "").trim();
   if (text === "") return { ok: false, reason: "empty" };
 
   let readable = false;

@@ -27,8 +27,12 @@ export function FeedMore({
   loaded: number;
 }) {
   const sentinel = useRef<HTMLDivElement>(null);
-  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } =
-    feed;
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = feed;
 
   useEffect(() => {
     const node = sentinel.current;
@@ -51,7 +55,13 @@ export function FeedMore({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, loaded]);
+  }, [
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    loaded,
+  ]);
 
   if (!hasNextPage) return null;
 
@@ -61,7 +71,9 @@ export function FeedMore({
       className="flex flex-col items-center gap-2 py-4 text-center"
     >
       {isFetchNextPageError ? (
-        <p className="text-sm text-fg-secondary">{strings.feed.loadMoreError}</p>
+        <p className="text-sm text-fg-secondary">
+          {strings.feed.loadMoreError}
+        </p>
       ) : null}
       {isFetchingNextPage ? (
         <p role="status" className="text-sm text-muted">

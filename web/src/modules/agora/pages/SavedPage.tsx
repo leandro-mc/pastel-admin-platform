@@ -28,7 +28,10 @@ export function Component() {
   useDocumentTitle(strings.saved.title);
   const auth = useAuth();
   const [params, setParams] = useSearchParams();
-  const page = Math.max(1, Number.parseInt(params.get("pagina") ?? "1", 10) || 1);
+  const page = Math.max(
+    1,
+    Number.parseInt(params.get("pagina") ?? "1", 10) || 1,
+  );
   const setPage = (next: number, replace = false) =>
     setParams(next > 1 ? { pagina: String(next) } : {}, { replace });
   const allowed =
@@ -36,7 +39,9 @@ export function Component() {
     auth.hasPermission(agoraPermissions.saved);
   const saved = useSaved(page, { enabled: allowed });
   usePageScroll(
-    saved.data !== undefined || saved.isError || (auth.status !== "loading" && !allowed),
+    saved.data !== undefined ||
+      saved.isError ||
+      (auth.status !== "loading" && !allowed),
   );
   // Quitar la última pieza de una página deja esa página vacía: se vuelve a la anterior (sin sumar otra entrada al historial).
   useEffect(() => {

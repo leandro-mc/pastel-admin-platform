@@ -71,28 +71,28 @@ Cada fuente se describe así: título exacto (hasta 200 caracteres), autor o ent
 
 Los límites cuentan **caracteres, con espacios**. Al importar, el sistema rechaza la pieza que exceda el límite de un campo (el máximo de 8000 del cuerpo es una regla de este proyecto). Si un texto se pasa, redáctalo más corto; no lo cortes a la mitad de una frase.
 
-| Campo | Obligatorio | Límite | Qué va |
-|---|---|---|---|
-| `title` | Sí | 5 a 90 | Titular informativo, sin gancho y sin punto final. |
-| `summary` | Sí | hasta 280 (apunta a 160-260) | «En 20 segundos»: la idea central en dos o tres frases. |
-| `contentType` | Sí | `facts` o `analysis` | `facts`: narra hechos documentados. `analysis`: explica causas, consecuencias o debates con fuentes. Nunca `opinion`. |
-| `knownText` | Sí | hasta 600 | «Lo que se sabe»: lo documentado y comprobado. |
-| `unknownText` | Sí | hasta 400 | «Lo que no se sabe»: vacíos, debates abiertos, datos no confirmados o fuentes que se contradicen. |
-| `whyItMatters` | Sí | hasta 400 | «Por qué importa» a la población costarricense hoy. |
-| `body` | Sí | 2500 a 6000 (máximo 8000) | Texto completo en Markdown (ver más abajo). |
-| `topic` | Sí | 2 a 80 | Nombre **exacto** de un tema que ya existe (sección 8) o, solo si ninguno calza, el de uno nuevo. |
-| `topicDescription` | Sí | hasta 300 | La descripción del tema: la de la sección 8 si ya existe; una propia si es nuevo. |
-| `series` | Solo si pertenece a una serie | 2 a 100 | Nombre de la serie (exacto si ya existe en la sección 8); igual, letra por letra, en todas sus piezas. `null` si es una pieza suelta. |
-| `seriesDescription` | Si hay serie | hasta 300 | Qué cubre la serie; igual en todas sus piezas (la de la sección 8 si ya existe). |
-| `seriesOrder` | Si hay serie | número entero de 1 a 9999 | Posición de la pieza dentro de la serie; en una serie que ya existe, desde el número que sigue (sección 8). |
-| `periodLabel` | Recomendado | hasta 80 | Época o años que trata, por ejemplo «1948-1949». |
-| `tags` | Sí | de 3 a 8 etiquetas, cada una de 2 a 40 | Palabras clave en minúscula, sin `#`. |
-| `facts` | Sí | de 2 a 4 datos | Cada dato: `label` de 1 a 40 (por ejemplo «1 dic 1948») y `text` de 1 a 140. |
-| `sources` | Sí | de 3 a 8 | Ver sección 4. |
-| `video` | Sí | ver sección 5 | `url`, `title` (hasta 120) y `note` (hasta 300). |
-| `publishedAt` | Opcional | formato fijo | Ver sección 9. |
+| Campo               | Obligatorio                   | Límite                                 | Qué va                                                                                                                                |
+| ------------------- | ----------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`             | Sí                            | 5 a 90                                 | Titular informativo, sin gancho y sin punto final.                                                                                    |
+| `summary`           | Sí                            | hasta 280 (apunta a 160-260)           | «En 20 segundos»: la idea central en dos o tres frases.                                                                               |
+| `contentType`       | Sí                            | `facts` o `analysis`                   | `facts`: narra hechos documentados. `analysis`: explica causas, consecuencias o debates con fuentes. Nunca `opinion`.                 |
+| `knownText`         | Sí                            | hasta 600                              | «Lo que se sabe»: lo documentado y comprobado.                                                                                        |
+| `unknownText`       | Sí                            | hasta 400                              | «Lo que no se sabe»: vacíos, debates abiertos, datos no confirmados o fuentes que se contradicen.                                     |
+| `whyItMatters`      | Sí                            | hasta 400                              | «Por qué importa» a la población costarricense hoy.                                                                                   |
+| `body`              | Sí                            | 2500 a 6000 (máximo 8000)              | Texto completo en Markdown (ver más abajo).                                                                                           |
+| `topic`             | Sí                            | 2 a 80                                 | Nombre **exacto** de un tema que ya existe (sección 8) o, solo si ninguno calza, el de uno nuevo.                                     |
+| `topicDescription`  | Sí                            | hasta 300                              | La descripción del tema: la de la sección 8 si ya existe; una propia si es nuevo.                                                     |
+| `series`            | Solo si pertenece a una serie | 2 a 100                                | Nombre de la serie (exacto si ya existe en la sección 8); igual, letra por letra, en todas sus piezas. `null` si es una pieza suelta. |
+| `seriesDescription` | Si hay serie                  | hasta 300                              | Qué cubre la serie; igual en todas sus piezas (la de la sección 8 si ya existe).                                                      |
+| `seriesOrder`       | Si hay serie                  | número entero de 1 a 9999              | Posición de la pieza dentro de la serie; en una serie que ya existe, desde el número que sigue (sección 8).                           |
+| `periodLabel`       | Recomendado                   | hasta 80                               | Época o años que trata, por ejemplo «1948-1949».                                                                                      |
+| `tags`              | Sí                            | de 3 a 8 etiquetas, cada una de 2 a 40 | Palabras clave en minúscula, sin `#`.                                                                                                 |
+| `facts`             | Sí                            | de 2 a 4 datos                         | Cada dato: `label` de 1 a 40 (por ejemplo «1 dic 1948») y `text` de 1 a 140.                                                          |
+| `sources`           | Sí                            | de 3 a 8                               | Ver sección 4.                                                                                                                        |
+| `video`             | Sí                            | ver sección 5                          | `url`, `title` (hasta 120) y `note` (hasta 300).                                                                                      |
+| `publishedAt`       | Opcional                      | formato fijo                           | Ver sección 9.                                                                                                                        |
 
-**Markdown del cuerpo.** Permitido: subtítulos `##` y `###`, párrafos, **negrita**, *cursiva*, listas con `-` o con `1.`, citas con `>` y enlaces `[texto](https://...)`. **No uses** HTML, imágenes, tablas, el título `#` ni emojis. Empieza directamente con el contenido (el titular ya se muestra aparte). Estructura recomendada: contexto, desarrollo (con subtítulos), datos y consecuencias, y un cierre sobrio. Menciona las fuentes por su nombre dentro del texto.
+**Markdown del cuerpo.** Permitido: subtítulos `##` y `###`, párrafos, **negrita**, _cursiva_, listas con `-` o con `1.`, citas con `>` y enlaces `[texto](https://...)`. **No uses** HTML, imágenes, tablas, el título `#` ni emojis. Empieza directamente con el contenido (el titular ya se muestra aparte). Estructura recomendada: contexto, desarrollo (con subtítulos), datos y consecuencias, y un cierre sobrio. Menciona las fuentes por su nombre dentro del texto.
 
 ## 8. Temas y series: reutiliza los que ya existen
 
@@ -140,8 +140,14 @@ Ejemplo del formato (los datos, los enlaces y el video son **ficticios** y solo 
     "periodLabel": "1948-1949",
     "tags": ["ejército", "1948", "constitución", "segunda república"],
     "facts": [
-      { "label": "1 dic 1948", "text": "Se decreta la abolición del ejército." },
-      { "label": "1949", "text": "La nueva Constitución proscribe el ejército permanente." }
+      {
+        "label": "1 dic 1948",
+        "text": "Se decreta la abolición del ejército."
+      },
+      {
+        "label": "1949",
+        "text": "La nueva Constitución proscribe el ejército permanente."
+      }
     ],
     "sources": [
       {

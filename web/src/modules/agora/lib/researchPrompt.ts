@@ -67,7 +67,10 @@ const starterTopics = [
 
 /** Una celda de tabla Markdown: sin saltos de línea ni barras que la rompan. */
 const cell = (text: string | null | undefined): string =>
-  (text ?? "").replace(/\s*\r?\n\s*/g, " ").replace(/\|/g, "/").trim();
+  (text ?? "")
+    .replace(/\s*\r?\n\s*/g, " ")
+    .replace(/\|/g, "/")
+    .trim();
 
 /** Lo que sigue a la primera línea de un elemento de lista se sangra para que siga dentro de él. */
 const inBullet = (text: string): string =>
@@ -139,7 +142,9 @@ export function buildResearchPrompt(
   return researchPromptTemplate.replace(
     /\{\{(DATOS_DE_LA_SESION|TEMAS_Y_SERIES)\}\}/g,
     (_mark, name: string) =>
-      name === "DATOS_DE_LA_SESION" ? sessionBlock(brief) : catalogBlock(catalog),
+      name === "DATOS_DE_LA_SESION"
+        ? sessionBlock(brief)
+        : catalogBlock(catalog),
   );
 }
 

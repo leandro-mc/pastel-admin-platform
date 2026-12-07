@@ -32,7 +32,8 @@ export function VideoFacade({
       frame ? registerPlayer(frame, provider, videoId) : undefined,
     [provider, videoId],
   );
-  const resumeAt = provider === "tikTok" ? null : videoResumeAt(provider, videoId);
+  const resumeAt =
+    provider === "tikTok" ? null : videoResumeAt(provider, videoId);
   const src = embedUrl(provider, videoId, startAt);
   const link = watchUrl(provider, videoId);
   if (src === null || link === null) return null;

@@ -85,7 +85,10 @@ export function ResearchBriefForm({
         onSubmit={(event) => {
           event.preventDefault();
           save.mutate(
-            { id: mode.kind === "edit" ? mode.brief.id : undefined, input: form },
+            {
+              id: mode.kind === "edit" ? mode.brief.id : undefined,
+              input: form,
+            },
             {
               onSuccess: (saved) => {
                 notify(t.saved);

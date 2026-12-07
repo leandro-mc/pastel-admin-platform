@@ -16,10 +16,7 @@ const t = strings.editorial.import.briefs.picker;
 
 /** Sin tildes ni mayúsculas, para que «investigacion» encuentre «Investigación». */
 const fold = (text: string): string =>
-  text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Lista de instrucciones guardadas con buscador: elegir una, editarla, copiarla o eliminarla. */
 export function ResearchBriefPicker({
@@ -88,7 +85,9 @@ export function ResearchBriefPicker({
             className="flex flex-col gap-1.5 rounded-lg border border-line px-3 py-2"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 font-semibold text-fg">{brief.name}</span>
+              <span className="min-w-0 font-semibold text-fg">
+                {brief.name}
+              </span>
               {brief.id === selectedId ? (
                 <Chip tone="accent">{t.inUse}</Chip>
               ) : null}

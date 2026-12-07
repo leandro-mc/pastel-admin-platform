@@ -14,7 +14,9 @@ export function Component() {
   useDocumentTitle(strings.nav.home);
   const home = useHome();
   const feed = useFeed(everything);
-  usePageScroll(Boolean(home.data && feed.data) || home.isError || feed.isError);
+  usePageScroll(
+    Boolean(home.data && feed.data) || home.isError || feed.isError,
+  );
   const failed = home.error ?? (feed.isError ? feed.error : null);
 
   return (

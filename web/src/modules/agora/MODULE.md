@@ -3,18 +3,21 @@
 Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access`). Backend: `src/Modules/Agora/MODULE.md`. Producto: `docs/modules/AGORA.md`.
 
 ## Mapa
+
 `manifest.ts` · `paths.ts` · `permissions.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `pages/` (una por ruta, exportan `Component`) · `components/` · `lib/` · `assets/` (`agora-logo.svg`, `fonts.css` y `fonts/`, y `prompt-investigacion-costa-rica.md`). Pruebas: `web/tests/components/agora-content.test.tsx`, `agora-rich-text.test.tsx`, `agora-leave-guard.test.tsx` y `agora-import.test.ts`.
 
 ## Rutas
-| Ruta | Pantalla |
-|---|---|
-| `/agora` | Inicio: flujo por tandas, búsqueda y «Hoy en 5 minutos» plegado tras la segunda pieza |
-| `/agora/explorar` | Filtros en la dirección (`?categoria=&serie=&etiqueta=&q=`), flujo por tandas |
-| `/agora/p/:slug` · `actualidad` · `estandares` | Pieza · actualidad (oculta en modo calma) · sello y correcciones |
-| `/agora/guardados` | Sesión y `agora.saved.manage`; de a 10 (`?pagina=`) |
-| `/agora/editorial` | Piezas (quien solo revisa pasa a la cola). Con `agora.content.manage`: `piezas/nueva`, `piezas/:id`, `hoy`, `actualidad`, `errores`, `organizacion`; con `agora.content.review`: `revision`; con `agora.content.import`: `importar` |
+
+| Ruta                                           | Pantalla                                                                                                                                                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/agora`                                       | Inicio: flujo por tandas, búsqueda y «Hoy en 5 minutos» plegado tras la segunda pieza                                                                                                                                               |
+| `/agora/explorar`                              | Filtros en la dirección (`?categoria=&serie=&etiqueta=&q=`), flujo por tandas                                                                                                                                                       |
+| `/agora/p/:slug` · `actualidad` · `estandares` | Pieza · actualidad (oculta en modo calma) · sello y correcciones                                                                                                                                                                    |
+| `/agora/guardados`                             | Sesión y `agora.saved.manage`; de a 10 (`?pagina=`)                                                                                                                                                                                 |
+| `/agora/editorial`                             | Piezas (quien solo revisa pasa a la cola). Con `agora.content.manage`: `piezas/nueva`, `piezas/:id`, `hoy`, `actualidad`, `errores`, `organizacion`; con `agora.content.review`: `revision`; con `agora.content.import`: `importar` |
 
 ## Reglas
+
 - Solo se importa de `@/core/*`. El servidor autoriza; `EditorialShell` y la UI solo ocultan.
 - Sin sesión se lee todo; guardar y reaccionar llevan a iniciar sesión y retoman la acción (`?accion=guardar|ayudo|fuentes`).
 - `localStorage` solo guarda el modo calma y los temas seguidos de quien no tiene sesión (`lib/preferences.ts`); `sessionStorage`, solo el segundo de cada video (`lib/videoPositions.ts`).

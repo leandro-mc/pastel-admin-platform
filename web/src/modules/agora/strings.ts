@@ -618,8 +618,7 @@ export const strings = {
           dateRangeHint:
             "Hora de Costa Rica, por ejemplo «entre 2026-01-05 y 2026-03-30». Si lo deja vacío, la IA no asigna fechas.",
           delivered: "Titulares ya entregados o publicados",
-          deliveredHint:
-            "Uno por línea, para que la IA no los repita.",
+          deliveredHint: "Uno por línea, para que la IA no los repita.",
           copyName: (name: string) => `${name.slice(0, 71)} (copia)`,
           saved: "Instrucciones guardadas.",
         },
