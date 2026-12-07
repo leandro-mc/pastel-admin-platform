@@ -3,7 +3,7 @@
 Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access`). Backend: `src/Modules/Agora/MODULE.md`. Producto: `docs/modules/AGORA.md`.
 
 ## Mapa
-`manifest.ts` · `paths.ts` · `permissions.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `pages/` (una por ruta, exportan `Component`) · `components/` · `lib/` · `assets/` (`agora-logo.svg`, `fonts.css` y `fonts/`). Pruebas: `web/tests/components/agora-content.test.tsx`, `agora-rich-text.test.tsx` y `agora-leave-guard.test.tsx`.
+`manifest.ts` · `paths.ts` · `permissions.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `pages/` (una por ruta, exportan `Component`) · `components/` · `lib/` · `assets/` (`agora-logo.svg`, `fonts.css` y `fonts/`, y `prompt-investigacion-costa-rica.md`). Pruebas: `web/tests/components/agora-content.test.tsx`, `agora-rich-text.test.tsx`, `agora-leave-guard.test.tsx` y `agora-import.test.ts`.
 
 ## Rutas
 | Ruta | Pantalla |
@@ -12,7 +12,7 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 | `/agora/explorar` | Filtros en la dirección (`?categoria=&serie=&etiqueta=&q=&pagina=`) |
 | `/agora/p/:slug` · `actualidad` · `estandares` | Pieza · actualidad (oculta en modo calma) · sello y correcciones |
 | `/agora/guardados` | Sesión y `agora.saved.manage` |
-| `/agora/editorial` | Piezas (quien solo revisa pasa a la cola). Con `agora.content.manage`: `piezas/nueva`, `piezas/:id`, `hoy`, `actualidad`, `errores`, `organizacion`; con `agora.content.review`: `revision` |
+| `/agora/editorial` | Piezas (quien solo revisa pasa a la cola). Con `agora.content.manage`: `piezas/nueva`, `piezas/:id`, `hoy`, `actualidad`, `errores`, `organizacion`; con `agora.content.review`: `revision`; con `agora.content.import`: `importar` |
 
 ## Reglas
 - Solo se importa de `@/core/*`. El servidor autoriza; `EditorialShell` y la UI solo ocultan.
@@ -30,5 +30,6 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 - **Tarjeta y pieza:** sello (`SealChip`) y «Fuentes» arriba a la derecha; abajo, Guardar, Compartir (copia el enlace) y «ver cómo lo sabemos». `SummaryBlock` va plegado si hay video; sin video, la tarjeta muestra `FactsRow`.
 - **Pestaña:** `useDocumentTitle` con el nombre de la sección, nunca el titular; `AgoraPage` pone el logo.
 - El inicio es finito: sin «cargar más» ni desplazamiento infinito.
+- **Importar investigaciones** (`editorial/importar`, solo con `agora.content.import`): el prompt para la IA de investigación (`assets/prompt-investigacion-costa-rica.md`, única copia, importada con `?raw`: se ve, se copia y se baja como `.md` o `.txt`) y la carga del JSON. `lib/importInput.ts` lee lo que entrega la IA (arreglo, objeto suelto o lista en `items`; con bloque de código o notas después); «Revisar sin importar» y «Importar como borradores» llaman a `POST …/import` y se muestra por pieza tema, serie, fecha y avisos o errores. Si cambia un límite de `ArticleInput`, se actualiza ese prompt.
 - **Pieza archivada** (`piezas/:id`): el formulario queda de solo lectura y `RelocateArchived` permite cambiarle tema y serie (`useReassignArchived`), para liberar los que ya no se usan.
 - **Temas y series** (`editorial/organizacion`): «Eliminar» solo aparece si no tienen ninguna pieza (`articleCount` 0); sin piezas publicadas llevan «No visible». Inicio y los filtros de Explorar ya reciben solo los que tienen una publicada: el cliente no filtra.

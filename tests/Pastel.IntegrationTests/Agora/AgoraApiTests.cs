@@ -445,6 +445,137 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         await AssertPublicAsync(draftVisible: true);
     }
 
+    private const string ImportPath = "/api/agora/editorial/import";
+
+    private static object ImportItem(string topic, string series, string title, object? publishedAt, int? order, bool withTopic = true) => new
+    {
+        title,
+        summary = "Un resumen breve de la investigación.",
+        contentType = "hechos",
+        body = "Cuerpo de la investigación.",
+        topic = withTopic ? topic : null,
+        topicDescription = "Tema creado por la importación.",
+        series,
+        seriesDescription = "Serie creada por la importación.",
+        seriesOrder = order,
+        tags = new[] { "importada" },
+        sources = new object[]
+        {
+            new { title = "Fuente uno", url = "https://example.org/uno", kind = "oficial" },
+            new { title = "Fuente dos", url = "https://example.org/dos", kind = "academic" },
+        },
+        video = new { url = "https://www.youtube.com/watch?v=abcdefghijk", title = "Video de la investigación", note = "Canal de prueba." },
+        publishedAt,
+    };
+
+    [RequiresPostgresFact]
+    public async Task Importing_investigations_needs_the_import_permission()
+    {
+        var body = new { items = new object[] { new { title = "Intento sin permiso" } }, dryRun = true };
+
+        using var anonymous = QaSupport.NewClient(_factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Post, ImportPath, body));
+
+        // Toda cuenta tiene el permiso de interactuar y nada más: no basta para importar.
+        using var member = QaSupport.NewClient(_factory);
+        await QaSupport.LoginAsync(member, MemberEmail, MemberPassword);
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Post, ImportPath, body));
+
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(await SharedOwnerAsync(), HttpMethod.Post, ImportPath, body));
+    }
+
+    [RequiresPostgresFact]
+    public async Task An_import_creates_drafts_with_their_topic_series_and_date_and_publishing_keeps_that_date()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var owner = await SharedOwnerAsync();
+        var topic = $"Historia importada {suffix}";
+        var series = $"Serie importada {suffix}";
+
+        using var response = await QaSupport.SendAsync(owner, HttpMethod.Post, ImportPath, new
+        {
+            items = new[]
+            {
+                ImportItem(topic, series, $"Primera investigación {suffix}", "2026-03-14T09:30:00-06:00", 1),
+                ImportItem(topic, series, $"Segunda investigación {suffix}", "no es una fecha", null),
+            },
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var result = await ReadAsync(response);
+        Assert.Equal(2, result.GetProperty("imported").GetInt32());
+        Assert.Equal(topic, result.GetProperty("newTopics")[0].GetString());
+        Assert.Equal(series, result.GetProperty("newSeries")[0].GetString());
+        var items = result.GetProperty("items").EnumerateArray().ToList();
+        Assert.All(items, item => Assert.Equal("created", item.GetProperty("status").GetString()));
+        Assert.Equal(1, items[0].GetProperty("seriesOrder").GetInt32());
+        Assert.Equal(2, items[1].GetProperty("seriesOrder").GetInt32()); // sin número: sigue al último de la serie
+        Assert.Equal(JsonValueKind.Null, items[1].GetProperty("publishedAt").ValueKind);
+        Assert.False(string.IsNullOrWhiteSpace(items[1].GetProperty("dateNote").GetString()));
+
+        // Entran como borrador, no públicas, con el tema y la serie ya asociados.
+        var firstId = items[0].GetProperty("articleId").GetGuid();
+        var secondId = items[1].GetProperty("articleId").GetGuid();
+        using var draft = await QaSupport.SendAsync(owner, HttpMethod.Get, $"/api/agora/editorial/articles/{firstId}");
+        var draftJson = await ReadAsync(draft);
+        Assert.Equal("draft", draftJson.GetProperty("status").GetString());
+        Assert.NotEqual(JsonValueKind.Null, draftJson.GetProperty("seriesId").ValueKind);
+        var firstSlug = items[0].GetProperty("slug").GetString();
+        using var anonymous = QaSupport.NewClient(_factory);
+        Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Get, $"/api/agora/articles/{firstSlug}"));
+
+        // Al publicar, la fecha indicada se conserva; la que no la traía toma la hora de publicación.
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, $"/api/agora/editorial/articles/{firstId}/publish"));
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, $"/api/agora/editorial/articles/{secondId}/publish"));
+        var first = await ReadAsync(await anonymous.GetAsync($"/api/agora/articles/{firstSlug}"));
+        var second = await ReadAsync(await anonymous.GetAsync($"/api/agora/articles/{items[1].GetProperty("slug").GetString()}"));
+        Assert.Equal(
+            new DateTimeOffset(2026, 3, 14, 15, 30, 0, TimeSpan.Zero),
+            first.GetProperty("card").GetProperty("publishedAt").GetDateTimeOffset());
+        Assert.InRange(
+            (DateTimeOffset.UtcNow - second.GetProperty("card").GetProperty("publishedAt").GetDateTimeOffset()).TotalMinutes, -1, 5);
+    }
+
+    [RequiresPostgresFact]
+    public async Task A_dry_run_saves_nothing_and_repeated_or_invalid_items_are_skipped_without_stopping_the_rest()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var owner = await SharedOwnerAsync();
+        var topic = $"Tema de revisión {suffix}";
+        var title = $"Investigación de revisión {suffix}";
+        var items = new[]
+        {
+            ImportItem(topic, "", title, null, null),
+            ImportItem(topic, "", $"Sin tema {suffix}", null, null, withTopic: false),
+        };
+
+        using var review = await QaSupport.SendAsync(owner, HttpMethod.Post, ImportPath, new { items, dryRun = true });
+        var reviewJson = await ReadAsync(review);
+        Assert.Equal(1, reviewJson.GetProperty("imported").GetInt32());
+        Assert.Equal(1, reviewJson.GetProperty("invalid").GetInt32());
+        Assert.Equal("ready", reviewJson.GetProperty("items")[0].GetProperty("status").GetString());
+        Assert.True(reviewJson.GetProperty("items")[1].GetProperty("errors").TryGetProperty("topic", out _));
+        using (var scope = OpenScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AgoraDbContext>();
+            Assert.False(await db.Articles.AnyAsync(a => a.Title == title));
+            Assert.False(await db.Categories.AnyAsync(c => c.Name == topic));
+        }
+
+        using var first = await QaSupport.SendAsync(owner, HttpMethod.Post, ImportPath, new { items });
+        Assert.Equal(1, (await ReadAsync(first)).GetProperty("imported").GetInt32());
+
+        using var again = await QaSupport.SendAsync(owner, HttpMethod.Post, ImportPath, new { items });
+        var againJson = await ReadAsync(again);
+        Assert.Equal(0, againJson.GetProperty("imported").GetInt32());
+        Assert.Equal(1, againJson.GetProperty("duplicates").GetInt32());
+        using (var scope = OpenScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AgoraDbContext>();
+            Assert.Equal(1, await db.Articles.CountAsync(a => a.Title == title));
+        }
+    }
+
     private static readonly SemaphoreSlim OwnerGate = new(1, 1);
     private static HttpClient? _sharedOwner;
 

@@ -8,6 +8,7 @@ import {
   createdSchema,
   editorialArticleSchema,
   errorReportSchema,
+  importResultSchema,
   newsSchema,
   taxonomyItemSchema,
   verificationSchema,
@@ -180,6 +181,24 @@ export function useSaveArticle() {
             toArticleBody(input, version),
           ),
     onSuccess: () => invalidate(agoraKeys.all),
+  });
+}
+
+/**
+ * Importa investigaciones completas como borradores (`POST …/import`, solo administración). Con `dryRun` el servidor hace todo y lo
+ * deshace, así que la revisión muestra exactamente lo que pasaría. Solo la importación real refresca los listados.
+ */
+export function useImportArticles() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ items, dryRun }: { items: unknown[]; dryRun: boolean }) =>
+      api.post("/api/agora/editorial/import", importResultSchema, {
+        items,
+        dryRun,
+      }),
+    onSuccess: (result) => {
+      if (!result.dryRun) return invalidate(agoraKeys.all);
+    },
   });
 }
 

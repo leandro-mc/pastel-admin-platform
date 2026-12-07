@@ -1,0 +1,314 @@
+import { Copy, Download } from "lucide-react";
+import { useRef, useState } from "react";
+import { Link } from "react-router";
+import { useNotify } from "@/core/notifications";
+import { Alert, Button } from "@/core/ui";
+import { inputClass, labelClass } from "@/core/ui/styles";
+import { useImportArticles } from "../../api/mutations";
+import type { ImportItem, ImportResult, ImportStatus } from "../../api/schemas";
+import { Chip, type ChipTone } from "../../components/Chip";
+import { EditorialShell } from "../../components/EditorialShell";
+import { LeaveGuard } from "../../components/LeaveGuard";
+import { Note } from "../../components/Note";
+import { Section } from "../../components/Section";
+import { compactButton, linkClass } from "../../components/styles";
+import { TextAreaField } from "../../components/TextAreaField";
+import { describeError, formatDateTime } from "../../lib/format";
+import {
+  readImportText,
+  type ImportParseFailure,
+} from "../../lib/importInput";
+import {
+  downloadTextFile,
+  researchPrompt,
+  researchPromptFiles,
+} from "../../lib/researchPrompt";
+import { useDocumentTitle } from "../../lib/useDocumentTitle";
+import { useLeaveGuard } from "../../lib/useLeaveGuard";
+import { agoraPaths } from "../../paths";
+import { agoraPermissions } from "../../permissions";
+import { strings } from "../../strings";
+
+const t = strings.editorial.import;
+const r = t.result;
+
+/** Importar investigaciones completas (solo administración): el prompt para la IA y la carga de lo que ella entrega. */
+export function Component() {
+  useDocumentTitle(strings.editorial.nav.import);
+  return (
+    <EditorialShell
+      permission={agoraPermissions.contentImport}
+      title={t.title}
+      description={t.description}
+    >
+      <PromptSection />
+      <ImportSection />
+    </EditorialShell>
+  );
+}
+
+function PromptSection() {
+  const notify = useNotify();
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(researchPrompt);
+      notify(t.copied);
+    } catch {
+      notify(t.copyFailed, "error");
+    }
+  };
+
+  return (
+    <Section
+      title={t.promptTitle}
+      description={t.promptDescription}
+      actions={
+        <div className="flex flex-wrap gap-1.5">
+          <Button
+            variant="secondary"
+            className={compactButton}
+            onClick={() => void copy()}
+          >
+            <Copy aria-hidden="true" size={16} />
+            {t.copy}
+          </Button>
+          <Button
+            variant="secondary"
+            className={compactButton}
+            onClick={() =>
+              downloadTextFile(researchPrompt, researchPromptFiles.md)
+            }
+          >
+            <Download aria-hidden="true" size={16} />
+            {t.downloadMd}
+          </Button>
+          <Button
+            variant="secondary"
+            className={compactButton}
+            onClick={() =>
+              downloadTextFile(researchPrompt, researchPromptFiles.txt)
+            }
+          >
+            <Download aria-hidden="true" size={16} />
+            {t.downloadTxt}
+          </Button>
+        </div>
+      }
+    >
+      <details>
+        <summary className="cursor-pointer text-sm font-semibold text-accent-strong">
+          {t.showPrompt}
+        </summary>
+        <pre
+          tabIndex={0}
+          aria-label={t.promptLabel}
+          className="mt-2 max-h-96 overflow-auto rounded-lg border border-line bg-surface-sunken p-3 font-sans text-xs leading-snug whitespace-pre-wrap text-fg-secondary"
+        >
+          {researchPrompt}
+        </pre>
+      </details>
+    </Section>
+  );
+}
+
+function ImportSection() {
+  const importer = useImportArticles();
+  const [text, setText] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const { blocker } = useLeaveGuard(text.trim() !== "");
+
+  const parseMessage = (reason: ImportParseFailure) =>
+    reason === "tooMany" ? t.parse.tooMany(30) : t.parse[reason];
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      setText(await file.text());
+      setProblem(null);
+      importer.reset();
+    } catch {
+      setProblem(t.parse.fileFailed);
+    }
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const run = (dryRun: boolean) => {
+    const parsed = readImportText(text);
+    if (!parsed.ok) {
+      setProblem(parseMessage(parsed.reason));
+      return;
+    }
+    setProblem(null);
+    importer.mutate(
+      { items: parsed.items, dryRun },
+      {
+        // Si todo entró, se vacía el campo: volver a pulsar no repite nada (los titulares repetidos se omiten de todos modos).
+        onSuccess: (result) => {
+          if (!result.dryRun && result.invalid === 0 && result.duplicates === 0)
+            setText("");
+        },
+      },
+    );
+  };
+
+  return (
+    <>
+      <Section title={t.importTitle} description={t.importDescription}>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="agora-import-file" className={labelClass}>
+              {t.fileLabel}
+            </label>
+            <input
+              ref={fileInput}
+              id="agora-import-file"
+              type="file"
+              accept=".json,.txt,application/json,text/plain"
+              onChange={(event) => void onFile(event.target.files?.[0])}
+              className={`${inputClass} py-1.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-accent-soft file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-accent-strong`}
+            />
+          </div>
+          <TextAreaField
+            label={t.textLabel}
+            hint={t.textHint}
+            rows={10}
+            spellCheck={false}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          {problem ? <Alert variant="error" message={problem} /> : null}
+          {importer.isError ? (
+            <Alert variant="error" message={describeError(importer.error)} />
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              className={compactButton}
+              disabled={importer.isPending}
+              onClick={() => run(true)}
+            >
+              {importer.isPending ? t.working : t.review}
+            </Button>
+            <Button
+              variant="primary"
+              className={compactButton}
+              disabled={importer.isPending}
+              onClick={() => run(false)}
+            >
+              {t.importAction}
+            </Button>
+          </div>
+        </div>
+      </Section>
+      {importer.data ? <ResultView result={importer.data} /> : null}
+      <LeaveGuard blocker={blocker} />
+    </>
+  );
+}
+
+const statusTone: Record<ImportStatus, ChipTone> = {
+  created: "success",
+  ready: "info",
+  duplicate: "warning",
+  invalid: "warning",
+};
+
+function ResultView({ result }: { result: ImportResult }) {
+  return (
+    <Section
+      title={result.dryRun ? r.reviewTitle : r.doneTitle}
+      description={r.summary(
+        result.imported,
+        result.invalid,
+        result.duplicates,
+      )}
+    >
+      <div className="flex flex-col gap-3">
+        {result.newTopics.length > 0 ? (
+          <Note>
+            {r.newTopics}: {result.newTopics.join(", ")}
+          </Note>
+        ) : null}
+        {result.newSeries.length > 0 ? (
+          <Note>
+            {r.newSeries}: {result.newSeries.join(", ")}
+          </Note>
+        ) : null}
+        <ul className="flex flex-col gap-2">
+          {result.items.map((item) => (
+            <ResultItem key={item.index} item={item} />
+          ))}
+        </ul>
+      </div>
+    </Section>
+  );
+}
+
+function ResultItem({ item }: { item: ImportItem }) {
+  const failed = item.status === "invalid" || item.status === "duplicate";
+  return (
+    <li className="flex flex-col gap-1.5 rounded-lg border border-line px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 font-semibold text-fg">
+          {item.title || r.item(item.index + 1)}
+        </span>
+        <Chip tone={statusTone[item.status]}>{r[item.status]}</Chip>
+      </div>
+
+      {failed ? null : (
+        <p className="text-sm text-fg-secondary">
+          {r.topic}: {item.topic}
+          {item.topicCreated ? ` (${r.newMark})` : ""}
+          {item.series
+            ? ` · ${r.series}: ${item.series}${item.seriesCreated ? ` (${r.newMark})` : ""}${
+                item.seriesOrder ? ` ${r.seriesPosition(item.seriesOrder)}` : ""
+              }`
+            : ""}
+        </p>
+      )}
+      {failed ? null : (
+        <p className="text-sm text-fg-secondary">
+          {item.publishedAt
+            ? `${r.date}: ${formatDateTime(item.publishedAt)}`
+            : r.noDate}
+        </p>
+      )}
+      {item.dateNote ? <Note>{item.dateNote}</Note> : null}
+
+      {item.errors ? (
+        <div className="text-sm">
+          <p className="font-semibold text-fg">{r.errors}</p>
+          <ul className="list-disc pl-5 text-fg-secondary">
+            {Object.entries(item.errors).flatMap(([field, messages]) =>
+              messages.map((message) => (
+                <li key={`${field}:${message}`}>
+                  <span className="font-mono text-xs">{field}</span>: {message}
+                </li>
+              )),
+            )}
+          </ul>
+        </div>
+      ) : null}
+      {item.warnings.length > 0 ? (
+        <div className="text-sm">
+          <p className="font-semibold text-fg">{r.warnings}</p>
+          <ul className="list-disc pl-5 text-fg-secondary">
+            {item.warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {item.articleId ? (
+        <Link
+          to={agoraPaths.editorialArticle(item.articleId)}
+          className={linkClass}
+        >
+          {r.openDraft}
+        </Link>
+      ) : null}
+    </li>
+  );
+}

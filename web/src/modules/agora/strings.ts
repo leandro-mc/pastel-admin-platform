@@ -257,6 +257,7 @@ export const strings = {
       news: "Actualidad",
       reports: "Errores señalados",
       organization: "Temas y series",
+      import: "Importar",
     },
     guard: {
       loginTitle: "Inicie sesión para entrar al panel editorial",
@@ -541,6 +542,68 @@ export const strings = {
       newSeries: "Nueva serie",
       editCategory: "Editar tema",
       editSeries: "Editar serie",
+    },
+    import: {
+      title: "Importar investigaciones",
+      description:
+        "Solo administración. Cargue investigaciones completas preparadas por una IA de investigación. Todas entran como borrador, para revisarlas antes de publicarlas.",
+      promptTitle: "Prompt para la IA de investigación",
+      promptDescription:
+        "Las reglas completas para que la IA prepare las piezas en el formato que se importa aquí. Antes de enviarlo, complete el bloque «Datos de esta sesión» que está al inicio.",
+      copy: "Copiar",
+      copied: "Prompt copiado.",
+      copyFailed: "No se pudo copiar. Descárguelo o selecciónelo a mano.",
+      downloadMd: "Descargar .md",
+      downloadTxt: "Descargar .txt",
+      showPrompt: "Ver el prompt",
+      promptLabel: "Texto del prompt",
+      importTitle: "Importar",
+      importDescription:
+        "Suba el archivo JSON que entregó la IA o pegue su contenido (también sirve la respuesta completa, con su bloque de código). Hasta 30 investigaciones por vez. Si el tema o la serie no existen, se crean antes. Una pieza con el mismo titular que otra ya existente se omite.",
+      fileLabel: "Archivo JSON",
+      textLabel: "Contenido",
+      textHint:
+        "Si indica una fecha de publicación válida (AAAA-MM-DDThh:mm:ss-06:00), se guarda y la pieza la conserva al publicarla; si falta o no cumple el formato, se publicará con la hora en que usted la publique.",
+      review: "Revisar sin importar",
+      importAction: "Importar como borradores",
+      working: "Procesando…",
+      parse: {
+        empty: "Suba un archivo o pegue el contenido a importar.",
+        invalid:
+          "No se pudo leer como JSON. Revise que sea el arreglo que entregó la IA, sin cortes ni texto dentro de las cadenas.",
+        none: "No se encontró ninguna investigación en el contenido.",
+        tooMany: (max: number) =>
+          `Importe hasta ${max} investigaciones por vez.`,
+        fileFailed: "No se pudo leer el archivo.",
+      },
+      result: {
+        reviewTitle: "Resultado de la revisión (no se guardó nada)",
+        doneTitle: "Resultado de la importación",
+        summary: (ok: number, invalid: number, duplicates: number) => {
+          const parts = [
+            ok === 1 ? "1 pieza lista" : `${ok} piezas listas`,
+            invalid === 1 ? "1 con errores" : `${invalid} con errores`,
+            duplicates === 1 ? "1 repetida" : `${duplicates} repetidas`,
+          ];
+          return parts.join(" · ");
+        },
+        newTopics: "Temas que se crean",
+        newSeries: "Series que se crean",
+        created: "Importada como borrador",
+        ready: "Lista para importar",
+        duplicate: "Repetida: se omite",
+        invalid: "Con errores: se omite",
+        topic: "Tema",
+        series: "Serie",
+        newMark: "nuevo",
+        seriesPosition: (order: number) => `n.º ${order}`,
+        date: "Fecha de publicación",
+        noDate: "Sin fecha: se publicará con la hora en que se publique.",
+        openDraft: "Abrir el borrador",
+        warnings: "Para revisar",
+        errors: "Errores",
+        item: (position: number) => `Investigación ${position}`,
+      },
     },
   },
 } as const;

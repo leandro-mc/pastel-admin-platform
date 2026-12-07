@@ -238,6 +238,43 @@ export const editorialTaxonomySchema = z.object({
   series: z.array(taxonomyItemSchema),
 });
 
+export const importStatusSchema = z.enum([
+  "created",
+  "ready",
+  "duplicate",
+  "invalid",
+]);
+export type ImportStatus = z.infer<typeof importStatusSchema>;
+
+export const importItemSchema = z.object({
+  index: z.number(),
+  title: z.string(),
+  status: importStatusSchema,
+  articleId: z.string().nullable(),
+  slug: z.string().nullable(),
+  topic: z.string().nullable(),
+  topicCreated: z.boolean(),
+  series: z.string().nullable(),
+  seriesCreated: z.boolean(),
+  seriesOrder: z.number().nullable(),
+  publishedAt: z.string().nullable(),
+  dateNote: z.string().nullable(),
+  errors: z.record(z.string(), z.array(z.string())).nullable(),
+  warnings: z.array(z.string()),
+});
+export type ImportItem = z.infer<typeof importItemSchema>;
+
+export const importResultSchema = z.object({
+  dryRun: z.boolean(),
+  imported: z.number(),
+  invalid: z.number(),
+  duplicates: z.number(),
+  newTopics: z.array(z.string()),
+  newSeries: z.array(z.string()),
+  items: z.array(importItemSchema),
+});
+export type ImportResult = z.infer<typeof importResultSchema>;
+
 export const errorReportSchema = z.object({
   id: z.string(),
   articleSlug: z.string(),

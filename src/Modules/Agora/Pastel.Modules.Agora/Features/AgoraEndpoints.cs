@@ -23,6 +23,7 @@ internal static class AgoraEndpoints
 
         var editorial = api.MapGroup("/editorial");
         ArticleEditorialEndpoints.Map(editorial);
+        ArticleImportEndpoint.Map(editorial);
         DailyPicksEndpoints.Map(editorial);
         TaxonomyEditorialEndpoints.Map(editorial);
         NewsEditorialEndpoints.Map(editorial);

@@ -68,7 +68,27 @@ internal static class ArticleInputValidator
     public static async Task<Result<ValidArticle>> ValidateAsync(AgoraDbContext db, ArticleInput input, CancellationToken cancellationToken)
     {
         var errors = new FieldErrors();
+        var content = ParseContent(input, errors);
+        var seriesId = await CheckPlacementAsync(db, input.CategoryId, input.SeriesId, errors, cancellationToken);
+        if (errors.Any)
+        {
+            return errors.ToError("agora.article.invalid");
+        }
 
+        return content with
+        {
+            CategoryId = input.CategoryId!.Value,
+            SeriesId = seriesId,
+            SeriesOrder = seriesId is null ? null : input.SeriesOrder,
+        };
+    }
+
+    /// <summary>
+    /// Valida y normaliza todo lo de la pieza salvo el tema y la serie (los comprueba cada quien: crear o editar contra la base, la
+    /// importación contra los que ella misma crea). El resultado lleva <c>Guid.Empty</c> como tema y es inútil si <paramref name="errors"/> tiene algo.
+    /// </summary>
+    public static ValidArticle ParseContent(ArticleInput input, FieldErrors errors)
+    {
         var title = Clean(input.Title);
         if (title.Length is < 5 or > 90)
         {
@@ -99,21 +119,13 @@ internal static class ArticleInputValidator
 
         var body = rawBody.Length > MarkdownSanitizer.MaxLength ? string.Empty : MarkdownSanitizer.Sanitize(rawBody);
 
-        var seriesId = await CheckPlacementAsync(db, input.CategoryId, input.SeriesId, errors, cancellationToken);
-
         var tags = ParseTags(input.Tags, errors);
         var sources = ParseSources(input.Sources, errors);
         var video = ParseVideo(input.Video, errors);
         var facts = ParseFacts(input.Facts, errors);
 
-        if (errors.Any)
-        {
-            return errors.ToError("agora.article.invalid");
-        }
-
         return new ValidArticle(
-            title, summary, contentType, known, unknown, why, body, input.CategoryId!.Value, seriesId,
-            seriesId is null ? null : input.SeriesOrder, period, tags, sources, video, facts);
+            title, summary, contentType, known, unknown, why, body, Guid.Empty, null, null, period, tags, sources, video, facts);
     }
 
     /// <summary>Comprueba que el tema y la serie existan (errores por campo) y devuelve la serie válida, si hay. La comparten crear, editar y reubicar.</summary>

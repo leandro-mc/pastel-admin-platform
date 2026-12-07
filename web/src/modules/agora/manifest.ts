@@ -113,5 +113,10 @@ export default {
       crumb: strings.editorial.nav.organization,
       lazy: () => import("./pages/editorial/OrganizationPage"),
     },
+    {
+      path: "editorial/importar",
+      crumb: strings.editorial.nav.import,
+      lazy: () => import("./pages/editorial/ImportPage"),
+    },
   ],
 } satisfies ModuleManifest;
