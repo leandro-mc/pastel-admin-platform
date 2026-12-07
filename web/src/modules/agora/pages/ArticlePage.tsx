@@ -16,11 +16,13 @@ import { SealChip, SealExplanation } from "../components/SealBadge";
 import { SummaryBlock } from "../components/SummaryBlock";
 import { VideoFacade } from "../components/VideoFacade";
 import {
+  bodyText,
   cardClass,
   chipClass,
   flushClass,
   focusRing,
   linkClass,
+  pageTitleText,
   quietLinkClass,
   titleClass,
 } from "../components/styles";
@@ -137,7 +139,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
           ) : null}
         </div>
 
-        <h1 className={`${titleClass} text-2xl`}>{card.title}</h1>
+        <h1 className={`${titleClass} ${pageTitleText}`}>{card.title}</h1>
       </header>
 
       <SummaryBlock summary={card.summary} collapsible={Boolean(article.video)} />
@@ -189,7 +191,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
               <h2 id={`art-${block.id}`} className={h2}>
                 {block.title}
               </h2>
-              <p className="leading-relaxed text-fg-secondary">{block.text}</p>
+              <p className={`${bodyText} text-fg-secondary`}>{block.text}</p>
             </section>
           ))}
         </div>
@@ -214,13 +216,15 @@ function ArticleView({ article }: { article: ArticleDetail }) {
           {strings.article.sources}
         </h2>
         {article.sources.length === 0 ? (
-          <p className="text-fg-secondary">{strings.article.sourcesMissing}</p>
+          <p className={`${bodyText} text-fg-secondary`}>
+            {strings.article.sourcesMissing}
+          </p>
         ) : (
           <ol className="flex flex-col">
             {article.sources.map((source) => (
               <li
                 key={`${source.url}-${source.title}`}
-                className="border-t border-line py-2 leading-relaxed text-fg"
+                className={`border-t border-line py-2 ${bodyText} text-fg`}
               >
                 <a
                   href={source.url}

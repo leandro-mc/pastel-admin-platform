@@ -16,6 +16,7 @@ import { SummaryBlock } from "./SummaryBlock";
 import { VideoFacade } from "./VideoFacade";
 import {
   cardClass,
+  cardTitleText,
   flushClass,
   focusRing,
   quietLinkClass,
@@ -80,7 +81,7 @@ export function ArticleCard({
         {article.video ? <VideoChip /> : null}
       </div>
 
-      <Heading className={`${titleClass} text-lg sm:text-xl`}>
+      <Heading className={`${titleClass} ${cardTitleText}`}>
         <Link to={href} className={`rounded-md hover:underline ${focusRing}`}>
           {article.title}
         </Link>

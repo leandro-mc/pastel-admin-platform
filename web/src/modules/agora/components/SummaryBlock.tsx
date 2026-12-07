@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router";
 import { strings } from "../strings";
-import { focusRing } from "./styles";
+import { bodyText, focusRing } from "./styles";
 
 const box = "rounded-lg border-l-4 border-line-strong/55 bg-surface-sunken";
 
@@ -34,7 +34,7 @@ export function SummaryBlock({
             className="shrink-0 transition-transform group-open:rotate-180"
           />
         </summary>
-        <p className="px-3 pb-2.5 leading-relaxed text-fg">{summary}</p>
+        <p className={`px-3 pb-2.5 ${bodyText} text-fg`}>{summary}</p>
       </details>
     );
   }
@@ -54,7 +54,7 @@ export function SummaryBlock({
       }
     >
       <p className="text-xs font-bold text-muted">{strings.card.inTwenty}</p>
-      <p className="leading-relaxed text-fg">{summary}</p>
+      <p className={`${bodyText} text-fg`}>{summary}</p>
     </div>
   );
 }

@@ -117,7 +117,7 @@ export function HomeView({ data }: { data: Home }) {
         aria-labelledby="agora-end"
         className="flex flex-col items-center gap-2 py-6 text-center"
       >
-        <h2 id="agora-end" className={`${titleClass} text-xl`}>
+        <h2 id="agora-end" className={`${titleClass} text-lg`}>
           {strings.home.endTitle}
         </h2>
         <p className="text-muted">{strings.rail.endShort}</p>

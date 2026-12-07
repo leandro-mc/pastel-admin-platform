@@ -50,8 +50,8 @@ const TYPING_WINDOW_MS = 700;
 /** Estilo del texto del editor: el mismo que ve quien lee la pieza (`MarkdownView`). */
 const prose = [
   "[&>*+*]:mt-3",
-  "[&_h2]:mt-5 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:tracking-tight",
-  "[&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold",
+  "[&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:tracking-tight",
+  "[&_h3]:mt-5 [&_h3]:text-base [&_h3]:font-semibold",
   "[&_h4]:mt-3 [&_h4]:font-semibold",
   "[&_p]:leading-relaxed",
   "[&_a]:font-medium [&_a]:text-accent-strong [&_a]:underline [&_a]:underline-offset-4",
@@ -665,7 +665,7 @@ export function RichTextEditor({
             onKeyDown={onKeyDown}
             onPaste={onPaste}
             onDrop={(event) => event.preventDefault()}
-            className={`min-h-72 px-4 py-3 text-base text-fg outline-none ${prose}`}
+            className={`min-h-72 px-4 py-3 text-[0.9375rem] text-fg outline-none ${prose}`}
           />
         </div>
       </div>

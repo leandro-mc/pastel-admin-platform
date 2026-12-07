@@ -10,8 +10,19 @@ export const cardClass = "rounded-xl border border-line bg-surface p-4";
 /** Publicaciones en el teléfono: de borde a borde (anula el margen `px-3` de la página) para no perder ancho. */
 export const flushClass = "max-sm:-mx-3 max-sm:rounded-none max-sm:border-x-0";
 
-/** Titulares: Inter en negrita, sin serifa. */
+/** Titulares: Inter en negrita, sin serifa. El tamaño lo pone cada uso (`cardTitleText`, `pageTitleText`). */
 export const titleClass = "font-bold leading-snug tracking-tight text-fg";
+
+/*
+ * Escala de texto de Ágora (en rem: sigue la preferencia «Tamaño de texto»). Pensada para leerse como un flujo de
+ * publicaciones, no como una página de lectura grande: texto 15 px, titular de tarjeta 17 px, título de pieza 20 px.
+ */
+/** Texto de lectura de las publicaciones: «En 20 segundos», bloques de la pieza y cuerpo. */
+export const bodyText = "text-[0.9375rem] leading-normal";
+/** Titular de una tarjeta del flujo. */
+export const cardTitleText = "text-[1.0625rem]";
+/** Título de la pieza abierta o de una pantalla. */
+export const pageTitleText = "text-xl";
 
 export const linkClass =
   "font-medium text-accent-strong underline underline-offset-4 hover:no-underline";
