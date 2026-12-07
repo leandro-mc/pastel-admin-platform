@@ -57,17 +57,12 @@
   outline-offset: 3px;
 }
 
-.auth-brand-mark {
-  display: grid;
+/* El icono propio de Pastel (public/pastel-icono-128.png); lleva su propio fondo y esquinas. */
+.auth-brand-logo {
   width: 2.75rem;
   height: 2.75rem;
   flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--border-strong);
-  border-radius: 1rem 1rem 1rem 0.35rem;
-  background: var(--accent-soft);
-  box-shadow: var(--shadow-soft);
-  color: var(--accent-strong);
+  border-radius: 0.875rem;
 }
 
 .auth-brand-copy {

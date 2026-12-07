@@ -29,6 +29,7 @@ const benefits = [
 /**
  * Marco común de las pantallas de acceso (ingreso, registro y recuperación de contraseña): barra superior, historia de la
  * izquierda y la tarjeta del formulario (`children`) a la derecha. Conserva la escala de texto propia de estas pantallas.
+ * En teléfono el orden visual es titular, formulario y, debajo, la frase y los tres datos (`auth-reference.css`).
  */
 export function AuthFrame({
   label,
@@ -49,9 +50,13 @@ export function AuthFrame({
           className="auth-brand inline-flex items-center gap-3"
           aria-label="Pastel, ir al inicio"
         >
-          <span className="auth-brand-mark grid place-items-center">
-            <Flower2 aria-hidden="true" size={29} strokeWidth={1.7} />
-          </span>
+          <img
+            src="/pastel-icono-128.png"
+            alt=""
+            width={47}
+            height={47}
+            className="auth-brand-logo"
+          />
           <span className="auth-brand-copy flex flex-col">
             <strong>pastel</strong>
             <small>WORKSPACE</small>
@@ -87,36 +92,40 @@ export function AuthFrame({
           aria-labelledby="auth-story-title"
         >
           <div className="auth-story-content relative z-10 max-w-2xl">
-            <span className="auth-eyebrow inline-flex items-center gap-2">
-              Un espacio para crecer
-            </span>
-            <h2
-              id="auth-story-title"
-              className="auth-hero-title leading-tight font-semibold tracking-tight"
-            >
-              Todo en su lugar.
-              <br />
-              <span>Todo fluye mejor.</span>
-            </h2>
-            <p className="auth-hero-copy leading-relaxed">
-              Una forma más tranquila de gestionar su equipo, organizar accesos
-              y construir algo grande.
-            </p>
-            <div className="auth-feature-list grid gap-3">
-              {benefits.map(({ icon: Icon, title, text }) => (
-                <div
-                  className="auth-feature grid items-center gap-3"
-                  key={title}
-                >
-                  <span className="auth-feature-icon grid size-11 place-items-center">
-                    <Icon aria-hidden="true" size={20} strokeWidth={1.8} />
-                  </span>
-                  <span className="auth-feature-copy flex flex-col gap-1">
-                    <strong>{title}</strong>
-                    <small>{text}</small>
-                  </span>
-                </div>
-              ))}
+            <div className="auth-story-head">
+              <span className="auth-eyebrow inline-flex items-center gap-2">
+                Un espacio para crecer
+              </span>
+              <h2
+                id="auth-story-title"
+                className="auth-hero-title leading-tight font-semibold tracking-tight"
+              >
+                Todo en su lugar.
+                <br />
+                <span>Todo fluye mejor.</span>
+              </h2>
+            </div>
+            <div className="auth-story-body">
+              <p className="auth-hero-copy leading-relaxed">
+                Una forma más tranquila de gestionar su equipo, organizar
+                accesos y construir algo grande.
+              </p>
+              <div className="auth-feature-list grid gap-3">
+                {benefits.map(({ icon: Icon, title, text }) => (
+                  <div
+                    className="auth-feature grid items-center gap-3"
+                    key={title}
+                  >
+                    <span className="auth-feature-icon grid size-11 place-items-center">
+                      <Icon aria-hidden="true" size={20} strokeWidth={1.8} />
+                    </span>
+                    <span className="auth-feature-copy flex flex-col gap-1">
+                      <strong>{title}</strong>
+                      <small>{text}</small>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
           <div
