@@ -15,10 +15,11 @@ export const titleClass = "font-bold leading-snug tracking-tight text-fg";
 
 /*
  * Escala de texto de Ágora (en rem: sigue la preferencia «Tamaño de texto»). Pensada para leerse como un flujo de
- * publicaciones, no como una página de lectura grande: texto 15 px, titular de tarjeta 17 px, título de pieza 20 px.
+ * publicaciones, no como una página de lectura grande: texto 14 px con interlineado 1,45, titular de tarjeta 17 px y
+ * título de pieza 20 px. Entre párrafos y bloques, 8 px: se busca un aspecto de texto formal y compacto.
  */
 /** Texto de lectura de las publicaciones: «En 20 segundos», bloques de la pieza y cuerpo. */
-export const bodyText = "text-[0.9375rem] leading-normal";
+export const bodyText = "text-sm leading-[1.45]";
 /** Titular de una tarjeta del flujo. */
 export const cardTitleText = "text-[1.0625rem]";
 /** Título de la pieza abierta o de una pantalla. */

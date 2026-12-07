@@ -39,6 +39,7 @@ import { markdownToFragment } from "../lib/richText/markdownToDom";
 import { pastedContent } from "../lib/richText/paste";
 import { isSafeHref } from "../lib/markdown";
 import { strings } from "../strings";
+import { bodyText } from "./styles";
 
 const t = strings.editorial.editor.rich;
 
@@ -49,14 +50,13 @@ const TYPING_WINDOW_MS = 700;
 
 /** Estilo del texto del editor: el mismo que ve quien lee la pieza (`MarkdownView`). */
 const prose = [
-  "[&>*+*]:mt-3",
-  "[&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:tracking-tight",
-  "[&_h3]:mt-5 [&_h3]:text-base [&_h3]:font-semibold",
+  "[&>*+*]:mt-2",
+  "[&_h2]:mt-5 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:tracking-tight",
+  "[&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-semibold",
   "[&_h4]:mt-3 [&_h4]:font-semibold",
-  "[&_p]:leading-relaxed",
   "[&_a]:font-medium [&_a]:text-accent-strong [&_a]:underline [&_a]:underline-offset-4",
-  "[&_blockquote]:flex [&_blockquote]:flex-col [&_blockquote]:gap-2 [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-4 [&_blockquote]:text-fg-secondary",
-  "[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:leading-relaxed [&_li+li]:mt-1",
+  "[&_blockquote]:flex [&_blockquote]:flex-col [&_blockquote]:gap-2 [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:pl-3 [&_blockquote]:text-fg-secondary",
+  "[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li+li]:mt-1",
   "[&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-surface-sunken [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-sm",
   "[&_code]:rounded [&_code]:bg-surface-sunken [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em]",
   "[&_hr]:border-line",
@@ -665,7 +665,7 @@ export function RichTextEditor({
             onKeyDown={onKeyDown}
             onPaste={onPaste}
             onDrop={(event) => event.preventDefault()}
-            className={`min-h-72 px-4 py-3 text-[0.9375rem] text-fg outline-none ${prose}`}
+            className={`min-h-72 px-4 py-3 ${bodyText} text-fg outline-none ${prose}`}
           />
         </div>
       </div>

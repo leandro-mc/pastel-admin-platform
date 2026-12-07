@@ -83,7 +83,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
 
   return (
     <article
-      className={`${cardClass} ${flushClass} flex flex-col gap-3.5 sm:p-5`}
+      className={`${cardClass} ${flushClass} flex flex-col gap-3 sm:p-5`}
     >
       <header className="flex flex-col gap-2.5">
         <div className="flex items-start gap-2.5">
@@ -181,7 +181,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       ) : null}
 
       {blocks.length > 0 ? (
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {blocks.map((block) => (
             <section
               key={block.id}
@@ -198,7 +198,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       ) : null}
 
       {article.body.trim() !== "" ? (
-        <section aria-labelledby="art-body" className="flex flex-col gap-2.5">
+        <section aria-labelledby="art-body" className="flex flex-col gap-2">
           <h2 id="art-body" className={h2}>
             {strings.article.body}
           </h2>
