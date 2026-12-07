@@ -258,6 +258,8 @@ export const importItemSchema = z.object({
   seriesCreated: z.boolean(),
   seriesOrder: z.number().nullable(),
   publishedAt: z.string().nullable(),
+  /** Salió publicada (o, en la revisión, saldría publicada). */
+  published: z.boolean(),
   dateNote: z.string().nullable(),
   errors: z.record(z.string(), z.array(z.string())).nullable(),
   warnings: z.array(z.string()),
@@ -269,6 +271,7 @@ export const importResultSchema = z.object({
   imported: z.number(),
   invalid: z.number(),
   duplicates: z.number(),
+  published: z.number(),
   newTopics: z.array(z.string()),
   newSeries: z.array(z.string()),
   items: z.array(importItemSchema),

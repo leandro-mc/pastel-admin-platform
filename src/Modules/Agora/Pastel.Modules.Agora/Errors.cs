@@ -56,6 +56,10 @@ internal static class AgoraErrors
     public static readonly Error ResearchBriefLimit = Error.Conflict(
         "agora.research_brief.limit", "Ya hay demasiadas instrucciones guardadas. Elimine las que no use antes de crear otras.");
 
+    public static readonly Error ImportPublishForbidden = Error.Forbidden(
+        "agora.import.publish_forbidden",
+        "Publicar al importar exige también el permiso para gestionar contenido. Importe como borrador y pida a una persona autora que publique.");
+
     public static readonly Error CategoryInUse = Error.Conflict(
         "agora.category.in_use",
         "No se puede eliminar este tema porque todavía tiene piezas (también cuentan los borradores y las archivadas). Cámbieles el tema primero.");

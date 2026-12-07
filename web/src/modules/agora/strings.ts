@@ -546,7 +546,7 @@ export const strings = {
     import: {
       title: "Importar investigaciones",
       description:
-        "Solo administración. Cargue investigaciones completas preparadas por una IA de investigación. Todas entran como borrador, para revisarlas antes de publicarlas.",
+        "Solo administración. Cargue investigaciones completas preparadas por una IA de investigación. Por defecto entran como borrador, para revisarlas antes de publicarlas.",
       promptTitle: "Prompt para la IA de investigación",
       promptDescription:
         "Las reglas completas para que la IA prepare las piezas en el formato que se importa aquí. Elija o cree las instrucciones de la sesión y se agregan solas, junto con los temas y las series que ya existen. Copie o descargue el prompt ya completo.",
@@ -625,6 +625,10 @@ export const strings = {
         "Si indica una fecha de publicación válida (AAAA-MM-DDThh:mm:ss-06:00), se guarda y la pieza la conserva al publicarla; si falta o no cumple el formato, se publicará con la hora en que usted la publique.",
       review: "Revisar sin importar",
       importAction: "Importar como borradores",
+      importAndPublish: "Importar y publicar",
+      publishLabel: "Publicar de una vez",
+      publishHint:
+        "Sin marcar, todo entra como borrador. Marcada, las piezas válidas con al menos 2 fuentes y cuerpo se publican al importar y quedan visibles para todo el mundo, con la fecha indicada o con la hora de la importación; las demás entran como borrador.",
       working: "Procesando…",
       parse: {
         empty: "Suba un archivo o pegue el contenido a importar.",
@@ -638,9 +642,17 @@ export const strings = {
       result: {
         reviewTitle: "Resultado de la revisión (no se guardó nada)",
         doneTitle: "Resultado de la importación",
-        summary: (ok: number, invalid: number, duplicates: number) => {
+        summary: (
+          ok: number,
+          invalid: number,
+          duplicates: number,
+          published: number,
+        ) => {
           const parts = [
             ok === 1 ? "1 pieza lista" : `${ok} piezas listas`,
+            ...(published > 0
+              ? [published === 1 ? "1 publicada" : `${published} publicadas`]
+              : []),
             invalid === 1 ? "1 con errores" : `${invalid} con errores`,
             duplicates === 1 ? "1 repetida" : `${duplicates} repetidas`,
           ];
@@ -649,7 +661,9 @@ export const strings = {
         newTopics: "Temas que se crean",
         newSeries: "Series que se crean",
         created: "Importada como borrador",
+        createdPublished: "Importada y publicada",
         ready: "Lista para importar",
+        readyPublish: "Lista: se publicará",
         duplicate: "Repetida: se omite",
         invalid: "Con errores: se omite",
         topic: "Tema",
@@ -659,6 +673,7 @@ export const strings = {
         date: "Fecha de publicación",
         noDate: "Sin fecha: se publicará con la hora en que se publique.",
         openDraft: "Abrir el borrador",
+        openPiece: "Abrir la pieza",
         warnings: "Para revisar",
         errors: "Errores",
         item: (position: number) => `Investigación ${position}`,

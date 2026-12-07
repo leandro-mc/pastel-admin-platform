@@ -576,6 +576,55 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         }
     }
 
+    [RequiresPostgresFact]
+    public async Task Importing_with_publish_publishes_the_complete_pieces_and_keeps_the_incomplete_ones_as_drafts()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var owner = await SharedOwnerAsync();
+        var topic = $"Tema publicado {suffix}";
+        var incomplete = new
+        {
+            title = $"Incompleta al importar {suffix}",
+            summary = "Un resumen breve de la investigación.",
+            contentType = "hechos",
+            body = "Cuerpo de la investigación.",
+            topic,
+            sources = new object[] { new { title = "Una sola fuente", url = "https://example.org/uno", kind = "oficial" } },
+        };
+        var items = new[]
+        {
+            ImportItem(topic, "", $"Con fecha al importar {suffix}", "2026-03-14T09:30:00-06:00", null),
+            ImportItem(topic, "", $"Sin fecha al importar {suffix}", null, null),
+            incomplete,
+        };
+        using var anonymous = QaSupport.NewClient(_factory);
+
+        // La revisión dice qué se publicaría, pero no guarda ni publica nada.
+        using var review = await QaSupport.SendAsync(owner, HttpMethod.Post, ImportPath, new { items, dryRun = true, publish = true });
+        var reviewItems = (await ReadAsync(review)).GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal([true, true, false], reviewItems.Select(i => i.GetProperty("published").GetBoolean()).ToArray());
+        Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Get, $"/api/agora/articles/{reviewItems[0].GetProperty("slug").GetString()}"));
+
+        using var response = await QaSupport.SendAsync(owner, HttpMethod.Post, ImportPath, new { items, publish = true });
+        var result = await ReadAsync(response);
+        Assert.Equal(3, result.GetProperty("imported").GetInt32());
+        Assert.Equal(2, result.GetProperty("published").GetInt32());
+        var created = result.GetProperty("items").EnumerateArray().ToList();
+
+        // Con fecha indicada se conserva; sin fecha toma la hora de la importación.
+        var dated = await ReadAsync(await anonymous.GetAsync($"/api/agora/articles/{created[0].GetProperty("slug").GetString()}"));
+        Assert.Equal(new DateTimeOffset(2026, 3, 14, 15, 30, 0, TimeSpan.Zero), dated.GetProperty("card").GetProperty("publishedAt").GetDateTimeOffset());
+        var undated = await ReadAsync(await anonymous.GetAsync($"/api/agora/articles/{created[1].GetProperty("slug").GetString()}"));
+        Assert.InRange((DateTimeOffset.UtcNow - undated.GetProperty("card").GetProperty("publishedAt").GetDateTimeOffset()).TotalMinutes, -1, 5);
+
+        // La que no cumple lo mínimo para publicar queda como borrador y se avisa.
+        Assert.False(created[2].GetProperty("published").GetBoolean());
+        Assert.Contains(created[2].GetProperty("warnings").EnumerateArray(), w => w.GetString()!.StartsWith("No se publicó", StringComparison.Ordinal));
+        Assert.Equal(HttpStatusCode.NotFound, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Get, $"/api/agora/articles/{created[2].GetProperty("slug").GetString()}"));
+        using var draft = await QaSupport.SendAsync(owner, HttpMethod.Get, $"/api/agora/editorial/articles/{created[2].GetProperty("articleId").GetGuid()}");
+        Assert.Equal("draft", (await ReadAsync(draft)).GetProperty("status").GetString());
+    }
+
     private const string BriefsPath = "/api/agora/editorial/research-briefs";
     private const string CatalogPath = "/api/agora/editorial/import/catalog";
 

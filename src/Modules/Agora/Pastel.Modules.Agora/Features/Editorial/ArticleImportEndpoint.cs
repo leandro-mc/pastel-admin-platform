@@ -15,8 +15,11 @@ using Pastel.SharedKernel;
 
 namespace Pastel.Modules.Agora.Features.Editorial;
 
-/// <summary>Cuerpo de <c>POST /api/agora/editorial/import</c>. Cada elemento de <c>Items</c> se lee por separado para que uno mal formado no tumbe al resto.</summary>
-internal sealed record ImportRequest(JsonElement[]? Items, bool? DryRun);
+/// <summary>
+/// Cuerpo de <c>POST /api/agora/editorial/import</c>. Cada elemento de <c>Items</c> se lee por separado para que uno mal formado no tumbe al resto.
+/// Con <c>Publish</c> las piezas que cumplen lo mínimo para publicar se publican al importar; por defecto todas entran como borrador.
+/// </summary>
+internal sealed record ImportRequest(JsonElement[]? Items, bool? DryRun, bool? Publish);
 
 /// <summary>
 /// Una investigación completa tal como la entrega una IA de investigación. Es la entrada de la pieza más el <c>Topic</c> y la
@@ -54,6 +57,7 @@ internal sealed record ImportItemResult(
     bool SeriesCreated,
     int? SeriesOrder,
     DateTimeOffset? PublishedAt,
+    bool Published,
     string? DateNote,
     IReadOnlyDictionary<string, string[]>? Errors,
     IReadOnlyList<string> Warnings);
@@ -63,6 +67,7 @@ internal sealed record ImportResult(
     int Imported,
     int Invalid,
     int Duplicates,
+    int Published,
     IReadOnlyList<string> NewTopics,
     IReadOnlyList<string> NewSeries,
     IReadOnlyList<ImportItemResult> Items);
@@ -72,6 +77,8 @@ internal sealed record ImportResult(
 /// con su tema y su serie (se crean antes si no existen, por nombre) y, si trae una fecha de publicación válida
 /// (<see cref="ImportPublishDate"/>), guardada para cuando se publique; si no, tomará la hora en que se publique. Los inválidos y los
 /// repetidos (mismo titular) se informan y se omiten sin afectar al resto. Con <c>DryRun</c> hace todo igual y deshace al final.
+/// Con <c>Publish</c> (además exige <c>agora.content.manage</c>) las que cumplen lo mínimo para publicar salen publicadas, con la
+/// fecha indicada o la hora de la importación; las demás quedan como borrador y se avisa.
 /// </summary>
 internal static class ArticleImportEndpoint
 {
@@ -82,7 +89,7 @@ internal static class ArticleImportEndpoint
     public static void Map(IEndpointRouteBuilder editorial) =>
         editorial.MapPost("/import", ImportAsync).RequirePermission(AgoraPermissions.ContentImport);
 
-    private sealed record Context(AgoraDbContext Db, Guid UserId, string AuthorName, DateTimeOffset Now, bool DryRun);
+    private sealed record Context(AgoraDbContext Db, Guid UserId, string AuthorName, DateTimeOffset Now, bool DryRun, bool Publish);
 
     private static async Task<IResult> ImportAsync(
         ImportRequest request,
@@ -105,7 +112,14 @@ internal static class ArticleImportEndpoint
             return PastelProblem.From(new FieldErrors().Add("items", message).ToError("agora.import.invalid"), http);
         }
 
-        var context = new Context(db, userId, user.DisplayName ?? EditorialSupport.UnknownAuthorName, clock.UtcNow, request.DryRun ?? false);
+        // Publicar es lo que hace el autor con «Publicar»: quien solo importa no lo obtiene por este camino.
+        var publish = request.Publish ?? false;
+        if (publish && !await user.HasPermissionAsync(AgoraPermissions.ContentManage, cancellationToken))
+        {
+            return PastelProblem.From(AgoraErrors.ImportPublishForbidden, http);
+        }
+
+        var context = new Context(db, userId, user.DisplayName ?? EditorialSupport.UnknownAuthorName, clock.UtcNow, request.DryRun ?? false, publish);
 
         // Todo en una transacción: con DryRun se deshace y el resultado es exactamente el que tendría la importación real.
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -125,7 +139,11 @@ internal static class ArticleImportEndpoint
             foreach (var item in items.Where(i => i.Status == "created"))
             {
                 await EditorialSupport.AuditAsync(
-                    audit, user, "agora.article.imported", item.Slug!, new { item.Topic, item.Series, item.PublishedAt }, cancellationToken);
+                    audit, user, "agora.article.imported", item.Slug!, new { item.Topic, item.Series, item.PublishedAt, item.Published }, cancellationToken);
+                if (item.Published)
+                {
+                    await EditorialSupport.AuditAsync(audit, user, "agora.article.published", item.Slug!, new { item.Title }, cancellationToken);
+                }
             }
         }
 
@@ -135,6 +153,7 @@ internal static class ArticleImportEndpoint
             ok.Count,
             items.Count(i => i.Status == "invalid"),
             items.Count(i => i.Status == "duplicate"),
+            ok.Count(i => i.Published),
             ok.Where(i => i.TopicCreated).Select(i => i.Topic!).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             ok.Where(i => i.SeriesCreated).Select(i => i.Series!).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             items));
@@ -205,6 +224,10 @@ internal static class ArticleImportEndpoint
 
         var publishedAt = ImportPublishDate.Parse(item.PublishedAt, context.Now, out var dateNote);
 
+        // Con «publicar» solo salen publicadas las que cumplen lo mismo que exige publicar una pieza; las demás quedan como borrador.
+        var publishNow = context.Publish && CanPublish(valid);
+        publishedAt ??= publishNow ? context.Now : null;
+
         // Tema y serie: se reutilizan por nombre (sin distinguir tildes ni mayúsculas) y, si no existen, se crean antes de la pieza.
         var topicSlug = Slugs.From(topicName, 80);
         var category = await db.Categories.FirstOrDefaultAsync(c => c.Slug == topicSlug, cancellationToken);
@@ -246,7 +269,7 @@ internal static class ArticleImportEndpoint
             Slug = await EditorialSupport.UniqueSlugAsync(db, valid.Title, cancellationToken),
             Title = valid.Title,
             Summary = valid.Summary,
-            Status = ArticleStatus.Draft,
+            Status = publishNow ? ArticleStatus.Published : ArticleStatus.Draft,
             PublishedAt = publishedAt,
             AuthorUserId = context.UserId,
             AuthorName = context.AuthorName,
@@ -262,13 +285,18 @@ internal static class ArticleImportEndpoint
 
         return new ImportItemResult(
             index, valid.Title, context.DryRun ? "ready" : "created", context.DryRun ? null : article.Id, article.Slug,
-            category.Name, topicCreated, series?.Name, seriesCreated, order, publishedAt, dateNote, null, Warnings(placed));
+            category.Name, topicCreated, series?.Name, seriesCreated, order, publishedAt, publishNow, dateNote, null, Warnings(placed, context.Publish && !publishNow));
     }
 
     /// <summary>Lo que no impide importar el borrador pero sí publicarlo (o lo deja pobre): se avisa para que se revise.</summary>
-    private static List<string> Warnings(ValidArticle valid)
+    private static List<string> Warnings(ValidArticle valid, bool notPublished)
     {
         var warnings = new List<string>();
+        if (notPublished)
+        {
+            warnings.Add("No se publicó: quedó como borrador porque no cumple lo mínimo para publicar.");
+        }
+
         if (valid.Sources.Count < ArticleEditorialEndpoints.MinSourcesToPublish)
         {
             warnings.Add($"Tiene menos de {ArticleEditorialEndpoints.MinSourcesToPublish} fuentes: agréguelas antes de publicar.");
@@ -287,6 +315,10 @@ internal static class ArticleImportEndpoint
         return warnings;
     }
 
+    /// <summary>Lo mismo que pide <c>POST /articles/{id}/publish</c>: fuentes suficientes y cuerpo.</summary>
+    private static bool CanPublish(ValidArticle valid) =>
+        valid.Sources.Count >= ArticleEditorialEndpoints.MinSourcesToPublish && !string.IsNullOrWhiteSpace(valid.Body);
+
     private static string? Description(string? value, string field, FieldErrors errors)
     {
         var text = (value ?? string.Empty).Trim();
@@ -299,7 +331,7 @@ internal static class ArticleImportEndpoint
     }
 
     private static ImportItemResult Rejected(int index, string? title, string status, FieldErrors errors) =>
-        new(index, title ?? string.Empty, status, null, null, null, false, null, false, null, null, null, errors.ToDictionary(), []);
+        new(index, title ?? string.Empty, status, null, null, null, false, null, false, null, null, false, null, errors.ToDictionary(), []);
 }
 
 /// <summary>Equivalencias en español para los valores cerrados, porque una IA puede escribir «hechos» o «oficial» en vez del código.</summary>

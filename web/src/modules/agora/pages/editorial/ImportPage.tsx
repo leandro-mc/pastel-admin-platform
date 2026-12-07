@@ -2,7 +2,8 @@ import { Copy, Download, ListChecks, Plus } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
-import { Alert, Button } from "@/core/ui";
+import { useAuth } from "@/core/auth";
+import { Alert, Button, CheckboxField } from "@/core/ui";
 import { inputClass, labelClass } from "@/core/ui/styles";
 import { useImportArticles } from "../../api/mutations";
 import { useImportCatalog, useResearchBriefs } from "../../api/queries";
@@ -227,6 +228,10 @@ function PromptSection() {
 
 function ImportSection() {
   const importer = useImportArticles();
+  const auth = useAuth();
+  // Publicar al importar también exige gestionar contenido; el servidor lo comprueba y aquí solo se oculta la opción.
+  const canPublish = auth.hasPermission(agoraPermissions.manage);
+  const [publish, setPublish] = useState(false);
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -255,7 +260,7 @@ function ImportSection() {
     }
     setProblem(null);
     importer.mutate(
-      { items: parsed.items, dryRun },
+      { items: parsed.items, dryRun, publish: canPublish && publish },
       {
         // Si todo entró, se vacía el campo: volver a pulsar no repite nada (los titulares repetidos se omiten de todos modos).
         onSuccess: (result) => {
@@ -291,6 +296,14 @@ function ImportSection() {
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
+          {canPublish ? (
+            <CheckboxField
+              label={t.publishLabel}
+              description={t.publishHint}
+              checked={publish}
+              onChange={(event) => setPublish(event.target.checked)}
+            />
+          ) : null}
           {problem ? <Alert variant="error" message={problem} /> : null}
           {importer.isError ? (
             <Alert variant="error" message={describeError(importer.error)} />
@@ -310,7 +323,7 @@ function ImportSection() {
               disabled={importer.isPending}
               onClick={() => run(false)}
             >
-              {t.importAction}
+              {canPublish && publish ? t.importAndPublish : t.importAction}
             </Button>
           </div>
         </div>
@@ -336,6 +349,7 @@ function ResultView({ result }: { result: ImportResult }) {
         result.imported,
         result.invalid,
         result.duplicates,
+        result.published,
       )}
     >
       <div className="flex flex-col gap-3">
@@ -359,6 +373,14 @@ function ResultView({ result }: { result: ImportResult }) {
   );
 }
 
+function statusLabel(item: ImportItem): string {
+  if (item.status === "created")
+    return item.published ? r.createdPublished : r.created;
+  if (item.status === "ready")
+    return item.published ? r.readyPublish : r.ready;
+  return r[item.status];
+}
+
 function ResultItem({ item }: { item: ImportItem }) {
   const failed = item.status === "invalid" || item.status === "duplicate";
   return (
@@ -367,7 +389,7 @@ function ResultItem({ item }: { item: ImportItem }) {
         <span className="min-w-0 font-semibold text-fg">
           {item.title || r.item(item.index + 1)}
         </span>
-        <Chip tone={statusTone[item.status]}>{r[item.status]}</Chip>
+        <Chip tone={statusTone[item.status]}>{statusLabel(item)}</Chip>
       </div>
 
       {failed ? null : (
@@ -419,7 +441,7 @@ function ResultItem({ item }: { item: ImportItem }) {
           to={agoraPaths.editorialArticle(item.articleId)}
           className={linkClass}
         >
-          {r.openDraft}
+          {item.published ? r.openPiece : r.openDraft}
         </Link>
       ) : null}
     </li>
