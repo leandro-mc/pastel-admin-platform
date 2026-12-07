@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Flower2, LayoutGrid, Moon, ShieldCheck, Sun } from "lucide-react";
 import { Link } from "react-router";
+import { usePastelMark } from "@/core/brand";
 import { usePreferences, useTextScale } from "@/core/preferences";
 import { routes } from "@/core/routes";
 import { termsPath } from "../paths";
@@ -41,6 +42,7 @@ export function AuthFrame({
 }) {
   const { theme, toggleTheme, textSize } = usePreferences();
   useTextScale(AUTH_TEXT_SCALE);
+  const pastelMark = usePastelMark();
 
   return (
     <div className="auth-page flex min-h-screen flex-col">
@@ -51,7 +53,7 @@ export function AuthFrame({
           aria-label="Pastel, ir al inicio"
         >
           <img
-            src="/pastel-icono-128.png"
+            src={pastelMark}
             alt=""
             width={47}
             height={47}

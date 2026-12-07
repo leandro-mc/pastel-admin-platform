@@ -6,6 +6,7 @@ import {
   Users,
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
+import { pastelMark } from "@/core/brand";
 import { routes } from "@/core/routes";
 import {
   forgotPasswordPath,
@@ -29,7 +30,7 @@ export default {
   tagline: identityStrings.module.tagline,
   icon: Settings,
   // La marca propia de Pastel: Workspace no es una app de producto y no tiene un logo de color propio.
-  logo: { light: "/pastel-icono-128.png", dark: "/pastel-icono-128.png" },
+  logo: pastelMark,
   order: 900,
   basePath: settingsPaths.root,
   access: "permission",

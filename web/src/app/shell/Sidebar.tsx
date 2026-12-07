@@ -1,5 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button, Link, Tooltip, TooltipTrigger } from "react-aria-components";
+import { usePastelMark } from "@/core/brand";
 import type { ModuleManifest, ModuleNavItem } from "@/core/modules/types";
 import { routes } from "../routes";
 import { shellStrings } from "../strings";
@@ -29,6 +30,7 @@ export default function Sidebar({
   onToggleCollapsed,
 }: Props) {
   const { moduleCode } = useShell();
+  const pastelMark = usePastelMark();
   const label = collapsed ? shellStrings.expandNav : shellStrings.collapseNav;
   const toggle = (
     <TooltipTrigger delay={400}>
@@ -65,7 +67,7 @@ export default function Sidebar({
           aria-label={shellStrings.brandHome}
         >
           <img
-            src="/pastel-icono-128.png"
+            src={pastelMark}
             alt=""
             width={28}
             height={28}
