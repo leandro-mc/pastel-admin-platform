@@ -22,6 +22,7 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
     public DbSet<NewsLink> NewsLinks => Set<NewsLink>();
     public DbSet<SavedArticle> SavedArticles => Set<SavedArticle>();
     public DbSet<FollowedCategory> FollowedCategories => Set<FollowedCategory>();
+    public DbSet<ArticleView> ArticleViews => Set<ArticleView>();
     public DbSet<Reaction> Reactions => Set<Reaction>();
     public DbSet<ErrorReport> ErrorReports => Set<ErrorReport>();
     public DbSet<ResearchBrief> ResearchBriefs => Set<ResearchBrief>();
@@ -169,6 +170,14 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
             e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<ArticleView>(e =>
+        {
+            e.ToTable("article_views");
+            e.HasKey(x => new { x.UserId, x.ArticleId });
+            e.HasIndex(x => new { x.UserId, x.SeenAt });
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<FollowedCategory>(e =>
         {
             e.ToTable("followed_categories");
@@ -199,6 +208,7 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
             e.ToTable("research_briefs");
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(80).IsRequired();
+            e.Property(x => x.Kind).HasMaxLength(16).HasDefaultValue(BriefKinds.Research).IsRequired();
             e.Property(x => x.Topics).HasMaxLength(2000).IsRequired();
             e.Property(x => x.DateRange).HasMaxLength(200);
             e.Property(x => x.Delivered).HasMaxLength(4000);

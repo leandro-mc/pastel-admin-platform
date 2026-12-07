@@ -46,6 +46,17 @@ internal sealed class SavedArticle
     public DateTimeOffset SavedAt { get; set; }
 }
 
+/// <summary>
+/// Que una persona con sesión leyó una pieza (la tuvo abierta un rato). Solo ordena su propio inicio para no repetirle lo ya leído;
+/// nunca se muestra ni se cuenta, y se olvida a los 90 días.
+/// </summary>
+internal sealed class ArticleView
+{
+    public Guid UserId { get; set; }
+    public Guid ArticleId { get; set; }
+    public DateTimeOffset SeenAt { get; set; }
+}
+
 internal sealed class FollowedCategory
 {
     public Guid UserId { get; set; }

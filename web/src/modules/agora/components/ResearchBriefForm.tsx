@@ -6,15 +6,14 @@ import {
   useSaveResearchBrief,
   type ResearchBriefInput,
 } from "../api/mutations";
-import type { ResearchBrief } from "../api/schemas";
+import type { BriefKind, ResearchBrief } from "../api/schemas";
+import { briefKinds } from "../lib/briefKinds";
 import { describeError } from "../lib/format";
-import { DEFAULT_PIECES_PER_SESSION } from "../lib/researchPrompt";
 import { useCloseGuard, useLeaveGuard } from "../lib/useLeaveGuard";
 import { strings } from "../strings";
 import { DiscardDialog, LeaveGuard } from "./LeaveGuard";
 import { TextAreaField } from "./TextAreaField";
 
-const t = strings.editorial.import.briefs.form;
 const common = strings.editorial.common;
 
 export type BriefFormMode =
@@ -22,18 +21,22 @@ export type BriefFormMode =
   | { kind: "edit"; brief: ResearchBrief }
   | { kind: "copy"; brief: ResearchBrief };
 
-function initialInput(mode: BriefFormMode): ResearchBriefInput {
+function initialInput(
+  mode: BriefFormMode,
+  kind: BriefKind,
+): ResearchBriefInput {
+  const { defaultCount, texts } = briefKinds[kind];
   if (mode.kind === "new")
     return {
       name: "",
       topics: "",
-      count: String(DEFAULT_PIECES_PER_SESSION),
+      count: String(defaultCount),
       dateRange: "",
       delivered: "",
     };
   const { brief } = mode;
   return {
-    name: mode.kind === "copy" ? t.copyName(brief.name) : brief.name,
+    name: mode.kind === "copy" ? texts.form.copyName(brief.name) : brief.name,
     topics: brief.topics,
     count: String(brief.count),
     dateRange: brief.dateRange ?? "",
@@ -41,19 +44,23 @@ function initialInput(mode: BriefFormMode): ResearchBriefInput {
   };
 }
 
-/** Crea, edita o copia unas instrucciones para la IA de investigación y, al guardarlas, las entrega a quien lo abrió. */
+/** Crea, edita o copia unas instrucciones para la IA (de investigaciones o de noticias) y, al guardarlas, las entrega a quien lo abrió. */
 export function ResearchBriefForm({
+  kind = "research",
   mode,
   onSaved,
   onClose,
 }: {
+  kind?: BriefKind;
   mode: BriefFormMode;
   onSaved: (brief: ResearchBrief) => void;
   onClose: () => void;
 }) {
+  const { maxCount, hasDelivered, texts } = briefKinds[kind];
+  const t = texts.form;
   const notify = useNotify();
-  const save = useSaveResearchBrief();
-  const [baseline] = useState(() => initialInput(mode));
+  const save = useSaveResearchBrief(kind);
+  const [baseline] = useState(() => initialInput(mode, kind));
   const [form, setForm] = useState<ResearchBriefInput>(baseline);
   const errors = isApiError(save.error) ? save.error.errors : {};
   const general = save.isError && Object.keys(errors).length === 0;
@@ -122,7 +129,7 @@ export function ResearchBriefForm({
           type="number"
           inputMode="numeric"
           min={1}
-          max={10}
+          max={maxCount}
           value={form.count}
           error={errors.count?.[0]}
           onChange={(event) => set({ count: event.target.value })}
@@ -135,15 +142,17 @@ export function ResearchBriefForm({
           error={errors.dateRange?.[0]}
           onChange={(event) => set({ dateRange: event.target.value })}
         />
-        <TextAreaField
-          label={`${t.delivered} ${common.optional}`}
-          hint={t.deliveredHint}
-          value={form.delivered}
-          maxLength={4000}
-          rows={4}
-          error={errors.delivered?.[0]}
-          onChange={(event) => set({ delivered: event.target.value })}
-        />
+        {hasDelivered ? (
+          <TextAreaField
+            label={`${t.delivered ?? ""} ${common.optional}`}
+            hint={t.deliveredHint}
+            value={form.delivered}
+            maxLength={4000}
+            rows={4}
+            error={errors.delivered?.[0]}
+            onChange={(event) => set({ delivered: event.target.value })}
+          />
+        ) : null}
         {general ? (
           <Alert variant="error" message={describeError(save.error)} />
         ) : null}

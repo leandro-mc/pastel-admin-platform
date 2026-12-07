@@ -10,6 +10,7 @@ import {
   toQuery,
   type FeedFilters,
   type EditorialFilters,
+  type FeedMix,
 } from "./keys";
 import {
   articleCardSchema,
@@ -22,6 +23,7 @@ import {
   followedSchema,
   homeSchema,
   importCatalogSchema,
+  newsImportCatalogSchema,
   newsSchema,
   pageSchema,
   researchBriefSchema,
@@ -29,6 +31,7 @@ import {
   savedSlugsSchema,
   taxonomySchema,
   viewerSchema,
+  type BriefKind,
 } from "./schemas";
 
 type Gate = { enabled?: boolean };
@@ -60,9 +63,24 @@ export function useTaxonomy() {
  * El flujo de Inicio y Explorar, por tandas (`GET /feed` con cursor). Las tandas ya cargadas se conservan un buen rato en memoria:
  * al volver de una pieza se ven al instante y en el mismo lugar, sin volver a pedirlas al servidor.
  */
-export function useFeed(filters: FeedFilters) {
+/**
+ * Semilla del inicio mezclado: una por carga de la página. Recargar da otro orden; ir y volver dentro de la app, el mismo (y el
+ * mismo lugar).
+ */
+export const HOME_SEED = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+
+/**
+ * Flujo por tandas. Con `mix` (Inicio) el servidor mezcla lo nuevo y deja al final lo ya leído; ese orden no se vuelve a pedir
+ * mientras dure la página, para que las tandas y el lugar no cambien bajo la persona. Sin `mix` (Explorar), por fecha.
+ */
+export function useFeed(
+  filters: FeedFilters,
+  mix?: FeedMix,
+  { enabled = true }: Gate = {},
+) {
   return useInfiniteQuery({
-    queryKey: agoraKeys.feed(filters),
+    queryKey: agoraKeys.feed(filters, mix),
+    enabled,
     queryFn: ({ pageParam, signal }) =>
       api.get(
         `/api/agora/feed${toQuery({
@@ -72,13 +90,16 @@ export function useFeed(filters: FeedFilters) {
           q: filters.q,
           cursor: pageParam,
           limit: FEED_BATCH,
+          order: mix ? "mixed" : undefined,
+          seed: mix?.seed,
+          topics: mix?.topics || undefined,
         })}`,
         feedPageSchema,
         { signal },
       ),
     initialPageParam: "",
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    staleTime: 5 * 60_000,
+    staleTime: mix ? Infinity : 5 * 60_000,
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: false,
   });
@@ -199,13 +220,13 @@ export function useEditorialTaxonomy() {
   });
 }
 
-/** Instrucciones guardadas para la IA de investigación (solo con `agora.content.import`). */
-export function useResearchBriefs() {
+/** Instrucciones guardadas para la IA, las de investigaciones o las de noticias (solo con `agora.content.import`). */
+export function useResearchBriefs(kind: BriefKind = "research") {
   return useQuery({
-    queryKey: agoraKeys.researchBriefs,
+    queryKey: agoraKeys.researchBriefsOf(kind),
     queryFn: ({ signal }) =>
       api.get(
-        "/api/agora/editorial/research-briefs",
+        `/api/agora/editorial/research-briefs${toQuery({ kind })}`,
         z.array(researchBriefSchema),
         { signal },
       ),
@@ -220,6 +241,20 @@ export function useImportCatalog() {
       api.get("/api/agora/editorial/import/catalog", importCatalogSchema, {
         signal,
       }),
+    retry: false,
+  });
+}
+
+/** Fecha de hoy, fuentes oficiales aceptadas y temas de actualidad en seguimiento, para el prompt de noticias. */
+export function useNewsImportCatalog() {
+  return useQuery({
+    queryKey: agoraKeys.newsImportCatalog,
+    queryFn: ({ signal }) =>
+      api.get(
+        "/api/agora/editorial/news/import/catalog",
+        newsImportCatalogSchema,
+        { signal },
+      ),
     retry: false,
   });
 }

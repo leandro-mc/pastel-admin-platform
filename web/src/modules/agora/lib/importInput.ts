@@ -1,7 +1,7 @@
 /**
- * Lee lo que se sube o se pega para importar investigaciones. Acepta lo que entrega una IA de investigación: el JSON solo, dentro
- * de un bloque de código (```json) o seguido de notas en texto. El contenido puede ser un arreglo de investigaciones, una sola
- * investigación o un objeto con la lista en `items`, `investigaciones`, `articles` o `piezas`. El servidor valida cada campo.
+ * Lee lo que se sube o se pega para importar investigaciones o noticias. Acepta lo que entrega una IA de investigación: el JSON solo,
+ * dentro de un bloque de código (```json) o seguido de notas en texto. El contenido puede ser un arreglo, un solo elemento o un
+ * objeto con la lista en `items`, `investigaciones`, `articles`, `piezas`, `noticias` o `news`. El servidor valida cada campo.
  */
 export const MAX_IMPORT_ITEMS = 30;
 
@@ -10,7 +10,14 @@ export type ImportParseFailure = "empty" | "invalid" | "none" | "tooMany";
 export type ImportParse =
   { ok: true; items: unknown[] } | { ok: false; reason: ImportParseFailure };
 
-const LIST_KEYS = ["items", "investigaciones", "articles", "piezas"] as const;
+const LIST_KEYS = [
+  "items",
+  "investigaciones",
+  "articles",
+  "piezas",
+  "noticias",
+  "news",
+] as const;
 
 function attempt(text: string): { value: unknown } | null {
   try {

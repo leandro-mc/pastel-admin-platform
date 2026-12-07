@@ -186,6 +186,26 @@ namespace Pastel.Modules.Agora.Persistence.Migrations
                     b.ToTable("article_tags", "agora");
                 });
 
+            modelBuilder.Entity("Pastel.Modules.Agora.Domain.ArticleView", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArticleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "ArticleId");
+
+                    b.HasIndex("ArticleId");
+
+                    b.HasIndex("UserId", "SeenAt");
+
+                    b.ToTable("article_views", "agora");
+                });
+
             modelBuilder.Entity("Pastel.Modules.Agora.Domain.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -393,6 +413,13 @@ namespace Pastel.Modules.Agora.Persistence.Migrations
                     b.Property<string>("Delivered")
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("research");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -665,6 +692,15 @@ namespace Pastel.Modules.Agora.Persistence.Migrations
                     b.HasOne("Pastel.Modules.Agora.Domain.Tag", null)
                         .WithMany()
                         .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Pastel.Modules.Agora.Domain.ArticleView", b =>
+                {
+                    b.HasOne("Pastel.Modules.Agora.Domain.Article", null)
+                        .WithMany()
+                        .HasForeignKey("ArticleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

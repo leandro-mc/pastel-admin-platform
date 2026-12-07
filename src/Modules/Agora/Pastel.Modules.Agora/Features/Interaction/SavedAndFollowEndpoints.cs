@@ -37,6 +37,7 @@ internal static class SavedAndFollowEndpoints
         Protect(api.MapGet("/articles/{slug}/viewer", ViewerAsync));
         Protect(api.MapPut("/articles/{slug}/saved", SaveAsync));
         Protect(api.MapDelete("/articles/{slug}/saved", UnsaveAsync));
+        Protect(api.MapPut("/articles/{slug}/seen", SeenAsync));
         Protect(api.MapPut("/categories/{slug}/follow", FollowAsync));
         Protect(api.MapDelete("/categories/{slug}/follow", UnfollowAsync));
     }
@@ -142,6 +143,43 @@ internal static class SavedAndFollowEndpoints
 
         return Results.NoContent();
     }
+
+    /// <summary>
+    /// Marca la pieza como leída por la persona (la tuvo abierta un rato): en su inicio baja al final por 30 días. Idempotente; renueva la
+    /// fecha si la vuelve a leer y, de paso, olvida sus lecturas de hace más de <see cref="ViewRetention"/>.
+    /// </summary>
+    private static async Task<IResult> SeenAsync(
+        string slug, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
+    {
+        if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
+        {
+            return failure!;
+        }
+
+        if (await InteractionSupport.FindPublishedAsync(db, slug, cancellationToken) is not { } ids)
+        {
+            return PastelProblem.From(AgoraErrors.ArticleNotFound, http);
+        }
+
+        var now = clock.UtcNow;
+        var view = await db.ArticleViews.FirstOrDefaultAsync(v => v.UserId == userId && v.ArticleId == ids.ArticleId, cancellationToken);
+        if (view is null)
+        {
+            db.ArticleViews.Add(new ArticleView { UserId = userId, ArticleId = ids.ArticleId, SeenAt = now });
+        }
+        else
+        {
+            view.SeenAt = now;
+        }
+
+        await InteractionSupport.SaveIgnoringDuplicateAsync(db, cancellationToken);
+        var expired = now - ViewRetention;
+        await db.ArticleViews.Where(v => v.UserId == userId && v.SeenAt < expired).ExecuteDeleteAsync(cancellationToken);
+        return Results.NoContent();
+    }
+
+    /// <summary>Lo leído se olvida pasado este tiempo: solo sirve para no repetir lo reciente.</summary>
+    public static readonly TimeSpan ViewRetention = TimeSpan.FromDays(90);
 
     private static async Task<IResult> UnsaveAsync(
         string slug, AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)

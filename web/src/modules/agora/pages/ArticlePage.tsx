@@ -1,6 +1,7 @@
 import { ExternalLink, PencilLine } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { isApiError } from "@/core/api";
+import { useAuth } from "@/core/auth";
 import { useCrumbLabel } from "@/core/crumbs";
 import { StateView } from "@/core/ui";
 import { secondaryButton } from "@/core/ui/styles";
@@ -31,7 +32,9 @@ import { formatDate, formatDateOnly } from "../lib/format";
 import { scrollToSection } from "../lib/scrollToSection";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { usePageScroll } from "../lib/usePageScroll";
+import { useReadingMark } from "../lib/useReadingMark";
 import { agoraPaths, exploreUrl } from "../paths";
+import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
 
 const h2 = "text-base font-bold text-fg";
@@ -46,6 +49,14 @@ export function Component() {
   useCrumbLabel(query.data?.card.title);
   // Una pieza abre arriba; con «atrás» desde otra pantalla vuelve al párrafo donde se dejó.
   usePageScroll(!query.isPending);
+  // Con sesión, tras un rato de lectura la pieza baja al final de su inicio (no se le repite).
+  const auth = useAuth();
+  useReadingMark(
+    slug,
+    query.data !== undefined &&
+      auth.status === "authenticated" &&
+      auth.hasPermission(agoraPermissions.saved),
+  );
 
   return (
     <AgoraPage rail={<Rail />}>

@@ -118,5 +118,10 @@ export default {
       crumb: strings.editorial.nav.import,
       lazy: () => import("./pages/editorial/ImportPage"),
     },
+    {
+      path: "editorial/importar-actualidad",
+      crumb: strings.editorial.nav.importNews,
+      lazy: () => import("./pages/editorial/ImportNewsPage"),
+    },
   ],
 } satisfies ModuleManifest;

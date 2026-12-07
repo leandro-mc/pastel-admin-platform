@@ -13,9 +13,11 @@ using Pastel.SharedKernel;
 
 namespace Pastel.Modules.Agora.Features.Editorial;
 
-internal sealed record ResearchBriefInput(string? Name, string? Topics, int? Count, string? DateRange, string? Delivered);
+internal sealed record ResearchBriefInput(string? Name, string? Topics, int? Count, string? DateRange, string? Delivered, string? Kind);
 
-internal sealed record ResearchBriefDto(Guid Id, string Name, string Topics, int Count, string? DateRange, string? Delivered, DateTimeOffset UpdatedAt);
+internal sealed record BriefQuery(string? Kind);
+
+internal sealed record ResearchBriefDto(Guid Id, string Kind, string Name, string Topics, int Count, string? DateRange, string? Delivered, DateTimeOffset UpdatedAt);
 
 internal sealed record CatalogTopicDto(string Name, string? Description);
 
@@ -25,13 +27,15 @@ internal sealed record CatalogSeriesDto(string Name, string? Description, string
 internal sealed record ImportCatalogDto(IReadOnlyList<CatalogTopicDto> Topics, IReadOnlyList<CatalogSeriesDto> Series);
 
 /// <summary>
-/// Apoyo de la pestaña «Importar» (<c>agora.content.import</c>): las instrucciones guardadas para la IA de investigación y el catálogo
-/// de temas y series que ya existen, que se agrega al prompt para que la IA los reutilice en vez de crear otros.
+/// Apoyo de las pestañas «Importar» (<c>agora.content.import</c>): las instrucciones guardadas para la IA (de investigación o de noticias,
+/// según <c>kind</c>; sin él, de investigación) y el catálogo de temas y series que ya existen, que se agrega al prompt para que la IA
+/// los reutilice en vez de crear otros.
 /// </summary>
 internal static class ResearchBriefEndpoints
 {
     public const int MaxBriefs = 200;
     public const int MaxCount = 10;
+    public const int MaxNewsCount = 30;
 
     public static void Map(IEndpointRouteBuilder editorial)
     {
@@ -42,17 +46,23 @@ internal static class ResearchBriefEndpoints
         editorial.MapGet("/import/catalog", CatalogAsync).RequirePermission(AgoraPermissions.ContentImport);
     }
 
-    private static ResearchBriefDto ToDto(ResearchBrief b) => new(b.Id, b.Name, b.Topics, b.Count, b.DateRange, b.Delivered, b.UpdatedAt);
+    private static ResearchBriefDto ToDto(ResearchBrief b) => new(b.Id, b.Kind, b.Name, b.Topics, b.Count, b.DateRange, b.Delivered, b.UpdatedAt);
 
     private static string? OrNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private static Error? Validate(ResearchBriefInput input, out string name, out string topics, out int count, out string? dateRange, out string? delivered)
+    /// <summary>El tipo pedido; sin indicarlo, de investigación (así siguen funcionando los clientes anteriores). <c>null</c>: no es válido.</summary>
+    private static string? KindOf(string? kind) => string.IsNullOrWhiteSpace(kind) ? BriefKinds.Research : BriefKinds.IsValid(kind.Trim()) ? kind.Trim() : null;
+
+    private static Error? Validate(
+        ResearchBriefInput input, string kind, out string name, out string topics, out int count, out string? dateRange, out string? delivered)
     {
+        var news = kind == BriefKinds.News;
         name = (input.Name ?? string.Empty).Trim();
         topics = (input.Topics ?? string.Empty).Trim();
-        count = input.Count ?? 5;
+        count = input.Count ?? (news ? 10 : 5);
         dateRange = OrNull(input.DateRange);
-        delivered = OrNull(input.Delivered);
+        // En noticias lo ya registrado lo agrega el sistema solo: no hay titulares que entregar a mano.
+        delivered = news ? null : OrNull(input.Delivered);
 
         var errors = new FieldErrors();
         if (name.Length is < 2 or > 80)
@@ -60,14 +70,15 @@ internal static class ResearchBriefEndpoints
             errors.Add("name", "El nombre debe tener entre 2 y 80 caracteres.");
         }
 
-        if (topics.Length is < 3 or > 2000)
+        if (news ? topics.Length > 2000 : topics.Length is < 3 or > 2000)
         {
-            errors.Add("topics", "Indique qué investigar en esta sesión (3 a 2000 caracteres).");
+            errors.Add("topics", news ? "Lo que se pide seguir admite hasta 2000 caracteres." : "Indique qué investigar en esta sesión (3 a 2000 caracteres).");
         }
 
-        if (count is < 1 or > MaxCount)
+        var max = news ? MaxNewsCount : MaxCount;
+        if (count < 1 || count > max)
         {
-            errors.Add("count", $"La cantidad de investigaciones va de 1 a {MaxCount}.");
+            errors.Add("count", $"La cantidad de {(news ? "noticias" : "investigaciones")} va de 1 a {max}.");
         }
 
         if (dateRange is { Length: > 200 })
@@ -83,9 +94,15 @@ internal static class ResearchBriefEndpoints
         return errors.Any ? errors.ToError("agora.research_brief.invalid") : null;
     }
 
-    private static async Task<IResult> ListAsync(AgoraDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> ListAsync([AsParameters] BriefQuery query, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
+        if (KindOf(query.Kind) is not { } kind)
+        {
+            return PastelProblem.From(new FieldErrors().Add("kind", "El tipo de instrucciones no es válido.").ToError("agora.research_brief.invalid"), http);
+        }
+
         var briefs = await db.ResearchBriefs.AsNoTracking()
+            .Where(b => b.Kind == kind)
             .OrderByDescending(b => b.UpdatedAt).ThenBy(b => b.Name)
             .Take(MaxBriefs)
             .ToListAsync(cancellationToken);
@@ -100,17 +117,22 @@ internal static class ResearchBriefEndpoints
             return failure!;
         }
 
-        if (Validate(input, out var name, out var topics, out var count, out var dateRange, out var delivered) is { } invalid)
+        if (KindOf(input.Kind) is not { } kind)
+        {
+            return PastelProblem.From(new FieldErrors().Add("kind", "El tipo de instrucciones no es válido.").ToError("agora.research_brief.invalid"), http);
+        }
+
+        if (Validate(input, kind, out var name, out var topics, out var count, out var dateRange, out var delivered) is { } invalid)
         {
             return PastelProblem.From(invalid, http);
         }
 
-        if (await db.ResearchBriefs.CountAsync(cancellationToken) >= MaxBriefs)
+        if (await db.ResearchBriefs.CountAsync(b => b.Kind == kind, cancellationToken) >= MaxBriefs)
         {
             return PastelProblem.From(AgoraErrors.ResearchBriefLimit, http);
         }
 
-        if (await NameTakenAsync(db, name, null, cancellationToken))
+        if (await NameTakenAsync(db, kind, name, null, cancellationToken))
         {
             return PastelProblem.From(AgoraErrors.ResearchBriefNameTaken, http);
         }
@@ -118,6 +140,7 @@ internal static class ResearchBriefEndpoints
         var now = clock.UtcNow;
         var brief = new ResearchBrief
         {
+            Kind = kind,
             Name = name,
             Topics = topics,
             Count = count,
@@ -141,12 +164,13 @@ internal static class ResearchBriefEndpoints
             return PastelProblem.From(AgoraErrors.ResearchBriefNotFound, http);
         }
 
-        if (Validate(input, out var name, out var topics, out var count, out var dateRange, out var delivered) is { } invalid)
+        // El tipo no se cambia al editar: unas instrucciones de noticias siguen siéndolo.
+        if (Validate(input, brief.Kind, out var name, out var topics, out var count, out var dateRange, out var delivered) is { } invalid)
         {
             return PastelProblem.From(invalid, http);
         }
 
-        if (await NameTakenAsync(db, name, id, cancellationToken))
+        if (await NameTakenAsync(db, brief.Kind, name, id, cancellationToken))
         {
             return PastelProblem.From(AgoraErrors.ResearchBriefNameTaken, http);
         }
@@ -180,10 +204,10 @@ internal static class ResearchBriefEndpoints
     }
 
     /// <summary>El nombre se compara sin distinguir mayúsculas, para no tener dos «Historia» y «historia» en la lista.</summary>
-    private static Task<bool> NameTakenAsync(AgoraDbContext db, string name, Guid? exceptId, CancellationToken cancellationToken)
+    private static Task<bool> NameTakenAsync(AgoraDbContext db, string kind, string name, Guid? exceptId, CancellationToken cancellationToken)
     {
         var lower = name.ToLowerInvariant();
-        return db.ResearchBriefs.AnyAsync(b => b.Name.ToLower() == lower && b.Id != exceptId, cancellationToken);
+        return db.ResearchBriefs.AnyAsync(b => b.Kind == kind && b.Name.ToLower() == lower && b.Id != exceptId, cancellationToken);
     }
 
     private sealed record SeriesUse(Guid SeriesId, Guid CategoryId, int Pieces, int? LastOrder);
