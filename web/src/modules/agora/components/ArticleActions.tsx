@@ -1,9 +1,9 @@
 import {
   Bookmark,
   Check,
-  Copy,
   Flag,
   ListChecks,
+  MessageCircle,
   Share2,
   ThumbsUp,
 } from "lucide-react";
@@ -12,26 +12,28 @@ import { useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "@/core/auth";
 import { useNotify } from "@/core/notifications";
 import { loginPath } from "@/core/routes";
-import { Alert, Button } from "@/core/ui";
 import { useSetReaction, useSetSaved } from "../api/mutations";
 import { useViewer } from "../api/queries";
 import type { ArticleDetail, ReactionKind } from "../api/schemas";
 import { describeError } from "../lib/format";
+import { useCopyLink } from "../lib/useCopyLink";
 import { useFollowing } from "../lib/useFollowing";
 import { agoraPaths, shareUrl } from "../paths";
 import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
+import { Note } from "./Note";
 import { ReportErrorDialog } from "./ReportErrorDialog";
 import { sealLabel } from "./SealBadge";
+import { subtleAction } from "./styles";
 
 type PendingAction = "guardar" | "ayudo" | "fuentes";
 
-const linkButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-sm font-medium text-fg hover:bg-accent-soft focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
+const pressable = `${subtleAction} aria-pressed:bg-accent-soft aria-pressed:text-accent-strong`;
 
 /**
- * Acciones sobre una pieza. Compartir y copiar el enlace son para todas las personas; guardar, reaccionar y señalar un
- * error piden sesión (sin sesión, se lleva a iniciar sesión y la acción se retoma al volver) y el permiso del servidor.
+ * Acciones sobre una pieza, discretas y en una sola fila. Compartir (copiar el enlace) es para todas las personas; guardar,
+ * reaccionar y señalar un error piden sesión (sin sesión, se lleva a iniciar sesión y la acción se retoma al volver) y el
+ * permiso del servidor.
  */
 export function ArticleActions({ article }: { article: ArticleDetail }) {
   const { card } = article;
@@ -112,15 +114,7 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(
     `${card.title}\n${sealLabel(card.seal)}\n${url}`,
   )}`;
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      notify(strings.article.linkCopied);
-    } catch {
-      notify(strings.article.linkCopyFailed, "error");
-    }
-  };
+  const copyLink = useCopyLink(card.slug);
 
   const toggle = (
     pressed: boolean,
@@ -129,35 +123,60 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
     label: string,
     busy = false,
   ) => (
-    // Lo marcado se distingue por relleno, borde, peso y un icono de verificación (nunca solo por color).
-    <Button
-      variant="secondary"
+    // Lo marcado se distingue por relleno, peso y un icono de verificación (nunca solo por color).
+    <button
+      type="button"
       aria-pressed={pressed}
       onClick={onClick}
       disabled={busy}
-      className="aria-pressed:border-accent-strong aria-pressed:bg-accent-soft aria-pressed:font-bold aria-pressed:text-accent-strong"
+      className={`${pressable} aria-pressed:font-bold`}
     >
-      {pressed ? <Check aria-hidden="true" size={18} /> : icon}
+      {pressed ? <Check aria-hidden="true" size={17} /> : icon}
       {label}
-    </Button>
+    </button>
   );
 
   return (
-    <section aria-label="Acciones" className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+    <section
+      aria-label={strings.article.actions}
+      className="flex flex-col gap-1.5 border-t border-line pt-1.5"
+    >
+      <div className="flex flex-wrap items-center gap-0.5">
         {signedIn && !canInteract ? null : (
           <>
             {toggle(
               saved,
               toggleSaved,
-              <Bookmark aria-hidden="true" size={18} />,
+              <Bookmark aria-hidden="true" size={17} />,
               saved ? strings.article.saved : strings.article.save,
               setSaved.isPending,
             )}
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => void copyLink()}
+          className={subtleAction}
+        >
+          <Share2 aria-hidden="true" size={17} />
+          {strings.card.share}
+        </button>
+        <a
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={strings.article.share}
+          className={subtleAction}
+        >
+          <MessageCircle aria-hidden="true" size={17} />
+          {strings.article.whatsapp}
+        </a>
+        {signedIn && !canInteract ? null : (
+          <>
             {toggle(
               reactions.includes("helped"),
               () => toggleReaction("helped", "ayudo"),
-              <ThumbsUp aria-hidden="true" size={18} />,
+              <ThumbsUp aria-hidden="true" size={17} />,
               reactions.includes("helped")
                 ? strings.article.helpedOn
                 : strings.article.helped,
@@ -166,7 +185,7 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
             {toggle(
               reactions.includes("moreSources"),
               () => toggleReaction("moreSources", "fuentes"),
-              <ListChecks aria-hidden="true" size={18} />,
+              <ListChecks aria-hidden="true" size={17} />,
               reactions.includes("moreSources")
                 ? strings.article.moreSourcesOn
                 : strings.article.moreSources,
@@ -183,37 +202,25 @@ export function ArticleActions({ article }: { article: ArticleDetail }) {
             : strings.article.follow(card.categoryName),
           following.pending,
         )}
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={linkButton}
-        >
-          <Share2 aria-hidden="true" size={18} />
-          {strings.article.share}
-        </a>
-        <Button variant="secondary" onClick={() => void copyLink()}>
-          <Copy aria-hidden="true" size={18} />
-          {strings.article.copyLink}
-        </Button>
         {signedIn && !canInteract ? null : (
-          <Button
-            variant="ghost"
+          <button
+            type="button"
             onClick={() => {
               if (requireSession("error") && canInteract) setReporting(true);
             }}
+            className={`${subtleAction} sm:ml-auto`}
           >
-            <Flag aria-hidden="true" size={18} />
+            <Flag aria-hidden="true" size={17} />
             {strings.article.reportError}
-          </Button>
+          </button>
         )}
       </div>
 
       {auth.status === "anonymous" ? (
-        <p className="text-sm text-muted">{strings.article.loginToAct}</p>
+        <p className="px-2.5 text-xs text-muted">{strings.article.loginToAct}</p>
       ) : null}
       {signedIn && !canInteract ? (
-        <Alert variant="info" message={strings.common.noPermission} />
+        <Note>{strings.common.noPermission}</Note>
       ) : null}
       {reporting ? (
         <ReportErrorDialog

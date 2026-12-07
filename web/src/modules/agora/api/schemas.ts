@@ -55,6 +55,10 @@ export const sealSchema = z.object({
 });
 export type Seal = z.infer<typeof sealSchema>;
 
+/** Dato clave de una pieza: un encabezado corto (una fecha, una cifra) y su explicación. */
+export const factSchema = z.object({ label: z.string(), text: z.string() });
+export type Fact = z.infer<typeof factSchema>;
+
 export const articleCardSchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -79,6 +83,7 @@ export const articleCardSchema = z.object({
     })
     .nullable()
     .optional(),
+  facts: z.array(factSchema).nullable().optional(),
 });
 export type ArticleCard = z.infer<typeof articleCardSchema>;
 

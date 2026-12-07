@@ -135,7 +135,7 @@ export function Component() {
         </div>
       ) : null}
 
-      <section aria-live="polite" className="flex flex-col gap-4">
+      <section aria-live="polite" className="flex flex-col gap-3">
         {articles.isPending ? <LoadingState /> : null}
         {articles.isError ? (
           <LoadError
@@ -155,7 +155,7 @@ export function Component() {
                 description={strings.explore.emptyHint}
               />
             ) : (
-              <ul className="flex flex-col gap-4">
+              <ul className="flex flex-col gap-3">
                 {articles.data.items.map((article) => (
                   <li key={article.id}>
                     <ArticleCard article={article} />

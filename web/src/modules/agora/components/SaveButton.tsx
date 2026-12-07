@@ -37,7 +37,7 @@ export function SaveButton({
       }
       className={`${className} disabled:opacity-60 aria-pressed:bg-accent-soft aria-pressed:text-accent-strong`}
     >
-      <Icon aria-hidden="true" size={18} />
+      <Icon aria-hidden="true" size={17} />
       {saved ? strings.card.saved : strings.card.save}
     </button>
   );

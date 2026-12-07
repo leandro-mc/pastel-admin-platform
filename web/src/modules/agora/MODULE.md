@@ -3,7 +3,7 @@
 Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access`). Backend: `src/Modules/Agora/MODULE.md`. Producto: `docs/modules/AGORA.md`.
 
 ## Mapa
-`manifest.ts` · `paths.ts` · `permissions.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `pages/` (una por ruta, exportan `Component`) · `components/` · `lib/` · `assets/agora-logo.svg`. Pruebas: `web/tests/components/agora-content.test.tsx`.
+`manifest.ts` · `paths.ts` · `permissions.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `pages/` (una por ruta, exportan `Component`) · `components/` · `lib/` · `assets/` (`agora-logo.svg`, `fonts.css` y `fonts/`). Pruebas: `web/tests/components/agora-content.test.tsx` y `agora-rich-text.test.tsx`.
 
 ## Rutas
 | Ruta | Pantalla |
@@ -19,8 +19,11 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 - Sin sesión se lee todo; guardar y reaccionar llevan a iniciar sesión y retoman la acción (`?accion=guardar|ayudo|fuentes`).
 - `localStorage` solo guarda el modo calma y los temas seguidos de quien no tiene sesión (`lib/preferences.ts`).
 - **Markdown propio sin HTML** (`lib/markdown.ts`, `MarkdownView.tsx`); `react-markdown` no está instalado.
+- **Editor del cuerpo** (`components/RichTextEditor.tsx`, `lib/richText/`): `contenteditable` propio, sin dependencias; el formato en línea lo hace el navegador (`execCommand`, solo en `exec()`) y los bloques `editing.ts`. Lo guardado sigue siendo Markdown: `domToMarkdown` (también limpia el HTML de Word y Google Docs), `markdownToDom` (solo API del DOM, nunca `innerHTML` con texto ajeno) y `paste.ts` (HTML, Markdown o texto). Lleva su propio historial de deshacer. Una librería (TipTap) exigiría autorizar una dependencia.
 - **Video** (`lib/video.ts`, `VideoFacade`): nada del proveedor se carga hasta pulsar; el identificador se valida; YouTube sin cookies; TikTok en vertical. Uno a la vez por `postMessage` (`lib/videoPlayers.ts`). Un proveedor nuevo exige también el servidor (`VideoLink`) y `frame-src` en `deploy/nginx/security-headers.conf`.
-- **Diseño:** paleta en `module-themes.css` (zona compartida); estilos comunes en `components/styles.ts`; páginas con `AgoraPage` y la columna `Rail`, con desplazamiento propio. Sin títulos grandes (`h1` solo para lectores de pantalla), el «volver» lo da la barra de ubicación del shell y, en el teléfono, borde a borde (`flushClass`). Sin CSS propio.
+- **Diseño:** paleta en `module-themes.css` (zona compartida); estilos comunes en `components/styles.ts`; páginas con `AgoraPage` y la columna `Rail`, con desplazamiento propio. Sin títulos grandes (`h1` solo para lectores de pantalla), el «volver» lo da la barra de ubicación del shell y, en el teléfono, borde a borde (`flushClass`). Tipografía Inter autoalojada (`assets/fonts.css`, familia «Agora Inter»; la CSP pide `font-src 'self'`), solo dentro de `AgoraPage`: el shell y los diálogos conservan la del sistema. Es el único CSS propio.
+- **Sin relleno de color:** sellos, tipos y estados son `Chip` (contorno) y los avisos que solo orientan, `Note`; `Alert` queda para errores y advertencias reales. El panel editorial usa `Section` y los botones y campos compactos de `components/styles.ts` (36–40 px con puntero fino, 44 px al tocar).
+- **Tarjeta y pieza:** sello (`SealChip`) y «Fuentes» arriba a la derecha; abajo, Guardar, Compartir (copia el enlace) y «ver cómo lo sabemos». `SummaryBlock` va plegado si hay video; sin video, la tarjeta muestra `FactsRow`.
 - **Pestaña:** `useDocumentTitle` con el nombre de la sección, nunca el titular; `AgoraPage` pone el logo.
 - El inicio es finito: sin «cargar más» ni desplazamiento infinito.
 - **Temas y series** (`editorial/organizacion`): «Eliminar» solo aparece si no tienen ninguna pieza (`articleCount` 0); sin piezas publicadas llevan «No visible». Inicio y los filtros de Explorar ya reciben solo los que tienen una publicada: el cliente no filtra.

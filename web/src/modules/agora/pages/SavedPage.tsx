@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Alert, StateView } from "@/core/ui";
+import { StateView } from "@/core/ui";
 import { primaryButton } from "@/core/ui/styles";
 import { useAuth } from "@/core/auth";
 import { loginPath } from "@/core/routes";
@@ -12,6 +12,7 @@ import {
   LoadingState,
   Pager,
 } from "../components/Feedback";
+import { Note } from "../components/Note";
 import { Rail } from "../components/Rail";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { agoraPaths } from "../paths";
@@ -51,7 +52,7 @@ export function Component() {
       ) : null}
 
       {auth.status === "authenticated" && !allowed ? (
-        <Alert variant="info" message={strings.common.noPermission} />
+        <Note>{strings.common.noPermission}</Note>
       ) : null}
 
       {allowed && saved.isPending ? <LoadingState /> : null}
@@ -66,7 +67,7 @@ export function Component() {
         />
       ) : null}
       {saved.data && saved.data.items.length > 0 ? (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-3">
           {saved.data.items.map((article) => (
             <li key={article.id}>
               <ArticleCard article={article} />

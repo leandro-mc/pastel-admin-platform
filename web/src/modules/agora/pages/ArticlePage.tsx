@@ -1,32 +1,41 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, PencilLine } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { isApiError } from "@/core/api";
 import { useCrumbLabel } from "@/core/crumbs";
-import { Badge, StateView } from "@/core/ui";
+import { StateView } from "@/core/ui";
 import { secondaryButton } from "@/core/ui/styles";
 import { useArticle } from "../api/queries";
 import type { ArticleDetail } from "../api/schemas";
 import { ArticleActions } from "../components/ArticleActions";
+import { Chip } from "../components/Chip";
 import { ContentTypeBadge, VideoChip } from "../components/ContentTypeBadge";
+import { FactsRow } from "../components/FactsRow";
 import { AgoraPage, LoadError, LoadingState } from "../components/Feedback";
-import { SealBar, SealExplanation } from "../components/SealBadge";
+import { Rail } from "../components/Rail";
+import { SealChip, SealExplanation } from "../components/SealBadge";
+import { SummaryBlock } from "../components/SummaryBlock";
+import { VideoFacade } from "../components/VideoFacade";
 import {
   cardClass,
+  chipClass,
   flushClass,
+  focusRing,
   linkClass,
-  serifClass,
+  quietLinkClass,
+  titleClass,
 } from "../components/styles";
-import { VideoFacade } from "../components/VideoFacade";
-import { Rail } from "../components/Rail";
 import { MarkdownView } from "../lib/MarkdownView";
 import { formatDate, formatDateOnly } from "../lib/format";
+import { scrollToSection } from "../lib/scrollToSection";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { agoraPaths, exploreUrl } from "../paths";
 import { strings } from "../strings";
 
-const h2 = "text-lg font-bold text-fg";
+const h2 = "text-base font-bold text-fg";
+const section = "flex scroll-mt-4 flex-col gap-2 focus:outline-none";
+const topicLink = `${chipClass} text-accent-strong hover:bg-accent-soft ${focusRing}`;
 
-/** Pieza completa: «En 20 segundos», qué se sabe y qué no, fuentes, correcciones y cómo se sabe (sello y alcance). */
+/** Pieza completa: encabezado como el de la tarjeta, «En 20 segundos», qué se sabe y qué no, fuentes, correcciones y cómo se sabe. */
 export function Component() {
   const { slug = "" } = useParams();
   const query = useArticle(slug);
@@ -59,6 +68,7 @@ export function Component() {
 
 function ArticleView({ article }: { article: ArticleDetail }) {
   const { card } = article;
+  const facts = card.facts ?? [];
   const blocks = [
     { id: "known", title: strings.article.known, text: article.knownText },
     {
@@ -71,59 +81,66 @@ function ArticleView({ article }: { article: ArticleDetail }) {
 
   return (
     <article
-      className={`${cardClass} ${flushClass} flex flex-col gap-5 sm:p-5`}
+      className={`${cardClass} ${flushClass} flex flex-col gap-3.5 sm:p-5`}
     >
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <header className="flex flex-col gap-2.5">
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden="true"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-bold text-accent-strong"
+          >
+            {card.authorName.slice(0, 1).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-fg">
+              {card.authorName}
+            </p>
+            <p className="text-xs text-muted">
+              {[
+                card.publishedAt ? formatDate(card.publishedAt) : null,
+                strings.common.updated(formatDate(article.updatedAt)),
+                strings.card.minutes(card.readingMinutes),
+                article.periodLabel,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2.5">
+            <SealChip seal={card.seal} />
+            <a
+              href="#art-sources"
+              onClick={scrollToSection("art-sources")}
+              className={`${quietLinkClass} text-xs`}
+            >
+              {strings.card.sources(card.sourceCount)}
+            </a>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
           <ContentTypeBadge type={card.contentType} />
           {article.video ? <VideoChip /> : null}
-        </div>
-        <h1 className={`${serifClass} text-3xl text-fg`}>{card.title}</h1>
-        <p className="text-sm text-muted">
-          {[
-            strings.common.by(card.authorName),
-            card.publishedAt
-              ? strings.common.published(formatDate(card.publishedAt))
-              : null,
-            strings.common.updated(formatDate(article.updatedAt)),
-            strings.common.readingMinutes(card.readingMinutes),
-            article.periodLabel,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-        <p className="text-sm">
           <Link
             to={exploreUrl({ categoria: card.categorySlug })}
-            className={linkClass}
+            className={topicLink}
           >
             {card.categoryName}
           </Link>
           {card.seriesName && card.seriesSlug ? (
-            <>
-              {" · "}
-              <Link
-                to={exploreUrl({ serie: card.seriesSlug })}
-                className={linkClass}
-              >
-                {strings.article.seriesPart(card.seriesName, card.seriesOrder)}
-              </Link>
-            </>
+            <Link
+              to={exploreUrl({ serie: card.seriesSlug })}
+              className={topicLink}
+            >
+              {strings.article.seriesPart(card.seriesName, card.seriesOrder)}
+            </Link>
           ) : null}
-        </p>
+        </div>
+
+        <h1 className={`${titleClass} text-2xl`}>{card.title}</h1>
       </header>
 
-      <section
-        aria-labelledby="art-summary"
-        className="rounded-lg bg-surface-sunken px-4 py-3"
-      >
-        <h2 id="art-summary" className="text-xs font-bold text-muted">
-          {strings.article.summary}
-        </h2>
-        <p className="text-lg leading-relaxed text-fg">{card.summary}</p>
-      </section>
-
-      <SealBar seal={card.seal} />
+      <SummaryBlock summary={card.summary} collapsible={Boolean(article.video)} />
 
       {article.video ? (
         <section aria-label={strings.article.video}>
@@ -131,17 +148,23 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         </section>
       ) : null}
 
+      <FactsRow facts={facts} />
+
       {article.corrections.length > 0 ? (
         <section
           aria-labelledby="art-corrections"
-          className="flex flex-col gap-2 rounded-lg bg-info-soft p-4"
+          className="flex flex-col gap-2 rounded-lg border border-line bg-surface-sunken p-3.5"
         >
-          <h2 id="art-corrections" className={h2}>
+          <h2 id="art-corrections" className={`${h2} flex items-center gap-1.5`}>
+            <PencilLine aria-hidden="true" size={16} className="text-muted" />
             {strings.article.corrections}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1.5">
             {article.corrections.map((correction) => (
-              <li key={correction.id} className="leading-relaxed text-fg">
+              <li
+                key={correction.id}
+                className="text-sm leading-relaxed text-fg"
+              >
                 <span className="font-semibold">
                   {strings.article.correctedOn(
                     formatDate(correction.correctedAt),
@@ -156,17 +179,14 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       ) : null}
 
       {blocks.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           {blocks.map((block) => (
             <section
               key={block.id}
               aria-labelledby={`art-${block.id}`}
-              className="flex flex-col gap-1 border-l-4 border-line pl-3.5"
+              className="flex flex-col gap-0.5 border-l-4 border-line pl-3"
             >
-              <h2
-                id={`art-${block.id}`}
-                className="text-base font-bold text-fg"
-              >
+              <h2 id={`art-${block.id}`} className={h2}>
                 {block.title}
               </h2>
               <p className="leading-relaxed text-fg-secondary">{block.text}</p>
@@ -176,7 +196,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       ) : null}
 
       {article.body.trim() !== "" ? (
-        <section aria-labelledby="art-body" className="flex flex-col gap-3">
+        <section aria-labelledby="art-body" className="flex flex-col gap-2.5">
           <h2 id="art-body" className={h2}>
             {strings.article.body}
           </h2>
@@ -184,8 +204,13 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         </section>
       ) : null}
 
-      <section aria-labelledby="art-sources" className="flex flex-col gap-3">
-        <h2 id="art-sources" className={h2}>
+      <section
+        id="art-sources"
+        tabIndex={-1}
+        aria-labelledby="art-sources-title"
+        className={section}
+      >
+        <h2 id="art-sources-title" className={h2}>
           {strings.article.sources}
         </h2>
         {article.sources.length === 0 ? (
@@ -195,7 +220,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
             {article.sources.map((source) => (
               <li
                 key={`${source.url}-${source.title}`}
-                className="border-t border-line py-2.5 leading-relaxed text-fg"
+                className="border-t border-line py-2 leading-relaxed text-fg"
               >
                 <a
                   href={source.url}
@@ -208,7 +233,7 @@ function ArticleView({ article }: { article: ArticleDetail }) {
                   <span className="sr-only">{strings.article.openSource}</span>
                 </a>
                 <span className="ml-2 align-middle">
-                  <Badge>{strings.article.sourceKinds[source.kind]}</Badge>
+                  <Chip>{strings.article.sourceKinds[source.kind]}</Chip>
                 </span>
                 <p className="text-sm text-muted">
                   {[source.author, formatDateOnly(source.publishedOn)]
@@ -226,17 +251,22 @@ function ArticleView({ article }: { article: ArticleDetail }) {
         )}
       </section>
 
-      <section aria-labelledby="art-how" className="flex flex-col gap-3">
-        <h2 id="art-how" className={h2}>
+      <section
+        id="art-how"
+        tabIndex={-1}
+        aria-labelledby="art-how-title"
+        className={section}
+      >
+        <h2 id="art-how-title" className={h2}>
           {strings.article.howWeKnow}
         </h2>
         <SealExplanation seal={card.seal} />
         {article.verifications.length > 0 ? (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2.5">
             {article.verifications.map((verification) => (
               <li
                 key={verification.id}
-                className="flex flex-col gap-1 border-t border-line pt-3"
+                className="flex flex-col gap-1 border-t border-line pt-2.5"
               >
                 <p className="text-sm font-semibold text-fg">
                   {strings.article.verificationBy(
@@ -277,16 +307,16 @@ function ArticleView({ article }: { article: ArticleDetail }) {
       {article.tags.length > 0 ? (
         <section
           aria-label={strings.article.tagsLabel}
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-1.5"
         >
-          <span className="text-sm font-semibold text-muted">
+          <span className="text-xs font-semibold text-muted">
             {strings.article.tagsLabel}:
           </span>
           {article.tags.map((tag) => (
             <Link
               key={tag}
               to={exploreUrl({ q: tag })}
-              className="rounded-full border border-line bg-surface px-3 py-1 text-sm text-fg hover:bg-accent-soft"
+              className={`inline-flex min-h-8 items-center rounded-full border border-line bg-surface-sunken px-2.5 text-xs font-medium text-fg-secondary hover:bg-accent-soft pointer-coarse:min-h-11 ${focusRing}`}
             >
               {tag}
             </Link>

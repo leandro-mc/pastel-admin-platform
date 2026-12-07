@@ -94,6 +94,9 @@ export type SourceInput = {
   contextNote: string;
 };
 
+/** Dato clave: encabezado corto y explicación. Las filas totalmente vacías las ignora el servidor. */
+export type FactInput = { label: string; text: string };
+
 export type ArticleInput = {
   title: string;
   summary: string;
@@ -108,6 +111,7 @@ export type ArticleInput = {
   periodLabel: string;
   tags: string[];
   sources: SourceInput[];
+  facts: FactInput[];
   video: { url: string; title: string; note: string };
 };
 
@@ -139,6 +143,7 @@ export function toArticleBody(input: ArticleInput, version?: number) {
       kind: source.kind,
       contextNote: orNull(source.contextNote),
     })),
+    facts: input.facts.map((fact) => ({ label: fact.label, text: fact.text })),
     video:
       input.video.url.trim() === ""
         ? null

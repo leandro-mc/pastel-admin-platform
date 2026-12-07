@@ -1,10 +1,12 @@
 import { Leaf } from "lucide-react";
-import type { ReactNode } from "react";
-import { Button, CheckboxField, StateView } from "@/core/ui";
+import { useId, type ReactNode } from "react";
+import { Button, StateView } from "@/core/ui";
+import "../assets/fonts.css";
 import { describeError } from "../lib/format";
 import { useCalmMode } from "../lib/preferences";
 import { useAgoraFavicon } from "../lib/useDocumentTitle";
 import { strings } from "../strings";
+import { cardClass, fontClass, focusRing } from "./styles";
 
 export function LoadingState() {
   return <StateView status="loading" title={strings.common.loading} />;
@@ -35,22 +37,43 @@ export function LoadError({
   );
 }
 
-/** Interruptor del modo calma (AG-CAL-01). */
+/**
+ * Interruptor del modo calma (AG-CAL-01): icono, texto y un interruptor a la derecha. El estado lo da `aria-checked`
+ * (y la posición del botón), no solo el color.
+ */
 export function CalmToggle() {
   const [calm, setCalm] = useCalmMode();
+  const id = useId();
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-line bg-surface px-3 py-2">
-      <Leaf
+    <div className={`${cardClass} flex items-center gap-3 p-3!`}>
+      <span
         aria-hidden="true"
-        size={18}
-        className="mt-3 shrink-0 text-accent-strong"
-      />
-      <CheckboxField
-        label={strings.calm.label}
-        description={strings.calm.hint}
-        checked={calm}
-        onChange={(event) => setCalm(event.target.checked)}
-      />
+        className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong"
+      >
+        <Leaf size={20} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p id={`${id}-label`} className="text-sm font-bold text-fg">
+          {strings.calm.label}
+        </p>
+        <p id={`${id}-hint`} className="text-xs leading-snug text-muted">
+          {strings.calm.hint}
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={calm}
+        aria-labelledby={`${id}-label`}
+        aria-describedby={`${id}-hint`}
+        onClick={() => setCalm(!calm)}
+        className={`group relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-line-strong transition-colors aria-checked:bg-accent pointer-coarse:h-7 pointer-coarse:w-12 ${focusRing}`}
+      >
+        <span
+          aria-hidden="true"
+          className="ml-0.5 size-5 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-5 pointer-coarse:size-6 pointer-coarse:group-aria-checked:translate-x-5"
+        />
+      </button>
     </div>
   );
 }
@@ -108,7 +131,7 @@ export function AgoraPage({
     return (
       <div
         data-module="agora"
-        className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6"
+        className={`${fontClass} mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 py-4 sm:px-6`}
       >
         {children}
       </div>
@@ -117,7 +140,7 @@ export function AgoraPage({
   return (
     <div
       data-module="agora"
-      className="mx-auto grid w-full max-w-6xl items-start justify-center gap-5 px-3 py-4 sm:px-6 xl:grid-cols-[minmax(0,42rem)_19rem]"
+      className={`${fontClass} mx-auto grid w-full max-w-6xl items-start justify-center gap-4 px-3 py-4 sm:px-6 xl:grid-cols-[minmax(0,42rem)_19rem]`}
     >
       <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">
         {children}

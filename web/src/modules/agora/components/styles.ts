@@ -1,4 +1,8 @@
-/* Estilos compartidos de Ágora, tomados del prototipo aprobado. */
+/* Estilos compartidos de Ágora. Tipografía: Inter autoalojada (`assets/fonts.css`) bajo la familia «Agora Inter». */
+
+/** Tipografía del módulo; si la fuente no carga, cae a la del sistema. */
+export const fontClass =
+  "font-['Agora_Inter',ui-sans-serif,system-ui,sans-serif]";
 
 /** Tarjeta blanca del flujo y de la columna lateral. */
 export const cardClass = "rounded-xl border border-line bg-surface p-4";
@@ -6,12 +10,32 @@ export const cardClass = "rounded-xl border border-line bg-surface p-4";
 /** Publicaciones en el teléfono: de borde a borde (anula el margen `px-3` de la página) para no perder ancho. */
 export const flushClass = "max-sm:-mx-3 max-sm:rounded-none max-sm:border-x-0";
 
-/** Titulares en serifa (Source Serif 4 si está instalada; si no, Georgia). */
-export const serifClass =
-  "font-['Source_Serif_4',Georgia,serif] font-bold leading-tight";
+/** Titulares: Inter en negrita, sin serifa. */
+export const titleClass = "font-bold leading-snug tracking-tight text-fg";
 
 export const linkClass =
   "font-medium text-accent-strong underline underline-offset-4 hover:no-underline";
 
+/** Enlace discreto (sin subrayado hasta pasar el cursor), para «Fuentes» y «ver cómo lo sabemos». */
+export const quietLinkClass =
+  "inline-flex items-center gap-1 rounded-md font-semibold text-accent-strong hover:underline hover:underline-offset-4 focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
+
+/** Etiqueta de contorno: sin relleno, texto e icono del mismo color que el borde (el color lo pone `Chip`). */
 export const chipClass =
   "inline-flex items-center gap-1 rounded-full border border-current px-2.5 py-0.5 text-xs font-bold";
+
+export const focusRing =
+  "focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
+
+/**
+ * Campos del panel editorial más bajos que los del kit (40 px con puntero fino, 44 px al tocar). Se aplica al contenedor:
+ * el selector de descendiente pesa más que la clase del campo, así no hace falta tocar `core/ui`.
+ */
+export const compactFields =
+  "[&_input]:min-h-10 [&_select]:min-h-10 [&_input]:rounded-lg [&_select]:rounded-lg [&_textarea]:rounded-lg pointer-coarse:[&_input]:min-h-11 pointer-coarse:[&_select]:min-h-11";
+
+/** Botón del kit más bajo (36 px con puntero fino, 44 px al tocar), para el panel editorial. */
+export const compactButton = "min-h-9! px-3! pointer-coarse:min-h-11!";
+
+/** Acción discreta de una tarjeta o pieza (guardar, compartir…): compacta con puntero fino y de 44 px al tocar. */
+export const subtleAction = `inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted hover:bg-accent-soft hover:text-accent-strong pointer-coarse:min-h-11 disabled:opacity-60 ${focusRing}`;

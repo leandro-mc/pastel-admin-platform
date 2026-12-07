@@ -4,7 +4,6 @@ import { isApiError } from "@/core/api";
 import { useNotify } from "@/core/notifications";
 import {
   Alert,
-  Badge,
   Button,
   CheckboxField,
   ConfirmDialog,
@@ -20,8 +19,16 @@ import {
 } from "../../api/mutations";
 import { useNews } from "../../api/queries";
 import type { News } from "../../api/schemas";
+import { Chip } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState, Pager } from "../../components/Feedback";
+import {
+  cardClass,
+  compactButton,
+  focusRing,
+  linkClass,
+  titleClass,
+} from "../../components/styles";
 import { TextAreaField } from "../../components/TextAreaField";
 import { describeError, formatDateOnly } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
@@ -52,7 +59,7 @@ export function Component() {
       actions={
         <button
           type="button"
-          className={primaryButton}
+          className={`${primaryButton} ${compactButton}`}
           onClick={() => setEditing("new")}
         >
           {n.newLink}
@@ -85,29 +92,36 @@ function NewsList({ onEdit }: { onEdit: (item: News) => void }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
         {news.data.items.map((item) => (
-          <li
-            key={item.id}
-            className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4"
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              {item.isFeatured ? (
-                <Badge variant="accent">{strings.news.featured}</Badge>
-              ) : null}
-              {item.topic ? <Badge>{item.topic}</Badge> : null}
-            </div>
-            <h2 className="text-base font-bold text-fg">{item.headline}</h2>
+          <li key={item.id} className={`${cardClass} flex flex-col gap-1.5`}>
+            {item.isFeatured || item.topic ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {item.isFeatured ? (
+                  <Chip tone="accent">{strings.news.featured}</Chip>
+                ) : null}
+                {item.topic ? <Chip>{item.topic}</Chip> : null}
+              </div>
+            ) : null}
+            <h2 className={`text-base ${titleClass}`}>{item.headline}</h2>
             <p className="text-sm text-fg-secondary">{item.contextNote}</p>
             <p className="text-xs text-muted">
               {item.outlet} · {formatDateOnly(item.publishedOn)}
             </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="secondary" onClick={() => onEdit(item)}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                variant="secondary"
+                className={compactButton}
+                onClick={() => onEdit(item)}
+              >
                 <Pencil aria-hidden="true" size={16} />
                 {strings.editorial.common.edit}
               </Button>
-              <Button variant="danger" onClick={() => setToDelete(item)}>
+              <Button
+                variant="quietDanger"
+                className={compactButton}
+                onClick={() => setToDelete(item)}
+              >
                 <Trash2 aria-hidden="true" size={16} />
                 {strings.editorial.common.delete}
               </Button>
@@ -115,7 +129,7 @@ function NewsList({ onEdit }: { onEdit: (item: News) => void }) {
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="inline-flex items-center gap-1 text-sm font-medium text-accent-strong underline underline-offset-4 hover:no-underline"
+                className={`inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-sm pointer-coarse:min-h-11 ${linkClass} ${focusRing}`}
               >
                 {strings.news.readAt(item.outlet)}
                 <ExternalLink aria-hidden="true" size={14} />

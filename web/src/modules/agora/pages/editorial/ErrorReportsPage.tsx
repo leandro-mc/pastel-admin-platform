@@ -1,13 +1,20 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
-import { Badge, Button, SelectField, StateView } from "@/core/ui";
+import { Button, SelectField, StateView } from "@/core/ui";
 import { useResolveReport } from "../../api/mutations";
 import { useErrorReports } from "../../api/queries";
 import type { ErrorReport } from "../../api/schemas";
+import { Chip } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState, Pager } from "../../components/Feedback";
 import { PromptDialog } from "../../components/PromptDialog";
+import {
+  cardClass,
+  compactButton,
+  compactFields,
+  focusRing,
+} from "../../components/styles";
 import { formatDate } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
 import { agoraPaths } from "../../paths";
@@ -43,7 +50,7 @@ function ReportList() {
 
   return (
     <>
-      <div className="max-w-xs">
+      <div className={`max-w-xs ${compactFields}`}>
         <SelectField
           label={r.statusFilter}
           value={status}
@@ -70,28 +77,23 @@ function ReportList() {
         <StateView status="empty" title={r.empty} />
       ) : null}
       {reports.data && reports.data.items.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-2">
           {reports.data.items.map((report) => (
-            <li
-              key={report.id}
-              className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4"
-            >
+            <li key={report.id} className={`${cardClass} flex flex-col gap-1.5`}>
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to={agoraPaths.article(report.articleSlug)}
-                  className="font-semibold text-fg hover:underline"
+                  className={`rounded-sm font-bold text-fg hover:underline ${focusRing}`}
                 >
                   {report.articleTitle}
                 </Link>
-                <Badge
-                  variant={report.status === "received" ? "warning" : "neutral"}
-                >
+                <Chip tone={report.status === "received" ? "warning" : "neutral"}>
                   {report.status === "received"
                     ? r.received
                     : report.status === "resolved"
                       ? r.resolved
                       : r.dismissed}
-                </Badge>
+                </Chip>
               </div>
               <p className="leading-relaxed text-fg">{report.text}</p>
               <p className="text-xs text-muted">
@@ -104,8 +106,9 @@ function ReportList() {
                 </p>
               ) : null}
               {report.status === "received" ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   <Button
+                    className={compactButton}
                     onClick={() => {
                       resolve.reset();
                       setTarget({ report, outcome: "resolved" });
@@ -115,6 +118,7 @@ function ReportList() {
                   </Button>
                   <Button
                     variant="secondary"
+                    className={compactButton}
                     onClick={() => {
                       resolve.reset();
                       setTarget({ report, outcome: "dismissed" });

@@ -1,7 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
-import { Badge, StateView, TextField } from "@/core/ui";
+import { StateView, TextField } from "@/core/ui";
 import { useNews } from "../api/queries";
+import { Chip } from "../components/Chip";
 import {
   AgoraPage,
   CalmToggle,
@@ -10,6 +11,7 @@ import {
   Pager,
 } from "../components/Feedback";
 import { Rail } from "../components/Rail";
+import { cardClass, quietLinkClass, titleClass } from "../components/styles";
 import { formatDateOnly } from "../lib/format";
 import { useCalmMode } from "../lib/preferences";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -59,22 +61,19 @@ export function Component() {
             <StateView status="empty" title={strings.news.empty} />
           ) : null}
           {news.data && news.data.items.length > 0 ? (
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-3">
               {news.data.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5 shadow-sm"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    {item.isFeatured ? (
-                      <Badge variant="accent">{strings.news.featured}</Badge>
-                    ) : null}
-                    {item.topic ? <Badge>{item.topic}</Badge> : null}
-                  </div>
-                  <h2 className="text-lg font-bold tracking-tight text-fg">
-                    {item.headline}
-                  </h2>
-                  <p className="leading-relaxed text-fg-secondary">
+                <li key={item.id} className={`${cardClass} flex flex-col gap-1.5`}>
+                  {item.isFeatured || item.topic ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {item.isFeatured ? (
+                        <Chip tone="accent">{strings.news.featured}</Chip>
+                      ) : null}
+                      {item.topic ? <Chip>{item.topic}</Chip> : null}
+                    </div>
+                  ) : null}
+                  <h2 className={`${titleClass} text-base`}>{item.headline}</h2>
+                  <p className="text-sm leading-relaxed text-fg-secondary">
                     {item.contextNote}
                   </p>
                   <p className="text-xs text-muted">
@@ -84,7 +83,7 @@ export function Component() {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    className="inline-flex w-fit items-center gap-1 text-sm font-medium text-accent-strong underline underline-offset-4 hover:no-underline"
+                    className={`${quietLinkClass} w-fit text-sm`}
                   >
                     {strings.news.readAt(item.outlet)}
                     <ExternalLink aria-hidden="true" size={14} />

@@ -2,15 +2,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { isApiError } from "@/core/api";
 import { useNotify } from "@/core/notifications";
-import {
-  Alert,
-  Badge,
-  Button,
-  ConfirmDialog,
-  Dialog,
-  Panel,
-  TextField,
-} from "@/core/ui";
+import { Alert, Button, ConfirmDialog, Dialog, TextField } from "@/core/ui";
 import {
   useDeleteTaxonomy,
   useSaveTaxonomy,
@@ -18,8 +10,11 @@ import {
 } from "../../api/mutations";
 import { useEditorialTaxonomy } from "../../api/queries";
 import type { TaxonomyItem } from "../../api/schemas";
+import { Chip } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState } from "../../components/Feedback";
+import { Section } from "../../components/Section";
+import { compactButton } from "../../components/styles";
 import { TextAreaField } from "../../components/TextAreaField";
 import { describeError } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
@@ -67,27 +62,31 @@ function Body() {
     addLabel: string,
     items: TaxonomyItem[],
   ) => (
-    <Panel
+    <Section
       title={title}
       actions={
-        <Button variant="secondary" onClick={() => setEditing({ kind })}>
+        <Button
+          variant="secondary"
+          className={compactButton}
+          onClick={() => setEditing({ kind })}
+        >
           {addLabel}
         </Button>
       }
     >
       {items.length === 0 ? (
-        <p className="text-fg-secondary">{o.empty}</p>
+        <p className="text-sm text-fg-secondary">{o.empty}</p>
       ) : null}
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
         {items.map((item) => (
           <li
             key={item.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2"
           >
             <span className="flex min-w-0 flex-col">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-fg">{item.name}</span>
-                {item.publishedCount === 0 ? <Badge>{o.hidden}</Badge> : null}
+                {item.publishedCount === 0 ? <Chip>{o.hidden}</Chip> : null}
               </span>
               <span className="text-xs text-muted">
                 {o.pieces(item.articleCount, item.publishedCount)} · /
@@ -99,9 +98,10 @@ function Body() {
                 </span>
               ) : null}
             </span>
-            <span className="flex flex-wrap items-center gap-2">
+            <span className="flex flex-wrap items-center gap-1">
               <Button
                 variant="ghost"
+                className={compactButton}
                 onClick={() => setEditing({ kind, item })}
               >
                 <Pencil aria-hidden="true" size={16} />
@@ -109,7 +109,8 @@ function Body() {
               </Button>
               {item.articleCount === 0 ? (
                 <Button
-                  variant="danger"
+                  variant="quietDanger"
+                  className={compactButton}
                   onClick={() => setRemoving({ kind, item })}
                 >
                   <Trash2 aria-hidden="true" size={16} />
@@ -120,7 +121,7 @@ function Body() {
           </li>
         ))}
       </ul>
-    </Panel>
+    </Section>
   );
 
   return (

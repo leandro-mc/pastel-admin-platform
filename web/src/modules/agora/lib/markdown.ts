@@ -49,7 +49,60 @@ const INLINE_RULES: InlineRule[] = [
   { type: "em", pattern: /\*(?!\s)(.+?)\*|(?<![\w])_(?!\s)(.+?)_(?![\w])/ },
 ];
 
+/**
+ * Escapes: `\*`, `\_`, `\#`… muestran el carácter tal cual. El editor los usa para que un texto con asteriscos o con «1.» al
+ * principio no se convierta en formato. Se enmascaran con caracteres de uso privado antes de aplicar las reglas y se
+ * restituyen en los nodos de texto. `&lt;` y `&amp;` se leen como `<` y `&` (el servidor quita lo que parece una etiqueta HTML).
+ */
+const ESCAPABLE = "\\`*_{}[]()#+-.!>|<~";
+const MASK_BASE = 0xe000;
+const MASK_PATTERN = /\\([\\`*_{}[\]()#+\-.!>|<~])/g;
+const MASKED = /[-]/g;
+
+function mask(source: string): string {
+  return source
+    .replace(MASKED, "")
+    .replace(MASK_PATTERN, (_match, char: string) =>
+      String.fromCharCode(MASK_BASE + ESCAPABLE.indexOf(char)),
+    );
+}
+
+function unmask(text: string): string {
+  return text.replace(
+    MASKED,
+    (char) => ESCAPABLE[char.charCodeAt(0) - MASK_BASE] ?? char,
+  );
+}
+
+const decodeEntities = (text: string) =>
+  text.replace(/&(lt|amp);/g, (_match, name: string) =>
+    name === "lt" ? "<" : "&",
+  );
+
+function restore(nodes: Inline[]): Inline[] {
+  return nodes.map((node): Inline => {
+    switch (node.type) {
+      case "text":
+        return { type: "text", text: decodeEntities(unmask(node.text)) };
+      case "code":
+        return { type: "code", text: unmask(node.text) };
+      case "link":
+        return {
+          type: "link",
+          href: unmask(node.href),
+          children: restore(node.children),
+        };
+      default:
+        return { ...node, children: restore(node.children) };
+    }
+  });
+}
+
 export function parseInline(source: string): Inline[] {
+  return restore(parseMasked(mask(source)));
+}
+
+function parseMasked(source: string): Inline[] {
   const result: Inline[] = [];
   let rest = source;
 
@@ -81,7 +134,7 @@ export function parseInline(source: string): Inline[] {
         result.push({ type: "code", text: match[1] ?? "" });
         break;
       case "link": {
-        const children = parseInline(match[1] ?? "");
+        const children = parseMasked(match[1] ?? "");
         const href = match[2] ?? "";
         if (isSafeHref(href)) result.push({ type: "link", href, children });
         else result.push(...children);
@@ -90,13 +143,13 @@ export function parseInline(source: string): Inline[] {
       case "strong":
         result.push({
           type: "strong",
-          children: parseInline(match[1] ?? match[2] ?? ""),
+          children: parseMasked(match[1] ?? match[2] ?? ""),
         });
         break;
       case "em":
         result.push({
           type: "em",
-          children: parseInline(match[1] ?? match[2] ?? ""),
+          children: parseMasked(match[1] ?? match[2] ?? ""),
         });
         break;
     }

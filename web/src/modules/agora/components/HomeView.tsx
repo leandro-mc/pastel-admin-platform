@@ -8,9 +8,9 @@ import { agoraPaths, exploreUrl } from "../paths";
 import { strings } from "../strings";
 import { ArticleCard } from "./ArticleCard";
 import { ContentTypeBadge } from "./ContentTypeBadge";
-import { sealLabel } from "./SealBadge";
+import { SealChip } from "./SealBadge";
 import { SearchBox } from "./SearchBox";
-import { cardClass, flushClass, serifClass } from "./styles";
+import { cardClass, flushClass, focusRing, titleClass } from "./styles";
 
 /** Posición del flujo en la que aparece «Hoy en 5 minutos»: no es lo primero que se ve. */
 const PICKS_AFTER = 2;
@@ -21,32 +21,33 @@ function DailyPicks({ data }: { data: Home }) {
   return (
     <section
       aria-label={strings.home.eyebrow}
-      className={`${cardClass} ${flushClass} border-l-5 border-l-accent`}
+      className={`${cardClass} ${flushClass} py-2.5!`}
     >
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 w-full items-center gap-3 rounded-lg text-left focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
+        className={`flex min-h-10 w-full items-center gap-3 rounded-lg text-left pointer-coarse:min-h-11 ${focusRing}`}
       >
-        <Clock3
+        <span
           aria-hidden="true"
-          size={22}
-          className="shrink-0 text-accent-strong"
-        />
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong"
+        >
+          <Clock3 size={19} />
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-base font-bold text-fg">
+          <span className="block text-sm font-bold text-fg">
             {strings.home.eyebrow}
           </span>
-          <span className="block text-sm text-muted">
+          <span className="block text-xs text-muted">
             {strings.common.pieces(data.dailyPicks.length)} ·{" "}
             {strings.home.totalTime(data.dailyPicksMinutes)}
           </span>
         </span>
         <ChevronDown
           aria-hidden="true"
-          size={20}
-          className={`shrink-0 text-muted ${open ? "rotate-180" : ""}`}
+          size={18}
+          className={`shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
       {open ? (
@@ -58,14 +59,14 @@ function DailyPicks({ data }: { data: Home }) {
             >
               <Link
                 to={agoraPaths.article(article.slug)}
-                className="font-bold text-fg underline-offset-4 hover:underline"
+                className="text-sm font-bold text-fg underline-offset-4 hover:underline"
               >
                 {article.title}
               </Link>
-              <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+              <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
                 {strings.card.minutes(article.readingMinutes)}
                 <ContentTypeBadge type={article.contentType} />
-                {sealLabel(article.seal)}
+                <SealChip seal={article.seal} />
               </p>
             </li>
           ))}
@@ -116,7 +117,7 @@ export function HomeView({ data }: { data: Home }) {
         aria-labelledby="agora-end"
         className="flex flex-col items-center gap-2 py-6 text-center"
       >
-        <h2 id="agora-end" className={`${serifClass} text-xl text-fg`}>
+        <h2 id="agora-end" className={`${titleClass} text-xl`}>
           {strings.home.endTitle}
         </h2>
         <p className="text-muted">{strings.rail.endShort}</p>
