@@ -42,6 +42,7 @@ describe("agora · prompt para la IA de noticias", () => {
   const catalog: NewsImportCatalog = {
     today: "2026-12-07",
     officialHosts: ["*.go.cr", "*.ac.cr", "bccr.fi.cr", "ccss.sa.cr"],
+    pressHosts: ["nacion.com", "crhoy.com"],
     total: 14,
     topics: [
       {
@@ -67,7 +68,7 @@ describe("agora · prompt para la IA de noticias", () => {
     ],
   };
 
-  it("la plantilla lleva los límites que valida el servidor y las cuatro marcas", () => {
+  it("la plantilla lleva los límites que valida el servidor y las cinco marcas", () => {
     expect(newsPromptTemplate).toContain("5 a 200");
     expect(newsPromptTemplate).toContain("2 a 100");
     expect(newsPromptTemplate).toContain("10 a 500");
@@ -78,17 +79,30 @@ describe("agora · prompt para la IA de noticias", () => {
       "FECHA_DE_HOY",
       "DATOS_DE_LA_SESION",
       "FUENTES_OFICIALES",
+      "FUENTES_DE_PRENSA",
       "TEMAS_EN_SEGUIMIENTO",
     ]) {
       expect(newsPromptTemplate).toContain(`{{${mark}}}`);
     }
   });
 
-  it("exige fuentes oficiales y excluye la prensa y las redes", () => {
-    expect(newsPromptTemplate).toContain("solo oficiales de Costa Rica");
-    expect(newsPromptTemplate).toContain("periódicos y noticieros");
+  it("prefiere lo oficial, acepta la prensa costarricense confiable y excluye redes, agregadores y acortadores", () => {
+    expect(newsPromptTemplate).toContain("oficiales primero, prensa confiable también");
+    expect(newsPromptTemplate).toContain("Prensa costarricense confiable");
+    expect(newsPromptTemplate).toContain("no opinión, editoriales, columnas");
     expect(newsPromptTemplate).toContain("redes sociales");
+    expect(newsPromptTemplate).toContain("agregadores");
     expect(newsPromptTemplate).toContain("acortadores");
+    expect(newsPromptTemplate).toContain("medios de otros países");
+  });
+
+  it("no deja a la IA sin salida cuando no puede abrir los sitios: busca, usa prensa, no inventa y avisa", () => {
+    expect(newsPromptTemplate).toContain("Si tu entorno limita el acceso");
+    expect(newsPromptTemplate).toContain("**búsqueda web**");
+    expect(newsPromptTemplate).toContain("busca el mismo hecho en la prensa de la lista B");
+    expect(newsPromptTemplate).toContain("Nunca lo construyas, lo completes ni lo adivines");
+    expect(newsPromptTemplate).toContain("no entregues ningún JSON");
+    expect(newsPromptTemplate).toContain("Para revisión humana");
   });
 
   it("agrega la fecha de hoy, las instrucciones, las fuentes y los temas con su última fecha", () => {
@@ -105,6 +119,8 @@ describe("agora · prompt para la IA de noticias", () => {
     expect(prompt).toContain("- `*.go.cr`: instituciones del Estado");
     expect(prompt).toContain("- `*.ac.cr`: universidades");
     expect(prompt).toContain("- `bccr.fi.cr` (y sus subdominios).");
+    // Prensa: los medios autorizados, en una línea.
+    expect(prompt).toContain("`nacion.com`, `crhoy.com`.");
     // Temas: nombre, cantidad, última fecha y titulares recientes; la barra de un titular no rompe la tabla.
     expect(prompt).toContain("Noticias registradas en total: 14.");
     expect(prompt).toContain(
@@ -118,7 +134,7 @@ describe("agora · prompt para la IA de noticias", () => {
     expect(buildNewsPrompt(null, catalog)).toContain("[ESCRIBA AQUÍ");
 
     const bare = buildNewsPrompt({ ...brief, topics: " ", dateRange: null }, catalog);
-    expect(bare).toContain("todos los temas en seguimiento de la sección 6");
+    expect(bare).toContain("todos los temas en seguimiento de la sección 7");
     expect(bare).toContain("desde la última fecha de cada tema hasta hoy");
   });
 
@@ -134,7 +150,8 @@ describe("agora · prompt para la IA de noticias", () => {
 
     // Las 03:00 UTC del 8 de diciembre son las 21:00 del 7 en Costa Rica.
     const offline = buildNewsPrompt(brief, null, new Date("2026-12-08T03:00:00Z"));
-    expect(offline).toContain("No se pudo consultar la lista exacta");
+    expect(offline).toContain("No se pudo consultar la lista exacta que acepta el sistema");
+    expect(offline).toContain("No se pudo consultar la lista exacta de medios");
     expect(offline).toContain("No se pudo consultar la lista de temas en seguimiento");
     expect(offline).toContain("Hoy es **2026-12-07**");
     expect(todayInCostaRica(new Date("2026-12-08T07:00:00Z"))).toBe("2026-12-08");

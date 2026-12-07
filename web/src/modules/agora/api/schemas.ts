@@ -326,8 +326,10 @@ export const newsImportItemSchema = z.object({
   status: importStatusSchema,
   newsId: z.string().nullable(),
   outlet: z.string().nullable(),
-  /** Dominio oficial del enlace (sin `www.`), para mostrar de dónde viene. */
+  /** Dominio del enlace (sin `www.`), para mostrar de dónde viene. */
   host: z.string().nullable(),
+  /** Clase de fuente: institución oficial o prensa autorizada. */
+  sourceKind: z.enum(["official", "press"]).nullable(),
   url: z.string().nullable(),
   topic: z.string().nullable(),
   topicCreated: z.boolean(),
@@ -353,11 +355,12 @@ const newsRecentSchema = z.object({
   publishedOn: z.string(),
 });
 
-/** Lo que el prompt de noticias necesita: la fecha de hoy, lo que se acepta como oficial y los temas en seguimiento. */
+/** Lo que el prompt de noticias necesita: la fecha de hoy, las fuentes oficiales y de prensa que se aceptan y los temas en seguimiento. */
 export const newsImportCatalogSchema = z.object({
   /** Hoy en Costa Rica (`AAAA-MM-DD`). */
   today: z.string(),
   officialHosts: z.array(z.string()),
+  pressHosts: z.array(z.string()),
   total: z.number(),
   topics: z.array(
     z.object({

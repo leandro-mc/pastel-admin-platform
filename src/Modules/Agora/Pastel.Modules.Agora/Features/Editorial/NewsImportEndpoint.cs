@@ -30,6 +30,7 @@ internal sealed record NewsImportItemResult(
     Guid? NewsId,
     string? Outlet,
     string? Host,
+    string? SourceKind,
     string? Url,
     string? Topic,
     bool TopicCreated,
@@ -50,10 +51,14 @@ internal sealed record NewsRecentDto(string Headline, string Outlet, DateOnly Pu
 /// <summary>Un tema de actualidad en seguimiento: cuántas noticias tiene, la fecha de la última y los titulares más recientes.</summary>
 internal sealed record NewsTopicDto(string Name, int Count, DateOnly LastPublishedOn, IReadOnlyList<NewsRecentDto> Recent);
 
-/// <summary><c>Today</c> es la fecha de hoy en Costa Rica; <c>OfficialHosts</c>, lo que el servidor acepta como fuente oficial.</summary>
+/// <summary>
+/// <c>Today</c> es la fecha de hoy en Costa Rica; <c>OfficialHosts</c> y <c>PressHosts</c>, lo que el servidor acepta como fuente
+/// oficial y como prensa confiable.
+/// </summary>
 internal sealed record NewsImportCatalogDto(
     string Today,
     IReadOnlyList<string> OfficialHosts,
+    IReadOnlyList<string> PressHosts,
     int Total,
     IReadOnlyList<NewsTopicDto> Topics,
     IReadOnlyList<NewsRecentDto> Untopiced);
@@ -61,7 +66,7 @@ internal sealed record NewsImportCatalogDto(
 /// <summary>
 /// Importación de noticias de actualidad (<c>agora.content.import</c>, y además <c>agora.content.manage</c> porque las noticias no tienen
 /// borrador: quedan visibles al importarlas). Cada elemento pasa las mismas reglas que una noticia escrita a mano y, además, su enlace
-/// debe ser de una <b>fuente oficial de Costa Rica</b> (<see cref="OfficialSources"/>), la fecha no puede ser futura ni de hace más de
+/// debe ser de una <b>fuente oficial de Costa Rica o de un medio de prensa costarricense autorizado</b> (<see cref="NewsSources"/>), la fecha no puede ser futura ni de hace más de
 /// un año, el tema es obligatorio y no puede repetirse ni el titular ni el enlace de una noticia ya registrada. Los inválidos y los
 /// repetidos se informan y se omiten sin afectar al resto. Con <c>DryRun</c> hace todo igual y no guarda nada.
 /// <para>
@@ -126,23 +131,23 @@ internal static class NewsImportEndpoint
         var now = clock.UtcNow;
         var today = TodayInCostaRica(clock);
         var known = await LoadKnownAsync(db, cancellationToken);
-        var extraHosts = options.Value.News.ExtraOfficialHosts;
+        var news = options.Value.News;
 
         var results = new List<NewsImportItemResult>(elements.Length);
         var toAdd = new List<NewsLink>();
         for (var index = 0; index < elements.Length; index++)
         {
-            results.Add(ReadOne(index, elements[index], dryRun, today, extraHosts, known, userId, now, toAdd));
+            results.Add(ReadOne(index, elements[index], dryRun, today, news, known, userId, now, toAdd));
         }
 
         if (!dryRun && toAdd.Count > 0)
         {
             db.NewsLinks.AddRange(toAdd);
             await db.SaveChangesAsync(cancellationToken);
-            foreach (var news in toAdd)
+            foreach (var added in toAdd)
             {
                 await EditorialSupport.AuditAsync(
-                    audit, user, "agora.news.imported", news.Id.ToString(), new { news.Headline, news.Outlet, news.Topic, news.PublishedOn }, cancellationToken);
+                    audit, user, "agora.news.imported", added.Id.ToString(), new { added.Headline, added.Outlet, added.Topic, added.PublishedOn }, cancellationToken);
             }
         }
 
@@ -172,14 +177,14 @@ internal static class NewsImportEndpoint
 
         return new Known(
             rows.Select(r => HeadlineKey(r.Headline)).ToHashSet(StringComparer.Ordinal),
-            rows.Select(r => OfficialSources.Key(r.Url)).ToHashSet(StringComparer.Ordinal),
+            rows.Select(r => NewsSources.Key(r.Url)).ToHashSet(StringComparer.Ordinal),
             topics);
     }
 
     private static string HeadlineKey(string headline) => headline.Trim().ToLower(CultureInfo.InvariantCulture);
 
     private static NewsImportItemResult ReadOne(
-        int index, JsonElement element, bool dryRun, DateOnly today, IEnumerable<string> extraHosts, Known known, Guid userId, DateTimeOffset now, List<NewsLink> toAdd)
+        int index, JsonElement element, bool dryRun, DateOnly today, NewsOptions sources, Known known, Guid userId, DateTimeOffset now, List<NewsLink> toAdd)
     {
         NewsImportItem? item;
         try
@@ -209,14 +214,15 @@ internal static class NewsImportEndpoint
             errors.Add("publishedOn", "Escriba la fecha de publicación como AAAA-MM-DD, por ejemplo 2026-12-03.");
         }
 
-        var url = OfficialSources.Clean(item.Url);
+        var url = NewsSources.Clean(item.Url);
         var valid = NewsEditorialEndpoints.ParseFields(new NewsInput(item.Headline, item.Outlet, publishedOn, url, item.ContextNote, item.Topic, false), errors);
 
         var warnings = new List<string>();
         var host = string.Empty;
-        if (!errors.Has("url") && !OfficialSources.IsOfficial(url, extraHosts, out host))
+        var sourceKind = NewsSourceKind.Official;
+        if (!errors.Has("url") && !NewsSources.TryClassify(url, sources.ExtraOfficialHosts, sources.ExtraPressHosts, out sourceKind, out host))
         {
-            errors.Add("url", "El enlace no es de una fuente oficial de Costa Rica. Solo se aceptan direcciones https de instituciones del Estado (.go.cr), universidades (.ac.cr) y las instituciones autorizadas.");
+            errors.Add("url", "El enlace no es de una fuente permitida. Solo se aceptan direcciones https de instituciones oficiales de Costa Rica (.go.cr, .ac.cr y las autorizadas) y de los medios de prensa costarricenses autorizados.");
         }
 
         if (valid.Topic is null or { Length: < 2 })
@@ -247,7 +253,7 @@ internal static class NewsImportEndpoint
         }
 
         var headlineKey = HeadlineKey(valid.Headline);
-        var urlKey = OfficialSources.Key(valid.Url);
+        var urlKey = NewsSources.Key(valid.Url);
         if (known.Headlines.Contains(headlineKey) || known.Urls.Contains(urlKey))
         {
             var field = known.Urls.Contains(urlKey) ? "url" : "headline";
@@ -263,7 +269,7 @@ internal static class NewsImportEndpoint
         known.Headlines.Add(headlineKey);
         known.Urls.Add(urlKey);
 
-        var news = new NewsLink
+        var link = new NewsLink
         {
             Headline = valid.Headline,
             Outlet = valid.Outlet,
@@ -275,12 +281,13 @@ internal static class NewsImportEndpoint
             CreatedAt = now,
             CreatedByUserId = userId,
         };
-        toAdd.Add(news);
-        return new NewsImportItemResult(index, valid.Headline, dryRun ? "ready" : "created", dryRun ? null : news.Id, valid.Outlet, host, valid.Url, topicName, topicCreated, publishedOn, null, warnings);
+        toAdd.Add(link);
+        var kindName = sourceKind == NewsSourceKind.Press ? "press" : "official";
+        return new NewsImportItemResult(index, valid.Headline, dryRun ? "ready" : "created", dryRun ? null : link.Id, valid.Outlet, host, kindName, valid.Url, topicName, topicCreated, publishedOn, null, warnings);
     }
 
     private static NewsImportItemResult Rejected(int index, string? headline, string status, FieldErrors errors) =>
-        new(index, headline ?? string.Empty, status, null, null, null, null, null, false, null, errors.ToDictionary(), []);
+        new(index, headline ?? string.Empty, status, null, null, null, null, null, null, false, null, errors.ToDictionary(), []);
 
     private static async Task<IResult> CatalogAsync(
         AgoraDbContext db, IClock clock, IOptions<AgoraOptions> options, CancellationToken cancellationToken)
@@ -317,7 +324,8 @@ internal static class NewsImportEndpoint
 
         return Results.Json(new NewsImportCatalogDto(
             TodayInCostaRica(clock).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            OfficialSources.Listing(options.Value.News.ExtraOfficialHosts),
+            NewsSources.Listing(options.Value.News.ExtraOfficialHosts),
+            NewsSources.PressListing(options.Value.News.ExtraPressHosts),
             total,
             topics,
             untopiced));

@@ -4,9 +4,9 @@ import { cell, inBullet, type PromptFile } from "./promptText";
 
 /**
  * El prompt general para la IA que busca noticias de actualidad (`assets/prompt-noticias-costa-rica.md`). Es la única copia: lleva
- * cuatro marcas (`{{FECHA_DE_HOY}}`, `{{DATOS_DE_LA_SESION}}`, `{{FUENTES_OFICIALES}}` y `{{TEMAS_EN_SEGUIMIENTO}}`) que
- * `buildNewsPrompt` reemplaza con la fecha de hoy, las instrucciones elegidas, las fuentes que el servidor acepta y los temas de
- * actualidad que ya se siguen (con su última fecha y sus titulares recientes).
+ * cinco marcas (`{{FECHA_DE_HOY}}`, `{{DATOS_DE_LA_SESION}}`, `{{FUENTES_OFICIALES}}`, `{{FUENTES_DE_PRENSA}}` y
+ * `{{TEMAS_EN_SEGUIMIENTO}}`) que `buildNewsPrompt` reemplaza con la fecha de hoy, las instrucciones elegidas, las fuentes
+ * oficiales y de prensa que el servidor acepta y los temas de actualidad que ya se siguen (con su última fecha y sus titulares).
  */
 export const newsPromptTemplate: string = template;
 
@@ -46,14 +46,14 @@ export function todayInCostaRica(now: Date = new Date()): string {
 function sessionBlock(brief: ResearchBrief | null): string {
   if (brief === null) {
     return [
-      "- **Temas a seguir en esta sesión:** [ESCRIBA AQUÍ los temas, o «todos» para seguir todos los de la sección 6]",
+      "- **Temas a seguir en esta sesión:** [ESCRIBA AQUÍ los temas, o «todos» para seguir todos los de la sección 7]",
       `- **Cantidad máxima de noticias a entregar:** ${DEFAULT_NEWS_PER_SESSION}`,
       "- **Periodo de publicación a buscar (opcional, hora de Costa Rica):** [ESCRIBA AQUÍ, por ejemplo «los últimos 7 días», o «desde la última fecha de cada tema»]",
     ].join("\n");
   }
   const topics =
     inBullet(brief.topics) ||
-    "todos los temas en seguimiento de la sección 6, primero los de actividad más reciente";
+    "todos los temas en seguimiento de la sección 7, primero los de actividad más reciente";
   return [
     `- **Temas a seguir en esta sesión:** ${topics}`,
     `- **Cantidad máxima de noticias a entregar:** ${brief.count}`,
@@ -79,6 +79,17 @@ function officialBlock(catalog: NewsImportCatalog | null): string {
         : `- \`${host}\` (y sus subdominios).`,
     )
     .join("\n");
+}
+
+/** Los medios de prensa autorizados, en una línea. */
+function pressBlock(catalog: NewsImportCatalog | null): string {
+  if (catalog === null) {
+    return "No se pudo consultar la lista exacta de medios que acepta el sistema. Usa solo medios costarricenses con trayectoria (por ejemplo La Nación, CRHoy, Teletica, Repretel, Diario Extra, El Observador, La República, El Financiero y Semanario Universidad); otro medio puede ser rechazado.";
+  }
+  if (catalog.pressHosts.length === 0) {
+    return "Por ahora no hay medios de prensa autorizados: usa solo las fuentes oficiales de la lista A.";
+  }
+  return `${catalog.pressHosts.map((host) => `\`${host}\``).join(", ")}.`;
 }
 
 const recentLine = (item: {
@@ -119,7 +130,7 @@ function topicsBlock(catalog: NewsImportCatalog | null): string {
 }
 
 /**
- * El prompt final tal como se le pasa a la IA. Las cuatro marcas se reemplazan en una sola pasada y con una función, así que lo que
+ * El prompt final tal como se le pasa a la IA. Las cinco marcas se reemplazan en una sola pasada y con una función, así que lo que
  * escribe la persona se inserta literal: ni se interpreta como patrón ni se vuelve a revisar en busca de marcas.
  */
 export function buildNewsPrompt(
@@ -128,7 +139,7 @@ export function buildNewsPrompt(
   now: Date = new Date(),
 ): string {
   return newsPromptTemplate.replace(
-    /\{\{(FECHA_DE_HOY|DATOS_DE_LA_SESION|FUENTES_OFICIALES|TEMAS_EN_SEGUIMIENTO)\}\}/g,
+    /\{\{(FECHA_DE_HOY|DATOS_DE_LA_SESION|FUENTES_OFICIALES|FUENTES_DE_PRENSA|TEMAS_EN_SEGUIMIENTO)\}\}/g,
     (_mark, name: string) => {
       switch (name) {
         case "FECHA_DE_HOY":
@@ -137,6 +148,8 @@ export function buildNewsPrompt(
           return sessionBlock(brief);
         case "FUENTES_OFICIALES":
           return officialBlock(catalog);
+        case "FUENTES_DE_PRENSA":
+          return pressBlock(catalog);
         default:
           return topicsBlock(catalog);
       }

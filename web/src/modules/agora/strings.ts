@@ -697,12 +697,12 @@ export const strings = {
     importNews: {
       title: "Importar noticias de actualidad",
       description:
-        "Solo administración. Cargue noticias que una IA de investigación buscó en fuentes oficiales de Costa Rica, dando seguimiento a los temas de actualidad que ya existen. Las noticias no tienen borrador: al importarlas quedan visibles en Actualidad.",
+        "Solo administración. Cargue noticias que una IA de investigación buscó en fuentes oficiales y en prensa costarricense confiable, dando seguimiento a los temas de actualidad que ya existen. Las noticias no tienen borrador: al importarlas quedan visibles en Actualidad.",
       needsManage:
         "Su cuenta puede preparar el prompt, pero importar noticias las publica de inmediato y exige además el permiso para gestionar contenido.",
       promptTitle: "Prompt para la IA de noticias",
       promptDescription:
-        "Las reglas para que la IA busque lo más reciente que las instituciones oficiales publicaron y que Ágora todavía no tiene. Se agregan solos la fecha de hoy, las fuentes que el sistema acepta y los temas en seguimiento, con su última fecha y sus últimos titulares. Copie o descargue el prompt ya completo.",
+        "Las reglas para que la IA busque lo más reciente que se publicó (instituciones oficiales primero y prensa costarricense confiable) y que Ágora todavía no tiene. Se agregan solos la fecha de hoy, las fuentes que el sistema acepta y los temas en seguimiento, con su última fecha y sus últimos titulares. Copie o descargue el prompt ya completo.",
       ...promptActions,
       briefs: {
         choose: "Seleccionar instrucciones",
@@ -717,7 +717,7 @@ export const strings = {
         catalogError:
           "No se pudo consultar la lista de temas en seguimiento. El prompt saldrá sin ella; intente de nuevo para incluirla.",
         catalogReady: (topics: number, total: number) =>
-          `El prompt incluye ${topics === 1 ? "1 tema" : `${topics} temas`} en seguimiento (${total === 1 ? "1 noticia registrada" : `${total} noticias registradas`}), la fecha de hoy y las fuentes oficiales que acepta el sistema.`,
+          `El prompt incluye ${topics === 1 ? "1 tema" : `${topics} temas`} en seguimiento (${total === 1 ? "1 noticia registrada" : `${total} noticias registradas`}), la fecha de hoy y las fuentes que acepta el sistema.`,
         picker: {
           title: "Instrucciones de noticias guardadas",
           description:
@@ -763,7 +763,7 @@ export const strings = {
       },
       importTitle: "Importar",
       importDescription:
-        "Suba el archivo JSON que entregó la IA o pegue su contenido (también sirve la respuesta completa, con su bloque de código). Hasta 30 noticias por vez. Use siempre «Revisar sin importar» primero: muestra qué pasaría sin guardar nada. Se rechaza todo enlace que no sea de una fuente oficial de Costa Rica y se omite la noticia cuyo titular o enlace ya esté registrado.",
+        "Suba el archivo JSON que entregó la IA o pegue su contenido (también sirve la respuesta completa, con su bloque de código). Hasta 30 noticias por vez. Use siempre «Revisar sin importar» primero: muestra qué pasaría sin guardar nada. Se rechaza todo enlace que no sea de una institución oficial de Costa Rica o de un medio de prensa autorizado, y se omite la noticia cuyo titular o enlace ya esté registrado.",
       fileLabel: "Archivo JSON",
       textLabel: "Contenido",
       textHint:
@@ -796,7 +796,8 @@ export const strings = {
         topic: "Tema",
         newMark: "nuevo",
         date: "Publicada el",
-        source: "Fuente oficial",
+        sourceOfficial: "Fuente oficial",
+        sourcePress: "Prensa",
         openLink: "Abrir el enlace",
         warnings: "Para revisar",
         errors: "Errores",

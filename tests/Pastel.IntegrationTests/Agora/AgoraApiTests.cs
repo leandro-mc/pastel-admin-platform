@@ -763,7 +763,7 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
     }
 
     [RequiresPostgresFact]
-    public async Task Importing_news_accepts_only_official_sources_skips_repeats_and_feeds_the_topic_catalog()
+    public async Task Importing_news_accepts_only_official_or_authorized_press_skips_repeats_and_feeds_the_topic_catalog()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
         var cr = DateTime.UtcNow.AddHours(-6).Date;
@@ -782,7 +782,8 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         var items = new[]
         {
             News($"Primera noticia oficial {suffix}", $"https://www.bccr.fi.cr/noticias/{suffix}-a?utm_source=correo#parte", Day(3), topic),
-            News($"Prensa no oficial {suffix}", $"https://www.nacion.com/economia/{suffix}", Day(1), topic),
+            News($"Nota de un medio autorizado {suffix}", $"https://www.nacion.com/economia/{suffix}", Day(1), topic),
+            News($"Medio no autorizado {suffix}", $"https://elblogdealguien.blogspot.com/{suffix}", Day(1), topic),
             News($"Sin cifrado {suffix}", $"http://www.bccr.fi.cr/noticias/{suffix}-b", Day(1), topic),
             News($"Fecha futura {suffix}", $"https://www.bccr.fi.cr/noticias/{suffix}-c", Day(-2), topic),
             News($"Fecha mal escrita {suffix}", $"https://www.bccr.fi.cr/noticias/{suffix}-d", "03/12/2026", topic),
@@ -795,25 +796,28 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         // Revisión: dice qué pasaría y no guarda nada.
         using var review = await QaSupport.SendAsync(owner, HttpMethod.Post, NewsImportPath, new { items, dryRun = true });
         var preview = await ReadAsync(review);
-        List<string?> expected = ["ready", "invalid", "invalid", "invalid", "invalid", "invalid", "ready", "duplicate"];
+        List<string?> expected = ["ready", "ready", "invalid", "invalid", "invalid", "invalid", "invalid", "ready", "duplicate"];
         Assert.Equal(expected, preview.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("status").GetString()).ToList());
-        Assert.Equal(2, preview.GetProperty("imported").GetInt32());
+        Assert.Equal(3, preview.GetProperty("imported").GetInt32());
         Assert.Equal(5, preview.GetProperty("invalid").GetInt32());
         Assert.Equal(1, preview.GetProperty("duplicates").GetInt32());
-        var rejected = preview.GetProperty("items")[1].GetProperty("errors").GetProperty("url")[0].GetString();
-        Assert.Contains("fuente oficial", rejected, StringComparison.Ordinal);
+        // La institución es fuente oficial; el medio autorizado, prensa; el resto no se admite.
+        Assert.Equal("official", preview.GetProperty("items")[0].GetProperty("sourceKind").GetString());
+        Assert.Equal("press", preview.GetProperty("items")[1].GetProperty("sourceKind").GetString());
+        var rejected = preview.GetProperty("items")[2].GetProperty("errors").GetProperty("url")[0].GetString();
+        Assert.Contains("fuente permitida", rejected, StringComparison.Ordinal);
         using var none = await owner.GetAsync($"/api/agora/news?topic={Uri.EscapeDataString(suffix)}");
         Assert.Equal(0, (await ReadAsync(none)).GetProperty("totalCount").GetInt32());
 
-        // Importación real: entran las dos oficiales, con el enlace limpio y el tema con su ortografía original.
+        // Importación real: entran la oficial, la de prensa autorizada y la otra oficial, con el enlace limpio y el tema con su ortografía original.
         using var done = await QaSupport.SendAsync(owner, HttpMethod.Post, NewsImportPath, new { items });
         var result = await ReadAsync(done);
-        Assert.Equal(2, result.GetProperty("imported").GetInt32());
+        Assert.Equal(3, result.GetProperty("imported").GetInt32());
         Assert.Equal(new List<string?> { topic }, result.GetProperty("newTopics").EnumerateArray().Select(t => t.GetString()).ToList());
         using var anonymous = QaSupport.NewClient(_factory);
         var listed = await ReadAsync(await anonymous.GetAsync($"/api/agora/news?topic={Uri.EscapeDataString(suffix)}"));
         var stored = listed.GetProperty("items").EnumerateArray().ToList();
-        Assert.Equal(2, stored.Count);
+        Assert.Equal(3, stored.Count);
         Assert.All(stored, n => Assert.Equal(topic, n.GetProperty("topic").GetString()));
         Assert.Contains(stored, n => n.GetProperty("url").GetString() == $"https://www.bccr.fi.cr/noticias/{suffix}-a");
 
@@ -821,16 +825,17 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         using var again = await QaSupport.SendAsync(owner, HttpMethod.Post, NewsImportPath, new { items });
         var repeated = await ReadAsync(again);
         Assert.Equal(0, repeated.GetProperty("imported").GetInt32());
-        Assert.Equal(3, repeated.GetProperty("duplicates").GetInt32());
+        Assert.Equal(4, repeated.GetProperty("duplicates").GetInt32());
 
         // El catálogo para el prompt: la fecha de hoy, lo que se acepta como oficial y el tema con su última fecha y sus titulares.
         var catalog = await ReadAsync(await owner.GetAsync(NewsCatalogPath));
         Assert.Equal(cr.ToString("yyyy-MM-dd"), catalog.GetProperty("today").GetString());
         Assert.Contains(catalog.GetProperty("officialHosts").EnumerateArray(), h => h.GetString() == "*.go.cr");
+        Assert.Contains(catalog.GetProperty("pressHosts").EnumerateArray(), h => h.GetString() == "nacion.com");
         var entry = catalog.GetProperty("topics").EnumerateArray().Single(t => t.GetProperty("name").GetString() == topic);
-        Assert.Equal(2, entry.GetProperty("count").GetInt32());
+        Assert.Equal(3, entry.GetProperty("count").GetInt32());
         Assert.Equal(Day(1), entry.GetProperty("lastPublishedOn").GetString());
-        Assert.Equal(2, entry.GetProperty("recent").GetArrayLength());
+        Assert.Equal(3, entry.GetProperty("recent").GetArrayLength());
     }
 
     [RequiresPostgresFact]

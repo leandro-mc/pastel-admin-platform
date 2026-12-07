@@ -157,7 +157,9 @@ function ResultItem({ item }: { item: NewsImportItem }) {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {item.host ? (
-              <Chip tone="accent">{`${r.source}: ${item.host}`}</Chip>
+              <Chip tone={item.sourceKind === "press" ? "neutral" : "accent"}>
+                {`${item.sourceKind === "press" ? r.sourcePress : r.sourceOfficial}: ${item.host}`}
+              </Chip>
             ) : null}
             {item.url ? (
               <a
