@@ -625,7 +625,7 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
         Assert.Equal("draft", (await ReadAsync(draft)).GetProperty("status").GetString());
     }
 
-    [Fact]
+    [RequiresPostgresFact]
     public async Task The_feed_pages_by_cursor_without_repeating_or_skipping_and_rejects_a_foreign_cursor()
     {
         var suffix = Guid.NewGuid().ToString("N")[..8];
@@ -677,6 +677,190 @@ public sealed class AgoraApiTests : IClassFixture<IdentityApiFactory>
 
         using var foreign = await anonymous.GetAsync($"/api/agora/feed?category={category}&cursor=no-es-un-cursor");
         Assert.Equal(HttpStatusCode.BadRequest, foreign.StatusCode);
+    }
+
+    [RequiresPostgresFact]
+    public async Task The_mixed_home_pages_without_repeating_and_puts_what_the_person_read_at_the_end()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var slugs = Enumerable.Range(0, 4).Select(i => $"mezcla-{suffix}-{i}").ToList();
+        using (var scope = OpenScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AgoraDbContext>();
+            var topic = new Category { Slug = $"mezcla-{suffix}", Name = $"Mezcla {suffix}" };
+            db.Categories.Add(topic);
+            foreach (var slug in slugs)
+            {
+                var article = NewArticle(slug, ArticleStatus.Published, topic.Id);
+                article.PublishedAt = DateTimeOffset.UtcNow.AddHours(-1);
+                db.Articles.Add(article);
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        using var anonymous = QaSupport.NewClient(_factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Put, $"/api/agora/articles/{slugs[0]}/seen"));
+
+        var owner = await SharedOwnerAsync();
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Put, $"/api/agora/articles/{slugs[0]}/seen"));
+        Assert.Equal(HttpStatusCode.NoContent, await QaSupport.StatusOfAsync(owner, HttpMethod.Put, $"/api/agora/articles/{slugs[0]}/seen"));
+
+        async Task<(List<string?> Slugs, int Total)> ReadAllAsync(int seed)
+        {
+            var seen = new List<string?>();
+            var total = 0;
+            string? cursor = null;
+            for (var page = 0; page < 500; page++)
+            {
+                using var response = await QaSupport.SendAsync(
+                    owner, HttpMethod.Get, $"/api/agora/feed?order=mixed&seed={seed}&limit=5" + (cursor is null ? "" : $"&cursor={cursor}"));
+                var json = await ReadAsync(response);
+                if (page == 0)
+                {
+                    total = json.GetProperty("totalCount").GetInt32();
+                }
+
+                seen.AddRange(SlugsOf(json, "items"));
+                cursor = json.GetProperty("nextCursor").GetString();
+                if (cursor is null)
+                {
+                    break;
+                }
+            }
+
+            return (seen, total);
+        }
+
+        var (order, total) = await ReadAllAsync(42);
+        Assert.Equal(total, order.Count);
+        Assert.Equal(order.Count, order.Distinct().Count());
+        // Lo leído baja al final; lo nuevo sin leer va antes.
+        Assert.All(slugs.Skip(1), slug => Assert.True(order.IndexOf(slug) < order.IndexOf(slugs[0])));
+    }
+
+    private const string NewsImportPath = "/api/agora/editorial/news/import";
+    private const string NewsCatalogPath = "/api/agora/editorial/news/import/catalog";
+
+    [RequiresPostgresFact]
+    public async Task Importing_news_needs_a_session_and_the_import_permission()
+    {
+        var body = new { items = new object[] { new { headline = "Intento sin permiso" } }, dryRun = true };
+
+        using var anonymous = QaSupport.NewClient(_factory);
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Post, NewsImportPath, body));
+        Assert.Equal(HttpStatusCode.Unauthorized, await QaSupport.StatusOfAsync(anonymous, HttpMethod.Get, NewsCatalogPath));
+
+        using var member = QaSupport.NewClient(_factory);
+        await QaSupport.LoginAsync(member, MemberEmail, MemberPassword);
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Post, NewsImportPath, body));
+        Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(member, HttpMethod.Get, NewsCatalogPath));
+
+        var owner = await SharedOwnerAsync();
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, NewsImportPath, body));
+        Assert.Equal(HttpStatusCode.OK, await QaSupport.StatusOfAsync(owner, HttpMethod.Get, NewsCatalogPath));
+        Assert.Equal(HttpStatusCode.BadRequest, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, NewsImportPath, new { items = Array.Empty<object>() }));
+    }
+
+    [RequiresPostgresFact]
+    public async Task Importing_news_accepts_only_official_or_authorized_press_skips_repeats_and_feeds_the_topic_catalog()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var cr = DateTime.UtcNow.AddHours(-6).Date;
+        string Day(int daysAgo) => cr.AddDays(-daysAgo).ToString("yyyy-MM-dd");
+        var topic = $"Presupuesto nacional {suffix}";
+        object News(string headline, string url, string date, string? topicName = null) => new
+        {
+            headline,
+            outlet = "Banco Central de Costa Rica",
+            publishedOn = date,
+            url,
+            contextNote = "Resumen propio de Ágora: qué se anunció y por qué le importa a la población.",
+            topic = topicName,
+        };
+
+        var items = new[]
+        {
+            News($"Primera noticia oficial {suffix}", $"https://www.bccr.fi.cr/noticias/{suffix}-a?utm_source=correo#parte", Day(3), topic),
+            News($"Nota de un medio autorizado {suffix}", $"https://www.nacion.com/economia/{suffix}", Day(1), topic),
+            News($"Medio no autorizado {suffix}", $"https://elblogdealguien.blogspot.com/{suffix}", Day(1), topic),
+            News($"Sin cifrado {suffix}", $"http://www.bccr.fi.cr/noticias/{suffix}-b", Day(1), topic),
+            News($"Fecha futura {suffix}", $"https://www.bccr.fi.cr/noticias/{suffix}-c", Day(-2), topic),
+            News($"Fecha mal escrita {suffix}", $"https://www.bccr.fi.cr/noticias/{suffix}-d", "03/12/2026", topic),
+            News($"Sin tema {suffix}", $"https://www.bccr.fi.cr/noticias/{suffix}-e", Day(1)),
+            News($"Segunda noticia oficial {suffix}", $"https://www.hacienda.go.cr/{suffix}", Day(1), topic.ToLowerInvariant()),
+            News($"Repetida por enlace {suffix}", $"https://bccr.fi.cr/noticias/{suffix}-a/", Day(2), topic),
+        };
+        var owner = await SharedOwnerAsync();
+
+        // Revisión: dice qué pasaría y no guarda nada.
+        using var review = await QaSupport.SendAsync(owner, HttpMethod.Post, NewsImportPath, new { items, dryRun = true });
+        var preview = await ReadAsync(review);
+        List<string?> expected = ["ready", "ready", "invalid", "invalid", "invalid", "invalid", "invalid", "ready", "duplicate"];
+        Assert.Equal(expected, preview.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("status").GetString()).ToList());
+        Assert.Equal(3, preview.GetProperty("imported").GetInt32());
+        Assert.Equal(5, preview.GetProperty("invalid").GetInt32());
+        Assert.Equal(1, preview.GetProperty("duplicates").GetInt32());
+        // La institución es fuente oficial; el medio autorizado, prensa; el resto no se admite.
+        Assert.Equal("official", preview.GetProperty("items")[0].GetProperty("sourceKind").GetString());
+        Assert.Equal("press", preview.GetProperty("items")[1].GetProperty("sourceKind").GetString());
+        var rejected = preview.GetProperty("items")[2].GetProperty("errors").GetProperty("url")[0].GetString();
+        Assert.Contains("fuente permitida", rejected, StringComparison.Ordinal);
+        using var none = await owner.GetAsync($"/api/agora/news?topic={Uri.EscapeDataString(suffix)}");
+        Assert.Equal(0, (await ReadAsync(none)).GetProperty("totalCount").GetInt32());
+
+        // Importación real: entran la oficial, la de prensa autorizada y la otra oficial, con el enlace limpio y el tema con su ortografía original.
+        using var done = await QaSupport.SendAsync(owner, HttpMethod.Post, NewsImportPath, new { items });
+        var result = await ReadAsync(done);
+        Assert.Equal(3, result.GetProperty("imported").GetInt32());
+        Assert.Equal(new List<string?> { topic }, result.GetProperty("newTopics").EnumerateArray().Select(t => t.GetString()).ToList());
+        using var anonymous = QaSupport.NewClient(_factory);
+        var listed = await ReadAsync(await anonymous.GetAsync($"/api/agora/news?topic={Uri.EscapeDataString(suffix)}"));
+        var stored = listed.GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal(3, stored.Count);
+        Assert.All(stored, n => Assert.Equal(topic, n.GetProperty("topic").GetString()));
+        Assert.Contains(stored, n => n.GetProperty("url").GetString() == $"https://www.bccr.fi.cr/noticias/{suffix}-a");
+
+        // Importar otra vez lo mismo no repite nada.
+        using var again = await QaSupport.SendAsync(owner, HttpMethod.Post, NewsImportPath, new { items });
+        var repeated = await ReadAsync(again);
+        Assert.Equal(0, repeated.GetProperty("imported").GetInt32());
+        Assert.Equal(4, repeated.GetProperty("duplicates").GetInt32());
+
+        // El catálogo para el prompt: la fecha de hoy, lo que se acepta como oficial y el tema con su última fecha y sus titulares.
+        var catalog = await ReadAsync(await owner.GetAsync(NewsCatalogPath));
+        Assert.Equal(cr.ToString("yyyy-MM-dd"), catalog.GetProperty("today").GetString());
+        Assert.Contains(catalog.GetProperty("officialHosts").EnumerateArray(), h => h.GetString() == "*.go.cr");
+        Assert.Contains(catalog.GetProperty("pressHosts").EnumerateArray(), h => h.GetString() == "nacion.com");
+        var entry = catalog.GetProperty("topics").EnumerateArray().Single(t => t.GetProperty("name").GetString() == topic);
+        Assert.Equal(3, entry.GetProperty("count").GetInt32());
+        Assert.Equal(Day(1), entry.GetProperty("lastPublishedOn").GetString());
+        Assert.Equal(3, entry.GetProperty("recent").GetArrayLength());
+    }
+
+    [RequiresPostgresFact]
+    public async Task Saved_instructions_for_news_are_separate_from_research_and_have_their_own_rules()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var owner = await SharedOwnerAsync();
+        var name = $"Seguimiento semanal {suffix}";
+
+        // Sin tema: en noticias es opcional. Hasta 30 noticias (investigación admite 10).
+        using var created = await QaSupport.SendAsync(owner, HttpMethod.Post, BriefsPath, new { kind = "news", name, count = 25 });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var brief = await ReadAsync(created);
+        Assert.Equal("news", brief.GetProperty("kind").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, BriefsPath, new { kind = "news", name = $"Demasiadas {suffix}", count = 31 }));
+        Assert.Equal(HttpStatusCode.BadRequest, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, BriefsPath, new { name = $"Sin tema {suffix}", count = 3 }));
+        Assert.Equal(HttpStatusCode.BadRequest, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, BriefsPath, new { kind = "otro", name = $"Tipo raro {suffix}", count = 3 }));
+
+        // Cada lista muestra solo lo suyo, y el mismo nombre puede existir en las dos.
+        var news = await ReadAsync(await owner.GetAsync($"{BriefsPath}?kind=news"));
+        var research = await ReadAsync(await owner.GetAsync(BriefsPath));
+        Assert.Contains(news.EnumerateArray(), b => b.GetProperty("name").GetString() == name);
+        Assert.DoesNotContain(research.EnumerateArray(), b => b.GetProperty("name").GetString() == name);
+        Assert.Equal(HttpStatusCode.Created, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, BriefsPath, new { name, topics = "Algo que investigar", count = 3 }));
+        Assert.Equal(HttpStatusCode.Conflict, await QaSupport.StatusOfAsync(owner, HttpMethod.Post, BriefsPath, new { kind = "news", name = name.ToUpperInvariant(), count = 3 }));
     }
 
     private const string BriefsPath = "/api/agora/editorial/research-briefs";

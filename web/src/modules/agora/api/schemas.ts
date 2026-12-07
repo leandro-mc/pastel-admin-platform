@@ -285,9 +285,14 @@ export const importResultSchema = z.object({
 });
 export type ImportResult = z.infer<typeof importResultSchema>;
 
-/** Instrucciones guardadas para la IA de investigación: lo que se completa antes de enviar el prompt. */
+/** Para qué importador son unas instrucciones: investigaciones completas o noticias de actualidad. */
+export const briefKindSchema = z.enum(["research", "news"]);
+export type BriefKind = z.infer<typeof briefKindSchema>;
+
+/** Instrucciones guardadas para la IA (de investigación o de noticias): lo que se completa antes de enviar el prompt. */
 export const researchBriefSchema = z.object({
   id: z.string(),
+  kind: briefKindSchema,
   name: z.string(),
   topics: z.string(),
   count: z.number(),
@@ -314,6 +319,60 @@ export const importCatalogSchema = z.object({
   ),
 });
 export type ImportCatalog = z.infer<typeof importCatalogSchema>;
+
+export const newsImportItemSchema = z.object({
+  index: z.number(),
+  headline: z.string(),
+  status: importStatusSchema,
+  newsId: z.string().nullable(),
+  outlet: z.string().nullable(),
+  /** Dominio del enlace (sin `www.`), para mostrar de dónde viene. */
+  host: z.string().nullable(),
+  /** Clase de fuente: institución oficial o prensa autorizada. */
+  sourceKind: z.enum(["official", "press"]).nullable(),
+  url: z.string().nullable(),
+  topic: z.string().nullable(),
+  topicCreated: z.boolean(),
+  publishedOn: z.string().nullable(),
+  errors: z.record(z.string(), z.array(z.string())).nullable(),
+  warnings: z.array(z.string()),
+});
+export type NewsImportItem = z.infer<typeof newsImportItemSchema>;
+
+export const newsImportResultSchema = z.object({
+  dryRun: z.boolean(),
+  imported: z.number(),
+  invalid: z.number(),
+  duplicates: z.number(),
+  newTopics: z.array(z.string()),
+  items: z.array(newsImportItemSchema),
+});
+export type NewsImportResult = z.infer<typeof newsImportResultSchema>;
+
+const newsRecentSchema = z.object({
+  headline: z.string(),
+  outlet: z.string(),
+  publishedOn: z.string(),
+});
+
+/** Lo que el prompt de noticias necesita: la fecha de hoy, las fuentes oficiales y de prensa que se aceptan y los temas en seguimiento. */
+export const newsImportCatalogSchema = z.object({
+  /** Hoy en Costa Rica (`AAAA-MM-DD`). */
+  today: z.string(),
+  officialHosts: z.array(z.string()),
+  pressHosts: z.array(z.string()),
+  total: z.number(),
+  topics: z.array(
+    z.object({
+      name: z.string(),
+      count: z.number(),
+      lastPublishedOn: z.string(),
+      recent: z.array(newsRecentSchema),
+    }),
+  ),
+  untopiced: z.array(newsRecentSchema),
+});
+export type NewsImportCatalog = z.infer<typeof newsImportCatalogSchema>;
 
 export const errorReportSchema = z.object({
   id: z.string(),

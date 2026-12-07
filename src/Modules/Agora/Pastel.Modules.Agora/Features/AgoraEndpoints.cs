@@ -26,6 +26,7 @@ internal static class AgoraEndpoints
         ArticleEditorialEndpoints.Map(editorial);
         ArticleImportEndpoint.Map(editorial);
         ResearchBriefEndpoints.Map(editorial);
+        NewsImportEndpoint.Map(editorial);
         DailyPicksEndpoints.Map(editorial);
         TaxonomyEditorialEndpoints.Map(editorial);
         NewsEditorialEndpoints.Map(editorial);
