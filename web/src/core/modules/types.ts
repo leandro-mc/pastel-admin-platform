@@ -50,6 +50,8 @@ export type ModuleManifest = {
   name: string;
   tagline: string;
   icon: LucideIcon;
+  /** Logo de color de la app (claro y oscuro) para el selector de apps. Sin él, se dibuja el glifo `icon`. */
+  logo?: { light: string; dark: string };
   basePath: string;
   access: ModuleAccess;
   /** Permiso que habilita el módulo en el hub y el router (p. ej. `cosecha.access`). */

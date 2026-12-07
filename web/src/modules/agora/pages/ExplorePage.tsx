@@ -2,24 +2,24 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { StateView } from "@/core/ui";
-import { useArticles, useTaxonomy } from "../api/queries";
+import { useFeed, useTaxonomy } from "../api/queries";
 import { ArticleCard } from "../components/ArticleCard";
 import { ExploreFilters as FilterPanel } from "../components/ExploreFilters";
-import {
-  AgoraPage,
-  LoadError,
-  LoadingState,
-  Pager,
-} from "../components/Feedback";
+import { AgoraPage, LoadError, LoadingState } from "../components/Feedback";
+import { FeedMore } from "../components/FeedMore";
 import { SearchBox } from "../components/SearchBox";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { usePageScroll } from "../lib/usePageScroll";
 import { exploreUrl, type ExploreFilters } from "../paths";
 import { strings } from "../strings";
 
 const pill =
   "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
 
-/** Explorar: búsqueda y resultados; los filtros van en la columna lateral (en pantallas angostas, plegados). Viven en la dirección. */
+/**
+ * Explorar: búsqueda y resultados por tandas (como el inicio); los filtros van en la columna lateral (en pantallas angostas,
+ * plegados) y viven en la dirección, así que volver de una pieza recupera filtros, tandas y posición.
+ */
 export function Component() {
   useDocumentTitle(strings.explore.title);
   const [params, setParams] = useSearchParams();
@@ -29,22 +29,21 @@ export function Component() {
     serie: params.get("serie") ?? undefined,
     etiqueta: params.get("etiqueta") ?? undefined,
     q: params.get("q") ?? undefined,
-    pagina: Number.parseInt(params.get("pagina") ?? "1", 10) || 1,
   };
   const taxonomy = useTaxonomy();
-  const articles = useArticles({
+  const articles = useFeed({
     category: filters.categoria ?? "",
     series: filters.serie ?? "",
     tag: filters.etiqueta ?? "",
     q: filters.q ?? "",
-    page: filters.pagina ?? 1,
   });
+  usePageScroll(articles.data !== undefined || articles.isError);
+  const items = articles.data?.pages.flatMap((page) => page.items) ?? [];
+  const total = articles.data?.pages[0]?.totalCount ?? items.length;
   const go = (patch: ExploreFilters) =>
     setParams(
-      new URL(
-        exploreUrl({ ...filters, pagina: 1, ...patch }),
-        window.location.origin,
-      ).searchParams,
+      new URL(exploreUrl({ ...filters, ...patch }), window.location.origin)
+        .searchParams,
     );
 
   const data = taxonomy.data;
@@ -135,7 +134,7 @@ export function Component() {
         </div>
       ) : null}
 
-      <section aria-live="polite" className="flex flex-col gap-3">
+      <section className="flex flex-col gap-3">
         {articles.isPending ? <LoadingState /> : null}
         {articles.isError ? (
           <LoadError
@@ -145,10 +144,10 @@ export function Component() {
         ) : null}
         {articles.data ? (
           <>
-            <p className="text-sm text-muted">
-              {strings.explore.resultsFor(articles.data.totalCount)}
+            <p aria-live="polite" className="text-sm text-muted">
+              {strings.explore.resultsFor(total)}
             </p>
-            {articles.data.items.length === 0 ? (
+            {items.length === 0 ? (
               <StateView
                 status="empty"
                 title={strings.explore.empty}
@@ -156,47 +155,22 @@ export function Component() {
               />
             ) : (
               <ul className="flex flex-col gap-2">
-                {articles.data.items.map((article) => (
+                {items.map((article) => (
                   <li key={article.id}>
                     <ArticleCard article={article} />
                   </li>
                 ))}
               </ul>
             )}
-            <PagerLinks
-              page={articles.data.page}
-              totalPages={articles.data.totalPages}
-              filters={filters}
-            />
+            <FeedMore feed={articles} loaded={items.length} />
+            {items.length > 0 && !articles.hasNextPage ? (
+              <p className="py-4 text-center text-sm text-muted">
+                {strings.feed.exploreEnd}
+              </p>
+            ) : null}
           </>
         ) : null}
       </section>
     </AgoraPage>
-  );
-}
-
-function PagerLinks({
-  page,
-  totalPages,
-  filters,
-}: {
-  page: number;
-  totalPages: number;
-  filters: ExploreFilters;
-}) {
-  const [, setParams] = useSearchParams();
-  return (
-    <Pager
-      page={page}
-      totalPages={totalPages}
-      onPage={(next) =>
-        setParams(
-          new URL(
-            exploreUrl({ ...filters, pagina: next }),
-            window.location.origin,
-          ).searchParams,
-        )
-      }
-    />
   );
 }

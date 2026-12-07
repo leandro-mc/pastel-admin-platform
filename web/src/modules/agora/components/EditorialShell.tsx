@@ -47,6 +47,12 @@ const navItems = [
     permission: agoraPermissions.manage,
     end: false,
   },
+  {
+    to: agoraPaths.importPieces,
+    label: strings.editorial.nav.import,
+    permission: agoraPermissions.contentImport,
+    end: false,
+  },
 ] as const;
 
 /**

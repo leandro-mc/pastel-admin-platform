@@ -8,7 +8,9 @@ import {
   createdSchema,
   editorialArticleSchema,
   errorReportSchema,
+  importResultSchema,
   newsSchema,
+  researchBriefSchema,
   taxonomyItemSchema,
   verificationSchema,
   type ContentType,
@@ -180,6 +182,81 @@ export function useSaveArticle() {
             toArticleBody(input, version),
           ),
     onSuccess: () => invalidate(agoraKeys.all),
+  });
+}
+
+/**
+ * Importa investigaciones completas (`POST …/import`, solo administración): como borradores, o publicadas si se pide `publish` (el
+ * servidor exige además gestionar contenido). Con `dryRun` hace todo y lo deshace, así que la revisión muestra exactamente lo que
+ * pasaría. Solo la importación real refresca los listados.
+ */
+export function useImportArticles() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({
+      items,
+      dryRun,
+      publish,
+    }: {
+      items: unknown[];
+      dryRun: boolean;
+      publish: boolean;
+    }) =>
+      api.post("/api/agora/editorial/import", importResultSchema, {
+        items,
+        dryRun,
+        publish,
+      }),
+    onSuccess: (result) => {
+      if (!result.dryRun) return invalidate(agoraKeys.all);
+    },
+  });
+}
+
+export type ResearchBriefInput = {
+  name: string;
+  topics: string;
+  count: string;
+  dateRange: string;
+  delivered: string;
+};
+
+/** Crea o edita unas instrucciones guardadas para la IA de investigación. */
+export function useSaveResearchBrief() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: ResearchBriefInput }) => {
+      const count = Number.parseInt(input.count, 10);
+      const orNull = (value: string) => (value.trim() === "" ? null : value);
+      const body = {
+        name: input.name,
+        topics: input.topics,
+        count: Number.isFinite(count) ? count : null,
+        dateRange: orNull(input.dateRange),
+        delivered: orNull(input.delivered),
+      };
+      return id === undefined
+        ? api.post(
+            "/api/agora/editorial/research-briefs",
+            researchBriefSchema,
+            body,
+          )
+        : api.put(
+            `/api/agora/editorial/research-briefs/${id}`,
+            researchBriefSchema,
+            body,
+          );
+    },
+    onSuccess: () => invalidate(agoraKeys.researchBriefs),
+  });
+}
+
+export function useDeleteResearchBrief() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.send("DELETE", `/api/agora/editorial/research-briefs/${id}`),
+    onSuccess: () => invalidate(agoraKeys.researchBriefs),
   });
 }
 

@@ -1,0 +1,213 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
+using Pastel.Modules.Agora.Common;
+using Pastel.Modules.Agora.Domain;
+using Pastel.Modules.Agora.Features.Interaction;
+using Pastel.Modules.Agora.Persistence;
+using Pastel.Platform.Auditing;
+using Pastel.Platform.Errors;
+using Pastel.Platform.Security;
+using Pastel.SharedKernel;
+
+namespace Pastel.Modules.Agora.Features.Editorial;
+
+internal sealed record ResearchBriefInput(string? Name, string? Topics, int? Count, string? DateRange, string? Delivered);
+
+internal sealed record ResearchBriefDto(Guid Id, string Name, string Topics, int Count, string? DateRange, string? Delivered, DateTimeOffset UpdatedAt);
+
+internal sealed record CatalogTopicDto(string Name, string? Description);
+
+/// <summary><c>Topic</c> es el tema que más usan sus piezas; <c>NextOrder</c>, el número que sigue dentro de la serie.</summary>
+internal sealed record CatalogSeriesDto(string Name, string? Description, string? Topic, int Pieces, int NextOrder);
+
+internal sealed record ImportCatalogDto(IReadOnlyList<CatalogTopicDto> Topics, IReadOnlyList<CatalogSeriesDto> Series);
+
+/// <summary>
+/// Apoyo de la pestaña «Importar» (<c>agora.content.import</c>): las instrucciones guardadas para la IA de investigación y el catálogo
+/// de temas y series que ya existen, que se agrega al prompt para que la IA los reutilice en vez de crear otros.
+/// </summary>
+internal static class ResearchBriefEndpoints
+{
+    public const int MaxBriefs = 200;
+    public const int MaxCount = 10;
+
+    public static void Map(IEndpointRouteBuilder editorial)
+    {
+        editorial.MapGet("/research-briefs", ListAsync).RequirePermission(AgoraPermissions.ContentImport);
+        editorial.MapPost("/research-briefs", CreateAsync).RequirePermission(AgoraPermissions.ContentImport);
+        editorial.MapPut("/research-briefs/{id:guid}", UpdateAsync).RequirePermission(AgoraPermissions.ContentImport);
+        editorial.MapDelete("/research-briefs/{id:guid}", DeleteAsync).RequirePermission(AgoraPermissions.ContentImport);
+        editorial.MapGet("/import/catalog", CatalogAsync).RequirePermission(AgoraPermissions.ContentImport);
+    }
+
+    private static ResearchBriefDto ToDto(ResearchBrief b) => new(b.Id, b.Name, b.Topics, b.Count, b.DateRange, b.Delivered, b.UpdatedAt);
+
+    private static string? OrNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static Error? Validate(ResearchBriefInput input, out string name, out string topics, out int count, out string? dateRange, out string? delivered)
+    {
+        name = (input.Name ?? string.Empty).Trim();
+        topics = (input.Topics ?? string.Empty).Trim();
+        count = input.Count ?? 5;
+        dateRange = OrNull(input.DateRange);
+        delivered = OrNull(input.Delivered);
+
+        var errors = new FieldErrors();
+        if (name.Length is < 2 or > 80)
+        {
+            errors.Add("name", "El nombre debe tener entre 2 y 80 caracteres.");
+        }
+
+        if (topics.Length is < 3 or > 2000)
+        {
+            errors.Add("topics", "Indique qué investigar en esta sesión (3 a 2000 caracteres).");
+        }
+
+        if (count is < 1 or > MaxCount)
+        {
+            errors.Add("count", $"La cantidad de investigaciones va de 1 a {MaxCount}.");
+        }
+
+        if (dateRange is { Length: > 200 })
+        {
+            errors.Add("dateRange", "El rango de fechas admite hasta 200 caracteres.");
+        }
+
+        if (delivered is { Length: > 4000 })
+        {
+            errors.Add("delivered", "Los titulares ya entregados admiten hasta 4000 caracteres.");
+        }
+
+        return errors.Any ? errors.ToError("agora.research_brief.invalid") : null;
+    }
+
+    private static async Task<IResult> ListAsync(AgoraDbContext db, CancellationToken cancellationToken)
+    {
+        var briefs = await db.ResearchBriefs.AsNoTracking()
+            .OrderByDescending(b => b.UpdatedAt).ThenBy(b => b.Name)
+            .Take(MaxBriefs)
+            .ToListAsync(cancellationToken);
+        return Results.Json(briefs.Select(ToDto).ToList());
+    }
+
+    private static async Task<IResult> CreateAsync(
+        ResearchBriefInput input, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
+    {
+        if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
+        {
+            return failure!;
+        }
+
+        if (Validate(input, out var name, out var topics, out var count, out var dateRange, out var delivered) is { } invalid)
+        {
+            return PastelProblem.From(invalid, http);
+        }
+
+        if (await db.ResearchBriefs.CountAsync(cancellationToken) >= MaxBriefs)
+        {
+            return PastelProblem.From(AgoraErrors.ResearchBriefLimit, http);
+        }
+
+        if (await NameTakenAsync(db, name, null, cancellationToken))
+        {
+            return PastelProblem.From(AgoraErrors.ResearchBriefNameTaken, http);
+        }
+
+        var now = clock.UtcNow;
+        var brief = new ResearchBrief
+        {
+            Name = name,
+            Topics = topics,
+            Count = count,
+            DateRange = dateRange,
+            Delivered = delivered,
+            CreatedAt = now,
+            CreatedByUserId = userId,
+            UpdatedAt = now,
+        };
+        db.ResearchBriefs.Add(brief);
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.Json(ToDto(brief), statusCode: StatusCodes.Status201Created);
+    }
+
+    private static async Task<IResult> UpdateAsync(
+        Guid id, ResearchBriefInput input, AgoraDbContext db, IClock clock, HttpContext http, CancellationToken cancellationToken)
+    {
+        var brief = await db.ResearchBriefs.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+        if (brief is null)
+        {
+            return PastelProblem.From(AgoraErrors.ResearchBriefNotFound, http);
+        }
+
+        if (Validate(input, out var name, out var topics, out var count, out var dateRange, out var delivered) is { } invalid)
+        {
+            return PastelProblem.From(invalid, http);
+        }
+
+        if (await NameTakenAsync(db, name, id, cancellationToken))
+        {
+            return PastelProblem.From(AgoraErrors.ResearchBriefNameTaken, http);
+        }
+
+        brief.Name = name;
+        brief.Topics = topics;
+        brief.Count = count;
+        brief.DateRange = dateRange;
+        brief.Delivered = delivered;
+        brief.UpdatedAt = clock.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return Results.Json(ToDto(brief));
+    }
+
+    private static async Task<IResult> DeleteAsync(
+        Guid id, AgoraDbContext db, ICurrentUser user, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
+    {
+        var brief = await db.ResearchBriefs.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+        if (brief is null)
+        {
+            return PastelProblem.From(AgoraErrors.ResearchBriefNotFound, http);
+        }
+
+        if (await db.ResearchBriefs.Where(b => b.Id == id).ExecuteDeleteAsync(cancellationToken) == 0)
+        {
+            return PastelProblem.From(AgoraErrors.ResearchBriefNotFound, http); // otra persona las eliminó a la vez
+        }
+
+        await EditorialSupport.AuditAsync(audit, user, "agora.research_brief.deleted", brief.Id.ToString(), new { brief.Name }, cancellationToken);
+        return Results.NoContent();
+    }
+
+    /// <summary>El nombre se compara sin distinguir mayúsculas, para no tener dos «Historia» y «historia» en la lista.</summary>
+    private static Task<bool> NameTakenAsync(AgoraDbContext db, string name, Guid? exceptId, CancellationToken cancellationToken)
+    {
+        var lower = name.ToLowerInvariant();
+        return db.ResearchBriefs.AnyAsync(b => b.Name.ToLower() == lower && b.Id != exceptId, cancellationToken);
+    }
+
+    private sealed record SeriesUse(Guid SeriesId, Guid CategoryId, int Pieces, int? LastOrder);
+
+    private static async Task<IResult> CatalogAsync(AgoraDbContext db, CancellationToken cancellationToken)
+    {
+        var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(cancellationToken);
+        var series = await db.Series.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.Name).ToListAsync(cancellationToken);
+        var uses = await db.Articles.AsNoTracking()
+            .Where(a => a.SeriesId != null)
+            .GroupBy(a => new { SeriesId = a.SeriesId!.Value, a.CategoryId })
+            .Select(g => new SeriesUse(g.Key.SeriesId, g.Key.CategoryId, g.Count(), g.Max(a => a.SeriesOrder)))
+            .ToListAsync(cancellationToken);
+
+        var topicNames = categories.ToDictionary(c => c.Id, c => c.Name);
+        var seriesDtos = series.Select(s =>
+        {
+            var own = uses.Where(u => u.SeriesId == s.Id).ToList();
+            var mainTopic = own.OrderByDescending(u => u.Pieces).Select(u => (Guid?)u.CategoryId).FirstOrDefault();
+            var next = own.Count == 0 ? 1 : own.Max(u => u.LastOrder ?? 0) + 1;
+            return new CatalogSeriesDto(
+                s.Name, s.Description, mainTopic is { } topicId ? topicNames.GetValueOrDefault(topicId) : null, own.Sum(u => u.Pieces), next);
+        }).ToList();
+
+        return Results.Json(new ImportCatalogDto(categories.Select(c => new CatalogTopicDto(c.Name, c.Description)).ToList(), seriesDtos));
+    }
+}

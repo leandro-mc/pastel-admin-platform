@@ -1,4 +1,5 @@
 import { Check, ChevronsUpDown, CirclePlus, LayoutGrid } from "lucide-react";
+import type { ComponentType } from "react";
 import {
   Button,
   Menu,
@@ -10,6 +11,7 @@ import {
 } from "react-aria-components";
 import { useMyApps } from "@/core/apps";
 import type { ModuleManifest } from "@/core/modules/types";
+import { usePreferences } from "@/core/preferences";
 import { useAccessibleModules } from "../modules";
 import { routes } from "../routes";
 import { shellStrings } from "../strings";
@@ -24,6 +26,34 @@ type Props = {
   collapsed?: boolean;
 };
 
+/** Cuadro de la app: su logo de color (claro u oscuro según el tema) o, sin logo, el glifo de su manifiesto. */
+function AppTile({
+  module,
+  fallback: Fallback,
+}: {
+  module: ModuleManifest | null;
+  fallback: ComponentType;
+}) {
+  const { theme } = usePreferences();
+  const logo = module?.logo?.[theme];
+  if (logo) {
+    return (
+      <span className="shell-app-tile shell-app-tile-logo" aria-hidden="true">
+        <img src={logo} alt="" draggable={false} />
+      </span>
+    );
+  }
+  return (
+    <span
+      className="shell-app-tile"
+      data-module={module?.code}
+      aria-hidden="true"
+    >
+      <Fallback />
+    </span>
+  );
+}
+
 /**
  * Un solo control para saber en qué app se está y para cambiar de app (sustituye al selector con icono de actualizar
  * y a la tarjeta de la app activa). Con una sola app disponible es un bloque informativo, sin menú.
@@ -36,16 +66,13 @@ export default function AppSwitcher({
   const available = useAccessibleModules();
   const { moduleCode } = useShell();
   const canActivate = useMyApps().data?.some((app) => !app.active) ?? false;
-  const Icon = current?.icon ?? LayoutGrid;
   const name = current ? appName(current) : shellStrings.chooseApp;
   const showCopy = !collapsed;
 
   // El nombre siempre está en el contenido (oculto solo visualmente al plegar) para que el nombre accesible lo incluya.
   const identity = (
     <>
-      <span className="shell-app-tile" aria-hidden="true">
-        <Icon />
-      </span>
+      <AppTile module={current} fallback={current?.icon ?? LayoutGrid} />
       <span className={showCopy ? "shell-app-copy" : "sr-only"}>
         <span className="shell-app-name">{name}</span>
         {showCopy && variant === "sidebar" && current?.tagline ? (
@@ -76,13 +103,7 @@ export default function AppSwitcher({
         aria-current={selected ? "page" : undefined}
         className={menuItem}
       >
-        <span
-          className="shell-app-tile"
-          data-module={module.code}
-          aria-hidden="true"
-        >
-          <module.icon />
-        </span>
+        <AppTile module={module} fallback={module.icon} />
         <span className="shell-app-copy">
           <span className="shell-app-name">{label}</span>
           <span className="shell-app-tagline">{module.tagline}</span>

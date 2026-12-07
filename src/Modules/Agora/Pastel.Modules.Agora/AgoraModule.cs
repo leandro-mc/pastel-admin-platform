@@ -29,6 +29,7 @@ internal sealed class AgoraModule : IPastelModule
     [
         new("Ágora — Autor", "Crea, edita y publica contenido.", [AgoraPermissions.Access, AgoraPermissions.ContentManage]),
         new("Ágora — Revisor", "Revisa y verifica piezas como especialista.", [AgoraPermissions.Access, AgoraPermissions.ContentReview]),
+        new("Ágora — Administración", "Gestiona contenido e importa investigaciones completas como borradores.", [AgoraPermissions.Access, AgoraPermissions.ContentManage, AgoraPermissions.ContentImport]),
     ];
 
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)

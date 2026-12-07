@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { AgoraIcon } from "./components/AgoraIcon";
+import logoLight from "./assets/agora-logo.svg";
+import logoDark from "./assets/agora-logo-dark.svg";
 import { agoraPermissions } from "./permissions";
 import { strings } from "./strings";
 
@@ -16,6 +18,7 @@ export default {
   name: strings.name,
   tagline: strings.tagline,
   icon: AgoraIcon,
+  logo: { light: logoLight, dark: logoDark },
   order: 30,
   basePath: "/agora",
   access: "public",
@@ -109,6 +112,11 @@ export default {
       path: "editorial/organizacion",
       crumb: strings.editorial.nav.organization,
       lazy: () => import("./pages/editorial/OrganizationPage"),
+    },
+    {
+      path: "editorial/importar",
+      crumb: strings.editorial.nav.import,
+      lazy: () => import("./pages/editorial/ImportPage"),
     },
   ],
 } satisfies ModuleManifest;

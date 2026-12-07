@@ -181,6 +181,14 @@ export const strings = {
     play: (title: string) => `Reproducir video: ${title}`,
     privacy: (name: string) => `Al reproducirlo se carga ${name}.`,
     openOn: (name: string) => `Ver en ${name}`,
+    resume: (time: string) => `Continuar desde ${time}`,
+  },
+
+  feed: {
+    loadMore: "Cargar más",
+    loadingMore: "Cargando más publicaciones…",
+    loadMoreError: "No se pudieron cargar más publicaciones.",
+    exploreEnd: "No hay más resultados.",
   },
 
   explore: {
@@ -257,6 +265,7 @@ export const strings = {
       news: "Actualidad",
       reports: "Errores señalados",
       organization: "Temas y series",
+      import: "Importar",
     },
     guard: {
       loginTitle: "Inicie sesión para entrar al panel editorial",
@@ -541,6 +550,141 @@ export const strings = {
       newSeries: "Nueva serie",
       editCategory: "Editar tema",
       editSeries: "Editar serie",
+    },
+    import: {
+      title: "Importar investigaciones",
+      description:
+        "Solo administración. Cargue investigaciones completas preparadas por una IA de investigación. Por defecto entran como borrador, para revisarlas antes de publicarlas.",
+      promptTitle: "Prompt para la IA de investigación",
+      promptDescription:
+        "Las reglas completas para que la IA prepare las piezas en el formato que se importa aquí. Elija o cree las instrucciones de la sesión y se agregan solas, junto con los temas y las series que ya existen. Copie o descargue el prompt ya completo.",
+      copy: "Copiar",
+      copied: "Prompt copiado.",
+      copyFailed: "No se pudo copiar. Descárguelo o selecciónelo a mano.",
+      downloadMd: "Descargar .md",
+      downloadTxt: "Descargar .txt",
+      showPrompt: "Ver el prompt completo",
+      promptLabel: "Texto del prompt",
+      briefs: {
+        choose: "Seleccionar instrucciones",
+        create: "Nueva investigación",
+        activeLabel: "Instrucciones en uso",
+        noneActive:
+          "Ninguna. El prompt trae los datos de la sesión para completarlos a mano.",
+        clear: "Quitar",
+        edit: "Editar",
+        loadError: "No se pudieron cargar las instrucciones guardadas.",
+        catalogLoading: "Consultando los temas y las series que ya existen…",
+        catalogError:
+          "No se pudo consultar la lista de temas y series que ya existen. El prompt saldrá sin ella; intente de nuevo para incluirla.",
+        catalogReady: (topics: number, series: number) =>
+          `El prompt incluye ${topics === 1 ? "1 tema" : `${topics} temas`} y ${series === 1 ? "1 serie" : `${series} series`} que ya existen, para que la IA los reutilice.`,
+        picker: {
+          title: "Instrucciones guardadas",
+          description:
+            "Elija las que va a usar: se agregan al prompt de inmediato. También puede editarlas o hacer una copia.",
+          searchLabel: "Buscar instrucciones",
+          searchPlaceholder: "Nombre o contenido",
+          empty:
+            "Todavía no hay instrucciones guardadas. Cree las primeras con «Nueva investigación».",
+          noMatches: "Ninguna instrucción coincide con la búsqueda.",
+          use: "Usar",
+          inUse: "En uso",
+          edit: "Editar",
+          copy: "Hacer copia",
+          delete: "Eliminar",
+          deleteTitle: "¿Eliminar estas instrucciones?",
+          deleteMessage: (name: string) =>
+            `${name}. Se borran para todas las personas que usan esta pestaña.`,
+          deleted: "Instrucciones eliminadas.",
+          meta: (count: number, updated: string) =>
+            `${count === 1 ? "1 investigación" : `${count} investigaciones`} · actualizadas el ${updated}`,
+        },
+        form: {
+          createTitle: "Nueva investigación",
+          editTitle: "Editar instrucciones",
+          copyTitle: "Copia de instrucciones",
+          description:
+            "Complete lo que la IA necesita saber en esta sesión. Se guardan con un nombre para volver a usarlas.",
+          name: "Nombre",
+          nameHint:
+            "Solo para reconocerlas después; la IA no lo ve. Por ejemplo: «Hitos de la democracia, primera tanda».",
+          topics: "Tema(s) o serie(s) a investigar",
+          topicsHint:
+            "Qué debe investigar la IA en esta sesión. Si es una serie que ya existe, escriba su nombre exacto.",
+          count: "Cantidad de investigaciones",
+          countHint: "De 1 a 10. Se recomiendan 5 por sesión.",
+          dateRange: "Rango de fechas de publicación",
+          dateRangeHint:
+            "Hora de Costa Rica, por ejemplo «entre 2026-01-05 y 2026-03-30». Si lo deja vacío, la IA no asigna fechas.",
+          delivered: "Titulares ya entregados o publicados",
+          deliveredHint: "Uno por línea, para que la IA no los repita.",
+          copyName: (name: string) => `${name.slice(0, 71)} (copia)`,
+          saved: "Instrucciones guardadas.",
+        },
+      },
+      importTitle: "Importar",
+      importDescription:
+        "Suba el archivo JSON que entregó la IA o pegue su contenido (también sirve la respuesta completa, con su bloque de código). Hasta 30 investigaciones por vez. Si el tema o la serie no existen, se crean antes. Una pieza con el mismo titular que otra ya existente se omite.",
+      fileLabel: "Archivo JSON",
+      textLabel: "Contenido",
+      textHint:
+        "Si indica una fecha de publicación válida (AAAA-MM-DDThh:mm:ss-06:00), se guarda y la pieza la conserva al publicarla; si falta o no cumple el formato, se publicará con la hora en que usted la publique.",
+      review: "Revisar sin importar",
+      importAction: "Importar como borradores",
+      importAndPublish: "Importar y publicar",
+      publishLabel: "Publicar de una vez",
+      publishHint:
+        "Sin marcar, todo entra como borrador. Marcada, las piezas válidas con al menos 2 fuentes y cuerpo se publican al importar y quedan visibles para todo el mundo, con la fecha indicada o con la hora de la importación; las demás entran como borrador.",
+      working: "Procesando…",
+      parse: {
+        empty: "Suba un archivo o pegue el contenido a importar.",
+        invalid:
+          "No se pudo leer como JSON. Revise que sea el arreglo que entregó la IA, sin cortes ni texto dentro de las cadenas.",
+        none: "No se encontró ninguna investigación en el contenido.",
+        tooMany: (max: number) =>
+          `Importe hasta ${max} investigaciones por vez.`,
+        fileFailed: "No se pudo leer el archivo.",
+      },
+      result: {
+        reviewTitle: "Resultado de la revisión (no se guardó nada)",
+        doneTitle: "Resultado de la importación",
+        summary: (
+          ok: number,
+          invalid: number,
+          duplicates: number,
+          published: number,
+        ) => {
+          const parts = [
+            ok === 1 ? "1 pieza lista" : `${ok} piezas listas`,
+            ...(published > 0
+              ? [published === 1 ? "1 publicada" : `${published} publicadas`]
+              : []),
+            invalid === 1 ? "1 con errores" : `${invalid} con errores`,
+            duplicates === 1 ? "1 repetida" : `${duplicates} repetidas`,
+          ];
+          return parts.join(" · ");
+        },
+        newTopics: "Temas que se crean",
+        newSeries: "Series que se crean",
+        created: "Importada como borrador",
+        createdPublished: "Importada y publicada",
+        ready: "Lista para importar",
+        readyPublish: "Lista: se publicará",
+        duplicate: "Repetida: se omite",
+        invalid: "Con errores: se omite",
+        topic: "Tema",
+        series: "Serie",
+        newMark: "nuevo",
+        seriesPosition: (order: number) => `n.º ${order}`,
+        date: "Fecha de publicación",
+        noDate: "Sin fecha: se publicará con la hora en que se publique.",
+        openDraft: "Abrir el borrador",
+        openPiece: "Abrir la pieza",
+        warnings: "Para revisar",
+        errors: "Errores",
+        item: (position: number) => `Investigación ${position}`,
+      },
     },
   },
 } as const;

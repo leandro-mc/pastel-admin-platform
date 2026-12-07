@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { CosechaIcon } from "./components/CosechaIcon";
+import logoLight from "./assets/cosecha-logo.svg";
+import logoDark from "./assets/cosecha-logo-dark.svg";
 import { cosechaPermissions } from "./paths";
 import { strings } from "./strings";
 
@@ -22,6 +24,7 @@ export default {
   name: strings.name,
   tagline: strings.tagline,
   icon: CosechaIcon,
+  logo: { light: logoLight, dark: logoDark },
   order: 40,
   basePath: "/cosecha",
   access: "permission",

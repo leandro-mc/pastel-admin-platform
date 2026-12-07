@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { HuellaIcon } from "./components/HuellaIcon";
+import logoLight from "./assets/huella-logo.svg";
+import logoDark from "./assets/huella-logo-dark.svg";
 import "./lib/appearance/boot";
 import { strings } from "./strings";
 
@@ -22,6 +24,7 @@ export default {
   name: strings.name,
   tagline: strings.tagline,
   icon: HuellaIcon,
+  logo: { light: logoLight, dark: logoDark },
   order: 50,
   basePath: "/huella",
   access: "permission",

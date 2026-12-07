@@ -14,6 +14,7 @@ internal static class AgoraErrors
     public static readonly Error CategoryNotFound = Error.NotFound("agora.category.not_found", "No encontramos esa categoría.");
     public static readonly Error SeriesNotFound = Error.NotFound("agora.series.not_found", "No encontramos esa serie.");
     public static readonly Error NewsNotFound = Error.NotFound("agora.news.not_found", "No encontramos ese enlace de actualidad.");
+    public static readonly Error ResearchBriefNotFound = Error.NotFound("agora.research_brief.not_found", "No encontramos esas instrucciones.");
     public static readonly Error ReportNotFound = Error.NotFound("agora.error_report.not_found", "No encontramos ese aviso.");
     public static readonly Error VerificationNotFound = Error.NotFound("agora.verification.not_found", "No encontramos esa verificación.");
 
@@ -48,6 +49,16 @@ internal static class AgoraErrors
 
     public static readonly Error TaxonomyNameTaken = Error.Conflict(
         "agora.taxonomy.name_taken", "Ya existe un elemento con ese nombre. Use otro nombre.");
+
+    public static readonly Error ResearchBriefNameTaken = Error.Conflict(
+        "agora.research_brief.name_taken", "Ya hay unas instrucciones con ese nombre. Use otro nombre.");
+
+    public static readonly Error ResearchBriefLimit = Error.Conflict(
+        "agora.research_brief.limit", "Ya hay demasiadas instrucciones guardadas. Elimine las que no use antes de crear otras.");
+
+    public static readonly Error ImportPublishForbidden = Error.Forbidden(
+        "agora.import.publish_forbidden",
+        "Publicar al importar exige también el permiso para gestionar contenido. Importe como borrador y pida a una persona autora que publique.");
 
     public static readonly Error CategoryInUse = Error.Conflict(
         "agora.category.in_use",
