@@ -35,9 +35,9 @@ export function SaveButton({
           { onError: (error) => notify(describeError(error), "error") },
         )
       }
-      className={`${className} disabled:opacity-60 aria-pressed:bg-accent-soft aria-pressed:text-accent-strong`}
+      className={`${className} disabled:opacity-60 aria-pressed:text-accent-strong`}
     >
-      <Icon aria-hidden="true" size={17} />
+      <Icon aria-hidden="true" size={16} />
       {saved ? strings.card.saved : strings.card.save}
     </button>
   );

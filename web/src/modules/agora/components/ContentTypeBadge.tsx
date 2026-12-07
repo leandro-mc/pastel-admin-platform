@@ -21,9 +21,15 @@ const tones: Record<ContentType, ChipTone> = {
 };
 
 /** Tipo de contenido (hechos, análisis u opinión), siempre visible para no confundir hechos con opinión. */
-export function ContentTypeBadge({ type }: { type: ContentType }) {
+export function ContentTypeBadge({
+  type,
+  size,
+}: {
+  type: ContentType;
+  size?: "default" | "mini";
+}) {
   return (
-    <Chip tone={tones[type]} title={contentTypeHints[type]}>
+    <Chip tone={tones[type]} size={size} title={contentTypeHints[type]}>
       {contentTypeLabels[type]}
     </Chip>
   );

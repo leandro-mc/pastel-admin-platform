@@ -67,7 +67,7 @@ export function Component() {
         />
       ) : null}
       {saved.data && saved.data.items.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-2">
           {saved.data.items.map((article) => (
             <li key={article.id}>
               <ArticleCard article={article} />

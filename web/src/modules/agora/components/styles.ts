@@ -53,6 +53,10 @@ export const quietLinkClass =
 export const chipClass =
   "inline-flex items-center gap-1 rounded-full border border-current px-2.5 py-0.5 text-xs font-bold";
 
+/** Etiqueta mínima para la línea de datos de la tarjeta (junto a la fecha y el tema): casi no ocupa espacio. */
+export const miniChipClass =
+  "inline-flex items-center rounded-full border border-current px-1.5 text-[0.6875rem] leading-4 font-bold";
+
 export const focusRing =
   "focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none";
 
@@ -67,4 +71,7 @@ export const compactFields =
 export const compactButton = "min-h-9! px-3! pointer-coarse:min-h-11!";
 
 /** Acción discreta de una tarjeta o pieza (guardar, compartir…): compacta con puntero fino y de 44 px al tocar. */
+/** Acción de la franja inferior de la tarjeta: lo más baja posible con puntero fino; al tacto conserva 44 px. */
+export const cardAction = `inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-sm max-sm:px-1.5 font-semibold text-muted hover:bg-accent-soft hover:text-accent-strong pointer-coarse:min-h-11 disabled:opacity-60 ${focusRing}`;
+
 export const subtleAction = `inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted hover:bg-accent-soft hover:text-accent-strong pointer-coarse:min-h-11 disabled:opacity-60 ${focusRing}`;

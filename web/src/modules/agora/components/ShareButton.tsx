@@ -1,13 +1,13 @@
 import { Share2 } from "lucide-react";
 import { useCopyLink } from "../lib/useCopyLink";
 import { strings } from "../strings";
-import { subtleAction } from "./styles";
+import { cardAction } from "./styles";
 
 /** «Compartir»: copia el enlace de la pieza. Sirve para cualquier persona, con o sin sesión. */
 export function ShareButton({
   slug,
   title,
-  className = subtleAction,
+  className = cardAction,
 }: {
   slug: string;
   title: string;
@@ -21,7 +21,7 @@ export function ShareButton({
       onClick={() => void copy()}
       className={className}
     >
-      <Share2 aria-hidden="true" size={17} />
+      <Share2 aria-hidden="true" size={16} />
       {strings.card.share}
     </button>
   );

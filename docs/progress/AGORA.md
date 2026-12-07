@@ -7,6 +7,7 @@ Estado actual (no es un diario). Actualizado: 2026-12-06.
 - Datos de demostración: solo en la base de Docker del propietario.
 - **Temas y series** (2026-12-06, `feat/agora-improvements`): se eliminan si no tienen piezas y lo público solo muestra los que tienen una publicada. Compila (API, pruebas de integración y `tsc`); las pruebas nuevas (`AgoraApiTests`) están escritas y sin ejecutar.
 
+- **Tarjetas más compactas** (2026-12-06, `feat/improvements`): etiqueta de tipo mínima junto al tema, sin etiqueta de video, franja inferior baja (37 px en escritorio) y 8 px entre publicaciones. Compila (`tsc`) y se vio en Chromium (escritorio y teléfono de 390 px); sin Vitest ni otros navegadores.
 - **Archivadas reasignables** (2026-12-06, `feat/improvements`): una pieza archivada puede cambiar de tema y serie desde su ficha (`PUT …/placement`), así se liberan los que ya no se usan. Pruebas HTTP con PostgreSQL de Ágora 13/13 y `tsc`; sin ver la pantalla en el navegador.
 - **Rediseño visual y editor** (2026-12-06, `feat/agora-improvements`): Inter autoalojada, tarjetas y pieza compactas, sello y etiquetas de contorno, datos clave (hasta 4, migración `AddArticleFacts`), «En 20 segundos» plegado con video, panel editorial compacto y editor de texto enriquecido propio (pega Word, Google Docs y Markdown). Compila (API, pruebas y `tsc`); los conversores del editor se probaron a mano en jsdom. Pruebas nuevas escritas y sin ejecutar: `agora-rich-text.test.tsx` y `AgoraApiTests` (datos clave).
 

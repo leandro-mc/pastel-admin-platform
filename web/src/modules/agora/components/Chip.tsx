@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { chipClass } from "./styles";
+import { chipClass, miniChipClass } from "./styles";
 
 export type ChipTone = "neutral" | "success" | "warning" | "info" | "accent";
 
@@ -17,17 +17,23 @@ const tones: Record<ChipTone, string> = {
  */
 export function Chip({
   tone = "neutral",
+  size = "default",
   icon,
   title,
   children,
 }: {
   tone?: ChipTone;
+  /** `mini`: la etiqueta mínima de la línea de datos de una tarjeta. */
+  size?: "default" | "mini";
   icon?: ReactNode;
   title?: string;
   children: ReactNode;
 }) {
   return (
-    <span title={title} className={`${chipClass} ${tones[tone]}`}>
+    <span
+      title={title}
+      className={`${size === "mini" ? miniChipClass : chipClass} ${tones[tone]}`}
+    >
       {icon}
       {children}
     </span>

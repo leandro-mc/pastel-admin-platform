@@ -155,7 +155,7 @@ export function Component() {
                 description={strings.explore.emptyHint}
               />
             ) : (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-2">
                 {articles.data.items.map((article) => (
                   <li key={article.id}>
                     <ArticleCard article={article} />

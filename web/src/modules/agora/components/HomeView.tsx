@@ -104,14 +104,16 @@ export function HomeView({ data }: { data: Home }) {
         />
       ) : null}
 
-      {feed.map((article, index) => (
-        <Fragment key={article.id}>
-          <ArticleCard article={article} headingLevel="h2" />
-          {index === picksAt && data.dailyPicks.length > 0 ? (
-            <DailyPicks data={data} />
-          ) : null}
-        </Fragment>
-      ))}
+      <div className="flex flex-col gap-2">
+        {feed.map((article, index) => (
+          <Fragment key={article.id}>
+            <ArticleCard article={article} headingLevel="h2" />
+            {index === picksAt && data.dailyPicks.length > 0 ? (
+              <DailyPicks data={data} />
+            ) : null}
+          </Fragment>
+        ))}
+      </div>
 
       <section
         aria-labelledby="agora-end"
