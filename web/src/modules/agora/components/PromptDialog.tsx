@@ -2,7 +2,9 @@ import { useState } from "react";
 import { isApiError } from "@/core/api";
 import { Alert, Button, Dialog } from "@/core/ui";
 import { describeError } from "../lib/format";
+import { useCloseGuard, useLeaveGuard } from "../lib/useLeaveGuard";
 import { strings } from "../strings";
+import { DiscardDialog, LeaveGuard } from "./LeaveGuard";
 import { TextAreaField } from "./TextAreaField";
 
 export type PromptField = {
@@ -47,9 +49,16 @@ export function PromptDialog({
   const shownOnField = fields.some(
     (field) => serverErrors[field.serverField ?? field.name]?.[0],
   );
+  const dirty = Object.values(values).some((value) => value.trim() !== "");
+  const { blocker } = useLeaveGuard(dirty);
+  const close = useCloseGuard(dirty, onClose);
 
   return (
-    <Dialog title={title} description={description} onClose={onClose}>
+    <Dialog
+      title={title}
+      description={description}
+      onClose={close.requestClose}
+    >
       <form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
@@ -86,7 +95,7 @@ export function PromptDialog({
           <Alert variant="error" message={describeError(error)} />
         ) : null}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close.requestClose}>
             {strings.editorial.common.cancel}
           </Button>
           <Button
@@ -99,6 +108,10 @@ export function PromptDialog({
           </Button>
         </div>
       </form>
+      {close.asking ? (
+        <DiscardDialog onKeep={close.keepEditing} onDiscard={close.discard} />
+      ) : null}
+      <LeaveGuard blocker={blocker} />
     </Dialog>
   );
 }

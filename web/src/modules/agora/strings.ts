@@ -286,6 +286,13 @@ export const strings = {
       requiredHint: (min: number, max: number) =>
         `Entre ${min} y ${max} caracteres.`,
     },
+    leave: {
+      title: "¿Salir sin guardar?",
+      message:
+        "Hay cambios sin guardar. Si sale ahora, se perderán.",
+      confirm: "Salir y descartar cambios",
+      stay: "Volver",
+    },
     list: {
       newPiece: "Nueva pieza",
       statusFilter: "Estado",

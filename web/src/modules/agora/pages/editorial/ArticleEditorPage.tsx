@@ -30,6 +30,7 @@ import { Chip } from "../../components/Chip";
 import { contentTypeLabels } from "../../components/ContentTypeBadge";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState } from "../../components/Feedback";
+import { LeaveGuard } from "../../components/LeaveGuard";
 import { Note } from "../../components/Note";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { Section } from "../../components/Section";
@@ -43,6 +44,7 @@ import {
 import { TextAreaField } from "../../components/TextAreaField";
 import { describeError } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
+import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { watchUrl } from "../../lib/video";
 import { agoraPaths } from "../../paths";
 import { agoraPermissions } from "../../permissions";
@@ -282,11 +284,16 @@ function ArticleEditor({
   const initial = existing ? toInput(existing) : emptyInput();
   const [form, setForm] = useState<ArticleInput>(initial);
   const [tagsText, setTagsText] = useState(initial.tags.join(", "));
+  const [correction, setCorrection] = useState("");
 
   const archived = existing?.status === "archived";
   const dirty =
     JSON.stringify({ ...form, tags: parseTags(tagsText) }) !==
     JSON.stringify({ ...initial, tags: parseTags(initial.tags.join(", ")) });
+  // Una corrección a medio escribir también se perdería al salir.
+  const { blocker, leaveFreely } = useLeaveGuard(
+    dirty || correction.trim() !== "",
+  );
 
   const apiError = isApiError(save.error) ? save.error : undefined;
   const fieldError = (key: string) => apiError?.errors[key]?.[0];
@@ -323,9 +330,14 @@ function ArticleEditor({
         onSuccess: (saved) => {
           if (!existing) {
             notify(e.created);
-            void navigate(agoraPaths.editorialArticle(saved.detail.card.id), {
-              replace: true,
-            });
+            // Ya se guardó: pasar a la pantalla de la pieza creada no debe preguntar.
+            leaveFreely(
+              () =>
+                void navigate(
+                  agoraPaths.editorialArticle(saved.detail.card.id),
+                  { replace: true },
+                ),
+            );
             return;
           }
           notify(strings.editorial.common.saved);
@@ -717,8 +729,13 @@ function ArticleEditor({
       </form>
 
       {existing?.status === "published" ? (
-        <CorrectionForm id={existing.detail.card.id} />
+        <CorrectionForm
+          id={existing.detail.card.id}
+          text={correction}
+          onText={setCorrection}
+        />
       ) : null}
+      <LeaveGuard blocker={blocker} />
     </div>
   );
 }
@@ -887,10 +904,17 @@ function StatusPanel({
 }
 
 /** Correcciones de una pieza publicada. Es un formulario aparte: va fuera del de la pieza (no se anidan). */
-function CorrectionForm({ id }: { id: string }) {
+function CorrectionForm({
+  id,
+  text,
+  onText,
+}: {
+  id: string;
+  text: string;
+  onText: (text: string) => void;
+}) {
   const notify = useNotify();
   const add = useAddCorrection();
-  const [text, setText] = useState("");
   const serverError = isApiError(add.error)
     ? add.error.errors.text?.[0]
     : undefined;
@@ -906,7 +930,7 @@ function CorrectionForm({ id }: { id: string }) {
             {
               onSuccess: () => {
                 notify(e.correctionAdded);
-                setText("");
+                onText("");
               },
             },
           );
@@ -919,7 +943,7 @@ function CorrectionForm({ id }: { id: string }) {
           maxLength={600}
           rows={3}
           error={serverError}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => onText(event.target.value)}
         />
         {add.isError && !serverError ? (
           <Alert variant="error" message={describeError(add.error)} />

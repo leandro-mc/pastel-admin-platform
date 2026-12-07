@@ -22,6 +22,7 @@ import type { News } from "../../api/schemas";
 import { Chip } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState, Pager } from "../../components/Feedback";
+import { DiscardDialog, LeaveGuard } from "../../components/LeaveGuard";
 import {
   cardClass,
   compactButton,
@@ -32,6 +33,7 @@ import {
 import { TextAreaField } from "../../components/TextAreaField";
 import { describeError, formatDateOnly } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
+import { useCloseGuard, useLeaveGuard } from "../../lib/useLeaveGuard";
 import { agoraPermissions } from "../../permissions";
 import { strings } from "../../strings";
 
@@ -182,11 +184,14 @@ function NewsDialog({
   const errors = isApiError(save.error) ? save.error.errors : {};
   const first = (key: string) => errors[key]?.[0];
   const onlyGeneral = save.isError && Object.keys(errors).length === 0;
+  const dirty = JSON.stringify(form) !== JSON.stringify(toInput(item));
+  const { blocker } = useLeaveGuard(dirty);
+  const close = useCloseGuard(dirty, onClose);
 
   return (
     <Dialog
       title={item ? n.editLink : n.newLink}
-      onClose={onClose}
+      onClose={close.requestClose}
       maxWidthClassName="max-w-2xl"
     >
       <form
@@ -267,7 +272,7 @@ function NewsDialog({
           <Alert variant="error" message={describeError(save.error)} />
         ) : null}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close.requestClose}>
             {strings.editorial.common.cancel}
           </Button>
           <Button
@@ -279,6 +284,10 @@ function NewsDialog({
           </Button>
         </div>
       </form>
+      {close.asking ? (
+        <DiscardDialog onKeep={close.keepEditing} onDiscard={close.discard} />
+      ) : null}
+      <LeaveGuard blocker={blocker} />
     </Dialog>
   );
 }

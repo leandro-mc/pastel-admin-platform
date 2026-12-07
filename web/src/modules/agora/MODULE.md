@@ -3,7 +3,7 @@
 Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access`). Backend: `src/Modules/Agora/MODULE.md`. Producto: `docs/modules/AGORA.md`.
 
 ## Mapa
-`manifest.ts` · `paths.ts` · `permissions.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `pages/` (una por ruta, exportan `Component`) · `components/` · `lib/` · `assets/` (`agora-logo.svg`, `fonts.css` y `fonts/`). Pruebas: `web/tests/components/agora-content.test.tsx` y `agora-rich-text.test.tsx`.
+`manifest.ts` · `paths.ts` · `permissions.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `pages/` (una por ruta, exportan `Component`) · `components/` · `lib/` · `assets/` (`agora-logo.svg`, `fonts.css` y `fonts/`). Pruebas: `web/tests/components/agora-content.test.tsx`, `agora-rich-text.test.tsx` y `agora-leave-guard.test.tsx`.
 
 ## Rutas
 | Ruta | Pantalla |
@@ -24,6 +24,7 @@ Código `agora` · ruta `/agora` · acceso `public` (el panel pide `agora.access
 - **Diseño:** paleta en `module-themes.css` (zona compartida); estilos comunes en `components/styles.ts`; páginas con `AgoraPage` y la columna `Rail`, con desplazamiento propio. Sin títulos grandes (`h1` solo para lectores de pantalla), el «volver» lo da la barra de ubicación del shell y, en el teléfono, borde a borde (`flushClass`). Tipografía Inter autoalojada (`assets/fonts.css`, familia «Agora Inter»; la CSP pide `font-src 'self'`), solo dentro de `AgoraPage`: el shell y los diálogos conservan la del sistema. Es el único CSS propio.
 - **Sin relleno de color:** sellos, tipos y estados son `Chip` (contorno) y los avisos que solo orientan, `Note`; `Alert` queda para errores y advertencias reales. El panel editorial usa `Section` y los botones y campos compactos de `components/styles.ts` (36–40 px con puntero fino, 44 px al tocar).
 - **Escala de texto** (`components/styles.ts`, en rem): lectura 14 px con interlineado 1,45 (`bodyText`), titular de tarjeta 17 px, título de pieza 20 px; lo demás, `text-sm` o `text-xs`. Entre párrafos y bloques, 8 px (`gap-2`). No usar `text-base` ni `leading-relaxed` en el texto de las publicaciones.
+- **Cambios sin guardar** (panel editorial): `useLeaveGuard(dirty)` (`lib/useLeaveGuard.ts`) bloquea cambiar de pantalla y avisa al cerrar la pestaña; `LeaveGuard` pregunta «Volver» o «Salir y descartar cambios». Lo usan el editor de piezas (con la corrección a medias), «Hoy en 5 minutos» y los diálogos, que además preguntan al cerrarse con datos (`useCloseGuard`, `DiscardDialog`). Una navegación propia tras guardar va por `leaveFreely`.
 - **Tarjeta y pieza:** sello (`SealChip`) y «Fuentes» arriba a la derecha; abajo, Guardar, Compartir (copia el enlace) y «ver cómo lo sabemos». `SummaryBlock` va plegado si hay video; sin video, la tarjeta muestra `FactsRow`.
 - **Pestaña:** `useDocumentTitle` con el nombre de la sección, nunca el titular; `AgoraPage` pone el logo.
 - El inicio es finito: sin «cargar más» ni desplazamiento infinito.

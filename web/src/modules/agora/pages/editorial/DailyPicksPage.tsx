@@ -7,10 +7,12 @@ import { useDailyPicks, useEditorialArticles } from "../../api/queries";
 import type { ArticleCard } from "../../api/schemas";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState } from "../../components/Feedback";
+import { LeaveGuard } from "../../components/LeaveGuard";
 import { Section } from "../../components/Section";
 import { compactButton } from "../../components/styles";
 import { describeError } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
+import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { agoraPermissions } from "../../permissions";
 import { strings } from "../../strings";
 
@@ -81,6 +83,7 @@ function PicksEditor({
   const full = picks.length >= MAX;
   const dirty =
     picks.map((c) => c.id).join(",") !== initial.map((c) => c.id).join(",");
+  const { blocker } = useLeaveGuard(dirty);
 
   const move = (index: number, delta: -1 | 1) =>
     setPicks((current) => {
@@ -199,6 +202,7 @@ function PicksEditor({
           </Button>
         </div>
       </div>
+      <LeaveGuard blocker={blocker} />
     </Section>
   );
 }

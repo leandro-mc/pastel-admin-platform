@@ -13,11 +13,13 @@ import type { TaxonomyItem } from "../../api/schemas";
 import { Chip } from "../../components/Chip";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState } from "../../components/Feedback";
+import { DiscardDialog, LeaveGuard } from "../../components/LeaveGuard";
 import { Section } from "../../components/Section";
 import { compactButton } from "../../components/styles";
 import { TextAreaField } from "../../components/TextAreaField";
 import { describeError } from "../../lib/format";
 import { useDocumentTitle } from "../../lib/useDocumentTitle";
+import { useCloseGuard, useLeaveGuard } from "../../lib/useLeaveGuard";
 import { agoraPermissions } from "../../permissions";
 import { strings } from "../../strings";
 
@@ -187,6 +189,12 @@ function TaxonomyDialog({
   });
   const errors = isApiError(save.error) ? save.error.errors : {};
   const general = save.isError && Object.keys(errors).length === 0;
+  const dirty =
+    form.name !== (item?.name ?? "") ||
+    form.description !== (item?.description ?? "") ||
+    form.sortOrder !== (item?.sortOrder.toString() ?? "0");
+  const { blocker } = useLeaveGuard(dirty);
+  const close = useCloseGuard(dirty, onClose);
 
   const title = item
     ? kind === "categories"
@@ -197,7 +205,7 @@ function TaxonomyDialog({
       : o.newSeries;
 
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={close.requestClose}>
       <form
         className="flex flex-col gap-4"
         noValidate
@@ -245,7 +253,7 @@ function TaxonomyDialog({
           <Alert variant="error" message={describeError(save.error)} />
         ) : null}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close.requestClose}>
             {strings.editorial.common.cancel}
           </Button>
           <Button
@@ -257,6 +265,10 @@ function TaxonomyDialog({
           </Button>
         </div>
       </form>
+      {close.asking ? (
+        <DiscardDialog onKeep={close.keepEditing} onDiscard={close.discard} />
+      ) : null}
+      <LeaveGuard blocker={blocker} />
     </Dialog>
   );
 }
