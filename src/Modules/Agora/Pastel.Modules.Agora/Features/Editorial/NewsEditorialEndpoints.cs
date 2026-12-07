@@ -27,15 +27,17 @@ internal static class NewsEditorialEndpoints
         EditorialSupport.Manage(editorial.MapDelete("/news/{id:guid}", DeleteAsync));
     }
 
-    private static Error? Validate(NewsInput input, out string headline, out string outlet, out string url, out string context, out string? topic)
-    {
-        headline = (input.Headline ?? string.Empty).Trim();
-        outlet = (input.Outlet ?? string.Empty).Trim();
-        url = (input.Url ?? string.Empty).Trim();
-        context = (input.ContextNote ?? string.Empty).Trim();
-        topic = string.IsNullOrWhiteSpace(input.Topic) ? null : input.Topic.Trim();
+    /// <summary>Los campos de texto de una noticia ya recortados. Lo que no cumple se agrega a <paramref name="errors"/>.</summary>
+    internal sealed record ValidNews(string Headline, string Outlet, string Url, string Context, string? Topic);
 
-        var errors = new FieldErrors();
+    internal static ValidNews ParseFields(NewsInput input, FieldErrors errors)
+    {
+        var headline = (input.Headline ?? string.Empty).Trim();
+        var outlet = (input.Outlet ?? string.Empty).Trim();
+        var url = (input.Url ?? string.Empty).Trim();
+        var context = (input.ContextNote ?? string.Empty).Trim();
+        var topic = string.IsNullOrWhiteSpace(input.Topic) ? null : input.Topic.Trim();
+
         if (headline.Length is < 5 or > 200)
         {
             errors.Add("headline", "El titular debe tener entre 5 y 200 caracteres.");
@@ -66,6 +68,14 @@ internal static class NewsEditorialEndpoints
             errors.Add("topic", "El tema admite hasta 80 caracteres.");
         }
 
+        return new ValidNews(headline, outlet, url, context, topic);
+    }
+
+    private static Error? Validate(NewsInput input, out string headline, out string outlet, out string url, out string context, out string? topic)
+    {
+        var errors = new FieldErrors();
+        var valid = ParseFields(input, errors);
+        (headline, outlet, url, context, topic) = (valid.Headline, valid.Outlet, valid.Url, valid.Context, valid.Topic);
         return errors.Any ? errors.ToError("agora.news.invalid") : null;
     }
 

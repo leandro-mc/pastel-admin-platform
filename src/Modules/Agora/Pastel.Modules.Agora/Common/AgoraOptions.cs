@@ -6,6 +6,17 @@ internal sealed class AgoraOptions
     public const string SectionName = "Agora";
 
     public VerificationOptions Verification { get; set; } = new();
+
+    public NewsOptions News { get; set; } = new();
+}
+
+internal sealed class NewsOptions
+{
+    /// <summary>
+    /// Dominios oficiales que se suman a los de <see cref="Domain.OfficialSources"/> para importar noticias (por ejemplo
+    /// <c>Agora__News__ExtraOfficialHosts__0=miinstitucion.org</c>). Cada uno acepta también sus subdominios.
+    /// </summary>
+    public string[] ExtraOfficialHosts { get; set; } = [];
 }
 
 internal sealed class VerificationOptions

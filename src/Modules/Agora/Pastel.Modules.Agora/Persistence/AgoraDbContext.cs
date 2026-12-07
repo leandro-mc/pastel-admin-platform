@@ -208,6 +208,7 @@ internal sealed class AgoraDbContext(DbContextOptions<AgoraDbContext> options) :
             e.ToTable("research_briefs");
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(80).IsRequired();
+            e.Property(x => x.Kind).HasMaxLength(16).HasDefaultValue(BriefKinds.Research).IsRequired();
             e.Property(x => x.Topics).HasMaxLength(2000).IsRequired();
             e.Property(x => x.DateRange).HasMaxLength(200);
             e.Property(x => x.Delivered).HasMaxLength(4000);

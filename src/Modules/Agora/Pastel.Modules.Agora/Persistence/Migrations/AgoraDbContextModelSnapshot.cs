@@ -414,6 +414,13 @@ namespace Pastel.Modules.Agora.Persistence.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("research");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)

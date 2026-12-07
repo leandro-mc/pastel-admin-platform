@@ -23,6 +23,7 @@ import {
   followedSchema,
   homeSchema,
   importCatalogSchema,
+  newsImportCatalogSchema,
   newsSchema,
   pageSchema,
   researchBriefSchema,
@@ -30,6 +31,7 @@ import {
   savedSlugsSchema,
   taxonomySchema,
   viewerSchema,
+  type BriefKind,
 } from "./schemas";
 
 type Gate = { enabled?: boolean };
@@ -218,13 +220,13 @@ export function useEditorialTaxonomy() {
   });
 }
 
-/** Instrucciones guardadas para la IA de investigación (solo con `agora.content.import`). */
-export function useResearchBriefs() {
+/** Instrucciones guardadas para la IA, las de investigaciones o las de noticias (solo con `agora.content.import`). */
+export function useResearchBriefs(kind: BriefKind = "research") {
   return useQuery({
-    queryKey: agoraKeys.researchBriefs,
+    queryKey: agoraKeys.researchBriefsOf(kind),
     queryFn: ({ signal }) =>
       api.get(
-        "/api/agora/editorial/research-briefs",
+        `/api/agora/editorial/research-briefs${toQuery({ kind })}`,
         z.array(researchBriefSchema),
         { signal },
       ),
@@ -239,6 +241,20 @@ export function useImportCatalog() {
       api.get("/api/agora/editorial/import/catalog", importCatalogSchema, {
         signal,
       }),
+    retry: false,
+  });
+}
+
+/** Fecha de hoy, fuentes oficiales aceptadas y temas de actualidad en seguimiento, para el prompt de noticias. */
+export function useNewsImportCatalog() {
+  return useQuery({
+    queryKey: agoraKeys.newsImportCatalog,
+    queryFn: ({ signal }) =>
+      api.get(
+        "/api/agora/editorial/news/import/catalog",
+        newsImportCatalogSchema,
+        { signal },
+      ),
     retry: false,
   });
 }

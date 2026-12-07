@@ -59,6 +59,7 @@ describe("agora · importar investigaciones: lectura del contenido", () => {
 describe("agora · prompt para la IA de investigación", () => {
   const brief: ResearchBrief = {
     id: "1",
+    kind: "research",
     name: "Hitos de la democracia",
     topics: "Serie «Hitos de la democracia»\nCon énfasis en 1948",
     count: 5,

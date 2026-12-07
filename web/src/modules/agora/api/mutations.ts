@@ -9,10 +9,12 @@ import {
   editorialArticleSchema,
   errorReportSchema,
   importResultSchema,
+  newsImportResultSchema,
   newsSchema,
   researchBriefSchema,
   taxonomyItemSchema,
   verificationSchema,
+  type BriefKind,
   type ContentType,
   type ReactionKind,
   type SourceKind,
@@ -221,6 +223,24 @@ export function useImportArticles() {
   });
 }
 
+/**
+ * Importa noticias de actualidad (`POST …/news/import`, administración con permiso de importar y de gestionar). No hay borrador:
+ * lo importado queda visible. Con `dryRun` hace todo y no guarda nada. Solo la importación real refresca los listados.
+ */
+export function useImportNews() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ items, dryRun }: { items: unknown[]; dryRun: boolean }) =>
+      api.post("/api/agora/editorial/news/import", newsImportResultSchema, {
+        items,
+        dryRun,
+      }),
+    onSuccess: (result) => {
+      if (!result.dryRun) return invalidate(agoraKeys.all);
+    },
+  });
+}
+
 export type ResearchBriefInput = {
   name: string;
   topics: string;
@@ -229,14 +249,15 @@ export type ResearchBriefInput = {
   delivered: string;
 };
 
-/** Crea o edita unas instrucciones guardadas para la IA de investigación. */
-export function useSaveResearchBrief() {
+/** Crea o edita unas instrucciones guardadas para la IA; el tipo se fija al crearlas y no cambia al editar. */
+export function useSaveResearchBrief(kind: BriefKind = "research") {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: ({ id, input }: { id?: string; input: ResearchBriefInput }) => {
       const count = Number.parseInt(input.count, 10);
       const orNull = (value: string) => (value.trim() === "" ? null : value);
       const body = {
+        kind,
         name: input.name,
         topics: input.topics,
         count: Number.isFinite(count) ? count : null,

@@ -1,3 +1,14 @@
+/** Las acciones sobre el prompt, iguales en el importador de investigaciones y en el de noticias. */
+const promptActions = {
+  copy: "Copiar",
+  copied: "Prompt copiado.",
+  copyFailed: "No se pudo copiar. Descárguelo o selecciónelo a mano.",
+  downloadMd: "Descargar .md",
+  downloadTxt: "Descargar .txt",
+  showPrompt: "Ver el prompt completo",
+  promptLabel: "Texto del prompt",
+} as const;
+
 /** Textos de Ágora. Voz de la interfaz: trato de usted (AG-TXT-01); el voseo solo si el propietario lo pide. */
 export const strings = {
   name: "Ágora",
@@ -267,7 +278,8 @@ export const strings = {
       news: "Actualidad",
       reports: "Errores señalados",
       organization: "Temas y series",
-      import: "Importar",
+      import: "Importar piezas",
+      importNews: "Importar noticias",
     },
     guard: {
       loginTitle: "Inicie sesión para entrar al panel editorial",
@@ -560,13 +572,7 @@ export const strings = {
       promptTitle: "Prompt para la IA de investigación",
       promptDescription:
         "Las reglas completas para que la IA prepare las piezas en el formato que se importa aquí. Elija o cree las instrucciones de la sesión y se agregan solas, junto con los temas y las series que ya existen. Copie o descargue el prompt ya completo.",
-      copy: "Copiar",
-      copied: "Prompt copiado.",
-      copyFailed: "No se pudo copiar. Descárguelo o selecciónelo a mano.",
-      downloadMd: "Descargar .md",
-      downloadTxt: "Descargar .txt",
-      showPrompt: "Ver el prompt completo",
-      promptLabel: "Texto del prompt",
+      ...promptActions,
       briefs: {
         choose: "Seleccionar instrucciones",
         create: "Nueva investigación",
@@ -686,6 +692,115 @@ export const strings = {
         warnings: "Para revisar",
         errors: "Errores",
         item: (position: number) => `Investigación ${position}`,
+      },
+    },
+    importNews: {
+      title: "Importar noticias de actualidad",
+      description:
+        "Solo administración. Cargue noticias que una IA de investigación buscó en fuentes oficiales de Costa Rica, dando seguimiento a los temas de actualidad que ya existen. Las noticias no tienen borrador: al importarlas quedan visibles en Actualidad.",
+      needsManage:
+        "Su cuenta puede preparar el prompt, pero importar noticias las publica de inmediato y exige además el permiso para gestionar contenido.",
+      promptTitle: "Prompt para la IA de noticias",
+      promptDescription:
+        "Las reglas para que la IA busque lo más reciente que las instituciones oficiales publicaron y que Ágora todavía no tiene. Se agregan solos la fecha de hoy, las fuentes que el sistema acepta y los temas en seguimiento, con su última fecha y sus últimos titulares. Copie o descargue el prompt ya completo.",
+      ...promptActions,
+      briefs: {
+        choose: "Seleccionar instrucciones",
+        create: "Nuevas instrucciones",
+        activeLabel: "Instrucciones en uso",
+        noneActive:
+          "Ninguna. El prompt trae los datos de la sesión para completarlos a mano.",
+        clear: "Quitar",
+        edit: "Editar",
+        loadError: "No se pudieron cargar las instrucciones guardadas.",
+        catalogLoading: "Consultando los temas de actualidad en seguimiento…",
+        catalogError:
+          "No se pudo consultar la lista de temas en seguimiento. El prompt saldrá sin ella; intente de nuevo para incluirla.",
+        catalogReady: (topics: number, total: number) =>
+          `El prompt incluye ${topics === 1 ? "1 tema" : `${topics} temas`} en seguimiento (${total === 1 ? "1 noticia registrada" : `${total} noticias registradas`}), la fecha de hoy y las fuentes oficiales que acepta el sistema.`,
+        picker: {
+          title: "Instrucciones de noticias guardadas",
+          description:
+            "Elija las que va a usar: se agregan al prompt de inmediato. También puede editarlas o hacer una copia.",
+          searchLabel: "Buscar instrucciones",
+          searchPlaceholder: "Nombre o temas",
+          empty:
+            "Todavía no hay instrucciones de noticias guardadas. Cree las primeras con «Nuevas instrucciones».",
+          noMatches: "Ninguna instrucción coincide con la búsqueda.",
+          use: "Usar",
+          inUse: "En uso",
+          edit: "Editar",
+          copy: "Hacer copia",
+          delete: "Eliminar",
+          deleteTitle: "¿Eliminar estas instrucciones?",
+          deleteMessage: (name: string) =>
+            `${name}. Se borran para todas las personas que usan esta pestaña.`,
+          deleted: "Instrucciones eliminadas.",
+          meta: (count: number, updated: string) =>
+            `Hasta ${count === 1 ? "1 noticia" : `${count} noticias`} · actualizadas el ${updated}`,
+        },
+        form: {
+          createTitle: "Nuevas instrucciones de noticias",
+          editTitle: "Editar instrucciones",
+          copyTitle: "Copia de instrucciones",
+          description:
+            "Indique qué temas seguir y cuántas noticias traer. Se guardan con un nombre para volver a usarlas en cada sesión.",
+          name: "Nombre",
+          nameHint:
+            "Solo para reconocerlas después; la IA no lo ve. Por ejemplo: «Economía y salud, semana del 7 de diciembre».",
+          topics: "Temas a seguir",
+          topicsHint:
+            "Con el nombre exacto de un tema en seguimiento, uno por línea. Si lo deja vacío, la IA sigue todos los temas, primero los de actividad más reciente.",
+          count: "Cantidad máxima de noticias",
+          countHint:
+            "De 1 a 30. Se recomiendan 10 por sesión: cada una se revisa antes de importar.",
+          dateRange: "Periodo a buscar",
+          dateRangeHint:
+            "Por ejemplo «los últimos 7 días». Si lo deja vacío, la IA busca desde la última fecha de cada tema hasta hoy.",
+          copyName: (name: string) => `${name.slice(0, 71)} (copia)`,
+          saved: "Instrucciones guardadas.",
+        },
+      },
+      importTitle: "Importar",
+      importDescription:
+        "Suba el archivo JSON que entregó la IA o pegue su contenido (también sirve la respuesta completa, con su bloque de código). Hasta 30 noticias por vez. Use siempre «Revisar sin importar» primero: muestra qué pasaría sin guardar nada. Se rechaza todo enlace que no sea de una fuente oficial de Costa Rica y se omite la noticia cuyo titular o enlace ya esté registrado.",
+      fileLabel: "Archivo JSON",
+      textLabel: "Contenido",
+      textHint:
+        "La fecha se escribe AAAA-MM-DD y no puede ser futura. El tema es obligatorio: es lo que permite darle seguimiento. Un tema que ya existe conserva su nombre aunque cambien tildes o mayúsculas.",
+      review: "Revisar sin importar",
+      importAction: "Importar y publicar",
+      working: "Procesando…",
+      parse: {
+        empty: "Suba un archivo o pegue el contenido a importar.",
+        invalid:
+          "No se pudo leer como JSON. Revise que sea el arreglo que entregó la IA, sin cortes ni texto dentro de las cadenas.",
+        none: "No se encontró ninguna noticia en el contenido.",
+        tooMany: (max: number) => `Importe hasta ${max} noticias por vez.`,
+        fileFailed: "No se pudo leer el archivo.",
+      },
+      result: {
+        reviewTitle: "Resultado de la revisión (no se guardó nada)",
+        doneTitle: "Resultado de la importación",
+        summary: (ok: number, invalid: number, duplicates: number) =>
+          [
+            ok === 1 ? "1 noticia lista" : `${ok} noticias listas`,
+            invalid === 1 ? "1 con errores" : `${invalid} con errores`,
+            duplicates === 1 ? "1 repetida" : `${duplicates} repetidas`,
+          ].join(" · "),
+        newTopics: "Temas que se crean",
+        created: "Importada y visible",
+        ready: "Lista para importar",
+        duplicate: "Repetida: se omite",
+        invalid: "Con errores: se omite",
+        topic: "Tema",
+        newMark: "nuevo",
+        date: "Publicada el",
+        source: "Fuente oficial",
+        openLink: "Abrir el enlace",
+        warnings: "Para revisar",
+        errors: "Errores",
+        item: (position: number) => `Noticia ${position}`,
       },
     },
   },

@@ -5,14 +5,13 @@ import { Button, ConfirmDialog, Dialog } from "@/core/ui";
 import { inputClass, labelClass } from "@/core/ui/styles";
 import { useDeleteResearchBrief } from "../api/mutations";
 import { useResearchBriefs } from "../api/queries";
-import type { ResearchBrief } from "../api/schemas";
+import type { BriefKind, ResearchBrief } from "../api/schemas";
+import { briefKinds } from "../lib/briefKinds";
 import { describeError, formatDate } from "../lib/format";
 import { strings } from "../strings";
 import { Chip } from "./Chip";
 import { LoadError, LoadingState } from "./Feedback";
 import { compactButton } from "./styles";
-
-const t = strings.editorial.import.briefs.picker;
 
 /** Sin tildes ni mayúsculas, para que «investigacion» encuentre «Investigación». */
 const fold = (text: string): string =>
@@ -20,20 +19,23 @@ const fold = (text: string): string =>
 
 /** Lista de instrucciones guardadas con buscador: elegir una, editarla, copiarla o eliminarla. */
 export function ResearchBriefPicker({
+  kind = "research",
   selectedId,
   onUse,
   onEdit,
   onCopy,
   onClose,
 }: {
+  kind?: BriefKind;
   selectedId: string | null;
   onUse: (brief: ResearchBrief) => void;
   onEdit: (brief: ResearchBrief) => void;
   onCopy: (brief: ResearchBrief) => void;
   onClose: () => void;
 }) {
+  const t = briefKinds[kind].texts.picker;
   const notify = useNotify();
-  const briefs = useResearchBriefs();
+  const briefs = useResearchBriefs(kind);
   const remove = useDeleteResearchBrief();
   const searchId = useId();
   const [query, setQuery] = useState("");

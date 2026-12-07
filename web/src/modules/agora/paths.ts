@@ -18,6 +18,7 @@ export const agoraPaths = {
   reports: `${agoraBase}/editorial/errores`,
   organization: `${agoraBase}/editorial/organizacion`,
   importPieces: `${agoraBase}/editorial/importar`,
+  importNews: `${agoraBase}/editorial/importar-actualidad`,
 } as const;
 
 export type ExploreFilters = {

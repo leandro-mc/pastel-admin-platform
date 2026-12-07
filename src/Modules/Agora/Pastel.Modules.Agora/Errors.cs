@@ -56,6 +56,10 @@ internal static class AgoraErrors
     public static readonly Error ResearchBriefLimit = Error.Conflict(
         "agora.research_brief.limit", "Ya hay demasiadas instrucciones guardadas. Elimine las que no use antes de crear otras.");
 
+    public static readonly Error NewsImportForbidden = Error.Forbidden(
+        "agora.news_import.manage_required",
+        "Importar noticias las publica de inmediato, así que exige también el permiso para gestionar contenido.");
+
     public static readonly Error ImportPublishForbidden = Error.Forbidden(
         "agora.import.publish_forbidden",
         "Publicar al importar exige también el permiso para gestionar contenido. Importe como borrador y pida a una persona autora que publique.");

@@ -36,8 +36,12 @@ export const agoraKeys = {
     ["agora", "editorial", "article", id] as const,
   editorialTaxonomy: ["agora", "editorial", "taxonomy"] as const,
   dailyPicks: ["agora", "editorial", "daily-picks"] as const,
+  /** Prefijo de todas las instrucciones guardadas: invalidarlo refresca las de cada tipo. */
   researchBriefs: ["agora", "editorial", "research-briefs"] as const,
+  researchBriefsOf: (kind: string) =>
+    ["agora", "editorial", "research-briefs", kind] as const,
   importCatalog: ["agora", "editorial", "import-catalog"] as const,
+  newsImportCatalog: ["agora", "editorial", "news-import-catalog"] as const,
   reviewQueue: (page: number) =>
     ["agora", "editorial", "review", page] as const,
   reviewVerifications: (page: number) =>
