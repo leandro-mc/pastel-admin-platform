@@ -16,6 +16,7 @@ internal static class AgoraEndpoints
         HomeEndpoint.Map(api);
         TaxonomyEndpoint.Map(api);
         ArticlesEndpoints.Map(api);
+        FeedEndpoint.Map(api);
         NewsEndpoint.Map(api);
         ShareEndpoints.Map(api);
         SavedAndFollowEndpoints.Map(api);
@@ -23,6 +24,8 @@ internal static class AgoraEndpoints
 
         var editorial = api.MapGroup("/editorial");
         ArticleEditorialEndpoints.Map(editorial);
+        ArticleImportEndpoint.Map(editorial);
+        ResearchBriefEndpoints.Map(editorial);
         DailyPicksEndpoints.Map(editorial);
         TaxonomyEditorialEndpoints.Map(editorial);
         NewsEditorialEndpoints.Map(editorial);

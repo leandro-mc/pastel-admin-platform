@@ -10,17 +10,18 @@ Código `agora` · esquema `agora` · API `/api/agora` · proyecto `Pastel.Modul
 | `Common/` | DTO, proyección de piezas, opciones, enums como texto camelCase (`Wire`), escape de búsquedas (`LikePattern`) |
 | `Persistence/` | `AgoraDbContext` y migraciones |
 
-Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`, `sources`, `video_embeds`, `corrections`, `verifications`), `categories`, `series`, `tags`, `news_links` y, por persona, `saved_articles`, `followed_categories`, `reactions`, `error_reports`.
+Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`, `sources`, `video_embeds`, `corrections`, `verifications`), `categories`, `series`, `tags`, `news_links`, `research_briefs` (instrucciones guardadas para la IA de investigación, compartidas) y, por persona, `saved_articles`, `followed_categories`, `reactions`, `error_reports`.
 
 ## Permisos y aislamiento
-`agora.access` (panel), `agora.content.manage` (autor), `agora.content.review` (revisor) y `agora.saved.manage` (persona registrada). Roles sugeridos: `Ágora — Autor` y `Ágora — Revisor`; se crean si no existen y no se sobrescriben. Toda cuenta tiene `agora.saved.manage` (`EveryAccountPermissions`); los otros se asignan en «Accesos» (`docs/SECURITY.md`). Lo personal siempre es de la persona de la sesión.
+`agora.access` (panel), `agora.content.manage` (autor), `agora.content.review` (revisor), `agora.content.import` (importar investigaciones, administración) y `agora.saved.manage` (persona registrada). Roles sugeridos: `Ágora — Autor`, `Ágora — Revisor` y `Ágora — Administración` (gestionar e importar); se crean si no existen y no se sobrescriben. Owner/Superuser tiene todos; `Administrator` no recibe permisos de apps por serlo, así que importar se le da asignándole ese rol en «Accesos». Toda cuenta tiene `agora.saved.manage` (`EveryAccountPermissions`); los otros se asignan en «Accesos» (`docs/SECURITY.md`). Lo personal siempre es de la persona de la sesión.
 
 ## Endpoints (`/api/agora`)
 **Públicos** (anónimos con `AllowAnonymousExplicit`, solo publicadas, 120 por minuto e IP):
 
 | Ruta | Para qué |
 |---|---|
-| `GET /home` | Inicio finito: hasta 5 elegidas, 12 recientes, series, categorías y 5 noticias |
+| `GET /home` | Lo fijo del inicio: hasta 5 elegidas, series, categorías y 5 noticias (el flujo va por `/feed`) |
+| `GET /feed` | Flujo de Inicio y Explorar por tandas (mismos filtros que `/articles`, `limit` 10, máx. 30) con **cursor** opaco (`nextCursor`; keyset por fecha e id, o número de serie): no repite ni salta piezas y no usa `OFFSET`. `totalCount` solo en la primera tanda. Cursor inválido: 400 `agora.feed.invalid` |
 | `GET /taxonomy` · `GET /news` | Temas, series y etiquetas · actualidad (destacadas primero, `topic`). Temas y series (también en `/home`) solo si tienen al menos una pieza publicada |
 | `GET /articles` · `/articles/{slug}` | Listado (`category`, `series`, `tag`, `q`; paginado) · pieza con fuentes, video, correcciones y sello (borrador o archivada: 404) |
 | `GET /share/{slug}` · `/share/{slug}/card.png` | HTML con `og:*` que lleva a la pieza · tarjeta aún no disponible (404) |
@@ -42,6 +43,9 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 | `GET/POST /articles` · `GET/PUT /articles/{id}` | Piezas; editar exige `version` (concurrencia `xmin`) |
 | `PUT /articles/{id}/placement` | Tema y serie de una pieza **archivada** (lo único que de ella se cambia; exige `version`; otro estado: 409 `invalid_state`). No sube la versión sustantiva |
 | `POST /articles/{id}/publish\|unpublish\|archive\|corrections` | Estado y correcciones visibles |
+| `POST /import` (`agora.content.import`) | Importa hasta 30 investigaciones completas (`items`, cada una leída por separado; `dryRun` revisa y deshace; `publish` las publica). Ver «Importación» |
+| `GET/POST /research-briefs` · `PUT/DELETE /research-briefs/{id}` (`agora.content.import`) | Instrucciones guardadas para el prompt de la IA de investigación (nombre único sin distinguir mayúsculas, hasta 200). `DELETE` audita `agora.research_brief.deleted` |
+| `GET /import/catalog` (`agora.content.import`) | Temas y series que ya existen (nombre, descripción, tema principal, piezas y número que sigue) para agregarlos al prompt |
 | `GET/PUT /daily-picks` | «Hoy en 5 minutos»: reemplaza el conjunto ordenado |
 | `GET /taxonomy` · `POST/PUT/DELETE /categories`, `/series` | Lista todos, con `articleCount` (piezas de cualquier estado) y `publishedCount`. El `slug` sale del nombre al crear y no cambia. `DELETE` (204) solo si no tiene ninguna pieza, de cualquier estado; si no, 409 |
 | `POST /news` · `PUT/DELETE /news/{id}` | Actualidad enlazada |
@@ -53,20 +57,21 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 - **Sello:** verificaciones vigentes de `Agora:Verification:RequiredReviewers` personas distintas (variable `Agora__Verification__RequiredReviewers`; 1 por defecto, entre 1 y 10) para la `SubstantiveVersion` actual.
 - **Contenido sustantivo** (sube la versión): titular, resumen, tipo, «se sabe / no se sabe / por qué importa», cuerpo, fuentes y datos clave. No cuentan etiquetas, categoría, serie ni video. Los datos clave solo entran en la huella si existen, así que las piezas anteriores conservan su sello.
 - **Datos clave** (`article_facts`, `Facts` en la entrada y en la tarjeta): hasta 4 pares rótulo (1–40) y texto (1–140); las filas en blanco se ignoran y los errores salen como `facts`, `facts[i].label` y `facts[i].text`.
+- **Importación** (`ArticleImportEndpoint`): por defecto todo entra como **borrador**; con `publish` (exige además `agora.content.manage`: 403 `agora.import.publish_forbidden` si falta) salen **publicadas** solo las que cumplen lo mismo que publicar (2 fuentes y cuerpo) y las demás quedan en borrador con un aviso; todo en una transacción; `ParseContent` valida igual que crear una pieza. El tema (`topic`) y la serie (`series`) se buscan por nombre (el `slug`, sin tildes ni mayúsculas) y, si no existen, se crean antes (con `topicDescription` y `seriesDescription` opcionales); sin `seriesOrder` toma el siguiente de la serie. `publishedAt` (`AAAA-MM-DDThh:mm:ss` con `Z` o `±hh:mm`; sin desfase, hora de Costa Rica) se guarda en `PublishedAt` del borrador y **publicar la conserva** (`??=`); si falta, es inválida, futura o anterior al año 2000 se descarta con una nota y la pieza toma la hora al publicarla (`ImportPublishDate`). Un elemento inválido o con titular ya existente (`duplicate`) se informa y se omite sin frenar al resto. Quien importa queda como autor y colaborador (no verifica). Acepta «hechos», «oficial»… como alias de los códigos.
 - **Separación de funciones:** quien está en `article_contributors` no verifica esa pieza; solo se verifican publicadas y una vez por versión.
 - Publicar exige dos fuentes, cuerpo, tipo y resumen. Despublicar o archivar saca la pieza de «Hoy en 5 minutos».
 - **Temas y series:** lo público (`ArticleProjection.CategoriesAsync/SeriesAsync`) solo los muestra con al menos una pieza publicada; vacíos o con solo borradores o archivadas se ocultan. Solo se eliminan sin piezas de ningún estado: las piezas no se borran, así que una archivada mantiene en uso su tema y su serie hasta que se reasigne con `placement` (o vuelva a borrador y se edite). Al eliminar un tema, quien lo seguía deja de seguirlo (cascada).
 - El cuerpo se **guarda sanitizado** (sin HTML, scripts ni imágenes remotas; enlaces `http`, `https`, `mailto` o ancla).
 - Del video solo se guardan proveedor (YouTube, Vimeo, TikTok) e identificador validado.
-- Sin claves foráneas hacia otros esquemas. Auditoría: `agora.article.{published,unpublished,archived,corrected}`, `agora.daily_picks.updated`, `agora.verification.{verified,withdrawn}`, `agora.{category,series}.deleted`.
+- Sin claves foráneas hacia otros esquemas. Auditoría: `agora.article.{published,unpublished,archived,corrected,imported}` (importar con `publish` registra también `published`), `agora.daily_picks.updated`, `agora.verification.{verified,withdrawn}`, `agora.{category,series,research_brief}.deleted`.
 
 ## Códigos de error (`Errors.cs` y validación)
 | Estado | Códigos |
 |---|---|
-| 400 | `agora.{article,news,taxonomy,correction,verification,error_report,reaction}.invalid`, `agora.article.not_ready` |
-| 401 / 403 | `agora.session.required` / `agora.verification.self` |
-| 404 | `agora.{resource,article,category,series,news,error_report,verification}.not_found`, `agora.share_card.unavailable` |
-| 409 | `agora.article.{invalid_state,concurrency}`, `agora.{category,series}.in_use`, `agora.verification.{not_published,duplicate,already_withdrawn}`, `agora.daily_pick.{limit,not_published}`, `agora.taxonomy.name_taken`, `agora.error_report.{limit,already_closed}` |
+| 400 | `agora.{article,news,taxonomy,correction,verification,error_report,reaction,import,research_brief,feed}.invalid`, `agora.article.not_ready` |
+| 401 / 403 | `agora.session.required` / `agora.verification.self`, `agora.import.publish_forbidden` |
+| 404 | `agora.{resource,article,category,series,news,error_report,verification,research_brief}.not_found`, `agora.share_card.unavailable` |
+| 409 | `agora.article.{invalid_state,concurrency}`, `agora.{category,series}.in_use`, `agora.verification.{not_published,duplicate,already_withdrawn}`, `agora.daily_pick.{limit,not_published}`, `agora.taxonomy.name_taken`, `agora.research_brief.{name_taken,limit}`, `agora.error_report.{limit,already_closed}` |
 
 ## Pendiente (requiere zona compartida o trabajo aparte)
 Tarjeta PNG (`IShareCardRenderer`, hoy `UnavailableShareCardRenderer`; `Pastel.Documents` ya existe) · metadatos en `/agora/p/{slug}` vía nginx (hoy se comparte `/api/agora/share/{slug}`) · caché pública (la plataforma fuerza `no-store`).

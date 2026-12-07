@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router";
 import { StateView } from "@/core/ui";
 import { primaryButton } from "@/core/ui/styles";
 import { useAuth } from "@/core/auth";
@@ -15,22 +15,39 @@ import {
 import { Note } from "../components/Note";
 import { Rail } from "../components/Rail";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { usePageScroll } from "../lib/usePageScroll";
 import { agoraPaths } from "../paths";
 import { agoraPermissions } from "../permissions";
 import { strings } from "../strings";
 
-/** Guardados de la persona con sesión. Una persona anónima ve cómo iniciar sesión; el contenido público no lo exige. */
+/**
+ * Guardados de la persona con sesión, en páginas de 10. La página vive en la dirección (`?pagina=`), así que al volver de una pieza
+ * se regresa a la misma página y al mismo lugar. Una persona anónima ve cómo iniciar sesión.
+ */
 export function Component() {
   useDocumentTitle(strings.saved.title);
   const auth = useAuth();
-  const [page, setPage] = useState(1);
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(
+    1,
+    Number.parseInt(params.get("pagina") ?? "1", 10) || 1,
+  );
+  const setPage = (next: number, replace = false) =>
+    setParams(next > 1 ? { pagina: String(next) } : {}, { replace });
   const allowed =
     auth.status === "authenticated" &&
     auth.hasPermission(agoraPermissions.saved);
   const saved = useSaved(page, { enabled: allowed });
-  // Quitar la última pieza de una página deja esa página vacía: se vuelve a la anterior.
-  if (page > 1 && saved.data && saved.data.items.length === 0)
-    setPage(page - 1);
+  usePageScroll(
+    saved.data !== undefined ||
+      saved.isError ||
+      (auth.status !== "loading" && !allowed),
+  );
+  // Quitar la última pieza de una página deja esa página vacía: se vuelve a la anterior (sin sumar otra entrada al historial).
+  useEffect(() => {
+    if (page > 1 && saved.data && saved.data.items.length === 0)
+      setPage(page - 1, true);
+  });
 
   return (
     <AgoraPage rail={<Rail />}>

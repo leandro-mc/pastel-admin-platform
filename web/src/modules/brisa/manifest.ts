@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import type { ModuleManifest } from "@/core/modules/types";
 import { BrisaIcon } from "./components/BrisaIcon";
+import logoLight from "./assets/brisa-logo.svg";
+import logoDark from "./assets/brisa-logo-dark.svg";
 import { strings } from "./strings";
 
 export default {
@@ -15,6 +17,7 @@ export default {
   name: strings.name,
   tagline: strings.tagline,
   icon: BrisaIcon,
+  logo: { light: logoLight, dark: logoDark },
   order: 10,
   basePath: "/brisa",
   access: "permission",

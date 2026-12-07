@@ -1,8 +1,10 @@
 import type { VideoProvider } from "../api/schemas";
+import { forgetVideoPosition, rememberVideoPosition } from "./videoPositions";
 
 /*
  * Un solo video a la vez. Cada reproductor se controla con mensajes entre ventanas, sin cargar scripts externos: cuando uno
- * empieza a sonar se pausan los demás, y solo se atienden mensajes del marco y del origen que corresponden.
+ * empieza a sonar se pausan los demás, y solo se atienden mensajes del marco y del origen que corresponden. De YouTube y Vimeo
+ * también se anota el segundo en que va (para retomarlo al volver); TikTok no lo informa.
  */
 type Signal = "ready" | "playing" | "idle";
 
@@ -12,7 +14,16 @@ type Protocol = {
   /** Mensajes para que el reproductor avise sus cambios de estado. */
   listen: unknown[];
   read: (message: Record<string, unknown>) => Signal | null;
+  /** Avance de la reproducción: segundo actual o fin del video. */
+  progress: (message: Record<string, unknown>) => Progress | null;
 };
+
+type Progress = { seconds: number } | { ended: true };
+
+const secondsOf = (value: unknown): Progress | null =>
+  typeof value === "number" && Number.isFinite(value)
+    ? { seconds: value }
+    : null;
 
 const youTubeCommand = (func: string, args: unknown[] = []) =>
   JSON.stringify({ event: "command", func, args });
@@ -35,11 +46,23 @@ const protocols: Record<VideoProvider, Protocol> = {
         );
       return null;
     },
+    progress: (m) => {
+      if (m.event === "onStateChange")
+        return m.info === 0 ? { ended: true } : null;
+      if (m.event !== "infoDelivery") return null;
+      const info = m.info as {
+        currentTime?: unknown;
+        playerState?: unknown;
+      } | null;
+      return info?.playerState === 0
+        ? { ended: true }
+        : secondsOf(info?.currentTime);
+    },
   },
   vimeo: {
     origin: "https://player.vimeo.com",
     pause: { method: "pause" },
-    listen: ["play", "pause", "ended"].map((value) => ({
+    listen: ["play", "pause", "ended", "timeupdate"].map((value) => ({
       method: "addEventListener",
       value,
     })),
@@ -47,6 +70,12 @@ const protocols: Record<VideoProvider, Protocol> = {
       if (m.event === "ready") return "ready";
       if (m.event === "play") return "playing";
       return m.event === "pause" || m.event === "ended" ? "idle" : null;
+    },
+    progress: (m) => {
+      if (m.event === "ended") return { ended: true };
+      return m.event === "timeupdate"
+        ? secondsOf((m.data as { seconds?: unknown } | null)?.seconds)
+        : null;
     },
   },
   tikTok: {
@@ -57,13 +86,14 @@ const protocols: Record<VideoProvider, Protocol> = {
       m["x-tiktok-player"] === true && m.type === "onStateChange"
         ? stateSignal(m.value)
         : null,
+    progress: () => null,
   },
 };
 
-/** Reproductores abiertos: proveedor y si estaba sonando. */
+/** Reproductores abiertos: proveedor, video y si estaba sonando. */
 const players = new Map<
   HTMLIFrameElement,
-  { provider: VideoProvider; playing: boolean }
+  { provider: VideoProvider; videoId: string; playing: boolean }
 >();
 
 const post = (
@@ -84,10 +114,24 @@ export function playerSignalOf(
   provider: VideoProvider,
   data: unknown,
 ): Signal | null {
+  const message = parse(data);
+  return message ? protocols[provider].read(message) : null;
+}
+
+/** El avance que informa un mensaje (segundo actual o fin), o `null`. */
+export function playerProgressOf(
+  provider: VideoProvider,
+  data: unknown,
+): Progress | null {
+  const message = parse(data);
+  return message ? protocols[provider].progress(message) : null;
+}
+
+function parse(data: unknown): Record<string, unknown> | null {
   try {
     const message: unknown = typeof data === "string" ? JSON.parse(data) : data;
     return typeof message === "object" && message !== null
-      ? protocols[provider].read(message as Record<string, unknown>)
+      ? (message as Record<string, unknown>)
       : null;
   } catch {
     return null;
@@ -109,6 +153,11 @@ function onMessage(event: MessageEvent) {
       player.playing = signal === "playing";
       if (started) pauseOtherPlayers(frame);
     }
+    const progress = playerProgressOf(player.provider, event.data);
+    if (progress && "ended" in progress)
+      forgetVideoPosition(player.provider, player.videoId);
+    else if (progress)
+      rememberVideoPosition(player.provider, player.videoId, progress.seconds);
     return;
   }
 }
@@ -117,9 +166,10 @@ function onMessage(event: MessageEvent) {
 export function registerPlayer(
   frame: HTMLIFrameElement,
   provider: VideoProvider,
+  videoId: string,
 ) {
   if (players.size === 0) window.addEventListener("message", onMessage);
-  players.set(frame, { provider, playing: false });
+  players.set(frame, { provider, videoId, playing: false });
   return () => {
     players.delete(frame);
     if (players.size === 0) window.removeEventListener("message", onMessage);

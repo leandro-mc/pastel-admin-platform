@@ -120,12 +120,19 @@ export type News = z.infer<typeof newsSchema>;
 export const homeSchema = z.object({
   dailyPicks: z.array(articleCardSchema),
   dailyPicksMinutes: z.number(),
-  recent: z.array(articleCardSchema),
   series: z.array(seriesSchema),
   categories: z.array(categorySchema),
   news: z.array(newsSchema),
 });
 export type Home = z.infer<typeof homeSchema>;
+
+/** Una tanda del flujo (`GET /feed`): `nextCursor` pide la siguiente; `totalCount` solo viene en la primera. */
+export const feedPageSchema = z.object({
+  items: z.array(articleCardSchema),
+  nextCursor: z.string().nullable(),
+  totalCount: z.number().nullable(),
+});
+export type FeedPage = z.infer<typeof feedPageSchema>;
 
 export const taxonomySchema = z.object({
   categories: z.array(categorySchema),
@@ -237,6 +244,76 @@ export const editorialTaxonomySchema = z.object({
   categories: z.array(taxonomyItemSchema),
   series: z.array(taxonomyItemSchema),
 });
+
+export const importStatusSchema = z.enum([
+  "created",
+  "ready",
+  "duplicate",
+  "invalid",
+]);
+export type ImportStatus = z.infer<typeof importStatusSchema>;
+
+export const importItemSchema = z.object({
+  index: z.number(),
+  title: z.string(),
+  status: importStatusSchema,
+  articleId: z.string().nullable(),
+  slug: z.string().nullable(),
+  topic: z.string().nullable(),
+  topicCreated: z.boolean(),
+  series: z.string().nullable(),
+  seriesCreated: z.boolean(),
+  seriesOrder: z.number().nullable(),
+  publishedAt: z.string().nullable(),
+  /** Salió publicada (o, en la revisión, saldría publicada). */
+  published: z.boolean(),
+  dateNote: z.string().nullable(),
+  errors: z.record(z.string(), z.array(z.string())).nullable(),
+  warnings: z.array(z.string()),
+});
+export type ImportItem = z.infer<typeof importItemSchema>;
+
+export const importResultSchema = z.object({
+  dryRun: z.boolean(),
+  imported: z.number(),
+  invalid: z.number(),
+  duplicates: z.number(),
+  published: z.number(),
+  newTopics: z.array(z.string()),
+  newSeries: z.array(z.string()),
+  items: z.array(importItemSchema),
+});
+export type ImportResult = z.infer<typeof importResultSchema>;
+
+/** Instrucciones guardadas para la IA de investigación: lo que se completa antes de enviar el prompt. */
+export const researchBriefSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  topics: z.string(),
+  count: z.number(),
+  dateRange: z.string().nullable(),
+  delivered: z.string().nullable(),
+  updatedAt: z.string(),
+});
+export type ResearchBrief = z.infer<typeof researchBriefSchema>;
+
+/** Temas y series que ya existen: se agregan al prompt para que la IA los reutilice. */
+export const importCatalogSchema = z.object({
+  topics: z.array(
+    z.object({ name: z.string(), description: z.string().nullable() }),
+  ),
+  series: z.array(
+    z.object({
+      name: z.string(),
+      description: z.string().nullable(),
+      topic: z.string().nullable(),
+      pieces: z.number(),
+      /** Número que sigue dentro de la serie. */
+      nextOrder: z.number(),
+    }),
+  ),
+});
+export type ImportCatalog = z.infer<typeof importCatalogSchema>;
 
 export const errorReportSchema = z.object({
   id: z.string(),

@@ -1,9 +1,9 @@
-export type ArticleFilters = {
+/** Filtros del flujo (Inicio los deja vacíos). */
+export type FeedFilters = {
   category: string;
   series: string;
   tag: string;
   q: string;
-  page: number;
 };
 
 export type EditorialFilters = { status: string; q: string; page: number };
@@ -13,8 +13,7 @@ export const agoraKeys = {
   all: ["agora"] as const,
   home: ["agora", "home"] as const,
   taxonomy: ["agora", "taxonomy"] as const,
-  articles: (filters: ArticleFilters) =>
-    ["agora", "articles", filters] as const,
+  feed: (filters: FeedFilters) => ["agora", "feed", filters] as const,
   article: (slug: string) => ["agora", "article", slug] as const,
   viewer: (slug: string) => ["agora", "viewer", slug] as const,
   news: (topic: string, page: number) =>
@@ -30,6 +29,8 @@ export const agoraKeys = {
     ["agora", "editorial", "article", id] as const,
   editorialTaxonomy: ["agora", "editorial", "taxonomy"] as const,
   dailyPicks: ["agora", "editorial", "daily-picks"] as const,
+  researchBriefs: ["agora", "editorial", "research-briefs"] as const,
+  importCatalog: ["agora", "editorial", "import-catalog"] as const,
   reviewQueue: (page: number) =>
     ["agora", "editorial", "review", page] as const,
   reviewVerifications: (page: number) =>

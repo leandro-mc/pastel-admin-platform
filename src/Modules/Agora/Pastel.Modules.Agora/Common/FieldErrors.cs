@@ -20,6 +20,9 @@ internal sealed class FieldErrors
         return this;
     }
 
+    /// <summary>Copia de los errores por campo (para devolverlos dentro de otra respuesta, como el resultado de una importación).</summary>
+    public IReadOnlyDictionary<string, string[]> ToDictionary() => _errors.ToDictionary(x => x.Key, x => x.Value.ToArray(), StringComparer.Ordinal);
+
     public Error ToError(string code, string message = "Revise los datos e intente de nuevo.") =>
         Error.Validation(code, message, _errors.ToDictionary(x => x.Key, x => x.Value.ToArray()));
 }
