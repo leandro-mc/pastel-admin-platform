@@ -339,10 +339,21 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         var p = prepared.Value;
-        var (composed, rejected) = LetterAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Today, p.Paper, p.Request);
+        var (composed, parsedRejected) = LetterAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Today, p.Paper, p.Request);
         if (composed.Count == 0)
         {
-            return rejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Letter, 0, rejected, [], []);
+            return parsedRejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Letter, 0, parsedRejected, [], []);
+        }
+
+        // Un párrafo que nombra la empresa de otra oferta o una formación sin respaldo se regenera solo (o se quita).
+        var rejected = parsedRejected.ToList();
+        var others = await TextReview.OtherCompaniesAsync(db, p.Profile.Id, p.Offer.Id, p.Bank.Data, cancellationToken);
+        var basePrompt = LetterAi.BuildPackage(p.Bank, OfferAnalyzer.Analyze(p.Offer.RawText, isFocus: false, p.Bank.Data), p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Paper, p.Request, p.RecipientName).Prompt;
+        var known = p.Bank.Numbers.Concat(AchievementRules.Numbers(p.Offer.RawText)).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in composed)
+        {
+            await TextReview.RepairFactsAsync(item.Document.Paragraphs, item.Language, basePrompt, LetterLimits.Paragraph, LetterLimits.MinParagraphs, p.Offer.Company,
+                others, p.Bank, known, prompt => ai.RunAsync(p.Profile, prompt, cancellationToken), rejected);
         }
 
         if (p.Existing is null)
@@ -419,7 +430,10 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
     {
         var bank = await BankDataAsync(cancellationToken);
         var fit = LetterLayout.Fit(doc, doc.Font, await PaperAsync(cancellationToken));
-        var lint = CvLint.CheckText(doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, bank, LetterLimits.Subject, LetterLimits.Greeting, LetterLimits.Paragraph, LetterLimits.Closing);
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var offerId = await db.CoverLetters.Where(l => l.Id == id).Select(l => l.JobOfferId).SingleOrDefaultAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, offerId, bank, cancellationToken);
+        var lint = CvLint.CheckText(doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, bank, LetterLimits.Subject, LetterLimits.Greeting, LetterLimits.Paragraph, LetterLimits.Closing, others);
         if (!fit.Fits)
         {
             lint.Add(new("layout", null, $"No cabe en una página ({fit.Used:0.#} de {fit.Capacity} renglones)."));
@@ -500,7 +514,9 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         var text = TextInput.CleanLine(raw);
-        if (CvLint.SentenceProblem(text) is { } problem)
+        var bankData = await BankDataAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, letter.JobOfferId, bankData, cancellationToken);
+        if ((CvLint.SentenceProblem(text) ?? CvLint.FactProblem(text, bankData, others)) is { } problem)
         {
             return HuellaErrors.LineRejected(problem);
         }

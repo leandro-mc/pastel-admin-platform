@@ -47,6 +47,24 @@ public sealed class CvLintTests
         Assert.Equal("sla", CvSupport.Unsupported("Improved SLA adherence across the team.", sources));
     }
 
+    // Una carta para una oferta nombró la empresa de otra oferta guardada y una «formación en comunicación» que el banco no tiene.
+    [Fact]
+    public void LettersFlagOtherOffersCompaniesAndUnsupportedTraining()
+    {
+        var bank = SampleBank.Create();
+        var forms = TextFacts.OtherCompanyForms(["ZTX Seguros S.A.", "Connect", "Empresa Ejemplo S.A."], "Centro Norte", "Agente de contacto en Centro Norte.", bank);
+        Assert.Equal("ZTX Seguros S.A.", TextFacts.ForeignCompany("Me interesa aportar en ZTX Seguros desde el primer día.", forms));
+        Assert.Equal("ZTX Seguros S.A.", TextFacts.ForeignCompany("Quiero sumarme al equipo de ZTX.", forms));
+        Assert.Equal("Connect", TextFacts.ForeignCompany("Me motiva el trabajo de Connect.", forms));
+        Assert.Null(TextFacts.ForeignCompany("I want to connect with customers.", forms));
+        // La empresa del banco donde trabajó la persona no cuenta como ajena.
+        Assert.Null(TextFacts.ForeignCompany("En Empresa Ejemplo automaticé pruebas.", forms));
+
+        Assert.NotNull(TextFacts.UnsupportedTraining("Mi formación en comunicación me ayuda a atender clientes.", bank));
+        Assert.Null(TextFacts.UnsupportedTraining("Mi formación en ingeniería informática me dio bases sólidas.", bank));
+        Assert.Null(TextFacts.UnsupportedTraining("Tengo la certificación de ISTQB.", bank));
+    }
+
     // Un CV en inglés salía con viñetas y habilidades copiadas del banco en español: el lint las marca y se traducen.
     [Fact]
     public void TextInTheOtherLanguageIsDetected()

@@ -274,10 +274,21 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         }
 
         var p = prepared.Value;
-        var (composed, rejected) = EmailAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Request);
+        var (composed, parsedRejected) = EmailAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Request);
         if (composed.Count == 0)
         {
-            return rejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Email, 0, rejected, [], []);
+            return parsedRejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Email, 0, parsedRejected, [], []);
+        }
+
+        // Un párrafo que nombra la empresa de otra oferta o una formación sin respaldo se regenera solo (o se quita).
+        var rejected = parsedRejected.ToList();
+        var others = await TextReview.OtherCompaniesAsync(db, p.Profile.Id, p.Offer.Id, p.Bank.Data, cancellationToken);
+        var basePrompt = EmailAi.BuildPackage(p.Bank, OfferAnalyzer.Analyze(p.Offer.RawText, isFocus: false, p.Bank.Data), p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Request).Prompt;
+        var known = p.Bank.Numbers.Concat(AchievementRules.Numbers(p.Offer.RawText)).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in composed)
+        {
+            await TextReview.RepairFactsAsync(item.Document.Paragraphs, item.Language, basePrompt, EmailLimits.Paragraph, EmailLimits.MinParagraphs, p.Offer.Company,
+                others, p.Bank, known, prompt => ai.RunAsync(p.Profile, prompt, cancellationToken), rejected);
         }
 
         if (p.Existing is null)
@@ -348,7 +359,10 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
     private async Task<TextReviewView> ReviewOfAsync(Guid id, EmailDoc doc, CancellationToken cancellationToken)
     {
         var bank = await BankDataAsync(cancellationToken);
-        var lint = CvLint.CheckText(doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, bank, EmailLimits.Subject, EmailLimits.Greeting, EmailLimits.Paragraph, EmailLimits.Closing);
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var offerId = await db.ApplicationEmails.Where(e => e.Id == id).Select(e => e.JobOfferId).SingleOrDefaultAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, offerId, bank, cancellationToken);
+        var lint = CvLint.CheckText(doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, bank, EmailLimits.Subject, EmailLimits.Greeting, EmailLimits.Paragraph, EmailLimits.Closing, others);
         return TextReview.View(id, doc.Language, doc.To, [], doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, null, lint);
     }
 
@@ -424,7 +438,9 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         }
 
         var text = TextInput.CleanLine(raw);
-        if (CvLint.SentenceProblem(text) is { } problem)
+        var bankData = await BankDataAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, email.JobOfferId, bankData, cancellationToken);
+        if ((CvLint.SentenceProblem(text) ?? CvLint.FactProblem(text, bankData, others)) is { } problem)
         {
             return HuellaErrors.LineRejected(problem);
         }

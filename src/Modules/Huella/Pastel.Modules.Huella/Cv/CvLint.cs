@@ -169,7 +169,8 @@ internal static partial class CvLint
     }
 
     /// <summary>Lint de carta o correo: asunto, saludo, párrafos (<c>p0</c>…) y despedida.</summary>
-    public static List<CvLintItem> CheckText(string subject, string greeting, IReadOnlyList<string> paragraphs, string closing, BankData bank, int subjectMax, int greetingMax, int paragraphMax, int closingMax)
+    public static List<CvLintItem> CheckText(string subject, string greeting, IReadOnlyList<string> paragraphs, string closing, BankData bank, int subjectMax, int greetingMax, int paragraphMax, int closingMax,
+        IReadOnlyList<(string Company, string Form, bool Acronym)>? otherCompanies = null)
     {
         var items = new List<CvLintItem>();
         Text(items, "subject", null, subject, subjectMax, bank, sentence: false);
@@ -182,11 +183,20 @@ internal static partial class CvLint
         for (var i = 0; i < paragraphs.Count; i++)
         {
             Text(items, "paragraph", ParagraphId(i), paragraphs[i], paragraphMax, bank, sentence: true);
+            if (FactProblem(paragraphs[i], bank, otherCompanies) is { } fact)
+            {
+                items.Add(new("paragraph", ParagraphId(i), fact));
+            }
         }
 
         Text(items, "closing", null, closing, closingMax, bank, sentence: false);
         return items;
     }
+
+    /// <summary>Nombra la empresa de otra oferta o una formación que el banco no tiene (cartas y correos).</summary>
+    public static string? FactProblem(string text, BankData bank, IReadOnlyList<(string Company, string Form, bool Acronym)>? otherCompanies) =>
+        (otherCompanies is null ? null : TextFacts.ForeignCompany(text, otherCompanies)) is { } company ? TextFacts.CompanyReason(company)
+        : TextFacts.UnsupportedTraining(text, bank) is { } training ? TextFacts.TrainingReason(training) : null;
 
     private static void Support(List<CvLintItem> items, string field, string? id, string? claim)
     {
