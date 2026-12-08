@@ -27,9 +27,11 @@ Entidades: `Profile`, `ProfileLink`, `PrivateNote`, el banco (`Experience`, `Pro
 | `/studio/versions` (máx. 300) · `PUT …/{id}/name` · `line` · `public` · `sent` · `GET …/pdf` · `docx` | Versiones de CV |
 | `PUT …/{id}/document` | Edición libre: reemplaza el documento, sin guardián ni topes de página (solo limpieza y topes técnicos) |
 | `POST …/{id}/section/ai-package` · `ai-run` · `ai-result` | Redactar una sección contra la oferta o enfoque; **no guarda** |
+| `GET …/{id}/review?fields=headline,summary,bullets,skills` · `PATCH …/{id}` · `POST …/{id}/regenerate/ai-run` | Para agentes: vista compacta con lint; edición parcial (titular, perfil, viñeta por id `experience.0.1` o quitarla, habilidades) con guardián, todo o nada; regenerar solo `headline`, `summary` o `bullet` (con `instructions`) y guardar. Las tres responden la vista compacta |
+| `GET /studio/offers/{id}/versions` | Versiones de una oferta con su cantidad de avisos de lint |
 | `POST …/{id}/sync/ai-run` (en `/studio/versions`, `/studio/letters` y `/studio/emails`) | Poner al día el documento emparejado (español/inglés) |
-| `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (máx. 150 cada uno) |
-| `POST /tasks/{cv\|letter\|email\|profile\|profile-translate}/ai-package` · `ai-run` · `ai-result` | `AiTaskHandler`: prompt externo, proveedor configurado o importar respuesta |
+| `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (máx. 150 cada uno); también `review`, `PATCH` (párrafos `p0`…, asunto, saludo, despedida; destinatario en cartas y `to` en correos) y `regenerate/ai-run` de un párrafo, por el mismo guardado validado |
+| `POST /tasks/{cv\|letter\|email\|profile\|profile-translate}/ai-package` · `ai-run` · `ai-result` | `AiTaskHandler`: prompt externo, proveedor configurado o importar respuesta. `instructions` (cv, carta, correo; ≤ 500) va al final del prompt como preferencia de estilo; `recipientName`/`recipientRole` (carta) cambian destinatario y saludo. El resultado de un CV trae `lint` por versión |
 | `/ai/settings…` | Proveedor, modelo y clave (solo escritura) |
 | `/publication…` | Estado, vista previa, publicar, retirar, regenerar enlace |
 | `GET /public/profile` · `/public/cv` | **Anónimas**; token en la cabecera `X-Huella-Token` |
@@ -49,6 +51,8 @@ Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar
 
 **Verdad (CV, carta, correo, sección)**
 - Empresa, fechas, ubicación y contacto salen del banco. Cifras solo de la experiencia o proyecto citado (en carta y correo, del banco o la oferta); habilidades visibles del banco; competencias del catálogo por id; sin frases prohibidas (desde inicio de palabra; siglas de hasta 5 letras, palabra completa) ni conteos de commits.
+- Trazabilidad (`CvSupport`): temas que una oferta empuja a inventar (redes, servidores, respaldos, seguridad, nube…) solo si los hechos citados los nombran (todo el banco para titular y perfil); el titular no afirma cargos ni niveles ausentes del banco. Lo que no se apoya se descarta, se rechaza al editar y sale en el lint.
+- Lint (`CvLint`): oraciones cortadas, vacíos, topes, frases prohibidas (con variantes: «administración de sistemas y redes» cubre «…Sistemas, Redes») y sin respaldo. El perfil largo se recorta en la última oración completa; las oraciones del perfil que no pasan se quitan y, si no queda ninguna, la versión se rechaza.
 - La asistencia de IA y sus herramientas (Claude Code, Copilot) solo se destacan si la oferta o el enfoque mencionan IA (`CvPolish.MentionsAi`).
 - La edición libre es la excepción: la persona decide. La edición por línea, la carta y los párrafos del correo sí pasan por el guardián.
 

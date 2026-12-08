@@ -139,6 +139,10 @@ internal static class HuellaEndpoints
         studio.MapPost("/versions", async (GenerateCvInput i, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.GenerateAsync(i, ct)).ToResponse(http, StatusCodes.Status201Created)).RequirePermission(write);
         studio.MapGet("/versions/{versionId:guid}", async (Guid versionId, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.GetVersionAsync(versionId, ct)).ToResponse(http)).RequirePermission(read);
         studio.MapDelete("/versions/{versionId:guid}", async (Guid versionId, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.DeleteVersionAsync(versionId, ct)).ToNoContent(http)).RequirePermission(write);
+        studio.MapGet("/offers/{offerId:guid}/versions", async (Guid offerId, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.ListOfferVersionsAsync(offerId, ct)).ToResponse(http)).RequirePermission(read);
+        studio.MapGet("/versions/{versionId:guid}/review", async (Guid versionId, string? fields, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.ReviewAsync(versionId, fields, ct)).ToResponse(http)).RequirePermission(read);
+        studio.MapPatch("/versions/{versionId:guid}", async (Guid versionId, CvPatchInput i, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.PatchAsync(versionId, i, ct)).ToResponse(http)).RequirePermission(write);
+        studio.MapPost("/versions/{versionId:guid}/regenerate/ai-run", async (Guid versionId, RegenerateInput i, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.RegenerateAsync(versionId, i, ct)).ToResponse(http)).RequirePermission(write);
         studio.MapPut("/versions/{versionId:guid}/name", async (Guid versionId, RenameInput i, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.RenameAsync(versionId, i, ct)).ToResponse(http)).RequirePermission(write);
         // Regenera una sola sección del CV con la IA configurada contra su oferta (no guarda: devuelve la sección); termina en ai-run (nginx da 150 s).
         studio.MapPost("/versions/{versionId:guid}/section/ai-package", async (Guid versionId, CvSectionInput i, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.SectionPackageAsync(versionId, i, ct)).ToResponse(http)).RequirePermission(write);
@@ -170,6 +174,9 @@ internal static class HuellaEndpoints
         letters.MapPut("/{letterId:guid}/name", async (Guid letterId, RenameInput i, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.RenameAsync(letterId, i, ct)).ToResponse(http)).RequirePermission(write);
         letters.MapPut("/{letterId:guid}/sent", async (Guid letterId, bool sent, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.SetSentAsync(letterId, sent, ct)).ToResponse(http)).RequirePermission(write);
         letters.MapPost("/{letterId:guid}/sync/ai-run", async (Guid letterId, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.SyncPairAsync(letterId, ct)).ToResponse(http)).RequirePermission(write);
+        letters.MapGet("/{letterId:guid}/review", async (Guid letterId, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.ReviewAsync(letterId, ct)).ToResponse(http)).RequirePermission(read);
+        letters.MapPatch("/{letterId:guid}", async (Guid letterId, TextPatchInput i, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.PatchAsync(letterId, i, ct)).ToResponse(http)).RequirePermission(write);
+        letters.MapPost("/{letterId:guid}/regenerate/ai-run", async (Guid letterId, RegenerateInput i, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.RegenerateAsync(letterId, i, ct)).ToResponse(http)).RequirePermission(write);
         letters.MapDelete("/{letterId:guid}", async (Guid letterId, LetterHandler h, HttpContext http, CancellationToken ct) => (await h.DeleteAsync(letterId, ct)).ToNoContent(http)).RequirePermission(write);
         letters.MapGet("/{letterId:guid}/pdf", async (Guid letterId, LetterHandler h, HttpContext http, CancellationToken ct) =>
         {
@@ -190,6 +197,9 @@ internal static class HuellaEndpoints
         emails.MapPut("/{emailId:guid}/name", async (Guid emailId, RenameInput i, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.RenameAsync(emailId, i, ct)).ToResponse(http)).RequirePermission(write);
         emails.MapPut("/{emailId:guid}/sent", async (Guid emailId, bool sent, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.SetSentAsync(emailId, sent, ct)).ToResponse(http)).RequirePermission(write);
         emails.MapPost("/{emailId:guid}/sync/ai-run", async (Guid emailId, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.SyncPairAsync(emailId, ct)).ToResponse(http)).RequirePermission(write);
+        emails.MapGet("/{emailId:guid}/review", async (Guid emailId, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.ReviewAsync(emailId, ct)).ToResponse(http)).RequirePermission(read);
+        emails.MapPatch("/{emailId:guid}", async (Guid emailId, TextPatchInput i, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.PatchAsync(emailId, i, ct)).ToResponse(http)).RequirePermission(write);
+        emails.MapPost("/{emailId:guid}/regenerate/ai-run", async (Guid emailId, RegenerateInput i, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.RegenerateAsync(emailId, i, ct)).ToResponse(http)).RequirePermission(write);
         emails.MapDelete("/{emailId:guid}", async (Guid emailId, EmailHandler h, HttpContext http, CancellationToken ct) => (await h.DeleteAsync(emailId, ct)).ToNoContent(http)).RequirePermission(write);
 
         // IA automática: la clave entra una vez, se guarda cifrada y nunca se devuelve. Solo quien edita el perfil la gestiona.

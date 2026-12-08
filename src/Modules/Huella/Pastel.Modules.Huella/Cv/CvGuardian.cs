@@ -52,7 +52,12 @@ internal static class CvGuardian
             return $"Cifra nueva «{invented}» sin respaldo en el banco: agréguela al logro y márquela como verificada.";
         }
 
-        return BannedIn(clean, bank) is { } phrase ? $"Frase prohibida: «{phrase}»." : null;
+        if (BannedIn(clean, bank) is { } phrase)
+        {
+            return $"Frase prohibida: «{phrase}».";
+        }
+
+        return CvSupport.Unsupported(clean, CvSupport.BulletSources(bank, sourceIds)) is { } claim ? CvSupport.Reason(claim) : null;
     }
 
     /// <summary>El perfil profesional: tope por nivel, sin cifras ajenas al banco y sin frases prohibidas.</summary>
@@ -81,7 +86,12 @@ internal static class CvGuardian
             return $"Cifra nueva «{invented}» sin respaldo en el banco.";
         }
 
-        return BannedIn(clean, bank) is { } phrase ? $"Frase prohibida: «{phrase}»." : null;
+        if (BannedIn(clean, bank) is { } phrase)
+        {
+            return $"Frase prohibida: «{phrase}».";
+        }
+
+        return CvSupport.Unsupported(clean, CvSupport.BankSources(bank)) is { } claim ? CvSupport.Reason(claim) : null;
     }
 
     /// <summary>
@@ -114,17 +124,61 @@ internal static class CvGuardian
         return BannedIn(text, bank) is { } phrase ? $"Frase prohibida: «{phrase}»." : null;
     }
 
-    private static string? BannedIn(string text, BankData bank)
+    private static string? BannedIn(string text, BankData bank) => FindBanned(text, bank);
+
+    /// <summary>La primera frase prohibida que aparece en el texto (sin mayúsculas ni tildes, con variantes), o <c>null</c>.</summary>
+    public static string? FindBanned(string text, BankData bank)
     {
         var folded = TermMatcher.Fold(text);
         return BannedPhrases(bank).FirstOrDefault(p => ContainsPhrase(folded, TermMatcher.Fold(p)));
     }
 
+    private static readonly HashSet<string> Joiners = new(StringComparer.Ordinal)
+    {
+        "y", "e", "o", "u", "de", "del", "la", "las", "el", "los", "en", "con", "para", "por", "a", "al",
+        "and", "or", "of", "the", "in", "for", "with", "to",
+    };
+
     /// <summary>
     /// La frase debe empezar en un inicio de palabra. Una sola palabra de hasta 5 letras (siglas como «SIG») exige
     /// además fin de palabra, para no bloquear «siguiente»; las demás admiten plurales y derivados («proactivos»).
+    /// Una frase de dos o más palabras con contenido también se reconoce con otros conectores o signos entre ellas:
+    /// «administración de sistemas y redes» bloquea «Administración de Sistemas, Redes».
     /// </summary>
-    internal static bool ContainsPhrase(string foldedText, string foldedPhrase)
+    internal static bool ContainsPhrase(string foldedText, string foldedPhrase) =>
+        ContainsExactly(foldedText, foldedPhrase) || ContainsLoosely(foldedText, foldedPhrase);
+
+    private static bool ContainsLoosely(string foldedText, string foldedPhrase)
+    {
+        var phrase = ContentWords(foldedPhrase);
+        if (phrase.Count < 2)
+        {
+            return false;
+        }
+
+        var words = ContentWords(foldedText);
+        for (var i = 0; i + phrase.Count <= words.Count; i++)
+        {
+            var match = true;
+            for (var j = 0; j < phrase.Count && match; j++)
+            {
+                var last = j == phrase.Count - 1;
+                match = words[i + j] == phrase[j] || (last && phrase[j].Length > 5 && words[i + j].StartsWith(phrase[j], StringComparison.Ordinal));
+            }
+
+            if (match)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static List<string> ContentWords(string folded) =>
+        System.Text.RegularExpressions.Regex.Split(folded, @"[^\p{L}\p{N}]+").Where(w => w.Length > 0 && !Joiners.Contains(w)).ToList();
+
+    private static bool ContainsExactly(string foldedText, string foldedPhrase)
     {
         if (foldedPhrase.Length == 0)
         {

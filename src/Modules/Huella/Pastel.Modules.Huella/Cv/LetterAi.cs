@@ -133,7 +133,7 @@ internal static class LetterAi
     private const string Schema =
         "{\"letters\":[{\"language\":\"es|en\",\"greeting\":\"string\",\"paragraphs\":[\"string\"],\"closing\":\"string\"}]}";
 
-    public static AiPackage BuildPackage(AiBank bank, OfferAnalysis analysis, string offerText, string title, string? company, string paper, LetterRequest request)
+    public static AiPackage BuildPackage(AiBank bank, OfferAnalysis analysis, string offerText, string title, string? company, string paper, LetterRequest request, string? recipientName = null)
     {
         var evidence = OfferAnalyzer.Evidence(analysis, bank.Data)
             .Select(e => new { term = e.Term, mustHave = e.Weight >= 3, status = e.Status });
@@ -154,6 +154,11 @@ internal static class LetterAi
         sb.AppendLine("4. Usa SOLO hechos del BANCO y de la OFERTA. No inventes cifras, empresas, fechas ni experiencia. Toda cifra debe aparecer en el texto del banco o de la oferta. Si un requisito aparece como `gap` en <EVIDENCIA>, no afirmes experiencia en él: puedes mencionar disposición a aprenderlo.");
         sb.AppendLine(CultureInfo.InvariantCulture, $"5. Tono {tone}. Evita las frases de <PROHIBIDAS> y los clichés («me dirijo a usted para…», «soy una persona proactiva…»). Respeta la voz de <VOZ> y lo que indique <EVITAR>; no uses nada de `doNotUse` del banco.");
         sb.AppendLine(CultureInfo.InvariantCulture, $"6. Genera una carta por idioma pedido: {string.Join(" y ", languageNames)}. Cada carta se escribe COMPLETA en su idioma, aunque el banco o la oferta estén en otro; los nombres de empresas, productos y tecnologías no se traducen. `greeting` es un saludo corto y genérico («Estimado equipo de selección:» / «Dear Hiring Team,») SIN el nombre de la empresa, que ya aparece en el destinatario; `closing` es solo la fórmula de despedida; el asunto («puesto en empresa») lo arma el servidor: no lo incluyas.");
+        if (recipientName is not null)
+        {
+            sb.AppendLine(CultureInfo.InvariantCulture, $"6a. La carta va dirigida a {recipientName}: `greeting` lo saluda por su nombre completo, tal como está escrito, sin suponer su género ni agregar títulos («Buen día, {recipientName}:» / «Dear {recipientName},»).");
+        }
+
         sb.AppendLine(CvPolish.MentionsAi(offerText)
             ? "6b. La oferta menciona IA: puedes destacar con hechos la experiencia con IA del banco (integración de APIs de IA, desarrollo dirigido con agentes), sin afirmar que la persona escribió a mano todo el código."
             : "6b. La oferta NO menciona IA: no le des protagonismo; no escribas «con asistencia de IA», «con agentes de IA», «con Claude Code» ni similares, ni menciones las herramientas de IA con que desarrollas. Cuenta los proyectos por lo que logran y por la tecnología que la oferta valora, con verbos que no atribuyan la escritura manual de todo el código («Diseñé», «Dirigí el desarrollo», «Integré»).");

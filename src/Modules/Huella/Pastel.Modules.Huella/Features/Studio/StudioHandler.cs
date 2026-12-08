@@ -601,6 +601,7 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         var ids = new List<Guid>();
+        var lintLines = new List<string>();
         // Las dos versiones (español e inglés) que se generan juntas quedan emparejadas para mantenerse al día entre sí.
         Guid? pairId = c.Existing is null && composed.Count == 2 ? Guid.CreateVersion7() : null;
         foreach (var item in composed)
@@ -639,10 +640,15 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
             version.UpdatedAt = now;
             Apply(version, item.Document, report, limits);
             ids.Add(version.Id);
+            var lint = CvLint.Check(item.Document, c.Bank.Data, limits, version.Pages);
+            if (lint.Count > 0)
+            {
+                lintLines.Add($"{version.Id} · {item.Language}: {string.Join("; ", lint.Select(CvLint.Line))}");
+            }
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        return new AiTaskOutcome("cv", composed.Count, rejected, ids, []);
+        return new AiTaskOutcome("cv", composed.Count, rejected, ids, [], lintLines);
     }
 
     // ───────────────────────────── PDF (CCR-2) ─────────────────────────────
@@ -947,6 +953,386 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         target.UpdatedAt = clock.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return new AiTaskOutcome("cv-sync", result.Applied.Count, result.Rejected, [target.Id], result.Applied);
+    }
+
+    // ───────────────────────────── Revisión compacta, edición parcial y regeneración puntual ─────────────────────────────
+    private static readonly string[] ReviewFields = ["headline", "summary", "bullets", "skills"];
+
+    /// <summary>Vista compacta para revisar (titular, perfil, viñetas con id, habilidades y lint). <paramref name="fields"/>: lista separada por comas.</summary>
+    public async Task<Result<CvReviewView>> ReviewAsync(Guid versionId, string? fields, CancellationToken cancellationToken)
+    {
+        var wanted = ParseFields(fields);
+        if (wanted is null)
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["fields"] = [$"Campos válidos: {string.Join(", ", ReviewFields)}."] });
+        }
+
+        var loaded = await LoadVersionAsync(versionId, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var bank = await LoadBankAsync(profile.Value, cancellationToken);
+        return ReviewOf(loaded.Value.Version, loaded.Value.Document, bank.Data, wanted);
+    }
+
+    private static HashSet<string>? ParseFields(string? fields)
+    {
+        if (string.IsNullOrWhiteSpace(fields))
+        {
+            return [.. ReviewFields];
+        }
+
+        var set = fields.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(f => f.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+        return set.Count > 0 && set.All(ReviewFields.Contains) ? set : null;
+    }
+
+    private static CvReviewView ReviewOf(CvVersion version, CvDocument document, BankData bank, IReadOnlySet<string> fields)
+    {
+        var limits = CvLimits.For(version.Level, version.Paper, version.Format);
+        var lintFields = fields.Select(f => f == "bullets" ? "bullet" : f).Append("layout").ToHashSet(StringComparer.Ordinal);
+        List<CvReviewBullet>? bullets = null;
+        if (fields.Contains("bullets"))
+        {
+            bullets = [];
+            foreach (var (section, entries) in new[] { ("experience", document.Experience), ("projects", document.Projects) })
+            {
+                for (var e = 0; e < entries.Count; e++)
+                {
+                    var entry = entries[e];
+                    var label = section == "experience" && entry.Subtitle.Length > 0 ? $"{entry.Title} · {entry.Subtitle}" : entry.Title;
+                    bullets.AddRange(entry.Bullets.Select((b, i) => new CvReviewBullet(CvLint.BulletId(section, e, i), label, b.Text)));
+                }
+            }
+        }
+
+        return new CvReviewView(
+            version.Id,
+            version.Language,
+            version.Pages,
+            limits.Pages,
+            fields.Contains("headline") ? document.Header.Headline : null,
+            fields.Contains("summary") ? document.Summary : null,
+            bullets,
+            fields.Contains("skills") ? document.Skills.Select(g => g.Line).ToList() : null,
+            CvLint.Check(document, bank, limits, version.Pages).Where(i => lintFields.Contains(i.Field)).ToList());
+    }
+
+    /// <summary>
+    /// Edición parcial: titular, perfil, viñetas (cambiar o quitar) y habilidades. Pasa por el guardián (topes, cifras del banco,
+    /// frases prohibidas) y por el lint de oraciones cortadas; todo o nada. Los ids de viñeta se refieren al documento antes del cambio.
+    /// </summary>
+    public async Task<Result<CvReviewView>> PatchAsync(Guid versionId, CvPatchInput input, CancellationToken cancellationToken)
+    {
+        if (input.Headline is null && input.Summary is null && (input.Bullets?.Count ?? 0) == 0 && input.Skills is null)
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["patch"] = ["Indique qué cambiar: headline, summary, bullets o skills."] });
+        }
+
+        var loaded = await LoadVersionAsync(versionId, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (version, document) = loaded.Value;
+        var before = CvDocument.FromJson(version.ContentJson)!;
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var bank = await LoadBankAsync(profile.Value, cancellationToken);
+        var limits = CvLimits.For(version.Level, version.Paper, version.Format);
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+
+        if (input.Headline is not null)
+        {
+            var headline = TextInput.CleanLine(input.Headline);
+            if ((CvGuardian.ValidateWritten(headline, CvAiCompose.HeadlineMax, bank.Bank.Numbers, bank.Data)
+                    ?? CvLint.SentenceProblem(headline, requireClosing: false)
+                    ?? (CvSupport.UnsupportedHeadline(headline, bank.Data) is { } claim ? CvSupport.Reason(claim) : null)) is { } reason)
+            {
+                errors["headline"] = [reason];
+            }
+            else
+            {
+                document.Header.Headline = headline;
+            }
+        }
+
+        if (input.Summary is not null)
+        {
+            var summary = TextInput.CleanLine(input.Summary);
+            if ((CvGuardian.ValidateSummary(summary, bank.Data, limits) ?? CvLint.SentenceProblem(summary)) is { } reason)
+            {
+                errors["summary"] = [reason];
+            }
+            else
+            {
+                document.Summary = summary;
+            }
+        }
+
+        var removals = new List<(List<CvEntry> Entries, int Entry, int Index)>();
+        var patches = input.Bullets ?? [];
+        for (var i = 0; i < patches.Count; i++)
+        {
+            var patch = patches[i];
+            var id = patch.Id ?? (patch.Section is not null && patch.Entry is { } e && patch.Index is { } b ? CvLint.BulletId(patch.Section, e, b) : null);
+            var key = id ?? $"bullets[{i}]";
+            if (CvLint.FindBullet(document, id) is not { } found)
+            {
+                errors[key] = ["No existe esa viñeta."];
+                continue;
+            }
+
+            if (patch.Remove == true)
+            {
+                removals.Add(found);
+                continue;
+            }
+
+            var text = TextInput.CleanLine(patch.Text);
+            var bullet = found.Entries[found.Entry].Bullets[found.Index];
+            if ((CvGuardian.ValidateBullet(text, bullet.SourceIds, bank.Data, limits) ?? CvLint.SentenceProblem(text, requireClosing: false)) is { } reason)
+            {
+                errors[key] = [reason];
+            }
+            else
+            {
+                bullet.Text = text;
+            }
+        }
+
+        if (input.Skills is not null)
+        {
+            PatchSkills(input.Skills, document, version.Format, bank.Data, limits, errors);
+        }
+
+        if (errors.Count > 0)
+        {
+            return HuellaErrors.Invalid(errors);
+        }
+
+        // Se quitan al final y de atrás hacia adelante, así los ids pedidos siguen apuntando al documento original.
+        foreach (var (entries, entry, index) in removals.Distinct().OrderByDescending(r => r.Index))
+        {
+            entries[entry].Bullets.RemoveAt(index);
+        }
+
+        return await SaveReviewedAsync(version, before, document, bank, limits, cancellationToken);
+    }
+
+    private static void PatchSkills(IReadOnlyList<CvSkillGroupInput> input, CvDocument document, string format, BankData bank, CvLimits limits, Dictionary<string, string[]> errors)
+    {
+        if (format == CvFormats.Competencies)
+        {
+            errors["skills"] = ["Este formato no lleva habilidades."];
+            return;
+        }
+
+        var maxGroups = Math.Max(limits.SkillGroups, 1);
+        if (input.Count > maxGroups)
+        {
+            errors["skills"] = [$"Como máximo {maxGroups} categorías."];
+            return;
+        }
+
+        var groups = new List<CvSkillGroup>();
+        for (var g = 0; g < input.Count; g++)
+        {
+            var label = CvPolish.SkillLabel(TextInput.CleanLine(input[g].Label));
+            var items = (input[g].Items ?? []).Select(TextInput.CleanLine).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var soft = input[g].Soft ?? false;
+            if (label.Length == 0 || items.Count == 0)
+            {
+                errors[$"skills[{g}]"] = ["Cada categoría lleva título y al menos una habilidad."];
+                continue;
+            }
+
+            // Las personales (combinado) son competencias del catálogo; las técnicas deben estar en el banco.
+            if (!soft && items.FirstOrDefault(x => !bank.IsSkill(x) && !bank.Mentions(x)) is { } unknown)
+            {
+                errors[$"skills[{g}]"] = [$"«{unknown}» no está en su banco."];
+                continue;
+            }
+
+            groups.Add(new CvSkillGroup { Label = label, Soft = soft, Items = items });
+        }
+
+        if (limits.SkillsTotal > 0 && groups.Sum(g => g.Items.Count) > limits.SkillsTotal)
+        {
+            errors["skills"] = [$"Como máximo {limits.SkillsTotal} habilidades en total."];
+        }
+
+        document.Skills = groups;
+    }
+
+    /// <summary>
+    /// Regenera solo una parte (titular, perfil o una viñeta) con el mismo banco y la misma oferta, la guarda si pasa el guardián
+    /// y el lint, y devuelve la vista compacta. Mucho más barato que un <c>ai-run</c> completo.
+    /// </summary>
+    public async Task<Result<CvReviewView>> RegenerateAsync(Guid versionId, RegenerateInput input, CancellationToken cancellationToken)
+    {
+        var instructions = TextInput.CleanLine(input.Instructions);
+        if (instructions.Length > CvLint.InstructionsMax)
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["instructions"] = [$"Como máximo {CvLint.InstructionsMax} caracteres."] });
+        }
+
+        var section = (input.Section ?? string.Empty).Trim().ToLowerInvariant();
+        if (section == "bullet")
+        {
+            return await RegenerateBulletAsync(versionId, input.BulletId, instructions, cancellationToken);
+        }
+
+        if (section is not ("headline" or "summary"))
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["section"] = ["Use headline, summary o bullet."] });
+        }
+
+        var plan = await PlanSectionAsync(versionId, new CvSectionInput(section == "headline" ? "header" : "summary", null), cancellationToken);
+        if (plan.IsFailure)
+        {
+            return plan.Error;
+        }
+
+        var answer = await ai.RunAsync(plan.Value.Profile, CvLint.WithInstructions(plan.Value.Package.Prompt, instructions), cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.Error;
+        }
+
+        var part = ApplySection(plan.Value, answer.Value, HuellaErrors.AiProviderInvalidJson);
+        if (part.IsFailure)
+        {
+            return part.Error;
+        }
+
+        // Si el titular no pasó, ApplySection deja el del perfil: aquí eso cuenta como no generado.
+        if (section == "headline" && part.Value.Warnings.Any(w => w.StartsWith("Titular:", StringComparison.Ordinal)))
+        {
+            return HuellaErrors.SectionNotGenerated(part.Value.Warnings);
+        }
+
+        var loaded = await LoadVersionAsync(versionId, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (version, document) = loaded.Value;
+        var before = CvDocument.FromJson(version.ContentJson)!;
+        var limits = CvLimits.For(version.Level, version.Paper, version.Format);
+        if (section == "headline")
+        {
+            document.Header.Headline = part.Value.Document.Header.Headline;
+        }
+        else
+        {
+            var summary = CvLint.TrimToSentence(part.Value.Document.Summary, limits.SummaryMax);
+            if (CvLint.SentenceProblem(summary) is { } problem)
+            {
+                return HuellaErrors.SectionNotGenerated([$"Perfil: {problem}"]);
+            }
+
+            document.Summary = summary;
+        }
+
+        return await SaveReviewedAsync(version, before, document, plan.Value.Bank, limits, cancellationToken);
+    }
+
+    private async Task<Result<CvReviewView>> RegenerateBulletAsync(Guid versionId, string? bulletId, string instructions, CancellationToken cancellationToken)
+    {
+        var loaded = await LoadVersionAsync(versionId, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (version, document) = loaded.Value;
+        if (CvLint.FindBullet(document, bulletId) is not { } found)
+        {
+            return HuellaErrors.NotFound;
+        }
+
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var bank = await LoadBankAsync(profile.Value, cancellationToken);
+        JobOffer? offer = null;
+        if (version.JobOfferId is { } offerId)
+        {
+            offer = await db.JobOffers.SingleOrDefaultAsync(o => o.Id == offerId && o.ProfileId == profile.Value.Id, cancellationToken);
+        }
+
+        var target = offer?.RawText ?? version.Focus ?? string.Empty;
+        var limits = CvLimits.For(version.Level, version.Paper, version.Format);
+        var entry = found.Entries[found.Entry];
+        var bullet = entry.Bullets[found.Index];
+        var highlightAi = CvPolish.MentionsAi(target);
+        var prompt = CvLint.WithInstructions(CvBulletAi.Prompt(bank.Data, entry, bullet, document, target, version.Language, limits, highlightAi), instructions);
+        var answer = await ai.RunAsync(profile.Value, prompt, cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.Error;
+        }
+
+        if (CvBulletAi.Read(answer.Value) is not { } raw)
+        {
+            return HuellaErrors.AiProviderInvalidJson;
+        }
+
+        var text = TextInput.CleanLine(CvPolish.Strength(raw));
+        if (!highlightAi)
+        {
+            text = CvPolish.WithoutAiAssistance(text);
+        }
+
+        if ((CvGuardian.ValidateBullet(text, bullet.SourceIds, bank.Data, limits) ?? CvLint.SentenceProblem(text, requireClosing: false)) is { } reason)
+        {
+            return HuellaErrors.LineRejected(reason);
+        }
+
+        var before = CvDocument.FromJson(version.ContentJson)!;
+        bullet.Text = text;
+        return await SaveReviewedAsync(version, before, document, bank, limits, cancellationToken);
+    }
+
+    private async Task<CvReviewView> SaveReviewedAsync(CvVersion version, CvDocument before, CvDocument document, LoadedBank bank, CvLimits limits, CancellationToken cancellationToken)
+    {
+        var previous = ReportOf(version);
+        var report = new CvReport(CvGuardian.Checks(document, bank.Data, limits, version.Language), previous.FitLog, previous.Evidence, previous.HardFilters);
+        version.Source = version.Source == "ai" ? "ai" : "manual";
+        await RecordPairAsync(version, before, document, cancellationToken);
+        Apply(version, document, report, limits);
+        version.UpdatedAt = clock.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return ReviewOf(version, document, bank.Data, ReviewFields.ToHashSet(StringComparer.Ordinal));
+    }
+
+    /// <summary>Las versiones de CV de una oferta, de la más nueva a la más vieja, con la cantidad de avisos del lint.</summary>
+    public async Task<Result<IReadOnlyList<CvOfferVersion>>> ListOfferVersionsAsync(Guid offerId, CancellationToken cancellationToken)
+    {
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        if (profile.IsFailure)
+        {
+            return profile.Error;
+        }
+
+        if (!await db.JobOffers.AnyAsync(o => o.Id == offerId && o.ProfileId == profile.Value.Id, cancellationToken))
+        {
+            return HuellaErrors.NotFound;
+        }
+
+        var versions = await db.CvVersions.AsNoTracking()
+            .Where(v => v.ProfileId == profile.Value.Id && v.JobOfferId == offerId)
+            .OrderByDescending(v => v.CreatedAt)
+            .ToListAsync(cancellationToken);
+        var bank = await LoadBankAsync(profile.Value, cancellationToken);
+        return versions.Select(v =>
+        {
+            var doc = CvDocument.FromJson(v.ContentJson);
+            var lint = doc is null ? 0 : CvLint.Check(doc, bank.Data, CvLimits.For(v.Level, v.Paper, v.Format), v.Pages).Count;
+            return new CvOfferVersion(v.Id, v.Name, v.Language, v.CreatedAt, v.UpdatedAt, lint);
+        }).ToList();
     }
 
     private static CvVersionSummary SummaryOf(CvVersion v) =>

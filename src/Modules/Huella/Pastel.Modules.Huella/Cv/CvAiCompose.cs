@@ -274,6 +274,14 @@ internal static class CvAiCompose
             var warnings = new List<string>();
             var doc = Assemble(item, language, bank, request, warnings, analysis);
             rejected.AddRange(warnings.Select(w => $"{language.ToUpperInvariant()} · {w}"));
+            if (doc is not null && doc.Summary.Trim().Length == 0)
+            {
+                // Un CV sin perfil no se acepta: los filtros quitaron todo lo que la IA escribió (o no lo escribió).
+                var why = warnings.FirstOrDefault(w => w.StartsWith("Perfil:", StringComparison.Ordinal)) ?? "la respuesta no trae perfil";
+                rejected.Add($"{language.ToUpperInvariant()} · Versión rechazada: el perfil quedó vacío ({why}).");
+                continue;
+            }
+
             if (doc is not null)
             {
                 result.Add(new ComposedCv(language, doc, warnings));
@@ -322,7 +330,8 @@ internal static class CvAiCompose
         var records = bank.Records;
 
         var headline = only is null or "headline" ? Ai(CvPolish.Header(TextInput.CleanLine(Str(item, "headline")), data), request) : data.Header.Headline;
-        if (only is null or "headline" && CvGuardian.ValidateWritten(headline, HeadlineMax, bank.Numbers, data) is { } headlineReason)
+        if (only is null or "headline" && (CvGuardian.ValidateWritten(headline, HeadlineMax, bank.Numbers, data)
+                ?? (CvSupport.UnsupportedHeadline(headline, data) is { } claim ? CvSupport.Reason(claim) : null)) is { } headlineReason)
         {
             warnings.Add($"Titular: {headlineReason} Se conserva el de su perfil.");
             headline = data.Header.Headline;
@@ -338,9 +347,18 @@ internal static class CvAiCompose
         if (only is null or "summary")
         {
             var summary = Ai(CvPolish.Header(TextInput.CleanLine(Str(item, "summary")), data), request);
-            if (CvGuardian.ValidateWritten(summary, int.MaxValue, bank.Numbers, data) is { } summaryReason)
+            var sources = CvSupport.BankSources(data);
+            string? SummaryReason(string text) =>
+                CvGuardian.ValidateWritten(text, int.MaxValue, bank.Numbers, data)
+                ?? (CvSupport.Unsupported(text, sources) is { } claim ? CvSupport.Reason(claim) : null);
+            if (SummaryReason(summary) is { } summaryReason)
             {
-                warnings.Add($"Perfil: {summaryReason}");
+                // Se quitan solo las oraciones que no pasan; si no queda ninguna, el perfil queda vacío y la versión se rechaza.
+                var kept = System.Text.RegularExpressions.Regex.Split(summary, @"(?<=[.!?…])\s+")
+                    .Where(s => s.Length > 0 && SummaryReason(s) is null)
+                    .ToList();
+                warnings.Add($"Perfil: {summaryReason}{(kept.Count > 0 ? " Se quitó esa oración." : string.Empty)}");
+                doc.Summary = string.Join(" ", kept);
             }
             else
             {
@@ -866,6 +884,7 @@ internal static class CvAiCompose
     private static List<CvBullet> Bullets(JsonElement entry, IReadOnlyList<Guid> sourceIds, string label, AiBank bank, CvLimits limits, List<string> warnings, bool highlightAi = true)
     {
         var known = sourceIds.SelectMany(bank.NumbersOf).ToHashSet(StringComparer.Ordinal);
+        var sources = CvSupport.BulletSources(bank.Data, sourceIds);
         var bullets = new List<CvBullet>();
         var position = 0;
         foreach (var raw in Items(entry, "bullets"))
@@ -874,7 +893,8 @@ internal static class CvAiCompose
             text = highlightAi ? text : CvPolish.WithoutAiAssistance(text);
             var reason = text.Length < BulletMin
                 ? "Viñeta demasiado corta o vacía."
-                : CvGuardian.ValidateWritten(text, limits.BulletMax, known, bank.Data);
+                : CvGuardian.ValidateWritten(text, limits.BulletMax, known, bank.Data)
+                    ?? (CvSupport.Unsupported(text, sources) is { } claim ? CvSupport.Reason(claim) : null);
             if (reason is not null)
             {
                 warnings.Add($"{label}: {reason}");
