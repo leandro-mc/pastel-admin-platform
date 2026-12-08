@@ -573,11 +573,13 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         var c = context.Value;
         var analysisText = c.Offer?.RawText ?? c.Focus ?? string.Empty;
         var analysis = OfferAnalyzer.Analyze(analysisText, isFocus: c.Offer is null, c.Bank.Data);
-        var (composed, rejected) = CvAiCompose.Parse(raw, c.Bank, c.Request, analysis);
+        var (composed, parsedRejected) = CvAiCompose.Parse(raw, c.Bank, c.Request, analysis);
         if (composed.Count == 0)
         {
-            return rejected.Count == 0 ? invalid : new AiTaskOutcome("cv", 0, rejected, [], []);
+            return parsedRejected.Count == 0 ? invalid : new AiTaskOutcome("cv", 0, parsedRejected, [], []);
         }
+
+        var rejected = parsedRejected.ToList();
 
         if (c.Existing is null)
         {
@@ -606,6 +608,12 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         Guid? pairId = c.Existing is null && composed.Count == 2 ? Guid.CreateVersion7() : null;
         foreach (var item in composed)
         {
+            // El modelo a veces copia el banco (en español) dentro de la versión en inglés: se traduce antes de ajustar la página.
+            if (await TranslateAsync(c.Profile, item.Document, item.Language, c.Bank.Data, limits, cancellationToken) is { } note)
+            {
+                rejected.Add($"{item.Language.ToUpperInvariant()} · {note}");
+            }
+
             var log = CvLayout.Fit(item.Document, limits);
             var report = BuildReport(item.Document, c.Bank.Data, limits, item.Language, analysis, analysisText, log);
             var version = c.Existing;
@@ -1185,9 +1193,14 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
             return await RegenerateBulletAsync(versionId, input.BulletId, instructions, cancellationToken);
         }
 
+        if (section == "language")
+        {
+            return await RegenerateLanguageAsync(versionId, cancellationToken);
+        }
+
         if (section is not ("headline" or "summary"))
         {
-            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["section"] = ["Use headline, summary o bullet."] });
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["section"] = ["Use headline, summary, bullet o language."] });
         }
 
         var plan = await PlanSectionAsync(versionId, new CvSectionInput(section == "headline" ? "header" : "summary", null), cancellationToken);
@@ -1239,6 +1252,64 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         return await SaveReviewedAsync(version, before, document, plan.Value.Bank, limits, cancellationToken);
+    }
+
+    /// <summary>
+    /// Traduce en una llamada corta lo que quedó en otro idioma (hasta dos intentos; la segunda solo con lo que faltó). Devuelve
+    /// un aviso si algo quedó sin traducir, o null.
+    /// </summary>
+    private async Task<string?> TranslateAsync(Profile profile, CvDocument document, string language, BankData bank, CvLimits limits, CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var parts = CvTranslate.Mismatches(document, language, limits);
+            if (parts.Count == 0)
+            {
+                return null;
+            }
+
+            var answer = await ai.RunAsync(profile, CvTranslate.Prompt(parts, language), cancellationToken);
+            if (answer.IsSuccess)
+            {
+                CvTranslate.Apply(parts, CvTranslate.Read(answer.Value, parts.Count), language, bank);
+            }
+        }
+
+        var left = CvTranslate.Mismatches(document, language, limits).Count;
+        return left == 0 ? null : $"Idioma: {left} texto(s) quedaron en otro idioma (ver lint; use regenerate con section «language»).";
+    }
+
+    private async Task<Result<CvReviewView>> RegenerateLanguageAsync(Guid versionId, CancellationToken cancellationToken)
+    {
+        var loaded = await LoadVersionAsync(versionId, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (version, document) = loaded.Value;
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var bank = await LoadBankAsync(profile.Value, cancellationToken);
+        var limits = CvLimits.For(version.Level, version.Paper, version.Format);
+        var before = CvDocument.FromJson(version.ContentJson)!;
+        if (CvTranslate.Mismatches(document, version.Language, limits, dropShort: false).Count == 0)
+        {
+            return ReviewOf(version, document, bank.Data, ReviewFields.ToHashSet(StringComparer.Ordinal));
+        }
+
+        var parts = CvTranslate.Mismatches(document, version.Language, limits);
+        var answer = await ai.RunAsync(profile.Value, CvTranslate.Prompt(parts, version.Language), cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.Error;
+        }
+
+        if (CvTranslate.Apply(parts, CvTranslate.Read(answer.Value, parts.Count), version.Language, bank.Data) == 0)
+        {
+            return HuellaErrors.SectionNotGenerated(["Idioma: ninguna traducción pasó las reglas (cifras, frases prohibidas o respaldo)."]);
+        }
+
+        return await SaveReviewedAsync(version, before, document, bank, limits, cancellationToken);
     }
 
     private async Task<Result<CvReviewView>> RegenerateBulletAsync(Guid versionId, string? bulletId, string instructions, CancellationToken cancellationToken)

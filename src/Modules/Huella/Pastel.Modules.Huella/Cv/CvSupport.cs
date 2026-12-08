@@ -27,6 +27,9 @@ internal static partial class CvSupport
         Topic(@"virtualizacion|virtualization|vmware|hyper-v"),
         Topic(@"kubernetes|devops"),
         Topic(@"telefonia|cableado|cabling|telephony"),
+        Topic(@"tickets?|ticketing|mesa de (?:ayuda|servicio)|help ?desk|service ?desk"),
+        Topic(@"incidencias|incidentes|incidents?"),
+        Topic(@"sla|slas|acuerdos? de nivel de servicio|service level(?: agreements?)?"),
     ];
 
     // Cargos y niveles que el titular no puede afirmar si el banco no los tiene (en cargos, títulos o titular del perfil).

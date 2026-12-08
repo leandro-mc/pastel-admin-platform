@@ -21,6 +21,9 @@ internal static partial class CvLint
     [GeneratedRegex(@"(?:^|[\s,;(])(?:y|e|o|u|ni|de|del|en|con|para|por|que|el|la|los|las|un|una|al|a|como|and|or|of|to|with|for|the|an|in|by|as)\s*[.!?…;](?=\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DanglingConnector();
 
+    [GeneratedRegex(@"\b(?:una?|uno) (?:por|a|tras) (?:una?|uno)\b|\bone (?:by|after) one\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Distributive();
+
     [GeneratedRegex(@"(?:[\s,;:]+(?:y|e|o|u|ni|de|del|en|con|para|por|que|el|la|los|las|un|una|al|a|como|and|or|of|to|with|for|the|an|in|by|as))+\s*[.!?…;:]?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TrailingConnectors();
 
@@ -42,7 +45,8 @@ internal static partial class CvLint
             return null;
         }
 
-        if (DanglingConnector().Match(clean) is { Success: true } match)
+        // «una por una», «uno a uno», «one by one» cierran bien aunque terminen en artículo.
+        if (DanglingConnector().Match(Distributive().Replace(clean, "x")) is { Success: true } match)
         {
             return $"Oración cortada: termina en «{match.Value.Trim(' ', ',', ';', '(')}».";
         }
@@ -141,6 +145,19 @@ internal static partial class CvLint
             {
                 items.Add(new("skills", id, $"Título largo ({group.Label.Length} de 24 caracteres)."));
             }
+        }
+
+        foreach (var part in CvTranslate.Mismatches(doc, doc.Language ?? "es", limits, dropShort: false))
+        {
+            items.Add(new(part.Field, part.Id, $"En otro idioma (la versión es «{doc.Language}»): «{(part.Text.Length > 40 ? part.Text[..40] + "…" : part.Text)}»."));
+        }
+
+        // Experiencias del banco que no aparecen aunque hay lugar (la IA a veces omite una con buenos logros).
+        var shown = doc.Experience.Select(e => TermMatcher.Fold(e.Subtitle)).ToHashSet(StringComparer.Ordinal);
+        var room = limits.Entries - doc.Experience.Count;
+        foreach (var missing in bank.Experiences.Where(e => e.Achievements.Count > 0 && !shown.Contains(TermMatcher.Fold(e.Company))).DistinctBy(e => e.Company).Take(Math.Max(0, room)))
+        {
+            items.Add(new("experience", null, $"Falta la experiencia en {missing.Company} y hay lugar."));
         }
 
         if (pages > limits.Pages)

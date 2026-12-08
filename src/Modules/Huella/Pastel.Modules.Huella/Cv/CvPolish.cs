@@ -97,7 +97,7 @@ internal static partial class CvPolish
     [GeneratedRegex(@"(?<![\p{L}\p{N}])(?:ia|i\.a\.|ai|inteligencia artificial|artificial intelligence|machine learning|aprendizaje automatico|deep learning|llms?|genai|ia generativa|generative ai|openai|chatgpt|gpt|copilot|claude(?: code)?|anthropic|gemini|agentes? de ia|ai agents?|prompt engineering|prompts?|langchain|rag|modelos de lenguaje|language models?)(?![\p{L}\p{N}])", RegexOptions.CultureInvariant)]
     private static partial Regex AiMention();
 
-    [GeneratedRegex(@"(?:[\s,;/&-]+(?:y|e|o|and|or)?)+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:[\s,;/&-]+(?:y|e|o|de|del|en|con|para|and|or|of|for|with|in)?)+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TrailingJoiner();
 
     [GeneratedRegex(@"\s*,\s*bajo\s+reglas\s+escritas\s*,\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

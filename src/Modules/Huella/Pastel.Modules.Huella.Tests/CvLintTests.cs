@@ -14,6 +14,8 @@ public sealed class CvLintTests
         Assert.NotNull(CvLint.SentenceProblem("Soporte técnico a usuarios finales"));
         Assert.Null(CvLint.SentenceProblem("Desarrollé una plataforma con Java, Kotlin y React."));
         Assert.NotNull(CvLint.SentenceProblem("Configuré equipos de cómputo y", requireClosing: false));
+        Assert.Null(CvLint.SentenceProblem("Eliminé las constancias que el personal redactaba una por una."));
+        Assert.Equal("Lenguajes", CvPolish.SkillLabel("Lenguajes de programación"));
 
         var text = "Ingeniero en Sistemas con cerca de 2 años de experiencia. Destaco por levantar requerimientos precisos y documentarlos.";
         Assert.Equal("Ingeniero en Sistemas con cerca de 2 años de experiencia.", CvLint.TrimToSentence(text, 100));
@@ -40,5 +42,21 @@ public sealed class CvLintTests
         Assert.Null(CvSupport.Unsupported("Configuré equipos y llevé el inventario de activos.", sources));
         Assert.Equal("networks", CvSupport.Unsupported("Supported users and networks.", sources));
         Assert.Null(CvSupport.Unsupported("Atendí incidencias de red.", TermMatcher.Fold("Configuré la red del laboratorio.")));
+        // En inglés vale igual: tickets o SLA que los hechos citados no nombran no se afirman.
+        Assert.Equal("tickets", CvSupport.Unsupported("Resolved support tickets for end users.", sources));
+        Assert.Equal("sla", CvSupport.Unsupported("Improved SLA adherence across the team.", sources));
+    }
+
+    // Un CV en inglés salía con viñetas y habilidades copiadas del banco en español: el lint las marca y se traducen.
+    [Fact]
+    public void TextInTheOtherLanguageIsDetected()
+    {
+        Assert.True(CvTranslate.IsOtherLanguage("Desarrollé una plataforma para la gestión de inventario con Java", "en"));
+        Assert.True(CvTranslate.IsOtherLanguage("Bases de datos", "en"));
+        Assert.True(CvTranslate.IsOtherLanguage("Lenguajes de programación", "en"));
+        Assert.False(CvTranslate.IsOtherLanguage("Developed an inventory platform with Java and React", "en"));
+        Assert.False(CvTranslate.IsOtherLanguage("PostgreSQL", "en"));
+        Assert.False(CvTranslate.IsOtherLanguage("Java, Kotlin, React", "es"));
+        Assert.True(CvTranslate.IsOtherLanguage("Developed a platform for the management of the inventory", "es"));
     }
 }
