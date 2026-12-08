@@ -24,13 +24,13 @@ Entidades: `Profile`, `ProfileLink`, `PrivateNote`, el banco (`Experience`, `Pro
 | `POST /bank/{kind}/{id}/derive` · `ai-package` · `ai-run` · `ai-result` | Logros por reglas o por IA |
 | `GET /bank/export` · `POST /bank/import` | Respaldo JSON: importar reemplaza todo en una transacción (todo o nada), con las mismas validaciones; no toca ids de otro perfil; sin claves, enlace, ofertas ni documentos; ≤ 1 MB |
 | `/studio/offers` · `PUT …/{id}/tracking` | Ofertas (máx. 50; el texto es dato no confiable), evidencia, filtros duros y seguimiento |
-| `/studio/versions` (máx. 300) · `PUT …/{id}/name` · `line` · `public` · `sent` · `GET …/pdf` · `docx` | Versiones de CV |
+| `/studio/versions` (sin tope de cantidad; se guarda el contenido en JSON y el PDF o DOCX se genera al pedirlo) · `PUT …/{id}/name` · `line` · `public` · `sent` · `GET …/pdf` · `docx` | Versiones de CV |
 | `PUT …/{id}/document` | Edición libre: reemplaza el documento, sin guardián ni topes de página (solo limpieza y topes técnicos) |
 | `POST …/{id}/section/ai-package` · `ai-run` · `ai-result` | Redactar una sección contra la oferta o enfoque; **no guarda** |
 | `GET …/{id}/review?fields=headline,summary,bullets,skills` · `PATCH …/{id}` · `POST …/{id}/regenerate/ai-run` | Para agentes: vista compacta con lint; edición parcial (titular, perfil, viñeta por id `experience.0.1` o quitarla, habilidades) con guardián, todo o nada; regenerar solo `headline`, `summary` o `bullet` (con `instructions`), o `language` (traduce lo que quedó en otro idioma), y guardar. Las tres responden la vista compacta |
 | `GET /studio/offers/{id}/versions` | Versiones de una oferta con su cantidad de avisos de lint |
 | `POST …/{id}/sync/ai-run` (en `/studio/versions`, `/studio/letters` y `/studio/emails`) | Poner al día el documento emparejado (español/inglés) |
-| `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (máx. 150 cada uno); también `review`, `PATCH` (párrafos `p0`…, asunto, saludo, despedida; destinatario en cartas y `to` en correos) y `regenerate/ai-run` de un párrafo, por el mismo guardado validado |
+| `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (sin tope de cantidad); también `review`, `PATCH` (párrafos `p0`…, asunto, saludo, despedida; destinatario en cartas y `to` en correos) y `regenerate/ai-run` de un párrafo, por el mismo guardado validado |
 | `POST /tasks/{cv\|letter\|email\|profile\|profile-translate}/ai-package` · `ai-run` · `ai-result` | `AiTaskHandler`: prompt externo, proveedor configurado o importar respuesta. `instructions` (cv, carta, correo; ≤ 500) va al final del prompt como preferencia de estilo; `recipientName`/`recipientRole` (carta) cambian destinatario y saludo. El resultado de un CV trae `lint` por versión |
 | `/ai/settings…` | Proveedor, modelo y clave (solo escritura) |
 | `/publication…` | Estado, vista previa, publicar, retirar, regenerar enlace |
