@@ -2,6 +2,8 @@
 
 [English](README.md) · **Español**
 
+**En línea:** [pastel.moras.workers.dev](https://pastel.moras.workers.dev)
+
 Plataforma modular que reúne aplicaciones independientes bajo un mismo ingreso: shell compartido, autenticación (correo y Google), autorización por permisos, PostgreSQL y una interfaz React responsive con temas claro y oscuro. Un solo host .NET y un módulo por aplicación.
 
 La interfaz y la documentación del proyecto están en español. El perfil público de Huella y el kit comercial público de Cosecha también están disponibles en inglés.

@@ -2,6 +2,8 @@
 
 **English** · [Español](README.es.md)
 
+**Live:** [pastel.moras.workers.dev](https://pastel.moras.workers.dev)
+
 A modular platform that hosts independent applications behind a single sign-in: shared shell, email and Google authentication, permission-based authorization, PostgreSQL and a responsive React interface with light and dark themes. One .NET host and one module per application.
 
 The interface and the project documentation are in Spanish. Huella's public profile and Cosecha's public sales kit are also available in English.
