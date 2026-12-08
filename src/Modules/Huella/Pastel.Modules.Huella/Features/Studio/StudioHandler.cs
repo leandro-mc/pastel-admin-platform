@@ -14,7 +14,8 @@ namespace Pastel.Modules.Huella.Features.Studio;
 /// </summary>
 internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, ICvRenderer renderer, OfferTracking tracking, AiAssistant ai, IClock clock)
 {
-    public const int MaxOffers = 50;
+    public const int MaxOffers = 5000;
+    public const int MaxVersions = 5000;
 
     // ───────────────────────────── Ofertas ─────────────────────────────
     public async Task<Result<IReadOnlyList<OfferSummary>>> ListOffersAsync(CancellationToken cancellationToken)
@@ -227,6 +228,13 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         if (!bank.Data.AllAchievements().Any())
         {
             return HuellaErrors.CvRequiresAchievements;
+        }
+
+        var versionCount = await db.CvVersions.CountAsync(v => v.ProfileId == profile.Value.Id, cancellationToken);
+        if (versionCount >= MaxVersions)
+        {
+            errors.Add("name", $"Puede guardar hasta {MaxVersions} versiones. Elimine alguna para crear otra.");
+            return HuellaErrors.Invalid(errors.ToDictionary());
         }
 
         JobOffer? offer = null;
@@ -572,6 +580,15 @@ internal sealed class StudioHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         var rejected = parsedRejected.ToList();
+
+        if (c.Existing is null)
+        {
+            var versionCount = await db.CvVersions.CountAsync(v => v.ProfileId == c.Profile.Id, cancellationToken);
+            if (versionCount + composed.Count > MaxVersions)
+            {
+                return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["name"] = [$"Puede guardar hasta {MaxVersions} versiones. Elimine alguna para crear otra."] });
+            }
+        }
 
         var limits = CvLimits.For(c.Request.Level, c.Request.Paper, c.Request.Format);
         var now = clock.UtcNow;

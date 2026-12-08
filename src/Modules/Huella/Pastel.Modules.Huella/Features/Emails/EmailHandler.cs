@@ -37,6 +37,8 @@ internal sealed record EmailEditInput(
 /// </summary>
 internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, OfferTracking tracking, AiAssistant ai, IClock clock)
 {
+    public const int MaxEmails = 5000;
+
     /// <summary>Tope duro del cuerpo al editar a mano; el recomendado (<see cref="EmailLimits.MaxTotal"/>) solo lo aplica la IA.</summary>
     private const int HardTotal = 2000;
 
@@ -276,6 +278,15 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         if (composed.Count == 0)
         {
             return rejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Email, 0, rejected, [], []);
+        }
+
+        if (p.Existing is null)
+        {
+            var count = await db.ApplicationEmails.CountAsync(e => e.ProfileId == p.Profile.Id, cancellationToken);
+            if (count + composed.Count > MaxEmails)
+            {
+                return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["name"] = [$"Puede guardar hasta {MaxEmails} correos. Elimine alguno para crear otro."] });
+            }
         }
 
         var now = clock.UtcNow;

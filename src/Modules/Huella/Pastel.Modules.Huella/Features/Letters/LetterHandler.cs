@@ -38,6 +38,8 @@ internal sealed record LetterEditInput(
 /// </summary>
 internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, ICvRenderer renderer, OfferTracking tracking, AiAssistant ai, IClock clock)
 {
+    public const int MaxLetters = 5000;
+
     // ───────────────────────────── Lectura y edición ─────────────────────────────
     public async Task<Result<IReadOnlyList<LetterSummary>>> ListAsync(CancellationToken cancellationToken)
     {
@@ -341,6 +343,15 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         if (composed.Count == 0)
         {
             return rejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Letter, 0, rejected, [], []);
+        }
+
+        if (p.Existing is null)
+        {
+            var count = await db.CoverLetters.CountAsync(l => l.ProfileId == p.Profile.Id, cancellationToken);
+            if (count + composed.Count > MaxLetters)
+            {
+                return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["name"] = [$"Puede guardar hasta {MaxLetters} cartas. Elimine alguna para crear otra."] });
+            }
         }
 
         var now = clock.UtcNow;
