@@ -178,7 +178,7 @@ internal static class CvComposer
         var result = new List<CvSkillGroup>();
         foreach (var (label, items, _) in groups)
         {
-            var group = new CvSkillGroup { Label = label.Length > 24 ? label[..24] : label };
+            var group = new CvSkillGroup { Label = CvPolish.SkillLabel(label) };
             foreach (var skill in items)
             {
                 if (total >= limits.SkillsTotal)

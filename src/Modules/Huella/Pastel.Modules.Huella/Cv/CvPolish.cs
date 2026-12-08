@@ -49,6 +49,24 @@ internal static partial class CvPolish
         return Tidy(clean);
     }
 
+    /// <summary>
+    /// Título de una categoría de habilidades (máx. 24 caracteres): sin los elementos que la IA a veces pega tras «:»
+    /// («Lenguajes: Java, Kotlin») y, si es largo, cortado en una palabra completa, sin conjunción ni signo al final.
+    /// </summary>
+    public static string SkillLabel(string label)
+    {
+        var colon = label.IndexOf(':');
+        var clean = (colon > 0 ? label[..colon] : label).Trim();
+        if (clean.Length > 24)
+        {
+            var cut = clean[..25];
+            var space = cut.LastIndexOf(' ');
+            clean = space > 0 ? cut[..space] : clean[..24];
+        }
+
+        return TrailingJoiner().Replace(clean, string.Empty);
+    }
+
     /// <summary>¿Es una habilidad del proceso de trabajo con IA (no una tecnología de producto)? Solo va si la oferta pide IA.</summary>
     public static bool IsAiSkill(string name) => AiSkill().IsMatch(TermMatcher.Fold(name));
 
@@ -78,6 +96,9 @@ internal static partial class CvPolish
 
     [GeneratedRegex(@"(?<![\p{L}\p{N}])(?:ia|i\.a\.|ai|inteligencia artificial|artificial intelligence|machine learning|aprendizaje automatico|deep learning|llms?|genai|ia generativa|generative ai|openai|chatgpt|gpt|copilot|claude(?: code)?|anthropic|gemini|agentes? de ia|ai agents?|prompt engineering|prompts?|langchain|rag|modelos de lenguaje|language models?)(?![\p{L}\p{N}])", RegexOptions.CultureInvariant)]
     private static partial Regex AiMention();
+
+    [GeneratedRegex(@"(?:[\s,;/&-]+(?:y|e|o|and|or)?)+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex TrailingJoiner();
 
     [GeneratedRegex(@"\s*,\s*bajo\s+reglas\s+escritas\s*,\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex RulesBetweenCommas();

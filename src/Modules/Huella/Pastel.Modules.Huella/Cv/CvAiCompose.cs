@@ -914,7 +914,7 @@ internal static class CvAiCompose
                 continue;
             }
 
-            var group = new CvSkillGroup { Label = label.Length > 24 ? label[..24].TrimEnd() : label };
+            var group = new CvSkillGroup { Label = CvPolish.SkillLabel(label) };
             foreach (var skill in Items(entry, "items"))
             {
                 var name = TextInput.CleanLine(skill.ValueKind == JsonValueKind.String ? skill.GetString() : null);
