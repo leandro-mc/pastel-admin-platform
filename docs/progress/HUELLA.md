@@ -1,9 +1,10 @@
 # Progreso — Huella
 
-Estado actual (no es un diario). Actualizado: 2026-11-28.
+Estado actual (no es un diario). Actualizado: 2026-12-13.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), integrada en `dev` el 2026-11-28 (PR #43) con autorización del propietario; los cambios nuevos salen de `dev` en su rama.
+- **Servidor MCP para agentes de IA** (2026-12-13): 64 herramientas `huella_*` sobre los mismos manejadores y validaciones que la web (`src/Modules/Huella/MODULE.md`); alta y revocación en `/agentes`. Probado con IA simulada y PostgreSQL; falta usarlo con Claude real y una IA real.
 - Datos del banco: el repositorio privado `perfil-profesional` (`integraciones/huella/`) los carga en la base de Docker del propietario.
 
 ## Última validación completa

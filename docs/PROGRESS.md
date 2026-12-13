@@ -1,6 +1,6 @@
 # Estado del proyecto (global)
 
-Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-12-01.
+Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.md`; lo cerrado y archivado, en git y en la rama `archive/modulos`. Se edita únicamente cuando cambia algo que afecta a varias apps (`AGENTS.md` §9). Última actualización: 2026-12-13.
 
 ## 1. Etapa
 **Etapa 1: las cinco aplicaciones ya son funcionales y estables en `dev`**; la Etapa 2 la declara el propietario. La Fase 0 (base modular, Identity, infraestructura y validación) está cerrada e integrada en `dev` desde el 2026-11-15; `main` recibe las versiones estables por promoción desde `dev` (`v1.2.0`, 2026-12-05). Cada cambio nuevo va en su rama `feat/<modulo>-<tema>` desde `dev`.
@@ -18,6 +18,7 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 ## 3. Pendientes transversales
 - **Motor documental** (Typst, `Pastel.Documents`): lo usan Huella y Cosecha; quedan las fuentes autoalojadas de la interfaz y, en Ágora, la tarjeta para compartir.
 - **Catálogo persistente de aplicaciones.**
+- **Agentes de IA (MCP):** la base compartida (`Pastel.Agents`, aprobación en `/agentes`) está lista y solo Huella se expone; exponer otra app es sumar `AddAgentTools` en su módulo (`docs/SECURITY.md`). Pendientes de verificación: `docs/progress/PLATAFORMA.md`.
 - Decisiones abiertas por app: en el progreso de cada una. Registro de la investigación: rama `archive/modulos`.
 
 ## 4. Cómo continuar
