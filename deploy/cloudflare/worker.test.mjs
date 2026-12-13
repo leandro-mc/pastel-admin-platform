@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import worker, { buildOriginRequest, PROFILE_PAGE_HEADERS, previewCard } from "./worker.mjs";
+import worker, { buildOriginRequest, isApiRoute, PROFILE_PAGE_HEADERS, previewCard } from "./worker.mjs";
 
 const env = { API_ORIGIN: "https://pastel-api.example.com", EDGE_SECRET: "s".repeat(40), ASSETS: { fetch: async () => new Response("estático") } };
 
@@ -187,5 +187,68 @@ test("las cabeceras del perfil coinciden con las de _headers", () => {
   for (const [name, value] of Object.entries(PROFILE_PAGE_HEADERS)) {
     if (name === "Cache-Control" || name === "X-Robots-Tag") continue; // solo existen en el Worker
     assert.ok(file.includes(`${name}: ${value}`), `${name} se desvió de _headers`);
+  }
+});
+
+test("el servidor MCP y OAuth para agentes se reenvía a la API; la pantalla de aprobación y el resto, no", () => {
+  for (const path of [
+    "/api/auth/me",
+    "/mcp/huella",
+    "/oauth/register",
+    "/oauth/token",
+    "/oauth/revoke",
+    "/.well-known/oauth-authorization-server",
+    "/.well-known/oauth-protected-resource/mcp/huella",
+  ]) {
+    assert.equal(isApiRoute(path), true, path);
+  }
+  for (const path of ["/", "/agentes", "/agentes/autorizar", "/mcp", "/oauthx", "/.well-known/security.txt", "/.well-known/oauth-other", "/huella/p/abc"]) {
+    assert.equal(isApiRoute(path), false, path);
+  }
+});
+
+test("/mcp y /oauth llegan a la API con el secreto, la IP real y el token del agente intactos", async () => {
+  const seen = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (request) => {
+    seen.push(request);
+    return new Response("event: message\ndata: {}\n\n", { headers: { "Content-Type": "text/event-stream" } });
+  };
+  try {
+    const request = new Request("https://pastel.example/mcp/huella", {
+      method: "POST",
+      body: "{}",
+      headers: { Authorization: "Bearer pst_a_x", Origin: "https://claude.ai", "CF-Connecting-IP": "203.0.113.9", "X-Forwarded-For": "1.2.3.4" },
+    });
+    const response = await worker.fetch(request, env);
+    assert.equal(response.headers.get("Content-Type"), "text/event-stream");
+    const forwarded = seen.at(-1);
+    assert.equal(forwarded.url, "https://pastel-api.example.com/mcp/huella");
+    assert.equal(forwarded.headers.get("Authorization"), "Bearer pst_a_x");
+    assert.equal(forwarded.headers.get("Origin"), "https://claude.ai");
+    assert.equal(forwarded.headers.get("X-Pastel-Edge-Secret"), env.EDGE_SECRET);
+    assert.equal(forwarded.headers.get("X-Pastel-Client-Ip"), "203.0.113.9");
+    assert.equal(forwarded.headers.get("X-Forwarded-For"), null);
+
+    await worker.fetch(new Request("https://pastel.example/.well-known/oauth-protected-resource/mcp/huella"), env);
+    assert.equal(seen.at(-1).url, "https://pastel-api.example.com/.well-known/oauth-protected-resource/mcp/huella");
+    await worker.fetch(new Request("https://pastel.example/oauth/token", { method: "POST", body: "grant_type=refresh_token" }), env);
+    assert.equal(seen.at(-1).url, "https://pastel-api.example.com/oauth/token");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("wrangler.jsonc ejecuta el Worker primero exactamente en las rutas que este reenvía", () => {
+  const config = readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8")
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("//"))
+    .join("\n");
+  const routes = JSON.parse(config).assets.run_worker_first;
+  for (const path of ["/api/x", "/mcp/huella", "/oauth/token", "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource/mcp/huella"]) {
+    assert.ok(
+      routes.some((pattern) => (pattern.endsWith("/*") ? path.startsWith(pattern.slice(0, -1)) : path === pattern)),
+      `${path} no está en run_worker_first`,
+    );
   }
 });
