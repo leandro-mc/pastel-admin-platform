@@ -37,7 +37,7 @@ internal sealed record EmailEditInput(
 /// </summary>
 internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, OfferTracking tracking, AiAssistant ai, IClock clock)
 {
-    public const int MaxEmails = 150;
+    public const int MaxEmails = 5000;
 
     /// <summary>Tope duro del cuerpo al editar a mano; el recomendado (<see cref="EmailLimits.MaxTotal"/>) solo lo aplica la IA.</summary>
     private const int HardTotal = 2000;
@@ -274,10 +274,21 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
         }
 
         var p = prepared.Value;
-        var (composed, rejected) = EmailAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Request);
+        var (composed, parsedRejected) = EmailAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Request);
         if (composed.Count == 0)
         {
-            return rejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Email, 0, rejected, [], []);
+            return parsedRejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Email, 0, parsedRejected, [], []);
+        }
+
+        // Un párrafo que nombra la empresa de otra oferta o una formación sin respaldo se regenera solo (o se quita).
+        var rejected = parsedRejected.ToList();
+        var others = await TextReview.OtherCompaniesAsync(db, p.Profile.Id, p.Offer.Id, p.Bank.Data, cancellationToken);
+        var basePrompt = EmailAi.BuildPackage(p.Bank, OfferAnalyzer.Analyze(p.Offer.RawText, isFocus: false, p.Bank.Data), p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Request).Prompt;
+        var known = p.Bank.Numbers.Concat(AchievementRules.Numbers(p.Offer.RawText)).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in composed)
+        {
+            await TextReview.RepairFactsAsync(item.Document.Paragraphs, item.Language, basePrompt, EmailLimits.Paragraph, EmailLimits.MinParagraphs, p.Offer.Company,
+                others, p.Bank, known, prompt => ai.RunAsync(p.Profile, prompt, cancellationToken), rejected);
         }
 
         if (p.Existing is null)
@@ -329,6 +340,117 @@ internal sealed class EmailHandler(HuellaDbContext db, OwnerProfiles owners, Ban
     }
 
     // ───────────────────────────── Apoyo ─────────────────────────────
+    // ───────────────────────────── Revisión compacta, edición parcial y regeneración de un párrafo ─────────────────────────────
+    private async Task<BankData> BankDataAsync(CancellationToken cancellationToken)
+    {
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var notes = await owners.GetNotesAsync(profile.Value, cancellationToken);
+        var records = await loader.LoadAsync(profile.Value.Id, cancellationToken);
+        return new AiBank(profile.Value, notes, records, clock.UtcNow.Year).Data;
+    }
+
+    /// <summary>Vista compacta: destinatario, asunto, saludo, párrafos con id, despedida y el lint.</summary>
+    public async Task<Result<TextReviewView>> ReviewAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var loaded = await LoadAsync(id, cancellationToken);
+        return loaded.IsFailure ? loaded.Error : await ReviewOfAsync(id, loaded.Value.Document, cancellationToken);
+    }
+
+    private async Task<TextReviewView> ReviewOfAsync(Guid id, EmailDoc doc, CancellationToken cancellationToken)
+    {
+        var bank = await BankDataAsync(cancellationToken);
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var offerId = await db.ApplicationEmails.Where(e => e.Id == id).Select(e => e.JobOfferId).SingleOrDefaultAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, offerId, bank, cancellationToken);
+        var lint = CvLint.CheckText(doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, bank, EmailLimits.Subject, EmailLimits.Greeting, EmailLimits.Paragraph, EmailLimits.Closing, others);
+        return TextReview.View(id, doc.Language, doc.To, [], doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, null, lint);
+    }
+
+    /// <summary>Edición parcial (destinatario, asunto, saludo, despedida y párrafos por id): pasa por el mismo guardado validado.</summary>
+    public async Task<Result<TextReviewView>> PatchAsync(Guid id, TextPatchInput input, CancellationToken cancellationToken)
+    {
+        if (TextReview.IsEmpty(input))
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["patch"] = ["Indique qué cambiar: to, subject, greeting, closing o paragraphs."] });
+        }
+
+        var loaded = await LoadAsync(id, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var doc = loaded.Value.Document;
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var paragraphs = TextReview.Merge(doc.Paragraphs, input, errors);
+        if (errors.Count > 0)
+        {
+            return HuellaErrors.Invalid(errors);
+        }
+
+        var saved = await SaveAsync(id, new EmailEditInput(input.To ?? doc.To, input.Subject ?? doc.Subject, input.Greeting ?? doc.Greeting, paragraphs, input.Closing ?? doc.Closing), cancellationToken);
+        return saved.IsFailure ? saved.Error : await ReviewOfAsync(id, saved.Value.Document, cancellationToken);
+    }
+
+    /// <summary>Regenera un solo párrafo con el mismo banco, la misma oferta y las mismas reglas del correo; lo guarda si pasa.</summary>
+    public async Task<Result<TextReviewView>> RegenerateAsync(Guid id, RegenerateInput input, CancellationToken cancellationToken)
+    {
+        var instructions = TextInput.CleanLine(input.Instructions);
+        if (TextReview.CheckInstructions(instructions) is { } tooLong)
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["instructions"] = [tooLong] });
+        }
+
+        if ((input.Section ?? "paragraph").Trim().ToLowerInvariant() != "paragraph")
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["section"] = ["En un correo solo se regenera un párrafo (section: paragraph)."] });
+        }
+
+        var loaded = await LoadAsync(id, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (email, doc) = loaded.Value;
+        if (CvLint.ParagraphIndex(input.ParagraphId, doc.Paragraphs.Count) is not { } index)
+        {
+            return HuellaErrors.NotFound;
+        }
+
+        var package = await ComposePackageAsync(new AiTaskInput(null, null, null, null, null, null, email.Id, null, null), cancellationToken);
+        if (package.IsFailure)
+        {
+            return package.Error;
+        }
+
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var prompt = CvLint.WithInstructions(CvBulletAi.ParagraphPrompt(package.Value.Prompt, doc.Paragraphs, index, EmailLimits.Paragraph, doc.Language), instructions);
+        var answer = await ai.RunAsync(profile.Value, prompt, cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.Error;
+        }
+
+        if (CvBulletAi.Read(answer.Value) is not { } raw)
+        {
+            return HuellaErrors.AiProviderInvalidJson;
+        }
+
+        var text = TextInput.CleanLine(raw);
+        var bankData = await BankDataAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, email.JobOfferId, bankData, cancellationToken);
+        if ((CvLint.SentenceProblem(text) ?? CvLint.FactProblem(text, bankData, others)) is { } problem)
+        {
+            return HuellaErrors.LineRejected(problem);
+        }
+
+        var paragraphs = doc.Paragraphs.ToList();
+        paragraphs[index] = text;
+        var saved = await SaveAsync(id, new EmailEditInput(doc.To, doc.Subject, doc.Greeting, paragraphs, doc.Closing), cancellationToken);
+        return saved.IsFailure ? saved.Error : await ReviewOfAsync(id, saved.Value.Document, cancellationToken);
+    }
+
     private async Task<Result<(ApplicationEmail Email, EmailDoc Document)>> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var profile = await owners.GetOrCreateAsync(cancellationToken);

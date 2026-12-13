@@ -19,6 +19,11 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<AgentClient> AgentClients => Set<AgentClient>();
+    public DbSet<AgentAuthCode> AgentAuthCodes => Set<AgentAuthCode>();
+    public DbSet<AgentGrant> AgentGrants => Set<AgentGrant>();
+    public DbSet<AgentToken> AgentTokens => Set<AgentToken>();
+    public DbSet<AgentActivity> AgentActivities => Set<AgentActivity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -132,6 +137,64 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.HasIndex(x => new { x.Provider, x.ProviderSubject }).IsUnique();
             e.HasIndex(x => new { x.UserId, x.Provider }).IsUnique();
             e.HasOne(x => x.User).WithMany(x => x.ExternalLogins).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AgentClient>(e =>
+        {
+            e.ToTable("agent_clients");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.ClientId).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(80).IsRequired();
+            e.HasIndex(x => x.ClientId).IsUnique();
+        });
+
+        modelBuilder.Entity<AgentAuthCode>(e =>
+        {
+            e.ToTable("agent_auth_codes");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.CodeHash).HasMaxLength(32).IsRequired();
+            e.Property(x => x.Module).HasMaxLength(64).IsRequired();
+            e.Property(x => x.RedirectUri).HasMaxLength(500).IsRequired();
+            e.Property(x => x.CodeChallenge).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Resource).HasMaxLength(300).IsRequired();
+            e.HasIndex(x => x.CodeHash).IsUnique();
+            e.HasIndex(x => x.ExpiresAt);
+            e.HasOne(x => x.Client).WithMany().HasForeignKey(x => x.ClientRowId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AgentGrant>(e =>
+        {
+            e.ToTable("agent_grants");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Module).HasMaxLength(64).IsRequired();
+            e.Property(x => x.RevokedReason).HasMaxLength(40);
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Client).WithMany().HasForeignKey(x => x.ClientRowId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AgentToken>(e =>
+        {
+            e.ToTable("agent_tokens");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Kind).HasMaxLength(1).IsRequired();
+            e.Property(x => x.TokenHash).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => x.ExpiresAt);
+            e.HasOne(x => x.Grant).WithMany(x => x.Tokens).HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AgentActivity>(e =>
+        {
+            e.ToTable("agent_activity");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Tool).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Scope).HasMaxLength(16).IsRequired();
+            e.Property(x => x.Outcome).HasMaxLength(16).IsRequired();
+            e.Property(x => x.ErrorCode).HasMaxLength(100);
+            e.Property(x => x.Ip).HasMaxLength(64);
+            e.HasIndex(x => new { x.GrantId, x.At });
+            e.HasOne(x => x.Grant).WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<AuditLog>(e =>

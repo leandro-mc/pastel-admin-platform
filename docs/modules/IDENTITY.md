@@ -20,6 +20,10 @@ La plantilla local activa `TESTING_SEED_ENABLED=true` y proporciona las cuentas 
 
 Login local opcional y Google OAuth/OIDC opcional (código + PKCE); Google requiere credenciales y redirect URI configurados. Pastel emite sus propias cookies `HttpOnly`, protege las escrituras con CSRF, rota refresh tokens y almacena solo su hash. El frontend consume `/api/auth/options` para mostrar opciones de acceso.
 
+## Agentes de IA
+
+Una persona con acceso a una aplicación (hoy Huella) puede conectarle asistentes de IA mediante su servidor MCP: aprueba cada agente, elige qué puede hacer (leer, crear y editar, eliminar; este último apagado por defecto), ve su actividad y lo revoca cuando quiera. El agente actúa solo en nombre de quien lo autorizó y nunca con más permisos que ella. Pantallas `/agentes` y `/agentes/autorizar`; reglas en `docs/SECURITY.md`.
+
 ## Fixtures de QA locales
 
 Cuentas, contraseñas y protección: `docs/TESTING.md` §5 y `docs/SECURITY.md`, «Cuentas de prueba locales».

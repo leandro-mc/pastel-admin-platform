@@ -6,12 +6,13 @@ namespace Pastel.Modules.Identity.Common;
 /// </summary>
 internal static class ReturnUrl
 {
-    private const int MaxLength = 512;
+    // La pantalla de aprobación de agentes (/agentes/autorizar) lleva la solicitud OAuth completa en la consulta.
+    private const int MaxLength = 1024;
     public const string RememberLastApp = "__pastel_remember_last_app__";
 
     private static readonly HashSet<string> KnownFirstSegments = new(StringComparer.Ordinal)
     {
-        "inicio", "configuracion", "cuenta", "brisa", "balance", "agora", "cosecha", "huella",
+        "inicio", "configuracion", "cuenta", "agentes", "brisa", "balance", "agora", "cosecha", "huella",
     };
 
     public static bool IsSafe(string? value)

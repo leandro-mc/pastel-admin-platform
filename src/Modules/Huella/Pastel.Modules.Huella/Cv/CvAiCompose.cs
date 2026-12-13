@@ -190,12 +190,12 @@ internal static class CvAiCompose
             sb.AppendLine("- Este CV lo leen a la vez personas de recursos humanos y sistemas ATS: explica cada experiencia en lenguaje claro (qué se necesitaba, qué hizo la persona y qué cambió) y nombra las tecnologías que la oferta pide cuando aporten. Esta versión NO lleva proyectos: UN solo apartado de «Habilidades» muestra el perfil completo (primero las competencias personales y luego las habilidades técnicas por categoría), y las viñetas de experiencia deben probarlo.");
             sb.AppendLine(CultureInfo.InvariantCulture, $"- competencies: SOLO personales (`personal`; no incluyas `technical`: las técnicas van en `skills`), entre {MinCompetencies(request, limits.PersonalCompetencies)} y {limits.PersonalCompetencies}, ELEGIDAS del catálogo `competencies` del BANCO por su id (nunca inventes una). SOLO el nombre, sin notas: la evidencia la dan las viñetas de experiencia. Las que tienen `alwaysInclude: true` van SIEMPRE. El catálogo llega en orden aleatorio: el orden no indica importancia. Elige con criterio según la OFERTA o el ENFOQUE, no siempre las mismas, y considera TODO el catálogo. Deben equilibrar tres tipos: al menos una de pensamiento (analítico y crítico, resolución de problemas), una de relación con otras personas (comunicación, trabajo en equipo, liderazgo) y una de autogestión (adaptabilidad, iniciativa y toma de decisiones, gestión del tiempo, aprendizaje). Se mostrarán juntas, en una sola línea, como la PRIMERA categoría de «Habilidades» (el servidor le pone el título). `name`: el nombre del catálogo en el idioma de la versión.");
             sb.AppendLine("- Las viñetas de experiencia deben DEMOSTRAR con hechos las competencias elegidas, sin nombrarlas: que cada competencia personal quede respaldada por al menos una viñeta.");
-            sb.AppendLine(CultureInfo.InvariantCulture, $"- skills: las habilidades TÉCNICAS, la parte que más pesa en los filtros ATS (no repitas aquí las competencias personales ni pongas competencias técnicas del catálogo, como metodologías: solo habilidades del banco). Entre {Math.Min(12, limits.SkillsTotal - limits.PersonalCompetencies)} y {limits.SkillsTotal - limits.PersonalCompetencies} habilidades en hasta {limits.SkillGroups - 1} grupos (una línea por grupo: «etiqueta: a, b, c», máximo {limits.SkillLineChars} caracteres). Usa SOLO nombres de `skills` del BANCO (o uno de sus `aliases`), escritos tal cual. Primero TODAS las que pide la oferta y el banco respalda, luego el resto del stack principal. Repetir aquí tecnologías de las viñetas es correcto: el ATS las cuenta. No pongas idiomas, competencias blandas ni palabras genéricas como «API».");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"- skills: las habilidades TÉCNICAS, la parte que más pesa en los filtros ATS (no repitas aquí las competencias personales ni pongas competencias técnicas del catálogo, como metodologías: solo habilidades del banco). Entre {Math.Min(12, limits.SkillsTotal - limits.PersonalCompetencies)} y {limits.SkillsTotal - limits.PersonalCompetencies} habilidades en hasta {limits.SkillGroups - 1} grupos (una línea por grupo: «etiqueta: a, b, c», máximo {limits.SkillLineChars} caracteres). Usa SOLO nombres de `skills` del BANCO (o uno de sus `aliases`), escritos tal cual y sin traducir aunque la versión sea en inglés (el servidor traduce los que estén en español). Primero TODAS las que pide la oferta y el banco respalda, luego el resto del stack principal. Repetir aquí tecnologías de las viñetas es correcto: el ATS las cuenta. No pongas idiomas, competencias blandas ni palabras genéricas como «API».");
         }
         else
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"- projects: como máximo {limits.ProjectCount}, con presupuesto de líneas [{string.Join(", ", limits.ProjectLines.Take(limits.ProjectCount))}] por posición en tu orden. Compara TODOS los proyectos del banco y elige los que mejor prueban lo que pide la oferta (el lenguaje, el framework, la seguridad, las pruebas, la integración), no los primeros de la lista. `stack`: SOLO las 4 a 6 tecnologías más relevantes para la oferta, tomadas de las del banco y separadas por comas (máximo 90 caracteres).");
-            sb.AppendLine(CultureInfo.InvariantCulture, $"- skills: es la sección que más pesa en los filtros ATS. Entre {Math.Min(18, limits.SkillsTotal)} y {limits.SkillsTotal} habilidades en hasta {limits.SkillGroups} grupos (una línea por grupo: «etiqueta: a, b, c», máximo {limits.SkillLineChars} caracteres). Usa SOLO nombres de `skills` del BANCO (o uno de sus `aliases`), escritos tal cual. Primero TODAS las que pide la oferta y el banco respalda, luego el resto del stack principal. Repetir aquí tecnologías de las viñetas es correcto: el ATS las cuenta. No pongas idiomas, competencias blandas ni palabras genéricas como «API».");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"- skills: es la sección que más pesa en los filtros ATS. Entre {Math.Min(18, limits.SkillsTotal)} y {limits.SkillsTotal} habilidades en hasta {limits.SkillGroups} grupos (una línea por grupo: «etiqueta: a, b, c», máximo {limits.SkillLineChars} caracteres). Usa SOLO nombres de `skills` del BANCO (o uno de sus `aliases`), escritos tal cual y sin traducir aunque la versión sea en inglés (el servidor traduce los que estén en español). Primero TODAS las que pide la oferta y el banco respalda, luego el resto del stack principal. Repetir aquí tecnologías de las viñetas es correcto: el ATS las cuenta. No pongas idiomas, competencias blandas ni palabras genéricas como «API».");
         }
 
         sb.AppendLine(CultureInfo.InvariantCulture, $"- education: como máximo {limits.EducationCount}. `detail`: solo si aporta algo que NO está ya en el título, la institución o las fechas (honores, tesis, promedio); si no, null.");
@@ -274,6 +274,14 @@ internal static class CvAiCompose
             var warnings = new List<string>();
             var doc = Assemble(item, language, bank, request, warnings, analysis);
             rejected.AddRange(warnings.Select(w => $"{language.ToUpperInvariant()} · {w}"));
+            if (doc is not null && doc.Summary.Trim().Length == 0)
+            {
+                // Un CV sin perfil no se acepta: los filtros quitaron todo lo que la IA escribió (o no lo escribió).
+                var why = warnings.FirstOrDefault(w => w.StartsWith("Perfil:", StringComparison.Ordinal)) ?? "la respuesta no trae perfil";
+                rejected.Add($"{language.ToUpperInvariant()} · Versión rechazada: el perfil quedó vacío ({why}).");
+                continue;
+            }
+
             if (doc is not null)
             {
                 result.Add(new ComposedCv(language, doc, warnings));
@@ -322,7 +330,8 @@ internal static class CvAiCompose
         var records = bank.Records;
 
         var headline = only is null or "headline" ? Ai(CvPolish.Header(TextInput.CleanLine(Str(item, "headline")), data), request) : data.Header.Headline;
-        if (only is null or "headline" && CvGuardian.ValidateWritten(headline, HeadlineMax, bank.Numbers, data) is { } headlineReason)
+        if (only is null or "headline" && (CvGuardian.ValidateWritten(headline, HeadlineMax, bank.Numbers, data)
+                ?? (CvSupport.UnsupportedHeadline(headline, data) is { } claim ? CvSupport.Reason(claim) : null)) is { } headlineReason)
         {
             warnings.Add($"Titular: {headlineReason} Se conserva el de su perfil.");
             headline = data.Header.Headline;
@@ -338,9 +347,18 @@ internal static class CvAiCompose
         if (only is null or "summary")
         {
             var summary = Ai(CvPolish.Header(TextInput.CleanLine(Str(item, "summary")), data), request);
-            if (CvGuardian.ValidateWritten(summary, int.MaxValue, bank.Numbers, data) is { } summaryReason)
+            var sources = CvSupport.BankSources(data);
+            string? SummaryReason(string text) =>
+                CvGuardian.ValidateWritten(text, int.MaxValue, bank.Numbers, data)
+                ?? (CvSupport.Unsupported(text, sources) is { } claim ? CvSupport.Reason(claim) : null);
+            if (SummaryReason(summary) is { } summaryReason)
             {
-                warnings.Add($"Perfil: {summaryReason}");
+                // Se quitan solo las oraciones que no pasan; si no queda ninguna, el perfil queda vacío y la versión se rechaza.
+                var kept = System.Text.RegularExpressions.Regex.Split(summary, @"(?<=[.!?…])\s+")
+                    .Where(s => s.Length > 0 && SummaryReason(s) is null)
+                    .ToList();
+                warnings.Add($"Perfil: {summaryReason}{(kept.Count > 0 ? " Se quitó esa oración." : string.Empty)}");
+                doc.Summary = string.Join(" ", kept);
             }
             else
             {
@@ -548,8 +566,16 @@ internal static class CvAiCompose
             };
             if (cv.Bullets.Count == 0)
             {
-                warnings.Add($"{latest.Company}: la IA no entregó viñetas válidas; se omite esa experiencia.");
-                continue;
+                // Sin viñetas válidas de la IA, se usan los logros revisados del banco (en otro idioma, se traducen después).
+                var bankLatest = bank.Data.Experiences.Single(e => e.Id == latest.Id);
+                cv.Bullets = BankEntry(bankLatest, latest, language, limits, bank, Budget(limits, entries.Count))?.Bullets ?? [];
+                if (cv.Bullets.Count == 0)
+                {
+                    warnings.Add($"{latest.Company}: la IA no entregó viñetas válidas; se omite esa experiencia.");
+                    continue;
+                }
+
+                warnings.Add($"{latest.Company}: la IA no entregó viñetas válidas; se usaron los logros del banco.");
             }
 
             entries.Add((cv, start, end ?? DateOnly.MaxValue));
@@ -558,7 +584,7 @@ internal static class CvAiCompose
 
         foreach (var current in bank.Data.Experiences.Where(e => e.End is null && !covered.Contains(e.Id)))
         {
-            var fallback = CurrentRoleEntry(current, records.Experiences.Single(e => e.Id == current.Id), language, limits);
+            var fallback = BankEntry(current, records.Experiences.Single(e => e.Id == current.Id), language, limits, bank, Budget(limits, 0));
             if (fallback is null)
             {
                 warnings.Add($"{current.Company}: es su cargo vigente pero no tiene logros visibles en el CV; agréguelos al banco para que aparezca.");
@@ -579,6 +605,19 @@ internal static class CvAiCompose
             }
         }
 
+        if (entries.Count < limits.Entries)
+        {
+            foreach (var missing in bank.Data.Experiences.Where(e => !covered.Contains(e.Id) && e.End is not null && e.Achievements.Count > 0)
+                         .Where(e => entries.All(x => !SameCompany(x.Entry.Subtitle, e.Company))).OrderByDescending(e => e.End).DistinctBy(e => TermMatcher.Fold(e.Company)).Take(limits.Entries - entries.Count).ToList())
+            {
+                if (BankEntry(missing, records.Experiences.Single(e => e.Id == missing.Id), language, limits, bank, Budget(limits, entries.Count)) is { } added)
+                {
+                    entries.Add((added, missing.Start, missing.End ?? DateOnly.MaxValue));
+                    warnings.Add($"{missing.Company}: la IA no incluyó esta experiencia aunque había lugar; se agregó desde los logros del banco.");
+                }
+            }
+        }
+
         var ranked = entries.OrderByDescending(e => e.End).ThenByDescending(e => e.Start).Select(e => e.Entry).ToList();
         for (var i = 0; i < ranked.Count; i++)
         {
@@ -593,6 +632,8 @@ internal static class CvAiCompose
 
         return ranked;
     }
+
+    private static bool SameCompany(string a, string b) => TermMatcher.Fold(a) == TermMatcher.Fold(b);
 
     private static bool SameOrganization(Experience a, Experience b) =>
         TermMatcher.Fold(a.Company) == TermMatcher.Fold(b.Company);
@@ -666,8 +707,14 @@ internal static class CvAiCompose
         return written.Length is > 0 and <= TitleMax && !(tagged && !TermMatcher.Fold(bankRole).Contains(folded, StringComparison.Ordinal)) ? written : bankRole;
     }
 
-    /// <summary>Entrada del cargo vigente armada con los logros ya revisados del banco, cuando la IA no la incluyó.</summary>
-    private static CvEntry? CurrentRoleEntry(BankExperience current, Experience record, string language, CvLimits limits)
+    private static int Budget(CvLimits limits, int position) =>
+        limits.EntryLines.Count == 0 ? 3 : limits.EntryLines[Math.Min(position, limits.EntryLines.Count - 1)];
+
+    /// <summary>
+    /// Entrada armada con los logros ya revisados del banco (sin frases prohibidas), cuando la IA omitió la experiencia o no dio
+    /// viñetas válidas. El texto queda en el idioma del banco: en una versión en otro idioma lo traduce <see cref="CvTranslate"/>.
+    /// </summary>
+    private static CvEntry? BankEntry(BankExperience current, Experience record, string language, CvLimits limits, AiBank bank, int budget)
     {
         var entry = new CvEntry
         {
@@ -677,11 +724,15 @@ internal static class CvAiCompose
             Context = record.EmploymentType == "internship" ? (language == "en" ? "Internship" : "Práctica profesional") : null,
             Dates = MonthDate.CvRange(current.Start, current.End, language),
         };
-        var budget = limits.EntryLines.Count > 0 ? limits.EntryLines[0] : 3;
         var used = 0;
         foreach (var a in current.Achievements.OrderByDescending(x => x.Strength))
         {
-            var text = used + CvComposer.Lines(a.LongText.Length, limits.BulletCharsPerLine) <= budget ? a.LongText : a.ShortText;
+            var text = used + CvComposer.Lines(a.LongText.Length, limits.BulletCharsPerLine) <= budget && CvGuardian.FindBanned(a.LongText, bank.Data) is null ? a.LongText : a.ShortText;
+            if (CvGuardian.FindBanned(text, bank.Data) is not null)
+            {
+                continue;
+            }
+
             var lines = CvComposer.Lines(text.Length, limits.BulletCharsPerLine);
             if (text.Length == 0 || used + lines > budget)
             {
@@ -826,15 +877,15 @@ internal static class CvAiCompose
                 break;
             }
 
-            var group = doc.Skills.FirstOrDefault(g => TermMatcher.Fold(g.Label) == TermMatcher.Fold(skill.Category) && Fits(g, skill.Name));
+            var label = CvPolish.SkillLabel(skill.Category);
+            var group = doc.Skills.FirstOrDefault(g => (TermMatcher.Fold(g.Label) == TermMatcher.Fold(skill.Category) || TermMatcher.Fold(g.Label) == TermMatcher.Fold(label)) && Fits(g, skill.Name));
             if (group is null && doc.Skills.Count < limits.SkillGroups)
             {
-                group = new CvSkillGroup { Label = skill.Category.Length > 24 ? skill.Category[..24].TrimEnd() : skill.Category };
+                group = new CvSkillGroup { Label = label };
                 doc.Skills.Add(group);
             }
 
-            group ??= doc.Skills.Where(g => Fits(g, skill.Name)).OrderBy(g => g.Line.Length).FirstOrDefault();
-
+            // Sin categoría propia ni lugar para una nueva, no se mete en una ajena («Bases de datos: Jetpack Compose»).
             if (group is null)
             {
                 continue;
@@ -866,6 +917,7 @@ internal static class CvAiCompose
     private static List<CvBullet> Bullets(JsonElement entry, IReadOnlyList<Guid> sourceIds, string label, AiBank bank, CvLimits limits, List<string> warnings, bool highlightAi = true)
     {
         var known = sourceIds.SelectMany(bank.NumbersOf).ToHashSet(StringComparer.Ordinal);
+        var sources = CvSupport.BulletSources(bank.Data, sourceIds);
         var bullets = new List<CvBullet>();
         var position = 0;
         foreach (var raw in Items(entry, "bullets"))
@@ -874,7 +926,8 @@ internal static class CvAiCompose
             text = highlightAi ? text : CvPolish.WithoutAiAssistance(text);
             var reason = text.Length < BulletMin
                 ? "Viñeta demasiado corta o vacía."
-                : CvGuardian.ValidateWritten(text, limits.BulletMax, known, bank.Data);
+                : CvGuardian.ValidateWritten(text, limits.BulletMax, known, bank.Data)
+                    ?? (CvSupport.Unsupported(text, sources) is { } claim ? CvSupport.Reason(claim) : null);
             if (reason is not null)
             {
                 warnings.Add($"{label}: {reason}");
@@ -914,7 +967,7 @@ internal static class CvAiCompose
                 continue;
             }
 
-            var group = new CvSkillGroup { Label = label.Length > 24 ? label[..24].TrimEnd() : label };
+            var group = new CvSkillGroup { Label = CvPolish.SkillLabel(label) };
             foreach (var skill in Items(entry, "items"))
             {
                 var name = TextInput.CleanLine(skill.ValueKind == JsonValueKind.String ? skill.GetString() : null);

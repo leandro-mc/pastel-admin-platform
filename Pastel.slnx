@@ -4,6 +4,8 @@
     <Project Path="src/BuildingBlocks/Pastel.Platform/Pastel.Platform.csproj" />
     <Project Path="src/BuildingBlocks/Pastel.Documents/Pastel.Documents.csproj" />
     <Project Path="src/BuildingBlocks/Pastel.Documents.Tests/Pastel.Documents.Tests.csproj" />
+    <Project Path="src/BuildingBlocks/Pastel.Agents/Pastel.Agents.csproj" />
+    <Project Path="src/BuildingBlocks/Pastel.Agents.Tests/Pastel.Agents.Tests.csproj" />
   </Folder>
   <Folder Name="/Host/">
     <Project Path="src/Host/Pastel.Host/Pastel.Host.csproj" />
