@@ -4,6 +4,7 @@ const knownFirstSegments = new Set([
   "inicio",
   "configuracion",
   "cuenta",
+  "agentes",
   "brisa",
   "balance",
   "agora",

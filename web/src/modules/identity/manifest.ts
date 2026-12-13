@@ -129,5 +129,15 @@ export default {
       session: true,
       lazy: () => import("./pages/ChangePasswordPage"),
     },
+    {
+      path: routes.agents,
+      session: true,
+      lazy: () => import("./agents/AgentsPage"),
+    },
+    {
+      path: routes.agentsAuthorize,
+      session: true,
+      lazy: () => import("./agents/AuthorizePage"),
+    },
   ],
 } satisfies ModuleManifest;

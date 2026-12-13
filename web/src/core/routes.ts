@@ -6,6 +6,9 @@ export const routes = {
   /** Ruta obligatoria mientras la contraseña sea temporal. */
   password: "/cuenta/contrasena",
   settings: "/configuracion",
+  /** Agentes de IA (MCP): gestión y pantalla de aprobación que abre el asistente al conectarse. Requieren sesión. */
+  agents: "/agentes",
+  agentsAuthorize: "/agentes/autorizar",
 } as const;
 
 /** Ruta de inicio de sesión con retorno a la ruta pedida. */

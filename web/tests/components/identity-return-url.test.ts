@@ -8,6 +8,13 @@ describe("isSafeReturnUrl", () => {
     expect(isSafeReturnUrl("/cuenta")).toBe(true);
   });
 
+  it("conserva la solicitud de un agente de IA al pasar por el ingreso", () => {
+    const query =
+      "client_id=pastel_abc&redirect_uri=https%3A%2F%2Fclaude.ai%2Fapi%2Fmcp%2Fauth_callback&response_type=code&state=xyz";
+    expect(isSafeReturnUrl(`/agentes/autorizar?${query}`)).toBe(true);
+    expect(isSafeReturnUrl("/agentes")).toBe(true);
+  });
+
   it("rechaza destinos externos y rutas que se escapan del sitio", () => {
     expect(isSafeReturnUrl("https://example.org/balance")).toBe(false);
     expect(isSafeReturnUrl("//example.org")).toBe(false);

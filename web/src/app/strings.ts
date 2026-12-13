@@ -96,6 +96,8 @@ export const shellStrings = {
   account: {
     menu: "Cuenta",
     mine: "Mi cuenta",
+    agents: "Agentes de IA",
+    authorizeAgent: "Autorizar agente",
     security: "Seguridad",
     profileDescription: "Perfil y seguridad",
     theme: "Tema",
