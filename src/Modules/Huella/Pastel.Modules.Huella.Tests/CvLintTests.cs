@@ -41,7 +41,7 @@ public sealed class CvLintTests
         Assert.Equal("conectividad", CvSupport.Unsupported("Atendí incidencias de conectividad y redes.", sources));
         Assert.Null(CvSupport.Unsupported("Configuré equipos y llevé el inventario de activos.", sources));
         Assert.Equal("networks", CvSupport.Unsupported("Supported users and networks.", sources));
-        Assert.Null(CvSupport.Unsupported("Atendí incidencias de red.", TermMatcher.Fold("Configuré la red del laboratorio.")));
+        Assert.Null(CvSupport.Unsupported("Atendí a los usuarios de la red.", TermMatcher.Fold("Configuré la red del laboratorio.")));
         // En inglés vale igual: tickets o SLA que los hechos citados no nombran no se afirman.
         Assert.Equal("tickets", CvSupport.Unsupported("Resolved support tickets for end users.", sources));
         Assert.Equal("sla", CvSupport.Unsupported("Improved SLA adherence across the team.", sources));
