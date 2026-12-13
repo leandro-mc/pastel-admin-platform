@@ -149,6 +149,69 @@ public sealed class ModuleArchitectureTests
         }
     }
 
+    [Fact]
+    public void EveryAgentEndpointDeclaresAnExplicitSecurityPolicy()
+    {
+        var files = Directory.EnumerateFiles(Path.Combine(RepositoryRoot, "src", "BuildingBlocks", "Pastel.Agents"), "*Endpoints.cs").ToArray();
+        Assert.NotEmpty(files);
+
+        foreach (var path in files)
+        {
+            // Cada `MapGet/MapPost/…(` debe cerrar su sentencia con una política explícita antes del siguiente punto y coma.
+            foreach (System.Text.RegularExpressions.Match call in System.Text.RegularExpressions.Regex.Matches(
+                File.ReadAllText(path), @"\.Map(Get|Post|Put|Delete|Patch)\([^;]*;"))
+            {
+                Assert.True(
+                    call.Value.Contains(".RequireSession(", StringComparison.Ordinal)
+                    || call.Value.Contains(".AllowAnonymousExplicit(", StringComparison.Ordinal)
+                    || call.Value.Contains(".RequireAuthorization(", StringComparison.Ordinal),
+                    $"{Path.GetRelativePath(RepositoryRoot, path)}: endpoint sin política explícita: {call.Value.Trim()}");
+            }
+        }
+    }
+
+    [Fact]
+    public void EveryAgentToolIsMarkedWithItsModuleAndLevelAndOnlyHuellaIsExposedForNow()
+    {
+        var exposed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var module in ModuleLoader.Load())
+        {
+            var tools = module.GetType().Assembly.GetTypes()
+                .SelectMany(type => type.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+                    | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly))
+                .Where(method => method.GetCustomAttributes(typeof(ModelContextProtocol.Server.McpServerToolAttribute), inherit: false).Length > 0)
+                .ToArray();
+
+            foreach (var tool in tools)
+            {
+                var marks = tool.GetCustomAttributes(typeof(Pastel.Agents.AgentToolAttribute), inherit: true).Cast<Pastel.Agents.AgentToolAttribute>().ToArray();
+                Assert.True(marks.Length == 1, $"{module.Code}: {tool.DeclaringType?.Name}.{tool.Name} debe declarar su nivel con [AgentTool].");
+                Assert.Equal(module.Code, marks[0].Module);
+                Assert.True(Pastel.Agents.AgentScope.IsKnown(marks[0].Scope));
+                exposed.Add(module.Code);
+            }
+        }
+
+        // Decisión de producto vigente: solo Huella se expone a agentes. Otra aplicación debe sumarse aquí a propósito.
+        Assert.Equal(["huella"], exposed.ToArray());
+    }
+
+    [Fact]
+    public void AgentToolsNeverExposeSecretsOrUncheckedFreeEditing()
+    {
+        var names = ModuleLoader.Load().SelectMany(module => module.GetType().Assembly.GetTypes())
+            .SelectMany(type => type.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly))
+            .SelectMany(method => method.GetCustomAttributes(typeof(ModelContextProtocol.Server.McpServerToolAttribute), inherit: false)
+                .Cast<ModelContextProtocol.Server.McpServerToolAttribute>())
+            .Select(attribute => attribute.Name ?? string.Empty)
+            .ToArray();
+
+        Assert.NotEmpty(names);
+        Assert.DoesNotContain(names, name => name.Contains("ai_key", StringComparison.Ordinal) || name.Contains("save_cv_document", StringComparison.Ordinal)
+            || name.Contains("secret", StringComparison.Ordinal) || name.Contains("password", StringComparison.Ordinal));
+    }
+
     private static string FindRepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)

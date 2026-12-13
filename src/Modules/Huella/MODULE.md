@@ -71,6 +71,12 @@ Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar
 
 Auditoría: `huella.profile.published`, `huella.profile.unpublished`, `huella.link.regenerated`, `huella.bank.exported`.
 
+## Agentes de IA (MCP)
+- `Agents/HuellaAgent.cs` declara el servidor `/mcp/huella` y sus niveles (leer = `huella.access`; crear y editar y eliminar = `huella.profile.manage`); `Agents/HuellaTools.cs` son 64 herramientas `huella_*` que envuelven los mismos manejadores y validaciones que la web, incluido el guardián de veracidad de CV, cartas y correos y el aislamiento por perfil (el perfil sale de la cuenta que autorizó, nunca de un argumento; un id ajeno es 404). Reglas de acceso, tokens y límites: `docs/SECURITY.md`.
+- Nivel por herramienta (`[HuellaTool(AgentScope.X)]`): **leer** (21) consultas, paquetes y resultados de IA manual, respaldo y descargas; **crear y editar** (38) guardar perfil, banco y ofertas, generar, revisar, retocar y regenerar CV, cartas y correos, publicar y despublicar, y `huella_get_ai_settings` (como en la web, requiere `profile.manage`); **eliminar** (5) `delete_offer`, `delete_cv_version`, `delete_text`, `import_backup` (reemplaza todo) y `regenerate_public_link`.
+- «Pesadas» (gastan la IA del propietario; 10/min por concesión): `ai_run`, `achievements_ai_run`, `cv_section_ai_run`, `regenerate_cv_part`, `regenerate_text` y las dos `sync_*_pair`.
+- No se exponen: guardar o borrar claves de IA, listar modelos y la edición libre del CV (`PUT …/document`). Una herramienta nueva lleva `[McpServerTool]` y `[HuellaTool]`; sin la segunda la API no arranca y la prueba de arquitectura falla.
+
 ## Códigos de error (`Errors.cs`)
 | Estado | Códigos |
 |---|---|

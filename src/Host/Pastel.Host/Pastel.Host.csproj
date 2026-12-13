@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../BuildingBlocks/Pastel.Platform/Pastel.Platform.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/Pastel.Agents/Pastel.Agents.csproj" />
     <ProjectReference Include="../../Modules/Identity/Pastel.Modules.Identity/Pastel.Modules.Identity.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>

@@ -40,7 +40,7 @@ internal sealed class SessionIssuer(IdentityDbContext db, ITokenService tokens, 
     }
 
     /// <summary>
-    /// Invalida toda la cadena de refresh tokens (cambio de contraseña, bloqueo, cambio de roles o reutilización).
+    /// Invalida toda la cadena de refresh tokens (cambio de contraseña, bloqueo, cambio de roles o reutilización) y las concesiones de agentes de IA.
     /// Se limpian enlaces/ciphertexts de rotación: después de una revocación explícita, un token histórico ya no debe
     /// interpretarse como reutilización de un sucesor que fue invalidado intencionadamente.
     /// </summary>
@@ -55,5 +55,8 @@ internal sealed class SessionIssuer(IdentityDbContext db, ITokenService tokens, 
             token.ReplacedByEncryptedToken = null;
             token.GraceUntil = null;
         }
+
+        // Los agentes de IA actúan en nombre de la cuenta: lo que cierra sus sesiones también cierra sus concesiones.
+        await Features.Agents.AgentStore.RevokeAllForUserAsync(db, userId, now, cancellationToken);
     }
 }

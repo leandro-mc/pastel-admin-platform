@@ -5,11 +5,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Pastel.Agents;
 using Pastel.Modules.Identity;
 using Pastel.Modules.Identity.Catalog;
 using Pastel.Modules.Identity.Domain;
 using Pastel.Modules.Identity.Email;
 using Pastel.Modules.Identity.Features;
+using Pastel.Modules.Identity.Features.Agents;
 using Pastel.Modules.Identity.Persistence;
 using Pastel.Modules.Identity.Security;
 using Pastel.Modules.Identity.Startup;
@@ -119,6 +121,7 @@ internal sealed class IdentityModule : IPastelModule
         // El redirect_uri de Google debe coincidir exacto con App:PublicBaseUrl, sin depender de cómo llegue el proxy.
         services.Configure<PublicBaseUrlOptions>(options => options.PathPrefixes.Add("/api/auth/google"));
         services.AddIdentityFeatures();
+        services.AddSingleton<IAgentStore, AgentStore>();
 
         services.AddSingleton<IPastelStartupTask, ProductionSecurityValidationTask>();
         services.AddSingleton<IPastelStartupTask, CatalogSyncTask>();

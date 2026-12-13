@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Pastel.Agents</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Pastel.SharedKernel/Pastel.SharedKernel.csproj" />
+    <ProjectReference Include="../Pastel.Platform/Pastel.Platform.csproj" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pastel.Agents.Tests" />
+    <InternalsVisibleTo Include="Pastel.IntegrationTests" />
+    <InternalsVisibleTo Include="Pastel.ArchitectureTests" />
+  </ItemGroup>
+</Project>

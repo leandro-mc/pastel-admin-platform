@@ -100,6 +100,16 @@ internal sealed class IdentityRetentionService(
                 await db.PasswordResetTokens
                     .Where(x => x.ExpiresAt < now.AddDays(-7))
                     .ExecuteDeleteAsync(cancellationToken);
+                // Agentes de IA: actividad 90 días; tokens y códigos vencidos hace más de un día; concesiones cerradas hace 90 días;
+                // registros de clientes que nadie llegó a aprobar.
+                var agentCutoff = now.AddDays(-90);
+                var agentRecent = now.AddDays(-1);
+                await db.AgentActivities.Where(x => x.At < agentCutoff).ExecuteDeleteAsync(cancellationToken);
+                await db.AgentTokens.Where(x => x.ExpiresAt < agentRecent).ExecuteDeleteAsync(cancellationToken);
+                await db.AgentAuthCodes.Where(x => x.ExpiresAt < agentRecent).ExecuteDeleteAsync(cancellationToken);
+                await db.AgentGrants.Where(x => (x.RevokedAt != null && x.RevokedAt < agentCutoff) || x.ExpiresAt < agentCutoff)
+                    .ExecuteDeleteAsync(cancellationToken);
+                await db.AgentClients.Where(x => x.UsedAt == null && x.CreatedAt < agentRecent).ExecuteDeleteAsync(cancellationToken);
                 deletedAuditRecords = await db.AuditLogs
                     .Where(x => x.CreatedAt < auditCutoff)
                     .ExecuteDeleteAsync(cancellationToken);
