@@ -38,7 +38,7 @@ internal sealed record LetterEditInput(
 /// </summary>
 internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, BankLoader loader, ICvRenderer renderer, OfferTracking tracking, AiAssistant ai, IClock clock)
 {
-    public const int MaxLetters = 150;
+    public const int MaxLetters = 5000;
 
     // ───────────────────────────── Lectura y edición ─────────────────────────────
     public async Task<Result<IReadOnlyList<LetterSummary>>> ListAsync(CancellationToken cancellationToken)
@@ -255,7 +255,7 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
     }
 
     // ───────────────────────────── IA: redactar la carta ─────────────────────────────
-    private sealed record Prepared(Profile Profile, AiBank Bank, JobOffer Offer, LetterRequest Request, CoverLetter? Existing, string? Name, DateOnly Today, string Paper);
+    private sealed record Prepared(Profile Profile, AiBank Bank, JobOffer Offer, LetterRequest Request, CoverLetter? Existing, string? Name, DateOnly Today, string Paper, string? RecipientName = null, string? RecipientRole = null);
 
     private async Task<Result<Prepared>> PrepareAsync(AiTaskInput input, CancellationToken cancellationToken)
     {
@@ -294,6 +294,8 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         var name = errors.OptionalLine("name", input.Name, LetterLimits.Name);
+        var recipientName = errors.OptionalLine("recipientName", input.RecipientName, LetterLimits.RecipientLine);
+        var recipientRole = errors.OptionalLine("recipientRole", input.RecipientRole, LetterLimits.RecipientLine);
         var offerId = existing?.JobOfferId ?? input.OfferId;
         if (offerId is null)
         {
@@ -308,7 +310,7 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         var offer = await db.JobOffers.SingleOrDefaultAsync(o => o.Id == offerId && o.ProfileId == profile.Value.Id, cancellationToken);
         return offer is null
             ? HuellaErrors.NotFound
-            : new Prepared(profile.Value, bank, offer, new LetterRequest(languages, tone), existing, name, TodayOf(input.Today), notes.PreferredPaper.Length > 0 ? notes.PreferredPaper : "letter");
+            : new Prepared(profile.Value, bank, offer, new LetterRequest(languages, tone), existing, name, TodayOf(input.Today), notes.PreferredPaper.Length > 0 ? notes.PreferredPaper : "letter", recipientName, recipientRole);
     }
 
     /// <summary>Prompt de la carta: la oferta y el banco en crudo. Es el mismo texto para el proveedor configurado y para una IA externa.</summary>
@@ -322,7 +324,7 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
 
         var p = prepared.Value;
         var analysis = OfferAnalyzer.Analyze(p.Offer.RawText, isFocus: false, p.Bank.Data);
-        var package = LetterAi.BuildPackage(p.Bank, analysis, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Paper, p.Request);
+        var package = LetterAi.BuildPackage(p.Bank, analysis, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Paper, p.Request, p.RecipientName);
         var languages = string.Join("-", p.Request.Languages);
         return new AiTaskPackage(AiTaskHandler.Letter, $"Carta de presentación ({string.Join(" + ", p.Request.Languages.Select(l => l.ToUpperInvariant()))})", $"huella-carta-{languages}", package.Prompt, package.Schema);
     }
@@ -337,10 +339,21 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
         }
 
         var p = prepared.Value;
-        var (composed, rejected) = LetterAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Today, p.Paper, p.Request);
+        var (composed, parsedRejected) = LetterAi.Parse(raw, p.Bank, p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Today, p.Paper, p.Request);
         if (composed.Count == 0)
         {
-            return rejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Letter, 0, rejected, [], []);
+            return parsedRejected.Count == 0 ? invalid : new AiTaskOutcome(AiTaskHandler.Letter, 0, parsedRejected, [], []);
+        }
+
+        // Un párrafo que nombra la empresa de otra oferta o una formación sin respaldo se regenera solo (o se quita).
+        var rejected = parsedRejected.ToList();
+        var others = await TextReview.OtherCompaniesAsync(db, p.Profile.Id, p.Offer.Id, p.Bank.Data, cancellationToken);
+        var basePrompt = LetterAi.BuildPackage(p.Bank, OfferAnalyzer.Analyze(p.Offer.RawText, isFocus: false, p.Bank.Data), p.Offer.RawText, p.Offer.Title, p.Offer.Company, p.Paper, p.Request, p.RecipientName).Prompt;
+        var known = p.Bank.Numbers.Concat(AchievementRules.Numbers(p.Offer.RawText)).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in composed)
+        {
+            await TextReview.RepairFactsAsync(item.Document.Paragraphs, item.Language, basePrompt, LetterLimits.Paragraph, LetterLimits.MinParagraphs, p.Offer.Company,
+                others, p.Bank, known, prompt => ai.RunAsync(p.Profile, prompt, cancellationToken), rejected);
         }
 
         if (p.Existing is null)
@@ -381,6 +394,12 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
                 await RecordPairAsync(letter, TextPairSync.SectionsOf(previous), TextPairSync.SectionsOf(item.Document), cancellationToken);
             }
 
+            if (p.RecipientName is not null)
+            {
+                // Destinatario con nombre (y cargo, si se indicó) sobre la empresa; sin nombre queda el equipo de selección.
+                item.Document.Recipient = [p.RecipientName, .. p.RecipientRole is null ? Array.Empty<string>() : [p.RecipientRole], .. p.Offer.Company is null ? Array.Empty<string>() : [p.Offer.Company]];
+            }
+
             letter.ContentJson = HuellaJson.Serialize(item.Document);
             letter.Source = "ai";
             letter.UpdatedAt = now;
@@ -389,6 +408,123 @@ internal sealed class LetterHandler(HuellaDbContext db, OwnerProfiles owners, Ba
 
         await db.SaveChangesAsync(cancellationToken);
         return new AiTaskOutcome(AiTaskHandler.Letter, composed.Count, rejected, ids, []);
+    }
+
+    // ───────────────────────────── Revisión compacta, edición parcial y regeneración de un párrafo ─────────────────────────────
+    private async Task<BankData> BankDataAsync(CancellationToken cancellationToken)
+    {
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var notes = await owners.GetNotesAsync(profile.Value, cancellationToken);
+        var records = await loader.LoadAsync(profile.Value.Id, cancellationToken);
+        return new AiBank(profile.Value, notes, records, clock.UtcNow.Year).Data;
+    }
+
+    /// <summary>Vista compacta: destinatario, asunto, saludo, párrafos con id, despedida, si cabe en una página y el lint.</summary>
+    public async Task<Result<TextReviewView>> ReviewAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var loaded = await LoadAsync(id, cancellationToken);
+        return loaded.IsFailure ? loaded.Error : await ReviewOfAsync(id, loaded.Value.Document, cancellationToken);
+    }
+
+    private async Task<TextReviewView> ReviewOfAsync(Guid id, LetterDoc doc, CancellationToken cancellationToken)
+    {
+        var bank = await BankDataAsync(cancellationToken);
+        var fit = LetterLayout.Fit(doc, doc.Font, await PaperAsync(cancellationToken));
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var offerId = await db.CoverLetters.Where(l => l.Id == id).Select(l => l.JobOfferId).SingleOrDefaultAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, offerId, bank, cancellationToken);
+        var lint = CvLint.CheckText(doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, bank, LetterLimits.Subject, LetterLimits.Greeting, LetterLimits.Paragraph, LetterLimits.Closing, others);
+        if (!fit.Fits)
+        {
+            lint.Add(new("layout", null, $"No cabe en una página ({fit.Used:0.#} de {fit.Capacity} renglones)."));
+        }
+
+        return TextReview.View(id, doc.Language, null, doc.Recipient, doc.Subject, doc.Greeting, doc.Paragraphs, doc.Closing, fit.Fits, lint);
+    }
+
+    /// <summary>Edición parcial (asunto, saludo, despedida, destinatario y párrafos por id): pasa por el mismo guardado validado (una página, guardián).</summary>
+    public async Task<Result<TextReviewView>> PatchAsync(Guid id, TextPatchInput input, CancellationToken cancellationToken)
+    {
+        if (TextReview.IsEmpty(input))
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["patch"] = ["Indique qué cambiar: subject, greeting, closing, recipient o paragraphs."] });
+        }
+
+        var loaded = await LoadAsync(id, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var doc = loaded.Value.Document;
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var paragraphs = TextReview.Merge(doc.Paragraphs, input, errors);
+        if (errors.Count > 0)
+        {
+            return HuellaErrors.Invalid(errors);
+        }
+
+        var saved = await SaveAsync(id, new LetterEditInput(input.Subject ?? doc.Subject, input.Greeting ?? doc.Greeting, paragraphs, input.Closing ?? doc.Closing, Recipient: input.Recipient), cancellationToken);
+        return saved.IsFailure ? saved.Error : await ReviewOfAsync(id, saved.Value.Document, cancellationToken);
+    }
+
+    /// <summary>Regenera un solo párrafo con el mismo banco, la misma oferta y las mismas reglas de la carta; lo guarda si pasa.</summary>
+    public async Task<Result<TextReviewView>> RegenerateAsync(Guid id, RegenerateInput input, CancellationToken cancellationToken)
+    {
+        var instructions = TextInput.CleanLine(input.Instructions);
+        if (TextReview.CheckInstructions(instructions) is { } tooLong)
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["instructions"] = [tooLong] });
+        }
+
+        if ((input.Section ?? "paragraph").Trim().ToLowerInvariant() != "paragraph")
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["section"] = ["En una carta solo se regenera un párrafo (section: paragraph)."] });
+        }
+
+        var loaded = await LoadAsync(id, cancellationToken);
+        if (loaded.IsFailure)
+        {
+            return loaded.Error;
+        }
+
+        var (letter, doc) = loaded.Value;
+        if (CvLint.ParagraphIndex(input.ParagraphId, doc.Paragraphs.Count) is not { } index)
+        {
+            return HuellaErrors.NotFound;
+        }
+
+        var package = await ComposePackageAsync(new AiTaskInput(null, null, null, null, null, null, letter.Id, null, null), cancellationToken);
+        if (package.IsFailure)
+        {
+            return package.Error;
+        }
+
+        var profile = await owners.GetOrCreateAsync(cancellationToken);
+        var prompt = CvLint.WithInstructions(CvBulletAi.ParagraphPrompt(package.Value.Prompt, doc.Paragraphs, index, LetterLimits.Paragraph, doc.Language), instructions);
+        var answer = await ai.RunAsync(profile.Value, prompt, cancellationToken);
+        if (answer.IsFailure)
+        {
+            return answer.Error;
+        }
+
+        if (CvBulletAi.Read(answer.Value) is not { } raw)
+        {
+            return HuellaErrors.AiProviderInvalidJson;
+        }
+
+        var text = TextInput.CleanLine(raw);
+        var bankData = await BankDataAsync(cancellationToken);
+        var others = await TextReview.OtherCompaniesAsync(db, profile.Value.Id, letter.JobOfferId, bankData, cancellationToken);
+        if ((CvLint.SentenceProblem(text) ?? CvLint.FactProblem(text, bankData, others)) is { } problem)
+        {
+            return HuellaErrors.LineRejected(problem);
+        }
+
+        var paragraphs = doc.Paragraphs.ToList();
+        paragraphs[index] = text;
+        var saved = await SaveAsync(id, new LetterEditInput(doc.Subject, doc.Greeting, paragraphs, doc.Closing), cancellationToken);
+        return saved.IsFailure ? saved.Error : await ReviewOfAsync(id, saved.Value.Document, cancellationToken);
     }
 
     // ───────────────────────────── Apoyo ─────────────────────────────

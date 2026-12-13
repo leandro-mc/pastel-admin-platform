@@ -1,4 +1,6 @@
 using Pastel.Modules.Huella.Ai;
+using Pastel.Modules.Huella.Cv;
+using Pastel.Modules.Huella.Domain;
 using Pastel.Modules.Huella.Features.Emails;
 using Pastel.Modules.Huella.Features.Letters;
 using Pastel.Modules.Huella.Features.PublicContent;
@@ -12,7 +14,9 @@ namespace Pastel.Modules.Huella.Features.AiTasks;
 /// Datos de una tarea de IA. Cada tarea usa los campos que le corresponden: <c>cv</c> (oferta o enfoque, nivel, papel,
 /// idiomas, formato —<c>standard</c> o <c>competencies</c>—, nombre y, opcional, la versión a reemplazar), <c>letter</c> y <c>email</c> (oferta, idiomas, tono, nombre y, opcional, la carta o el correo a
 /// reemplazar en <c>VersionId</c>), <c>profile</c> y <c>profile-translate</c> (secciones) y, al
-/// importar, <c>Json</c> con la respuesta de la IA externa.
+/// importar, <c>Json</c> con la respuesta de la IA externa. <c>Instructions</c> (cv, letter, email): preferencias de estilo y
+/// énfasis que se agregan al final del prompt (máx. 500). <c>RecipientName</c> y <c>RecipientRole</c> (letter): destinatario
+/// opcional; sin ellos el saludo es neutro.
 /// </summary>
 internal sealed record AiTaskInput(
     Guid? OfferId,
@@ -26,13 +30,17 @@ internal sealed record AiTaskInput(
     string? Json,
     string? Tone = null,
     string? Today = null,
-    string? Format = null);
+    string? Format = null,
+    string? Instructions = null,
+    string? RecipientName = null,
+    string? RecipientRole = null);
 
 /// <summary>El prompt completo de una tarea y el nombre sugerido para guardarlo. Es el mismo texto que recibe el proveedor configurado.</summary>
 internal sealed record AiTaskPackage(string Kind, string Title, string FileName, string Prompt, string Schema);
 
-/// <summary>Lo que dejó una tarea: líneas aceptadas y rechazadas (con motivo), versiones de CV creadas o secciones del perfil actualizadas.</summary>
-internal sealed record AiTaskOutcome(string Kind, int Accepted, IReadOnlyList<string> Rejected, IReadOnlyList<Guid> VersionIds, IReadOnlyList<string> Sections);
+/// <summary>Lo que dejó una tarea: líneas aceptadas y rechazadas (con motivo), versiones de CV creadas o secciones del perfil actualizadas.
+/// <c>Lint</c>: avisos de lo guardado, una línea por versión con avisos (<c>id · campo[id]: motivo; …</c>).</summary>
+internal sealed record AiTaskOutcome(string Kind, int Accepted, IReadOnlyList<string> Rejected, IReadOnlyList<Guid> VersionIds, IReadOnlyList<string> Sections, IReadOnlyList<string>? Lint = null);
 
 /// <summary>
 /// Punto único de las acciones de IA de Huella. Toda acción tiene tres rutas con las mismas reglas: <b>paquete</b> (el prompt
@@ -49,7 +57,21 @@ internal sealed class AiTaskHandler(OwnerProfiles owners, StudioHandler studio, 
 
     public static bool IsKnown(string? kind) => kind is Cv or Letter or Email or Profile or ProfileTranslate;
 
-    public Task<Result<AiTaskPackage>> PackageAsync(string kind, AiTaskInput input, CancellationToken cancellationToken) =>
+    public async Task<Result<AiTaskPackage>> PackageAsync(string kind, AiTaskInput input, CancellationToken cancellationToken)
+    {
+        var instructions = TextInput.CleanLine(input.Instructions);
+        if (instructions.Length > CvLint.InstructionsMax)
+        {
+            return HuellaErrors.Invalid(new Dictionary<string, string[]> { ["instructions"] = [$"Las instrucciones llevan como máximo {CvLint.InstructionsMax} caracteres."] });
+        }
+
+        var package = await BasePackageAsync(kind, input, cancellationToken);
+        return package.IsFailure || instructions.Length == 0 || kind is Profile or ProfileTranslate
+            ? package
+            : package.Value with { Prompt = CvLint.WithInstructions(package.Value.Prompt, instructions) };
+    }
+
+    private Task<Result<AiTaskPackage>> BasePackageAsync(string kind, AiTaskInput input, CancellationToken cancellationToken) =>
         kind switch
         {
             Cv => studio.ComposePackageAsync(input, cancellationToken),

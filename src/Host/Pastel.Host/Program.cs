@@ -1,3 +1,4 @@
+using Pastel.Agents;
 using Pastel.Platform.Hosting;
 using Pastel.Platform.Security;
 
@@ -7,10 +8,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddPastelObservability();
 builder.AddPastelSecurity();
 builder.AddPastelModules();
+builder.AddPastelAgents();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.UsePastelAgents();
 app.UsePastelPipeline();
 
 if (app.Environment.IsDevelopment())
@@ -19,6 +22,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapPastelEndpoints();
+app.MapPastelAgents();
 await app.InitializePastelAsync(app.Lifetime.ApplicationStopping);
 await app.RunAsync();
 

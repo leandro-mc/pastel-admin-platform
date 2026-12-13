@@ -48,4 +48,14 @@ public sealed class CvPolishTests
         Assert.True(CvPolish.IsAiSkill("Prompt Engineering"));
         Assert.False(CvPolish.IsAiSkill("React"));
     }
+
+    // La IA a veces pega los elementos en el título («Lenguajes y backend: Java, Kotlin»); el corte a 24 caracteres
+    // dejaba «Lenguajes y backend: Jav» o «Bases de datos, herramie».
+    [Theory]
+    [InlineData("Lenguajes y backend: Java, Kotlin, SQL", "Lenguajes y backend")]
+    [InlineData("Bases de datos, herramientas y DevOps", "Bases de datos")]
+    [InlineData("Frontend y móvil", "Frontend y móvil")]
+    [InlineData("Bases de datos y herramientas", "Bases de datos")]
+    public void SkillLabelsDropPastedItemsAndCutOnAWord(string label, string expected) =>
+        Assert.Equal(expected, CvPolish.SkillLabel(label));
 }

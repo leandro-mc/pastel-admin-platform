@@ -23,7 +23,7 @@ internal static class CvComposer
                 ContactLine1 = [.. bank.Header.ContactLine1],
                 ContactLine2 = [.. bank.Header.ContactLine2],
             },
-            Summary = Truncate(bank.ProfileSummary.Length > 0 ? bank.ProfileSummary : bank.Header.Headline, limits.SummaryMax),
+            Summary = CvLint.TrimToSentence(bank.ProfileSummary.Length > 0 ? bank.ProfileSummary : bank.Header.Headline, limits.SummaryMax),
         };
 
         var experiences = bank.Experiences.OrderByDescending(e => e.End ?? DateOnly.MaxValue).ThenByDescending(e => e.Start).Take(limits.Entries).ToList();
@@ -178,7 +178,7 @@ internal static class CvComposer
         var result = new List<CvSkillGroup>();
         foreach (var (label, items, _) in groups)
         {
-            var group = new CvSkillGroup { Label = label.Length > 24 ? label[..24] : label };
+            var group = new CvSkillGroup { Label = CvPolish.SkillLabel(label) };
             foreach (var skill in items)
             {
                 if (total >= limits.SkillsTotal)
@@ -303,7 +303,7 @@ internal static class CvLayout
         if (doc.Summary.Length > limits.SummaryMax)
         {
             var before = doc.Summary.Length;
-            doc.Summary = CvComposer.Truncate(doc.Summary, limits.SummaryMax);
+            doc.Summary = CvLint.TrimToSentence(doc.Summary, limits.SummaryMax);
             log.Add($"Paso 1 · Perfil comprimido de {before} a {doc.Summary.Length} caracteres (tope {limits.SummaryMax}).");
         }
 

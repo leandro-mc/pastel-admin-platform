@@ -23,13 +23,15 @@ Entidades: `Profile`, `ProfileLink`, `PrivateNote`, el banco (`Experience`, `Pro
 | `GET /bank` · `PUT /bank/{sección}` · `PUT /bank/{experiences\|projects}/{id}/achievements` | Banco; cada `PUT` reemplaza la sección completa |
 | `POST /bank/{kind}/{id}/derive` · `ai-package` · `ai-run` · `ai-result` | Logros por reglas o por IA |
 | `GET /bank/export` · `POST /bank/import` | Respaldo JSON: importar reemplaza todo en una transacción (todo o nada), con las mismas validaciones; no toca ids de otro perfil; sin claves, enlace, ofertas ni documentos; ≤ 1 MB |
-| `/studio/offers` · `PUT …/{id}/tracking` | Ofertas (máx. 50; el texto es dato no confiable), evidencia, filtros duros y seguimiento |
-| `/studio/versions` (máx. 300) · `PUT …/{id}/name` · `line` · `public` · `sent` · `GET …/pdf` · `docx` | Versiones de CV |
+| `/studio/offers` · `PUT …/{id}/tracking` | Ofertas (máx. 5000; el texto es dato no confiable), evidencia, filtros duros y seguimiento |
+| `/studio/versions` (máx. 5000; se guarda el contenido en JSON y el PDF o DOCX se genera al pedirlo) · `PUT …/{id}/name` · `line` · `public` · `sent` · `GET …/pdf` · `docx` | Versiones de CV |
 | `PUT …/{id}/document` | Edición libre: reemplaza el documento, sin guardián ni topes de página (solo limpieza y topes técnicos) |
 | `POST …/{id}/section/ai-package` · `ai-run` · `ai-result` | Redactar una sección contra la oferta o enfoque; **no guarda** |
+| `GET …/{id}/review?fields=headline,summary,bullets,skills` · `PATCH …/{id}` · `POST …/{id}/regenerate/ai-run` | Para agentes: vista compacta con lint; edición parcial (titular, perfil, viñeta por id `experience.0.1` o quitarla, habilidades) con guardián, todo o nada; regenerar solo `headline`, `summary` o `bullet` (con `instructions`), o `language` (traduce lo que quedó en otro idioma), y guardar. Las tres responden la vista compacta |
+| `GET /studio/offers/{id}/versions` | Versiones de una oferta con su cantidad de avisos de lint |
 | `POST …/{id}/sync/ai-run` (en `/studio/versions`, `/studio/letters` y `/studio/emails`) | Poner al día el documento emparejado (español/inglés) |
-| `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (máx. 150 cada uno) |
-| `POST /tasks/{cv\|letter\|email\|profile\|profile-translate}/ai-package` · `ai-run` · `ai-result` | `AiTaskHandler`: prompt externo, proveedor configurado o importar respuesta |
+| `/studio/letters` · `/studio/emails` (`content`, `name`, `sent`, borrar; cartas además `pdf`, `docx`) | Cartas y correos (máx. 5000 cada uno); también `review`, `PATCH` (párrafos `p0`…, asunto, saludo, despedida; destinatario en cartas y `to` en correos) y `regenerate/ai-run` de un párrafo, por el mismo guardado validado |
+| `POST /tasks/{cv\|letter\|email\|profile\|profile-translate}/ai-package` · `ai-run` · `ai-result` | `AiTaskHandler`: prompt externo, proveedor configurado o importar respuesta. `instructions` (cv, carta, correo; ≤ 500) va al final del prompt como preferencia de estilo; `recipientName`/`recipientRole` (carta) cambian destinatario y saludo. El resultado de un CV trae `lint` por versión |
 | `/ai/settings…` | Proveedor, modelo y clave (solo escritura) |
 | `/publication…` | Estado, vista previa, publicar, retirar, regenerar enlace |
 | `GET /public/profile` · `/public/cv` | **Anónimas**; token en la cabecera `X-Huella-Token` |
@@ -49,6 +51,10 @@ Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar
 
 **Verdad (CV, carta, correo, sección)**
 - Empresa, fechas, ubicación y contacto salen del banco. Cifras solo de la experiencia o proyecto citado (en carta y correo, del banco o la oferta); habilidades visibles del banco; competencias del catálogo por id; sin frases prohibidas (desde inicio de palabra; siglas de hasta 5 letras, palabra completa) ni conteos de commits.
+- Trazabilidad (`CvSupport`): temas que una oferta empuja a inventar (redes, servidores, respaldos, seguridad, nube, tickets, SLA, incidencias…; por tema en ambos idiomas) solo si los hechos citados los nombran (todo el banco para titular y perfil); el titular no afirma cargos ni niveles ausentes del banco. Lo que no se apoya se descarta, se rechaza al editar y sale en el lint.
+- Idioma (`CvTranslate`): el modelo copia el banco (español) en versiones en inglés; antes de ajustar la página se traduce en una llamada corta lo que quedó en otro idioma (titular, perfil, cargos, proyectos, viñetas, habilidades), y cada línea conserva cifras y pasa guardián y trazabilidad o queda el original. Una experiencia omitida o sin viñetas válidas se arma con los logros del banco.
+- Cartas y correos (`TextFacts`): el prompt nombra solo la empresa de la oferta; un párrafo que nombra la empresa de otra oferta guardada (nombre, sin sufijo legal o sigla) o una formación que la educación y las certificaciones del banco no tienen se regenera una vez al generar (o se quita si quedan los párrafos mínimos) y sale en el lint.
+- Lint (`CvLint`): oraciones cortadas, vacíos, topes, frases prohibidas (con variantes: «administración de sistemas y redes» cubre «…Sistemas, Redes»), sin respaldo, texto en otro idioma y experiencias del banco omitidas habiendo lugar. El perfil largo se recorta en la última oración completa; las oraciones del perfil que no pasan se quitan y, si no queda ninguna, la versión se rechaza.
 - La asistencia de IA y sus herramientas (Claude Code, Copilot) solo se destacan si la oferta o el enfoque mencionan IA (`CvPolish.MentionsAi`).
 - La edición libre es la excepción: la persona decide. La edición por línea, la carta y los párrafos del correo sí pasan por el guardián.
 
@@ -64,6 +70,12 @@ Toda ruta que llama al proveedor termina en `ai-run` (nginx le da 150 s). Enviar
 - Correo: corto (2 a 4 párrafos), siempre menciona el CV adjunto; el destinatario es una dirección simple, sin caracteres que inyecten campos en un `mailto:`.
 
 Auditoría: `huella.profile.published`, `huella.profile.unpublished`, `huella.link.regenerated`, `huella.bank.exported`.
+
+## Agentes de IA (MCP)
+- `Agents/HuellaAgent.cs` declara el servidor `/mcp/huella` y sus niveles (leer = `huella.access`; crear y editar y eliminar = `huella.profile.manage`); `Agents/HuellaTools.cs` son 64 herramientas `huella_*` que envuelven los mismos manejadores y validaciones que la web, incluido el guardián de veracidad de CV, cartas y correos y el aislamiento por perfil (el perfil sale de la cuenta que autorizó, nunca de un argumento; un id ajeno es 404). Reglas de acceso, tokens y límites: `docs/SECURITY.md`.
+- Nivel por herramienta (`[HuellaTool(AgentScope.X)]`): **leer** (21) consultas, paquetes y resultados de IA manual, respaldo y descargas; **crear y editar** (38) guardar perfil, banco y ofertas, generar, revisar, retocar y regenerar CV, cartas y correos, publicar y despublicar, y `huella_get_ai_settings` (como en la web, requiere `profile.manage`); **eliminar** (5) `delete_offer`, `delete_cv_version`, `delete_text`, `import_backup` (reemplaza todo) y `regenerate_public_link`.
+- «Pesadas» (gastan la IA del propietario; 10/min por concesión): `ai_run`, `achievements_ai_run`, `cv_section_ai_run`, `regenerate_cv_part`, `regenerate_text` y las dos `sync_*_pair`.
+- No se exponen: guardar o borrar claves de IA, listar modelos y la edición libre del CV (`PUT …/document`). Una herramienta nueva lleva `[McpServerTool]` y `[HuellaTool]`; sin la segunda la API no arranca y la prueba de arquitectura falla.
 
 ## Códigos de error (`Errors.cs`)
 | Estado | Códigos |

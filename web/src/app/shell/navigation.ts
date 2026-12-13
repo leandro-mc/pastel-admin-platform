@@ -116,6 +116,12 @@ export function buildTrail(input: {
       { label: account.mine, to: routes.account },
       { label: account.security },
     ];
+  if (pathname === routes.agents) return [{ label: account.agents }];
+  if (pathname === routes.agentsAuthorize)
+    return [
+      { label: account.agents, to: routes.agents },
+      { label: account.authorizeAgent },
+    ];
   if (!module) return [];
 
   const trail: Crumb[] = [{ label: appName(module), to: module.basePath }];

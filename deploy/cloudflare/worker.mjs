@@ -3,6 +3,9 @@
  *  - Los archivos estáticos (`web/dist`) los sirve Cloudflare directamente, sin pasar por este código.
  *  - `/api/*` llega aquí (`run_worker_first` en wrangler.jsonc) y se reenvía a la API en Render desde el mismo dominio,
  *    para que las cookies `__Host-` funcionen. Se añade el secreto del borde y la IP real de la persona.
+ *  - Lo mismo ocurre con la superficie para agentes de IA (MCP + OAuth): `/mcp/*`, `/oauth/*` y los dos documentos de
+ *    descubrimiento `/.well-known/oauth-*`. Es la misma API y el mismo dominio; las respuestas en streaming (SSE) pasan sin
+ *    almacenarse. La pantalla de aprobación (`/agentes/autorizar`) es una ruta de la web y no pasa por aquí.
  *  - `/huella/p/<clave>` (perfil público de Huella) también pasa por aquí, solo para personalizar la vista previa que los
  *    rastreadores de WhatsApp, redes y mensajería leen del HTML: título y descripción propios del perfil en lugar de los
  *    genéricos de Pastel. Cualquier fallo devuelve la página genérica; a las personas se les sirve la página sin cambios.
@@ -14,7 +17,20 @@ const MAX_BODY_BYTES = 1024 * 1024; // el mismo tope de 1 MB que tenía nginx
 const SECRET_HEADER = "X-Pastel-Edge-Secret";
 const CLIENT_IP_HEADER = "X-Pastel-Client-Ip";
 // Cabeceras de proxy que una persona podría enviar para suplantar su origen: nunca se reenvían.
+// Rutas que se reenvían a la API (deben coincidir con `run_worker_first` en wrangler.jsonc; lo vigila worker.test.mjs).
+const API_ROUTES = [
+  /^\/api\//,
+  /^\/mcp\//,
+  /^\/oauth\//,
+  /^\/\.well-known\/oauth-authorization-server\/?$/,
+  /^\/\.well-known\/oauth-protected-resource\//,
+];
 const SPOOFABLE = ["x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-real-ip", "forwarded"];
+
+/** ¿Esta ruta pertenece a la API (y no a los archivos estáticos)? */
+export function isApiRoute(pathname) {
+  return API_ROUTES.some((route) => route.test(pathname));
+}
 
 /** La petición que se envía a la API: igual a la original, sin cabeceras suplantables y con el secreto y la IP del borde. */
 export function buildOriginRequest(request, env) {
@@ -138,7 +154,7 @@ function problem(status, code) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (!pathname.startsWith("/api/")) {
+    if (!isApiRoute(pathname)) {
       const profile = request.method === "GET" ? PROFILE_ROUTE.exec(pathname) : null;
       return profile ? profilePage(request, env, profile[1]) : env.ASSETS.fetch(request);
     }

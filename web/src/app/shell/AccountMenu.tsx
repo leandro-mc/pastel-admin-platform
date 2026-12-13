@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Plug, UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
 import {
   Button,
@@ -65,6 +65,14 @@ export default function AccountMenu() {
               >
                 <UserRound aria-hidden="true" />
                 {account.mine}
+              </Link>
+              <Link
+                href={routes.agents}
+                className="shell-account-link"
+                onPress={close}
+              >
+                <Plug aria-hidden="true" />
+                {account.agents}
               </Link>
               <PreferenceControls />
               <div className="shell-account-foot">
