@@ -34,6 +34,10 @@
     <Project Path="src/Modules/Huella/Pastel.Modules.Huella/Pastel.Modules.Huella.csproj" />
     <Project Path="src/Modules/Huella/Pastel.Modules.Huella.Tests/Pastel.Modules.Huella.Tests.csproj" />
   </Folder>
+  <Folder Name="/Modules/Asistente/">
+    <Project Path="src/Modules/Asistente/Pastel.Modules.Asistente/Pastel.Modules.Asistente.csproj" />
+    <Project Path="src/Modules/Asistente/Pastel.Modules.Asistente.Tests/Pastel.Modules.Asistente.Tests.csproj" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="tests/Pastel.ArchitectureTests/Pastel.ArchitectureTests.csproj" />
     <Project Path="tests/Pastel.IntegrationTests/Pastel.IntegrationTests.csproj" />

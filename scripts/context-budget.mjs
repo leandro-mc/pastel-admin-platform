@@ -15,6 +15,7 @@ const before = args.includes("--before") ? args[args.indexOf("--before") + 1] : 
 const MODULES = [
   ["AGORA", "Agora", "agora"],
   ["BRISA", "Brisa", "brisa"],
+  ["ASISTENTE", "Asistente", "asistente"],
   ["BALANCE", "Balance", "balance"],
   ["COSECHA", "Cosecha", "cosecha"],
   ["HUELLA", "Huella", "huella"],
