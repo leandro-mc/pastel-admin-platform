@@ -37,11 +37,11 @@ internal sealed class AgoraTools(
     IHttpContextAccessor accessor)
 {
     private const string ArticleFields =
-        "Campos: title (5 a 90 caracteres), summary («En 20 segundos», obligatorio, hasta 280), contentType («facts», «analysis» u «opinion»), "
-        + "body (Markdown, se sanea), categoryId (id de un tema existente: vea agora_get_taxonomy), seriesId y seriesOrder (1 a 9999) opcionales, "
-        + "knownText (hasta 600), unknownText (400), whyItMatters (400), periodLabel (80), tags (hasta 8, de 2 a 40 caracteres), "
-        + "sources (hasta 20, cada una con title, url http o https, kind «official», «press», «academic», «document» u «other», author, publishedOn AAAA-MM-DD y contextNote), "
-        + "video (url de YouTube, Vimeo o TikTok, title y note), facts (hasta 4 datos clave con label de hasta 40 y text de hasta 140) y version.";
+        "Obligatorios: title (5 a 90 caracteres), summary («En 20 segundos», hasta 280), contentType («facts», «analysis» u «opinion») y categoryId "
+        + "(id de un tema: agora_get_taxonomy). Opcionales: body (Markdown, se sanea), seriesId y seriesOrder (1 a 9999), knownText (hasta 600), "
+        + "unknownText (400), whyItMatters (400), periodLabel (80), tags (hasta 8, de 2 a 40 caracteres), sources (hasta 20; cada una con title, url http o https, "
+        + "kind «official», «press», «academic», «document» u «other», author, publishedOn AAAA-MM-DD y contextNote), video (url de YouTube, Vimeo o TikTok, "
+        + "title y note) y facts (hasta 4 datos clave: label hasta 40, text hasta 140). Para publicar hacen falta resumen, cuerpo y 2 fuentes.";
 
     private const string PageNote = "Página (desde 1) y tamaño de página; sin ellos se usan los valores por omisión del servidor.";
 
@@ -54,7 +54,7 @@ internal sealed class AgoraTools(
     public async Task<CallToolResult> ListSaved([Description(PageNote)] int? page = null, int? pageSize = null, CancellationToken ct = default) =>
         AgoraAgentResults.From(await SavedAndFollowEndpoints.ListSavedAsync(new PageQuery(page, pageSize), db, user, options, Http, ct));
 
-    [McpServerTool(Name = "agora_list_saved_slugs", ReadOnly = true), AgoraTool(AgentScope.Read, Permission = AgoraPermissions.SavedManage)]
+    [McpServerTool(Name = "agora_list_saved_slugs", ReadOnly = true), AgoraTool(AgentScope.Read, Permission = AgoraPermissions.SavedManage, AssistantHidden = true)]
     [Description("Los slugs de todas las piezas publicadas que la persona guardó (sin paginar). Solo las de su cuenta.")]
     public async Task<CallToolResult> ListSavedSlugs(CancellationToken ct) =>
         AgoraAgentResults.From(await SavedAndFollowEndpoints.ListSavedSlugsAsync(db, user, Http, ct));
@@ -136,7 +136,7 @@ internal sealed class AgoraTools(
         AgoraAgentResults.From(await ArticleEditorialEndpoints.CreateAsync(input, db, user, clock, options, Http, ct));
 
     [McpServerTool(Name = "agora_update_article", Idempotent = true, Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage)]
-    [Description("Reemplaza el contenido de una pieza que no está archivada: envíe TODOS los campos (lea antes con agora_get_article) y su «version». Si otra persona la cambió responde agora.article.concurrency. Cambiar el contenido sustantivo sube la versión del sello y hace a la persona colaboradora. " + ArticleFields)]
+    [Description("Reemplaza el contenido de una pieza que no está archivada: envíe TODOS los campos de agora_create_article (lea antes con agora_get_article) y su «version». Si otra persona la cambió responde agora.article.concurrency. Cambiar el contenido sustantivo sube la versión del sello y hace a la persona colaboradora.")]
     public async Task<CallToolResult> UpdateArticle(
         [Description("Id de la pieza.")] Guid articleId,
         [Description("La pieza completa, con la «version» que leyó.")] ArticleInput input,
@@ -151,7 +151,7 @@ internal sealed class AgoraTools(
         CancellationToken ct) =>
         AgoraAgentResults.From(await ArticleEditorialEndpoints.PlaceArchivedAsync(articleId, input, db, clock, options, Http, ct));
 
-    [McpServerTool(Name = "agora_publish_article", Idempotent = true, Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage)]
+    [McpServerTool(Name = "agora_publish_article", Idempotent = true, Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage, HighImpact = true)]
     [Description("PUBLICA la pieza: la hace visible a cualquier visitante. Exige resumen, cuerpo y al menos 2 fuentes (si no, agora.article.not_ready). Solo si la persona lo pidió.")]
     public async Task<CallToolResult> PublishArticle([Description("Id de la pieza.")] Guid articleId, CancellationToken ct) =>
         AgoraAgentResults.From(await ArticleEditorialEndpoints.PublishAsync(articleId, db, user, clock, audit, options, Http, ct));
@@ -166,7 +166,7 @@ internal sealed class AgoraTools(
     public async Task<CallToolResult> ArchiveArticle([Description("Id de la pieza.")] Guid articleId, CancellationToken ct) =>
         AgoraAgentResults.From(await ArticleEditorialEndpoints.ArchiveAsync(articleId, db, user, clock, audit, options, Http, ct));
 
-    [McpServerTool(Name = "agora_add_correction", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage)]
+    [McpServerTool(Name = "agora_add_correction", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage, HighImpact = true)]
     [Description("Agrega una corrección VISIBLE para el público a una pieza publicada. No se puede quitar ni editar después. Solo si la persona lo pidió.")]
     public async Task<CallToolResult> AddCorrection(
         [Description("Id de la pieza publicada.")] Guid articleId,
@@ -181,7 +181,7 @@ internal sealed class AgoraTools(
     public async Task<CallToolResult> GetDailyPicks(CancellationToken ct) =>
         AgoraAgentResults.From(await DailyPicksEndpoints.GetAsync(db, options, ct));
 
-    [McpServerTool(Name = "agora_set_daily_picks", Idempotent = true, Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage)]
+    [McpServerTool(Name = "agora_set_daily_picks", Idempotent = true, Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage, HighImpact = true)]
     [Description("REEMPLAZA «Hoy en 5 minutos» con la lista ordenada dada (hasta 5 piezas PUBLICADAS); las que no estén en la lista dejan de estar destacadas. Cambia el inicio público: solo si la persona lo pidió.")]
     public async Task<CallToolResult> SetDailyPicks([Description("Ids de las piezas publicadas, en el orden en que deben aparecer. Vacía quita todas.")] Guid[] articleIds, CancellationToken ct) =>
         AgoraAgentResults.From(await DailyPicksEndpoints.ReplaceAsync(new DailyPicksRequest(articleIds), db, user, clock, audit, options, Http, ct));
@@ -217,7 +217,7 @@ internal sealed class AgoraTools(
         CancellationToken ct) =>
         AgoraAgentResults.From(await TaxonomyEditorialEndpoints.UpdateSeriesAsync(seriesId, input, db, Http, ct));
 
-    [McpServerTool(Name = "agora_create_news", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage)]
+    [McpServerTool(Name = "agora_create_news", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentManage, HighImpact = true)]
     [Description("Crea una noticia enlazada, visible de inmediato en «Actualidad». Solo metadatos y contexto propio, nunca el texto ajeno. Campos: headline (5 a 200), outlet (2 a 100), publishedOn AAAA-MM-DD, url http o https, contextNote (10 a 500, con palabras propias), topic (hasta 80, opcional) e isFeatured. No valida la fuente: para fuentes oficiales o prensa autorizada use agora_import_news.")]
     public async Task<CallToolResult> CreateNews([Description("La noticia.")] NewsInput input, CancellationToken ct) =>
         AgoraAgentResults.From(await NewsEditorialEndpoints.CreateAsync(input, db, user, clock, Http, ct));
@@ -260,7 +260,7 @@ internal sealed class AgoraTools(
     public async Task<CallToolResult> ListVerifications([Description(PageNote)] int? page = null, int? pageSize = null, CancellationToken ct = default) =>
         AgoraAgentResults.From(await ReviewEndpoints.ListVerificationsAsync(new PageQuery(page, pageSize), db, ct));
 
-    [McpServerTool(Name = "agora_verify_article", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentReview)]
+    [McpServerTool(Name = "agora_verify_article", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentReview, HighImpact = true)]
     [Description("VERIFICA una pieza publicada a nombre de la persona: el sello público dirá «Verificado por <su nombre>» solo para lo que el alcance dice. Solo si la persona la revisó o lo pidió expresamente. Nadie verifica lo que escribió o editó (403 agora.verification.self) ni dos veces la misma versión.")]
     public async Task<CallToolResult> VerifyArticle(
         [Description("Id de la pieza publicada.")] Guid articleId,
@@ -308,11 +308,11 @@ internal sealed class AgoraTools(
         CancellationToken ct) =>
         AgoraAgentResults.From(await ResearchBriefEndpoints.UpdateAsync(briefId, input, db, clock, Http, ct));
 
-    [McpServerTool(Name = "agora_import_articles", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentImport, Heavy = true)]
+    [McpServerTool(Name = "agora_import_articles", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentImport, Heavy = true, HighImpact = true)]
     [Description(
-        "Importa hasta 30 investigaciones completas como BORRADORES, creando antes los temas y series que falten (por nombre). Cada elemento se valida por separado igual que al crear una pieza: los inválidos y los de titular ya existente se informan y se omiten sin frenar al resto. "
-        + "Campos de cada elemento de items: title, summary, contentType, knownText, unknownText, whyItMatters, body, topic (obligatorio, nombre del tema), topicDescription, series (nombre, opcional), seriesDescription, seriesOrder, periodLabel, tags, sources (title, url, kind, author, publishedOn, contextNote), video (url, title, note), facts (label, text) y publishedAt (AAAA-MM-DDThh:mm:ss con Z o ±hh:mm, no futura; si falta o no vale, la pieza toma la hora al publicarse). "
-        + "Pruebe primero con dryRun=true (revisa y deshace). publish=true publica las piezas completas (2 fuentes y cuerpo) y exige además gestionar contenido (403 agora.import.publish_forbidden); solo si la persona lo pidió.")]
+        "Importa hasta 30 investigaciones completas como BORRADORES, creando antes los temas y series que falten (por nombre). Cada elemento se valida por separado como al crear una pieza: los inválidos y los de titular ya existente se informan y se omiten sin frenar al resto. "
+        + "Campos de cada elemento de items: title, summary, contentType, knownText, unknownText, whyItMatters, body, topic (obligatorio, nombre del tema), topicDescription, series (nombre, opcional), seriesDescription, seriesOrder, periodLabel, tags, sources (title, url, kind, author, publishedOn, contextNote), video (url, title, note), facts (label, text) y publishedAt (AAAA-MM-DDThh:mm:ss con Z o ±hh:mm, no futura; si falta o no vale, toma la hora al publicarse). "
+        + "dryRun=true revisa y no guarda. publish=true publica las piezas completas (2 fuentes y cuerpo), exige además gestionar contenido (403 agora.import.publish_forbidden) y solo va si la persona lo pidió.")]
     public async Task<CallToolResult> ImportArticles(
         [Description("Las investigaciones, un objeto por pieza (máximo 30).")] JsonElement[] items,
         [Description("true: revisa todo y no guarda nada.")] bool? dryRun = null,
@@ -320,12 +320,12 @@ internal sealed class AgoraTools(
         CancellationToken ct = default) =>
         AgoraAgentResults.From(await ArticleImportEndpoint.ImportAsync(new ImportRequest(items, dryRun, publish), db, user, clock, audit, Http, ct));
 
-    [McpServerTool(Name = "agora_import_news", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentImport, Heavy = true)]
+    [McpServerTool(Name = "agora_import_news", Destructive = false), AgoraTool(AgentScope.Write, Permission = AgoraPermissions.ContentImport, Heavy = true, HighImpact = true)]
     [Description(
         "Importa hasta 30 noticias de actualidad y las PUBLICA de inmediato en «Actualidad» (no hay borrador), por eso exige además gestionar contenido (403 agora.news_import.manage_required). "
-        + "Solo se aceptan enlaces https de fuentes oficiales de Costa Rica (.go.cr, .ac.cr o instituciones autorizadas) o de prensa costarricense autorizada: el servidor comprueba el dominio, rechaza el resto y nunca descarga el enlace. "
+        + "Solo acepta enlaces https de fuentes oficiales de Costa Rica (.go.cr, .ac.cr o instituciones autorizadas) o de prensa costarricense autorizada: el servidor comprueba el dominio, rechaza el resto y nunca descarga el enlace. "
         + "Campos de cada elemento de items: headline (5 a 200), outlet (2 a 100), publishedOn (AAAA-MM-DD, no futura ni de hace más de un año), url, contextNote (10 a 500, con palabras propias, nunca texto ajeno) y topic (obligatorio, hasta 80). "
-        + "Los inválidos y los repetidos (titular o enlace ya registrados) se informan y se omiten. Pruebe primero con dryRun=true y use agora_get_news_import_catalog.")]
+        + "Los inválidos y los repetidos (titular o enlace ya registrados) se informan y se omiten. dryRun=true revisa y no guarda; los temas y dominios aceptados salen de agora_get_news_import_catalog.")]
     public async Task<CallToolResult> ImportNews(
         [Description("Las noticias, un objeto por noticia (máximo 30).")] JsonElement[] items,
         [Description("true: revisa todo y no guarda nada.")] bool? dryRun = null,
