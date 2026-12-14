@@ -40,6 +40,8 @@ public static class AgentScope
 /// Superficie para agentes de una aplicación. La declara el módulo al registrar sus herramientas. Cada nivel exige además,
 /// en cada llamada, los permisos funcionales de la persona que lo autorizó: el agente nunca supera lo que ella puede hacer.
 /// <list type="bullet">
+/// <item><see cref="AssistantGuide"/>: guía opcional, en español, para el asistente integrado de Pastel (chat dentro de la app); se suma a
+/// <see cref="Instructions"/> (que escribe para agentes externos) cuando la conversación incluye esta app.</item>
 /// <item><see cref="AccessPermission"/>: acceso a la aplicación. Sin él no se puede conectar un agente ni usar ninguna herramienta.</item>
 /// <item><see cref="ReadPermissions"/>: permisos de lectura por área que una herramienta de lectura puede exigir además del acceso (vacío si basta el acceso).</item>
 /// <item><see cref="WritePermissions"/> y <see cref="DeletePermissions"/>: para conceder el nivel hace falta <b>al menos uno</b>; si hay más de uno,
@@ -54,7 +56,8 @@ public sealed record AgentModuleDefinition(
     IReadOnlyList<string> WritePermissions,
     IReadOnlyList<string> DeletePermissions,
     string Instructions,
-    IReadOnlyDictionary<string, string> ScopeDescriptions)
+    IReadOnlyDictionary<string, string> ScopeDescriptions,
+    string? AssistantGuide = null)
 {
     /// <summary>Ruta del servidor MCP de la aplicación (el «recurso» del OAuth): <c>/mcp/huella</c>.</summary>
     public string ResourcePath => "/mcp/" + Code;
@@ -106,6 +109,25 @@ public class AgentToolAttribute(string module, string scope) : Attribute
     /// herramienta lo habilitan varios permisos; si se omite se acepta cualquiera de los del nivel.
     /// </summary>
     public string? Permission { get; init; }
+
+    /// <summary>
+    /// Acción de alto impacto aunque no sea de nivel «eliminar» (p. ej. publicar algo de forma visible para terceros): el asistente
+    /// integrado exige la confirmación de la persona antes de ejecutarla. Las de nivel <see cref="AgentScope.Delete"/> siempre la exigen.
+    /// Los agentes externos (MCP) no se ven afectados: allí manda el nivel que la persona concedió.
+    /// </summary>
+    public bool HighImpact { get; init; }
+
+    /// <summary>
+    /// Nombre de la herramienta que revierte esta acción (recibe <c>undoId</c>, que esta herramienta devuelve en su resultado).
+    /// El asistente integrado ofrece «Deshacer» solo cuando existe.
+    /// </summary>
+    public string? UndoTool { get; init; }
+
+    /// <summary>
+    /// No se ofrece al asistente integrado (respuestas enormes, descargas binarias o acciones que no tienen sentido en un chat).
+    /// Sigue disponible por MCP. Para el catálogo del asistente la herramienta no existe: no se lista y <c>InvokeAsync</c> responde «desconocida».
+    /// </summary>
+    public bool AssistantHidden { get; init; }
 }
 
 /// <summary>Claims de la identidad que se arma con un token de agente.</summary>

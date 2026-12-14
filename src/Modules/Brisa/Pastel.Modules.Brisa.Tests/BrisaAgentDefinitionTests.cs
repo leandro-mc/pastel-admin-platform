@@ -4,6 +4,8 @@ using System.Text.RegularExpressions;
 using ModelContextProtocol.Server;
 using Pastel.Agents;
 using Pastel.Modules.Brisa.Agents;
+using Pastel.Modules.Brisa.Common;
+using Pastel.Modules.Brisa.Features.Import;
 using Xunit;
 
 namespace Pastel.Modules.Brisa.Tests;
@@ -135,5 +137,82 @@ public sealed partial class BrisaAgentDefinitionTests
                     $"{t.Tool.Name}: el argumento «{parameter.Name}» no tiene descripción.");
             }
         }
+    }
+
+    private static string[] NamesWhere(Func<(MethodInfo Method, McpServerToolAttribute Tool, AgentToolAttribute Agent), bool> predicate) =>
+        [.. Tools.Where(predicate).Select(t => t.Tool.Name!).Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public void The_assistant_marks_are_exactly_the_reviewed_ones()
+    {
+        // Alto impacto sin ser «eliminar»: importar escribe muchas tareas de una vez (se revierte por lote, no una a una).
+        Assert.Equal(["brisa_import_tasks"], NamesWhere(t => t.Agent.HighImpact));
+
+        // Nada se oculta: ninguna salida de Brisa es enorme ni binaria (las listas van paginadas).
+        Assert.Empty(NamesWhere(t => t.Agent.AssistantHidden));
+
+        // Deshacer: marcar/reabrir y eliminar devuelven un undoId; importar devuelve el batchId del lote.
+        Assert.Equal(["brisa_delete_task", "brisa_import_tasks", "brisa_set_task_completed"], NamesWhere(t => t.Agent.UndoTool is not null));
+    }
+
+    [Fact]
+    public void High_impact_marks_only_go_on_writes_and_no_delete_tool_is_hidden_from_the_assistant()
+    {
+        // El nivel «eliminar» ya exige confirmación en el asistente: marcarlo sería redundante. Una lectura nunca la necesita.
+        Assert.All(Tools.Where(t => t.Agent.HighImpact), t => Assert.Equal(AgentScope.Write, t.Agent.Scope));
+        Assert.DoesNotContain(Tools, t => t.Agent.Scope == AgentScope.Delete && t.Agent.AssistantHidden);
+    }
+
+    [Fact]
+    public void Every_undo_tool_exists_in_the_module_and_takes_one_guid_identifier()
+    {
+        var byName = Tools.ToDictionary(t => t.Tool.Name!, StringComparer.Ordinal);
+
+        foreach (var t in Tools.Where(t => t.Agent.UndoTool is not null))
+        {
+            Assert.NotEqual(AgentScope.Read, t.Agent.Scope);
+            Assert.True(byName.TryGetValue(t.Agent.UndoTool!, out var undo), $"{t.Tool.Name}: la herramienta de deshacer «{t.Agent.UndoTool}» no existe en Brisa.");
+            Assert.NotEqual(t.Tool.Name, undo.Tool.Name);
+
+            var arguments = undo.Method.GetParameters().Where(p => p.ParameterType != typeof(CancellationToken)).ToArray();
+            var argument = Assert.Single(arguments);
+            Assert.Equal(typeof(Guid), argument.ParameterType);
+        }
+    }
+
+    [Fact]
+    public void The_identifier_a_tool_returns_is_the_argument_its_undo_tool_takes_and_it_is_not_always_called_undoId()
+    {
+        // El nombre NO es uniforme: marcar y eliminar devuelven «undoId» (brisa_undo_change); importar devuelve «batchId» (brisa_revert_import).
+        (string Tool, string Undo, Type Result, string ResultProperty, string Argument)[] expected =
+        [
+            ("brisa_set_task_completed", "brisa_undo_change", typeof(TaskChangeResponse), nameof(TaskChangeResponse.UndoId), "undoId"),
+            ("brisa_delete_task", "brisa_undo_change", typeof(TaskDeletedResponse), nameof(TaskDeletedResponse.UndoId), "undoId"),
+            ("brisa_import_tasks", "brisa_revert_import", typeof(ImportReport), nameof(ImportReport.BatchId), "batchId"),
+        ];
+
+        var byName = Tools.ToDictionary(t => t.Tool.Name!, StringComparer.Ordinal);
+
+        foreach (var (tool, undo, result, property, argument) in expected)
+        {
+            Assert.Equal(undo, byName[tool].Agent.UndoTool);
+            Assert.NotNull(result.GetProperty(property));
+
+            var parameter = Assert.Single(byName[undo].Method.GetParameters(), p => p.ParameterType != typeof(CancellationToken));
+            Assert.Equal(argument, parameter.Name);
+            Assert.Equal(argument, char.ToLowerInvariant(property[0]) + property[1..]);
+        }
+    }
+
+    [Fact]
+    public void The_assistant_guide_is_present_short_and_plain_text()
+    {
+        var guide = BrisaAgent.Definition.AssistantGuide;
+
+        Assert.False(string.IsNullOrWhiteSpace(guide));
+        Assert.True(guide!.Length <= 1500, $"La guía mide {guide.Length} caracteres (máximo 1500).");
+        Assert.DoesNotContain("**", guide, StringComparison.Ordinal);
+        Assert.DoesNotContain("```", guide, StringComparison.Ordinal);
+        Assert.DoesNotContain(guide.Split('\n'), line => line.TrimStart().StartsWith('#'));
     }
 }

@@ -16,6 +16,7 @@ import LoadingScreen from "./pages/LoadingScreen";
 import NotFoundPage from "./pages/NotFoundPage";
 import RouteErrorPage from "./pages/RouteErrorPage";
 import { routes } from "./routes";
+import { receivesAppEntry } from "./shell/appEntry";
 
 /** Ruta de módulo del manifiesto → ruta de React Router (su miga la lee el shell del manifiesto, no del router). */
 function toRoute(route: ModuleRoute): RouteObject {
@@ -61,6 +62,31 @@ function accessRoute(module: ModuleManifest): RouteObject {
 }
 
 /**
+ * Entrada que ofrece un módulo a las demás apps (el Asistente): ruta reservada `<app>/<path>`, con sesión y con el permiso del
+ * módulo que la ofrece (si no lo tiene, se le ofrece activarlo como a cualquier app de activación propia).
+ */
+function appEntryRoute(host: ModuleManifest): RouteObject | null {
+  const entry = host.appEntry;
+  if (!entry) return null;
+  return {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: (
+          <RequirePermission
+            anyOf={permissionsOf(host) ?? []}
+            appCode={host.code}
+          />
+        ),
+        children: [{ path: entry.path, lazy: entry.lazy }],
+      },
+    ],
+  };
+}
+
+const entryHost = allModules.find((module) => module.appEntry) ?? null;
+
+/**
  * Árbol de un módulo. De afuera hacia adentro: sesión (si no es público) → permiso (si lo exige) → marco del módulo
  * → `errorElement` propio, para que un fallo del módulo conserve su navegación y la barra del shell.
  * El comodín interno da 404 dentro del marco, pero solo a quien ya pasó las guardas (un anónimo va a `/ingresar`).
@@ -75,6 +101,7 @@ function moduleRoute(module: ModuleManifest): RouteObject {
         children: [
           ...module.routes.map(toRoute),
           ...(module.code === "identity" ? [] : [accessRoute(module)]),
+          ...entryRoutes(module),
           { path: "*", element: <NotFoundPage /> },
         ],
       },
@@ -91,6 +118,13 @@ function moduleRoute(module: ModuleManifest): RouteObject {
   return module.access === "public"
     ? guarded
     : { element: <RequireAuth />, children: [guarded] };
+}
+
+/** La entrada del Asistente cuelga de cada app de producto, salvo de la que la ofrece (esa trae sus propias pantallas). */
+function entryRoutes(module: ModuleManifest): RouteObject[] {
+  if (!entryHost || !receivesAppEntry(entryHost, module)) return [];
+  const route = appEntryRoute(entryHost);
+  return route ? [route] : [];
 }
 
 const platformRoutes = allModules.flatMap((m) => m.platformRoutes ?? []);

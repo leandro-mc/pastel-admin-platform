@@ -2,7 +2,9 @@
  * Borde público de Pastel (Cloudflare Workers, plan gratuito).
  *  - Los archivos estáticos (`web/dist`) los sirve Cloudflare directamente, sin pasar por este código.
  *  - `/api/*` llega aquí (`run_worker_first` en wrangler.jsonc) y se reenvía a la API en Render desde el mismo dominio,
- *    para que las cookies `__Host-` funcionen. Se añade el secreto del borde y la IP real de la persona.
+ *    para que las cookies `__Host-` funcionen. Se añade el secreto del borde y la IP real de la persona. La respuesta de la
+ *    API se devuelve tal cual (sin leer el cuerpo ni tocar cabeceras): así el chat del Asistente (`/api/asistente`, SSE) llega
+ *    trozo a trozo y cerrar la conexión cancela el turno en la API; lo vigila worker.test.mjs.
  *  - Lo mismo ocurre con la superficie para agentes de IA (MCP + OAuth): `/mcp/*`, `/oauth/*` y los dos documentos de
  *    descubrimiento `/.well-known/oauth-*`. Es la misma API y el mismo dominio; las respuestas en streaming (SSE) pasan sin
  *    almacenarse. La pantalla de aprobación (`/agentes/autorizar`) es una ruta de la web y no pasa por aquí.

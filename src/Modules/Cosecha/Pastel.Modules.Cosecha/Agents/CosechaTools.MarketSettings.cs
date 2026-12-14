@@ -80,8 +80,8 @@ internal sealed partial class CosechaTools
     public Task<CallToolResult> GetKit(CancellationToken ct) =>
         RunValue(kit.AdminAsync(Origin(), ct));
 
-    [McpServerTool(Name = "cosecha_save_kit", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "PUT /market/kit")]
-    [Description("Guarda los textos del kit («kit»: título, subtítulo, descripción, tallas, empaque, pedido mínimo, vida útil, frío, incoterms, certificaciones, preguntas frecuentes, en es y en). Para publicarlo hace falta al menos el título. Lea antes con cosecha_get_kit y envíe todo. Es contenido que ve el público: use solo hechos que la persona confirmó (certificaciones, calidad, capacidad). " + VersionNote)]
+    [McpServerTool(Name = "cosecha_save_kit", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "PUT /market/kit", HighImpact = true)]
+    [Description("Guarda el kit comercial («kit»: textos en es y en, incoterms, certificaciones, preguntas frecuentes). «published»: true lo hace visible para quien tenga el enlace y exige al menos el título. Lea antes con cosecha_get_kit y envíe todo. Es contenido público: solo hechos que la persona confirmó (certificaciones, calidad, capacidad). " + VersionNote)]
     public Task<CallToolResult> SaveKit(KitSaveRequest request, CancellationToken ct) =>
         Run(kit.SaveAsync(request, Origin(), ct));
 
@@ -90,7 +90,7 @@ internal sealed partial class CosechaTools
     public Task<CallToolResult> RegenerateKitLink(CancellationToken ct) =>
         RunValue(kit.RegenerateAsync(Origin(), ct));
 
-    [McpServerTool(Name = "cosecha_get_kit_pdf", ReadOnly = true), CosechaTool(AgentScope.Read, CosechaPermissions.MarketRead, "GET /market/kit/pdf", Heavy = true)]
+    [McpServerTool(Name = "cosecha_get_kit_pdf", ReadOnly = true), CosechaTool(AgentScope.Read, CosechaPermissions.MarketRead, "GET /market/kit/pdf", Heavy = true, AssistantHidden = true)]
     [Description("La ficha del kit en PDF con su código QR (se genera en el servidor: consume cuota), entregada como recurso incrustado. «lang»: en para inglés; cualquier otro valor, español.")]
     public async Task<CallToolResult> GetKitPdf(string? lang = null, CancellationToken ct = default) =>
         Pdf(await kit.KitPdfAsync(Origin(), lang == "en" ? "en" : "es", ct), "kit-comercial.pdf");

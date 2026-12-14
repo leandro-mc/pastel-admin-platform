@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Pastel.Modules.Asistente</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../../BuildingBlocks/Pastel.SharedKernel/Pastel.SharedKernel.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Pastel.Platform/Pastel.Platform.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Pastel.Agents/Pastel.Agents.csproj" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pastel.Modules.Asistente.Tests" />
+    <InternalsVisibleTo Include="Pastel.IntegrationTests" />
+    <InternalsVisibleTo Include="Pastel.ArchitectureTests" />
+  </ItemGroup>
+</Project>

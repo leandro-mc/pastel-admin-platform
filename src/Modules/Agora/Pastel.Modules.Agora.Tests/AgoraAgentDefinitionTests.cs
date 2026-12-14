@@ -139,6 +139,68 @@ public sealed class AgoraAgentDefinitionTests
         Assert.Equal(AgoraPermissions.ContentManage, byName["agora_delete_category"]);
     }
 
+    private static List<string> NamesWhere(Func<Tool, bool> predicate) =>
+        Tools().Where(predicate).Select(tool => tool.Name).Order(StringComparer.Ordinal).ToList();
+
+    [Fact]
+    public void TheAssistantMarksAreExactlyTheReviewedOnes()
+    {
+        // Alto impacto sin ser «eliminar»: lo que cambia lo que ve el público, firma a nombre de la persona o escribe en bloque.
+        Assert.Equal(
+            [
+                "agora_add_correction", "agora_create_news", "agora_import_articles", "agora_import_news",
+                "agora_publish_article", "agora_set_daily_picks", "agora_verify_article",
+            ],
+            NamesWhere(tool => tool.Agent.HighImpact));
+
+        // Oculta: la lista de slugs guardados no se pagina y es redundante con agora_list_saved.
+        Assert.Equal(["agora_list_saved_slugs"], NamesWhere(tool => tool.Agent.AssistantHidden));
+
+        // Ágora no devuelve identificadores de deshacer: despublicar, archivar o retirar la verificación son acciones propias, sin undoId.
+        Assert.Empty(NamesWhere(tool => tool.Agent.UndoTool is not null));
+    }
+
+    [Fact]
+    public void HighImpactOnlyMarksWritesAndNoDeleteToolIsHiddenFromTheAssistant()
+    {
+        // El nivel «eliminar» ya exige confirmación en el asistente (marcarlo sería redundante); una lectura nunca la necesita.
+        Assert.All(Tools().Where(tool => tool.Agent.HighImpact), tool => Assert.Equal(AgentScope.Write, tool.Agent.Scope));
+        Assert.DoesNotContain(Tools(), tool => tool.Agent.Scope == AgentScope.Delete && tool.Agent.AssistantHidden);
+    }
+
+    [Fact]
+    public void EveryUndoToolIfAnyExistsInTheModule()
+    {
+        var names = Tools().Select(tool => tool.Name).ToHashSet(StringComparer.Ordinal);
+        Assert.All(Tools().Where(tool => tool.Agent.UndoTool is not null), tool => Assert.Contains(tool.Agent.UndoTool!, names));
+    }
+
+    [Fact]
+    public void TheAssistantGuideIsPresentShortAndPlainText()
+    {
+        var guide = Definition.AssistantGuide;
+
+        Assert.False(string.IsNullOrWhiteSpace(guide));
+        Assert.True(guide!.Length <= 1500, $"La guía mide {guide.Length} caracteres (máximo 1500).");
+        Assert.DoesNotContain("**", guide, StringComparison.Ordinal);
+        Assert.DoesNotContain("```", guide, StringComparison.Ordinal);
+        Assert.DoesNotContain(guide.Split('\n'), line => line.TrimStart().StartsWith('#'));
+    }
+
+    [Fact]
+    public void EveryRequiredArgumentIsDescribedForTheModel()
+    {
+        foreach (var tool in Tools())
+        {
+            var required = tool.Method.GetParameters().Where(parameter => parameter.ParameterType != typeof(CancellationToken) && !parameter.HasDefaultValue);
+            Assert.All(
+                required,
+                parameter => Assert.False(
+                    string.IsNullOrWhiteSpace(parameter.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>()?.Description),
+                    $"{tool.Name}: el argumento obligatorio «{parameter.Name}» no tiene descripción."));
+        }
+    }
+
     private static HashSet<string> AllPermissionCodes() =>
         AgoraPermissions.Groups.SelectMany(group => group.Permissions).Select(permission => permission.Code).ToHashSet(StringComparer.Ordinal);
 }
