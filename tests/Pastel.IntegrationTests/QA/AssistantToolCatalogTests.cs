@@ -93,7 +93,8 @@ public sealed class AssistantToolCatalogTests(IdentityApiFactory factory, ITestO
         Assert.Empty(set.Unsupported);
         Assert.Equal(["agora", "balance", "brisa", "cosecha", "huella"], set.Modules.Select(m => m.Code));
         Assert.Equal(mcp.Count, set.Tools.Count + hidden);
-        Assert.True(set.Tools.Count >= 250, $"Se esperaban cerca de 257 herramientas y hay {set.Tools.Count}.");
+        Assert.True(mcp.Count >= 250, $"Se esperaban cerca de 257 herramientas MCP y hay {mcp.Count}.");
+        Assert.True(hidden > 0 && set.Tools.Count >= 230, $"El catálogo debe ocultar las herramientas marcadas y conservar el resto: {set.Tools.Count} visibles, {hidden} ocultas.");
         Assert.Equal(set.Tools.Count, set.Tools.Select(t => t.Info.Name).Distinct(StringComparer.Ordinal).Count());
 
         foreach (var tool in set.Tools)
