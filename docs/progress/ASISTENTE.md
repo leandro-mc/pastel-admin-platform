@@ -6,7 +6,7 @@
 |---|---|---|
 | Fundación: esqueleto del módulo, contratos en `Pastel.Agents`, fichas | `feat/asistente` | hecho |
 | Proveedores (Gemini, OpenAI, Anthropic con herramientas y flujo) | `feat/asistente-providers` | pendiente |
-| Puente de herramientas en proceso (`IAssistantToolCatalog`) | `feat/asistente-tool-bridge` | pendiente |
+| Puente de herramientas en proceso (`IAssistantToolCatalog`) | `feat/asistente-tool-bridge` | hecho; por integrar |
 | Núcleo: datos, endpoints, bucle del agente, confirmaciones | `feat/asistente-core` | pendiente |
 | Frontend: módulo web, ruta por app, chat | `feat/asistente-web` | pendiente |
 | Revisión de herramientas por app (Brisa, Balance, Ágora) | `feat/asistente-tools-a` | pendiente |
