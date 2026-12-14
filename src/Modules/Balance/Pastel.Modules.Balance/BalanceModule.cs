@@ -46,6 +46,7 @@ internal sealed class BalanceModule : IPastelModule
         services.AddScoped<JoinHandler>();
         services.AddScoped<ExpensesHandler>();
         services.AddScoped<BalancesHandler>();
+        services.AddScoped<ReferenceHandler>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder api)
