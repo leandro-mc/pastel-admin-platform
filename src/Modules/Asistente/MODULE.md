@@ -13,7 +13,7 @@ Código `asistente` · esquema `asistente` · API `/api/asistente` · proyecto `
 | `Features/` | Una carpeta por caso: `Settings`, `Conversations`, `Messages` (SSE), `Actions`, `Undo` |
 | `Errors.cs` | Códigos `asistente.*` (los de proveedor viven en `Providers/ProviderErrors.cs`) |
 
-Las herramientas **no** viven aquí: salen de `IAssistantToolCatalog` (`Pastel.Agents`), que reúne las clases `[McpServerToolType]` de cada app (las mismas del servidor MCP). Quitar una app no rompe este módulo.
+Las herramientas **no** viven aquí: salen de `IAssistantToolCatalog` (`Pastel.Agents`), que reúne las clases `[McpServerToolType]` de cada app (las mismas del servidor MCP). Cada app las clasifica con `AgentToolAttribute`: `HighImpact` (pide confirmación aunque no sea «eliminar»), `UndoTool` (herramienta que la revierte) y `AssistantHidden` (no se ofrece al chat, p. ej. descargas o respaldos enormes; sigue en MCP); y puede aportar `AssistantGuide` (guía en español para el prompt). Quitar una app no rompe este módulo.
 
 ## Permisos y aislamiento
 Un permiso: `asistente.access` (rol `Asistente — Usuario`, `SelfService`). Toda ruta exige sesión por cookie, `asistente.access` y, en métodos que escriben, CSRF (`X-CSRF-TOKEN`), como el resto de `/api`. Toda consulta filtra por dueño; un id ajeno es **404**. Lo que el asistente puede hacer en otras apps lo fijan los permisos de la persona en ellas.

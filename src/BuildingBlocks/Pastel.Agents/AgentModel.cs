@@ -122,6 +122,12 @@ public class AgentToolAttribute(string module, string scope) : Attribute
     /// El asistente integrado ofrece «Deshacer» solo cuando existe.
     /// </summary>
     public string? UndoTool { get; init; }
+
+    /// <summary>
+    /// No se ofrece al asistente integrado (respuestas enormes, descargas binarias o acciones que no tienen sentido en un chat).
+    /// Sigue disponible por MCP. Para el catálogo del asistente la herramienta no existe: no se lista y <c>InvokeAsync</c> responde «desconocida».
+    /// </summary>
+    public bool AssistantHidden { get; init; }
 }
 
 /// <summary>Claims de la identidad que se arma con un token de agente.</summary>
