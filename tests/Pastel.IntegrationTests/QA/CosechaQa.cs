@@ -28,6 +28,9 @@ internal static class CosechaQa
         "cosecha.reports.read",
     ];
 
+    /// <summary>La gestión completa de Cosecha más Mercado (lo que tiene un gestor con el rol de Mercado).</summary>
+    public static readonly string[] AllPermissions = [.. ManagerPermissions, "cosecha.market.read", "cosecha.market.manage"];
+
     public static readonly string[] BuyerPermissions = ["cosecha.access", "cosecha.orders.read.own"];
 
     public static readonly string[] CommercialPermissions = ["cosecha.access", "cosecha.market.read", "cosecha.market.manage"];

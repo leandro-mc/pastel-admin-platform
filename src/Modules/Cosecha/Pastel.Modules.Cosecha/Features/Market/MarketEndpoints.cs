@@ -176,7 +176,7 @@ internal static class MarketEndpoints
     private static string? Header(HttpContext http) => http.Request.Headers[KitHeader].FirstOrDefault();
 
     /// <summary>Origen público para los enlaces que salen de la app (kit, baja): <c>App:PublicBaseUrl</c> o el de la petición.</summary>
-    private static string Origin(HttpContext http, PublicBaseUrlOptions options) =>
+    internal static string Origin(HttpContext http, PublicBaseUrlOptions options) =>
         options.BaseUri is { } uri ? uri.GetLeftPart(UriPartial.Authority) : $"{http.Request.Scheme}://{http.Request.Host}";
 
     private static RateLimitPartition<string> PerIp(HttpContext context, int permitsPerMinute) =>

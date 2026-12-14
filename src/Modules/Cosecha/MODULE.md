@@ -3,7 +3,7 @@
 Código `cosecha` · esquema `cosecha` · API `/api/cosecha` · proyecto `Pastel.Modules.Cosecha`. Producto: `docs/modules/COSECHA.md`. Frontend: `web/src/modules/cosecha/MODULE.md`.
 
 ## Mapa
-`CosechaModule.cs` · `CosechaPermissions.cs` (permisos y roles sugeridos) · `Domain/Entities`, `Domain/Rules` (puro: reparto, montos, pagos, envíos, y en Mercado encaje, costos, guardas, calendario, correo y QR) · `Persistence/` · `Features/<área>/` (`CosechaEndpoints.cs` las monta) · `Features/Market/` (`MarketEndpoints.cs`; plantillas Typst en `Templates/`) · `Errors.cs`, `Features/Market/MarketErrors.cs`. Pruebas: `Pastel.Modules.Cosecha.Tests` y `tests/Pastel.IntegrationTests/QA/CosechaApiTests.cs`.
+`CosechaModule.cs` · `CosechaPermissions.cs` (permisos y roles sugeridos) · `Domain/Entities`, `Domain/Rules` (puro: reparto, montos, pagos, envíos, y en Mercado encaje, costos, guardas, calendario, correo y QR) · `Persistence/` · `Features/<área>/` (`CosechaEndpoints.cs` las monta) · `Features/Market/` (`MarketEndpoints.cs`; plantillas Typst en `Templates/`) · `Errors.cs`, `Features/Market/MarketErrors.cs`. `Agents/` (servidor MCP). Pruebas: `Pastel.Modules.Cosecha.Tests`, `tests/Pastel.IntegrationTests/QA/CosechaApiTests.cs` y `CosechaAgentsTests.cs`.
 
 ## Operación
 Los cambios reciben `version` (`xmin`); si otra edición ganó, 409 `platform.concurrency_conflict`.
@@ -31,6 +31,32 @@ Lectura con `market.read`, cambios con `market.manage`. Además: convertir pide 
 | `settings/{weights\|costs\|roadmap\|sources\|scripts}`, `kit[/link\|pdf]` | JSON por clave en `market_settings` |
 
 **Anónimas** (`public/…`): `GET kit`, `POST kit/requests`, `POST unsubscribe`. Token de capacidad (el del kit viaja en `X-Cosecha-Kit`), 60 lecturas y 5 escrituras por minuto e IP, `noindex`, `no-referrer`, `no-store`; un token ausente, antiguo o sin publicar responde el mismo 404. El formulario tiene trampa para robots y exige consentimiento.
+
+## Agentes de IA (MCP)
+`/mcp/cosecha`, registrado con `AddAgentTools<CosechaTools>` en `CosechaModule`. `Agents/CosechaAgent.cs` define el módulo y las instrucciones (leer primero, no inventar precios, kilos ni productores, qué pide «eliminar»); `Agents/CosechaTools*.cs` tiene **110 herramientas, una por endpoint autenticado**, `cosecha_<verbo>_<objeto>`. Son envolturas delgadas: el mismo manejador y las mismas validaciones que la web, la persona sale siempre de la cuenta que autorizó (nunca un argumento) y el error es el `Result` del manejador. `CosechaToolAttribute(nivel, permiso, "VERBO /ruta")` declara el permiso exacto (el de `RequirePermission`) y la ruta que envuelve; `AgentDefinitionTests` exige una herramienta por ruta y viceversa, y que cada permiso pertenezca a su nivel.
+
+| Nivel | Herramientas | Permiso exacto (además de `cosecha.access`) |
+|---|---|---|
+| `read` (40) | listar y consultar | el `*.read` del área; `orders.read.own` en `cosecha_list_my_orders` y `cosecha_get_my_order` (el manejador ya aísla por cuenta) |
+| `write` (59) | crear, editar y transiciones normales de estado | el `*.manage` del área |
+| `delete` (11) | irreversibles o difíciles de deshacer | el `*.manage` del área |
+
+- **Eliminar:** `cancel_order`, `delete_shipment`, `void_payment`, `publish_payment_policy`, `publish_claims_policy` (versiones que no se editan), `forget_lead_contact`, `remove_suppression`, `resume_sending` (reinicia el conteo de rebotes), `delete_fair`, `delete_market_price`, `regenerate_kit_link` (invalida lo ya compartido).
+- **`Heavy`** (10 por minuto): `import_leads` (hasta 60 consultas MX), `check_sender_domain` (DNS), `get_quote_pdf`, `get_kit_pdf` (Typst). PDF y CSV salen como recurso incrustado (`AgentResults.File`).
+- **Dos permisos en la web:** `convert_lead` (+ `buyers.manage`) y `set_quote_status` (+ `orders.manage`) declaran `market.manage` y comprueban el segundo en vivo (`LackingAsync`). `save_cost_model` exige `catalog.manage`. `get_allocation_candidates` y `suggest_allocation` no guardan nada, pero la web los protege con `shipments.manage`: van en `write`.
+- **Excepciones:** el guardián solo conoce un fallo genérico; `Guard` traduce, igual que la web, la versión desfasada (`platform.concurrency_conflict`) y el índice único (`CosechaUniqueViolations.Entries`).
+- **No se exponen:** las tres rutas anónimas (`public/…`) y vincular una cuenta de usuario a un comprador o productor (`BuyerInput` y `ProducerInput` no tienen `userId`; editar conserva el vínculo). Cosecha no guarda claves ni secretos, ni administra cuentas o sesiones (Identity).
+
+| Área | Herramientas |
+|---|---|
+| Catálogo (10) | productos, temporadas y su estado, política (leer y publicar) |
+| Productores y compradores (11) | listar, ficha, crear, editar, archivar, capacidad por temporada |
+| Pedidos (8) | listar, ficha, crear, editar, confirmar, cancelar; `my_orders` |
+| Envíos (16) | `today`, listar, pendientes, ficha, crear, editar, eliminar, pedidos, estado, cerrar, reparto (candidatos, sugerir, aplicar), recepción, entrega a comprador |
+| Pagos y reportes (6) | saldos, estado de cuenta, pagar, anular; reporte y CSV |
+| Mercado (59) | panel, prospectos y contactos (14); secuencias, cola, remitente y supresión (14); muestras, cotizaciones, ferias y precios (17); ajustes, kit y PDF (14) |
+
+Los datos de contacto de prospectos (cola, prospectos) llegan al cliente de IA que la persona conectó; las instrucciones piden no declarar bases de contacto ni consentimientos que ella no confirmó.
 
 ## Datos
 31 tablas en `snake_case`; sin navegaciones EF ni claves foráneas hacia Identity.

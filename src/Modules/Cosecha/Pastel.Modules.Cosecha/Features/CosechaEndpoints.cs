@@ -66,9 +66,18 @@ internal static class CosechaEndpoints
 /// <summary>Índices únicos de Cosecha que la persona usuaria puede provocar, con el campo y el mensaje que se le muestran.</summary>
 internal sealed class CosechaUniqueViolations : IUniqueViolationSource
 {
+    /// <summary>Fragmento del índice, campo y mensaje. También lo usan las herramientas de agentes para responder igual que la API web.</summary>
+    public static readonly (string Fragment, string Field, string Message)[] Entries =
+    [
+        ("ux_products_normalized_name", "name", "Ya existe un producto con ese nombre."),
+        ("ux_seasons_normalized_name", "name", "Ya existe una temporada con ese nombre."),
+    ];
+
     public void Register(UniqueViolationMap map)
     {
-        map.Register("ux_products_normalized_name", "name", "Ya existe un producto con ese nombre.");
-        map.Register("ux_seasons_normalized_name", "name", "Ya existe una temporada con ese nombre.");
+        foreach (var (fragment, field, message) in Entries)
+        {
+            map.Register(fragment, field, message);
+        }
     }
 }

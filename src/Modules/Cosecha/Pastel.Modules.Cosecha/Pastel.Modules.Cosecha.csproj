@@ -7,6 +7,7 @@
     <ProjectReference Include="../../../BuildingBlocks/Pastel.SharedKernel/Pastel.SharedKernel.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Pastel.Platform/Pastel.Platform.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Pastel.Documents/Pastel.Documents.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Pastel.Agents/Pastel.Agents.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <EmbeddedResource Include="Features/Market/Templates/*.typ" />
   </ItemGroup>
