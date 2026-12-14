@@ -94,7 +94,7 @@ internal static class ResearchBriefEndpoints
         return errors.Any ? errors.ToError("agora.research_brief.invalid") : null;
     }
 
-    private static async Task<IResult> ListAsync([AsParameters] BriefQuery query, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> ListAsync([AsParameters] BriefQuery query, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         if (KindOf(query.Kind) is not { } kind)
         {
@@ -109,7 +109,7 @@ internal static class ResearchBriefEndpoints
         return Results.Json(briefs.Select(ToDto).ToList());
     }
 
-    private static async Task<IResult> CreateAsync(
+    internal static async Task<IResult> CreateAsync(
         ResearchBriefInput input, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -155,7 +155,7 @@ internal static class ResearchBriefEndpoints
         return Results.Json(ToDto(brief), statusCode: StatusCodes.Status201Created);
     }
 
-    private static async Task<IResult> UpdateAsync(
+    internal static async Task<IResult> UpdateAsync(
         Guid id, ResearchBriefInput input, AgoraDbContext db, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         var brief = await db.ResearchBriefs.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
@@ -185,7 +185,7 @@ internal static class ResearchBriefEndpoints
         return Results.Json(ToDto(brief));
     }
 
-    private static async Task<IResult> DeleteAsync(
+    internal static async Task<IResult> DeleteAsync(
         Guid id, AgoraDbContext db, ICurrentUser user, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
     {
         var brief = await db.ResearchBriefs.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
@@ -212,7 +212,7 @@ internal static class ResearchBriefEndpoints
 
     private sealed record SeriesUse(Guid SeriesId, Guid CategoryId, int Pieces, int? LastOrder);
 
-    private static async Task<IResult> CatalogAsync(AgoraDbContext db, CancellationToken cancellationToken)
+    internal static async Task<IResult> CatalogAsync(AgoraDbContext db, CancellationToken cancellationToken)
     {
         var categories = await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(cancellationToken);
         var series = await db.Series.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.Name).ToListAsync(cancellationToken);

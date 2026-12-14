@@ -46,7 +46,7 @@ internal static class ArticleEditorialEndpoints
         EditorialSupport.Manage(editorial.MapPost("/articles/{id:guid}/corrections", AddCorrectionAsync));
     }
 
-    private static async Task<IResult> ListAsync(
+    internal static async Task<IResult> ListAsync(
         [AsParameters] EditorialListQuery query, AgoraDbContext db, IOptions<AgoraOptions> options, CancellationToken cancellationToken)
     {
         var paging = PageRequest.Normalize(query.Page, query.PageSize);
@@ -85,7 +85,7 @@ internal static class ArticleEditorialEndpoints
         return Results.Json(new PagedResult<EditorialListItemDto>(items, paging.Page, paging.PageSize, total));
     }
 
-    private static async Task<IResult> GetAsync(
+    internal static async Task<IResult> GetAsync(
         Guid id, AgoraDbContext db, IOptions<AgoraOptions> options, HttpContext http, CancellationToken cancellationToken)
     {
         var article = await db.Articles.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
@@ -94,7 +94,7 @@ internal static class ArticleEditorialEndpoints
             : Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken));
     }
 
-    private static async Task<IResult> CreateAsync(
+    internal static async Task<IResult> CreateAsync(
         ArticleInput input,
         AgoraDbContext db,
         ICurrentUser user,
@@ -135,7 +135,7 @@ internal static class ArticleEditorialEndpoints
         return Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken), statusCode: StatusCodes.Status201Created);
     }
 
-    private static async Task<IResult> UpdateAsync(
+    internal static async Task<IResult> UpdateAsync(
         Guid id,
         ArticleInput input,
         AgoraDbContext db,
@@ -209,7 +209,7 @@ internal static class ArticleEditorialEndpoints
     /// Cambia solo el tema y la serie de una pieza <b>archivada</b>, que por lo demás no se edita. Sirve para liberar un tema o una serie
     /// que ya no se usa (solo se eliminan vacíos). No toca el contenido sustantivo: el sello y las verificaciones siguen igual.
     /// </summary>
-    private static async Task<IResult> PlaceArchivedAsync(
+    internal static async Task<IResult> PlaceArchivedAsync(
         Guid id,
         PlacementInput input,
         AgoraDbContext db,
@@ -259,7 +259,7 @@ internal static class ArticleEditorialEndpoints
         return Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken));
     }
 
-    private static async Task<IResult> PublishAsync(
+    internal static async Task<IResult> PublishAsync(
         Guid id, AgoraDbContext db, ICurrentUser user, IClock clock, IAuditTrail audit, IOptions<AgoraOptions> options, HttpContext http, CancellationToken cancellationToken)
     {
         var article = await db.Articles.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
@@ -302,7 +302,7 @@ internal static class ArticleEditorialEndpoints
         return Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken));
     }
 
-    private static async Task<IResult> UnpublishAsync(
+    internal static async Task<IResult> UnpublishAsync(
         Guid id, AgoraDbContext db, ICurrentUser user, IClock clock, IAuditTrail audit, IOptions<AgoraOptions> options, HttpContext http, CancellationToken cancellationToken)
     {
         var article = await db.Articles.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
@@ -327,7 +327,7 @@ internal static class ArticleEditorialEndpoints
         return Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken));
     }
 
-    private static async Task<IResult> ArchiveAsync(
+    internal static async Task<IResult> ArchiveAsync(
         Guid id, AgoraDbContext db, ICurrentUser user, IClock clock, IAuditTrail audit, IOptions<AgoraOptions> options, HttpContext http, CancellationToken cancellationToken)
     {
         var article = await db.Articles.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
@@ -352,7 +352,7 @@ internal static class ArticleEditorialEndpoints
         return Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken));
     }
 
-    private static async Task<IResult> AddCorrectionAsync(
+    internal static async Task<IResult> AddCorrectionAsync(
         Guid id, CorrectionRequest request, AgoraDbContext db, ICurrentUser user, IClock clock, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))

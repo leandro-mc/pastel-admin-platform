@@ -59,7 +59,7 @@ internal static class ReviewEndpoints
     /// Cola de revisión: piezas publicadas sin sello «Verificado» para su versión actual, las modificadas tras verificar primero y luego
     /// las que más esperan. Excluye lo que la persona escribió o editó y lo que ya verificó en su versión actual.
     /// </summary>
-    private static async Task<IResult> QueueAsync(
+    internal static async Task<IResult> QueueAsync(
         [AsParameters] PageQuery query, AgoraDbContext db, ICurrentUser user, IOptions<AgoraOptions> options, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -99,7 +99,7 @@ internal static class ReviewEndpoints
         return Results.Json(new PagedResult<ArticleCardDto>(page, paging.Page, paging.PageSize, ordered.Count));
     }
 
-    private static async Task<IResult> ListVerificationsAsync([AsParameters] PageQuery query, AgoraDbContext db, CancellationToken cancellationToken)
+    internal static async Task<IResult> ListVerificationsAsync([AsParameters] PageQuery query, AgoraDbContext db, CancellationToken cancellationToken)
     {
         var paging = PageRequest.Normalize(query.Page, query.PageSize);
         var rows =
@@ -124,7 +124,7 @@ internal static class ReviewEndpoints
         return Results.Json(new PagedResult<ReviewVerificationDto>(items, paging.Page, paging.PageSize, total));
     }
 
-    private static async Task<IResult> VerifyAsync(
+    internal static async Task<IResult> VerifyAsync(
         Guid id, VerifyRequest request, AgoraDbContext db, ICurrentUser user, IClock clock, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -187,7 +187,7 @@ internal static class ReviewEndpoints
             statusCode: StatusCodes.Status201Created);
     }
 
-    private static async Task<IResult> WithdrawAsync(
+    internal static async Task<IResult> WithdrawAsync(
         Guid id, WithdrawRequest request, AgoraDbContext db, ICurrentUser user, IClock clock, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))

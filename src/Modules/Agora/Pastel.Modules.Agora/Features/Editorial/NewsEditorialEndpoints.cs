@@ -79,7 +79,7 @@ internal static class NewsEditorialEndpoints
         return errors.Any ? errors.ToError("agora.news.invalid") : null;
     }
 
-    private static async Task<IResult> CreateAsync(NewsInput input, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> CreateAsync(NewsInput input, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
         {
@@ -108,7 +108,7 @@ internal static class NewsEditorialEndpoints
         return Results.Json(ArticleProjection.ToDto(news), statusCode: StatusCodes.Status201Created);
     }
 
-    private static async Task<IResult> UpdateAsync(Guid id, NewsInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> UpdateAsync(Guid id, NewsInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         var news = await db.NewsLinks.FirstOrDefaultAsync(n => n.Id == id, cancellationToken);
         if (news is null)
@@ -132,7 +132,7 @@ internal static class NewsEditorialEndpoints
         return Results.Json(ArticleProjection.ToDto(news));
     }
 
-    private static async Task<IResult> DeleteAsync(Guid id, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> DeleteAsync(Guid id, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         var deleted = await db.NewsLinks.Where(n => n.Id == id).ExecuteDeleteAsync(cancellationToken);
         return deleted == 0 ? PastelProblem.From(AgoraErrors.NewsNotFound, http) : Results.NoContent();

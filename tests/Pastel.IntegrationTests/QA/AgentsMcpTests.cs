@@ -117,7 +117,7 @@ public sealed class AgentsMcpTests : IClassFixture<IdentityApiFactory>, IDisposa
         Assert.Equal(["S256"], server.GetProperty("code_challenge_methods_supported").EnumerateArray().Select(x => x.GetString()));
         Assert.Equal(["none"], server.GetProperty("token_endpoint_auth_methods_supported").EnumerateArray().Select(x => x.GetString()));
 
-        using var unknown = await anonymous.GetAsync("/.well-known/oauth-protected-resource/mcp/agora");
+        using var unknown = await anonymous.GetAsync("/.well-known/oauth-protected-resource/mcp/inexistente");
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
@@ -576,7 +576,7 @@ public sealed class AgentsMcpTests : IClassFixture<IdentityApiFactory>, IDisposa
             // No ve, edita, revoca ni lee la actividad de la concesión ajena.
             var overview = await GetSessionJsonAsync(other, "/api/agents");
             Assert.DoesNotContain(overview.GetProperty("grants").EnumerateArray(), g => g.GetProperty("id").GetString() == session.GrantId);
-            Assert.False(overview.GetProperty("servers").EnumerateArray().Single().GetProperty("canConnect").GetBoolean());
+            Assert.False(overview.GetProperty("servers").EnumerateArray().Single(s => s.GetProperty("code").GetString() == "huella").GetProperty("canConnect").GetBoolean());
             Assert.Equal(HttpStatusCode.NotFound, (await SendSessionAsync(other, HttpMethod.Delete, $"/api/agents/grants/{session.GrantId}")).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await SendSessionAsync(other, HttpMethod.Put, $"/api/agents/grants/{session.GrantId}/scopes", new { scopes = new[] { "read", "write" } })).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/agents/grants/{session.GrantId}/activity")).StatusCode);

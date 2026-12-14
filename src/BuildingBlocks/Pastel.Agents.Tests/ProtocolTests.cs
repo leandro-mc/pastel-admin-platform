@@ -154,15 +154,66 @@ public sealed class ProtocolTests
         Assert.Equal("huella:delete", AgentScope.ToOAuth("huella", AgentScope.Delete));
     }
 
+    private static AgentModuleDefinition Demo() => new(
+        "demo", "Demo", "demo.access", ["demo.reports.read"], ["demo.items.manage", "demo.orders.manage"], ["demo.items.manage"], "x",
+        new Dictionary<string, string>());
+
     [Fact]
-    public void Each_level_maps_to_its_functional_permission_and_unknown_levels_throw()
+    public void Each_level_maps_to_its_functional_permissions_and_unknown_levels_throw()
     {
-        var module = new AgentModuleDefinition("demo", "Demo", "demo.read", "demo.write", "demo.delete", "x", new Dictionary<string, string>());
+        var module = Demo();
         Assert.Equal("/mcp/demo", module.ResourcePath);
-        Assert.Equal("demo.read", module.PermissionFor(AgentScope.Read));
-        Assert.Equal("demo.write", module.PermissionFor(AgentScope.Write));
-        Assert.Equal("demo.delete", module.PermissionFor(AgentScope.Delete));
-        Assert.Throws<ArgumentOutOfRangeException>(() => module.PermissionFor("root"));
+        Assert.Equal(["demo.access"], module.PermissionsFor(AgentScope.Read));
+        Assert.Equal(["demo.items.manage", "demo.orders.manage"], module.PermissionsFor(AgentScope.Write));
+        Assert.Equal(["demo.items.manage"], module.PermissionsFor(AgentScope.Delete));
+        Assert.Throws<ArgumentOutOfRangeException>(() => module.PermissionsFor("root"));
+    }
+
+    [Fact]
+    public void A_level_needs_module_access_plus_at_least_one_of_its_permissions()
+    {
+        var module = Demo();
+        var none = new HashSet<string>();
+        var onlyAccess = new HashSet<string> { "demo.access" };
+        var orders = new HashSet<string> { "demo.access", "demo.orders.manage" };
+        var manageWithoutAccess = new HashSet<string> { "demo.items.manage" };
+
+        Assert.False(module.Allows(AgentScope.Read, none));
+        Assert.True(module.Allows(AgentScope.Read, onlyAccess));
+        Assert.False(module.Allows(AgentScope.Write, onlyAccess));
+        Assert.True(module.Allows(AgentScope.Write, orders));
+        Assert.False(module.Allows(AgentScope.Delete, orders));
+        Assert.False(module.Allows(AgentScope.Write, manageWithoutAccess));
+    }
+
+    [Fact]
+    public void A_tool_with_an_exact_permission_needs_that_one_and_never_a_sibling()
+    {
+        var module = Demo();
+        var orders = new HashSet<string> { "demo.access", "demo.orders.manage" };
+        var items = new AgentToolAttribute("demo", AgentScope.Write) { Permission = "demo.items.manage" };
+        var order = new AgentToolAttribute("demo", AgentScope.Write) { Permission = "demo.orders.manage" };
+        var report = new AgentToolAttribute("demo", AgentScope.Read) { Permission = "demo.reports.read" };
+        var plainRead = new AgentToolAttribute("demo", AgentScope.Read);
+
+        Assert.False(module.Allows(items, orders));
+        Assert.True(module.Allows(order, orders));
+        Assert.False(module.Allows(report, orders));
+        Assert.True(module.Allows(plainRead, orders));
+        Assert.True(module.Allows(report, new HashSet<string> { "demo.access", "demo.reports.read" }));
+    }
+
+    [Fact]
+    public void An_exact_permission_must_belong_to_the_level_of_its_tool()
+    {
+        var module = Demo();
+        Assert.True(module.CanRequire(AgentScope.Read, "demo.access"));
+        Assert.True(module.CanRequire(AgentScope.Read, "demo.reports.read"));
+        Assert.False(module.CanRequire(AgentScope.Read, "demo.items.manage"));
+        Assert.True(module.CanRequire(AgentScope.Write, "demo.orders.manage"));
+        Assert.False(module.CanRequire(AgentScope.Delete, "demo.orders.manage"));
+        Assert.False(module.CanRequire(AgentScope.Write, "demo.reports.read"));
+        Assert.False(module.CanRequire("root", "demo.access"));
     }
 
     [Fact]

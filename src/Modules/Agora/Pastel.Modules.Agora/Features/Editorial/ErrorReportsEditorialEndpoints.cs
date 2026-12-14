@@ -36,7 +36,7 @@ internal static class ErrorReportsEditorialEndpoints
         EditorialSupport.Manage(editorial.MapPost("/error-reports/{id:guid}/resolve", ResolveAsync));
     }
 
-    private static async Task<IResult> ListAsync([AsParameters] ErrorReportsQuery query, AgoraDbContext db, CancellationToken cancellationToken)
+    internal static async Task<IResult> ListAsync([AsParameters] ErrorReportsQuery query, AgoraDbContext db, CancellationToken cancellationToken)
     {
         var paging = PageRequest.Normalize(query.Page, query.PageSize);
         var status = Wire.TryParse<ErrorReportStatus>(query.Status, out var parsed) ? parsed : ErrorReportStatus.Received;
@@ -52,7 +52,7 @@ internal static class ErrorReportsEditorialEndpoints
         return Results.Json(new PagedResult<ErrorReportDto>(items, paging.Page, paging.PageSize, total));
     }
 
-    private static async Task<IResult> ResolveAsync(
+    internal static async Task<IResult> ResolveAsync(
         Guid id, ResolveErrorReportRequest request, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
