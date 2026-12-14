@@ -26,9 +26,9 @@ Un permiso: `asistente.access` (rol `Asistente — Usuario`, `SelfService`). Tod
 | `DELETE /settings/key` | Borra la clave (la configuración queda incompleta) |
 | `POST /settings/models` | `{ provider, apiKey? }` → `{ models: [{id,label}] }`; sirve también para probar la clave (usa la guardada si se omite y el proveedor coincide) |
 | `GET /scopes` | Apps a las que la persona puede limitar una conversación ahora: `{ apps: [{code,name}] }` (acceso vigente y herramientas registradas) |
-| `GET /conversations?scope&page&pageSize` | `{ items: [{id,scope,title,updatedAt,pendingActions}], total }`, por `UpdatedAt` descendente, ≤ 100 por página |
+| `GET /conversations?scope&page&pageSize` | `{ items: [{id,scope,title,createdAt,updatedAt,pendingActions}], total }` (`pendingActions` = número vigente), por `UpdatedAt` descendente, ≤ 100 por página; sin título aún se muestra «Conversación nueva» |
 | `POST /conversations` | `{ scope }` (`"all"` o código de app accesible) → 201 conversación vacía |
-| `GET /conversations/{id}` | Conversación + `messages` (forma abajo) + `pendingActions` |
+| `GET /conversations/{id}` | Conversación + `messages` (forma abajo; las filas `assistant`/`tool` seguidas son UN mensaje, con id de su primera fila) + `pendingActions` (lista con el cuerpo de `confirmation_required`, solo las vigentes) |
 | `PATCH /conversations/{id}` · `DELETE /conversations/{id}` | `{ title }` (≤ 80) · borra conversación, mensajes y acciones |
 | `POST /conversations/{id}/messages` | `{ text }` → **SSE** (turno completo) |
 | `POST /conversations/{id}/actions/{actionId}/decision` | `{ decision: "approve" \| "reject" }` → **SSE** (ejecuta o cancela; si ya no quedan pendientes continúa el turno) |
