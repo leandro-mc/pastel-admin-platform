@@ -38,6 +38,7 @@ internal sealed class HuellaTools(
     AiSettingsHandler aiSettings)
 {
     private const string KindDescription = "Tipo de documento: «letter» (carta) o «email» (correo).";
+    private const string SectionDescription = "Sección del CV: header, summary, skills, competencies, experience, projects, education o extras.";
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     // ───────────────────────────── Perfil ─────────────────────────────
@@ -126,13 +127,13 @@ internal sealed class HuellaTools(
         [Description("El JSON de la respuesta, como texto.")] string json, CancellationToken ct) =>
         AgentResults.From(await bank.AiResultAsync(kind, parentId, new AiResultInput(json), ct));
 
-    [McpServerTool(Name = "huella_achievements_ai_run", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true)]
+    [McpServerTool(Name = "huella_achievements_ai_run", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true, HighImpact = true)]
     [Description("Propone logros con la IA que la persona configuró en Pastel (gasta su cuota).")]
     public async Task<CallToolResult> AchievementsAiRun(
         [Description("«experiences» o «projects».")] string kind, Guid parentId, CancellationToken ct) =>
         AgentResults.From(await bank.RunAiAsync(kind, parentId, ct));
 
-    [McpServerTool(Name = "huella_export_backup", ReadOnly = true), HuellaTool(AgentScope.Read)]
+    [McpServerTool(Name = "huella_export_backup", ReadOnly = true), HuellaTool(AgentScope.Read, AssistantHidden = true)]
     [Description("Respaldo JSON del perfil y el banco (sin claves, enlace, ofertas ni documentos).")]
     public async Task<CallToolResult> ExportBackup(CancellationToken ct) => AgentResults.From(await backup.ExportAsync(ct));
 
@@ -173,7 +174,7 @@ internal sealed class HuellaTools(
     public async Task<CallToolResult> CreateOffer(OfferInput input, CancellationToken ct) => AgentResults.From(await studio.CreateOfferAsync(input, ct));
 
     [McpServerTool(Name = "huella_update_offer_tracking", Idempotent = true, Destructive = false), HuellaTool(AgentScope.Write)]
-    [Description("Actualiza el seguimiento de una oferta: estado, fecha de postulación, próximo contacto y notas.")]
+    [Description("Actualiza el seguimiento de una oferta: «status» (saved, applied, interview, offer, rejected, no_response o discarded), «appliedAt», «followUpAt» (próximo contacto) y «notes».")]
     public async Task<CallToolResult> UpdateOfferTracking(Guid offerId, OfferTrackingInput input, CancellationToken ct) =>
         AgentResults.From(await studio.UpdateTrackingAsync(offerId, input, ct));
 
@@ -187,20 +188,20 @@ internal sealed class HuellaTools(
 
     // ───────────────────────────── IA: paquetes, ejecución e importación ─────────────────────────────
 
-    [McpServerTool(Name = "huella_ai_package", ReadOnly = true), HuellaTool(AgentScope.Read)]
+    [McpServerTool(Name = "huella_ai_package", ReadOnly = true), HuellaTool(AgentScope.Read, AssistantHidden = true)]
     [Description("Arma el prompt completo (con el banco y las reglas de verdad) de una tarea de redacción. Escriba usted el JSON que pide y guárdelo con huella_ai_result.")]
     public async Task<CallToolResult> AiPackage(
         [Description("«cv», «letter», «email», «profile» o «profile-translate».")] string kind, AiTaskInput input, CancellationToken ct) =>
         AiTaskHandler.IsKnown(kind) ? AgentResults.From(await tasks.PackageAsync(kind, input, ct)) : UnknownKind();
 
-    [McpServerTool(Name = "huella_ai_result", Destructive = false), HuellaTool(AgentScope.Write)]
+    [McpServerTool(Name = "huella_ai_result", Destructive = false), HuellaTool(AgentScope.Write, AssistantHidden = true)]
     [Description("Guarda lo que usted redactó (campo «json» de la entrada, según huella_ai_package). Pasa por los mismos validadores que la web: lo que inventa datos se rechaza y se informa por qué.")]
     public async Task<CallToolResult> AiResult(
         [Description("«cv», «letter», «email», «profile» o «profile-translate».")] string kind, AiTaskInput input, CancellationToken ct) =>
         AiTaskHandler.IsKnown(kind) ? AgentResults.From(await tasks.ImportAsync(kind, input, ct)) : UnknownKind();
 
-    [McpServerTool(Name = "huella_ai_run", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true)]
-    [Description("Redacta con la IA que la persona configuró en Pastel (gasta su cuota; puede tardar hasta 2 minutos) y guarda el resultado validado.")]
+    [McpServerTool(Name = "huella_ai_run", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true, HighImpact = true)]
+    [Description("Redacta con la IA que la persona configuró en Pastel (gasta su cuota; puede tardar hasta 2 minutos) y guarda el resultado validado: un CV, carta o correo nuevo (con «versionId» reemplaza esa versión) o secciones del perfil público. «level»: junior, mid o senior; «paper»: letter o a4; «format»: standard, competencies o combined; «tone» (carta): formal o cercano.")]
     public async Task<CallToolResult> AiRun(
         [Description("«cv», «letter», «email», «profile» o «profile-translate».")] string kind, AiTaskInput input, CancellationToken ct) =>
         AiTaskHandler.IsKnown(kind) ? AgentResults.From(await tasks.RunAsync(kind, input, ct)) : UnknownKind();
@@ -238,26 +239,26 @@ internal sealed class HuellaTools(
     [Description("Cambia una línea del CV (titular, perfil o viñeta). Pasa por el guardián de verdad.")]
     public async Task<CallToolResult> EditCvLine(Guid versionId, EditLineInput input, CancellationToken ct) => AgentResults.From(await studio.EditLineAsync(versionId, input, ct));
 
-    [McpServerTool(Name = "huella_regenerate_cv_part", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true)]
+    [McpServerTool(Name = "huella_regenerate_cv_part", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true, HighImpact = true)]
     [Description("Vuelve a redactar con la IA configurada solo una parte del CV (headline, summary, bullet o language) y la guarda validada. Gasta la cuota de IA de la persona.")]
     public async Task<CallToolResult> RegenerateCvPart(Guid versionId, RegenerateInput input, CancellationToken ct) => AgentResults.From(await studio.RegenerateAsync(versionId, input, ct));
 
-    [McpServerTool(Name = "huella_cv_section_package", ReadOnly = true), HuellaTool(AgentScope.Read)]
+    [McpServerTool(Name = "huella_cv_section_package", ReadOnly = true), HuellaTool(AgentScope.Read, AssistantHidden = true)]
     [Description("Prompt para que usted redacte una sección de un CV contra su oferta; devuélvala con huella_cv_section_result. No guarda nada.")]
-    public async Task<CallToolResult> CvSectionPackage(Guid versionId, [Description("Sección del CV.")] string section, CancellationToken ct) =>
+    public async Task<CallToolResult> CvSectionPackage(Guid versionId, [Description(SectionDescription)] string section, CancellationToken ct) =>
         AgentResults.From(await studio.SectionPackageAsync(versionId, new CvSectionInput(section, null), ct));
 
-    [McpServerTool(Name = "huella_cv_section_result", Destructive = false), HuellaTool(AgentScope.Write)]
+    [McpServerTool(Name = "huella_cv_section_result", Destructive = false), HuellaTool(AgentScope.Write, AssistantHidden = true)]
     [Description("Valida y devuelve la sección que usted redactó (JSON según huella_cv_section_package). No guarda: aplique el resultado con huella_patch_cv.")]
-    public async Task<CallToolResult> CvSectionResult(Guid versionId, string section, [Description("El JSON de la respuesta, como texto.")] string json, CancellationToken ct) =>
+    public async Task<CallToolResult> CvSectionResult(Guid versionId, [Description(SectionDescription)] string section, [Description("El JSON de la respuesta, como texto.")] string json, CancellationToken ct) =>
         AgentResults.From(await studio.ImportSectionAsync(versionId, new CvSectionInput(section, null, json), ct));
 
-    [McpServerTool(Name = "huella_cv_section_ai_run", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true)]
+    [McpServerTool(Name = "huella_cv_section_ai_run", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true, HighImpact = true)]
     [Description("Redacta una sección con la IA configurada contra su oferta y la devuelve validada. No guarda. Gasta la cuota de IA de la persona.")]
-    public async Task<CallToolResult> CvSectionAiRun(Guid versionId, string section, CancellationToken ct) =>
+    public async Task<CallToolResult> CvSectionAiRun(Guid versionId, [Description(SectionDescription)] string section, CancellationToken ct) =>
         AgentResults.From(await studio.RegenerateSectionAsync(versionId, new CvSectionInput(section, null), ct));
 
-    [McpServerTool(Name = "huella_sync_cv_pair", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true)]
+    [McpServerTool(Name = "huella_sync_cv_pair", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true, HighImpact = true)]
     [Description("Pone al día el CV gemelo (español/inglés) con los cambios pendientes, con la IA configurada.")]
     public async Task<CallToolResult> SyncCvPair(Guid versionId, CancellationToken ct) => AgentResults.From(await studio.SyncPairAsync(versionId, ct));
 
@@ -273,7 +274,7 @@ internal sealed class HuellaTools(
     [Description("Elige si el CV se ofrece en el perfil público (solo una versión a la vez). Surte efecto al publicar el perfil.")]
     public async Task<CallToolResult> SetCvPublic(Guid versionId, bool isPublic, CancellationToken ct) => AgentResults.From(await studio.SetPublicAsync(versionId, isPublic, ct));
 
-    [McpServerTool(Name = "huella_download_cv", ReadOnly = true), HuellaTool(AgentScope.Read)]
+    [McpServerTool(Name = "huella_download_cv", ReadOnly = true), HuellaTool(AgentScope.Read, AssistantHidden = true)]
     [Description("Descarga el CV como PDF o Word (se entrega como recurso incrustado).")]
     public async Task<CallToolResult> DownloadCv(Guid versionId, [Description("«pdf» o «docx».")] string format, CancellationToken ct)
     {
@@ -342,7 +343,7 @@ internal sealed class HuellaTools(
         _ => UnknownKind(),
     };
 
-    [McpServerTool(Name = "huella_regenerate_text", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true)]
+    [McpServerTool(Name = "huella_regenerate_text", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true, HighImpact = true)]
     [Description("Vuelve a redactar con la IA configurada un párrafo de una carta o correo y lo guarda validado. Gasta la cuota de IA de la persona.")]
     public async Task<CallToolResult> RegenerateText([Description(KindDescription)] string kind, Guid id, RegenerateInput input, CancellationToken ct) => kind switch
     {
@@ -351,7 +352,7 @@ internal sealed class HuellaTools(
         _ => UnknownKind(),
     };
 
-    [McpServerTool(Name = "huella_sync_text_pair", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true)]
+    [McpServerTool(Name = "huella_sync_text_pair", Destructive = false, OpenWorld = true), HuellaTool(AgentScope.Write, Heavy = true, HighImpact = true)]
     [Description("Pone al día el gemelo (español/inglés) de una carta o correo con la IA configurada.")]
     public async Task<CallToolResult> SyncTextPair([Description(KindDescription)] string kind, Guid id, CancellationToken ct) => kind switch
     {
@@ -378,7 +379,7 @@ internal sealed class HuellaTools(
         _ => UnknownKind(),
     };
 
-    [McpServerTool(Name = "huella_download_letter", ReadOnly = true), HuellaTool(AgentScope.Read)]
+    [McpServerTool(Name = "huella_download_letter", ReadOnly = true), HuellaTool(AgentScope.Read, AssistantHidden = true)]
     [Description("Descarga una carta como PDF o Word (se entrega como recurso incrustado).")]
     public async Task<CallToolResult> DownloadLetter(Guid id, [Description("«pdf» o «docx».")] string format, CancellationToken ct)
     {
@@ -420,7 +421,7 @@ internal sealed class HuellaTools(
     [Description("Vista previa del CV que se ofrecería en el perfil público.")]
     public async Task<CallToolResult> PreviewPublicCv(CancellationToken ct) => AgentResults.From(await publication.PreviewCvAsync(ct));
 
-    [McpServerTool(Name = "huella_publish", Destructive = false), HuellaTool(AgentScope.Write)]
+    [McpServerTool(Name = "huella_publish", Destructive = false), HuellaTool(AgentScope.Write, HighImpact = true)]
     [Description("PUBLICA el perfil: queda visible para cualquiera que tenga el enlace. Hágalo solo si la persona lo pidió.")]
     public async Task<CallToolResult> Publish(CancellationToken ct) => AgentResults.From(await publication.PublishAsync(ct));
 
