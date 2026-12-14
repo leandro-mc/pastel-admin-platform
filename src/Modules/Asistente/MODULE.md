@@ -34,6 +34,7 @@ Un permiso: `asistente.access` (rol `Asistente — Usuario`, `SelfService`). Tod
 | `PATCH /conversations/{id}` · `DELETE /conversations/{id}` | `{ title }` (≤ 80) · borra conversación, mensajes y acciones |
 | `POST /conversations/{id}/messages` | `{ text }` → **SSE** (turno completo) |
 | `POST /conversations/{id}/actions/{actionId}/decision` | `{ decision: "approve" \| "reject" }` → **SSE** (ejecuta o cancela; si ya no quedan pendientes continúa el turno). Antes del flujo: 404 si la acción no es de la persona ni de esa conversación, 409 si ya se decidió o venció; el paso de «pendiente» a «aprobada/rechazada» es atómico (se decide una sola vez). `turn_start.messageId` es el del mensaje que contiene la llamada |
+| `GET /conversations/{id}/tool-calls/{toolCallId}` | `{ toolCallId, result, truncated }`: el resultado guardado de la llamada (el mismo texto que vio el modelo, ≤ `MaxToolResultChars`; `truncated` si ya venía recortado) para «Ver datos»; solo su dueño, 404 si no existe |
 | `POST /conversations/{id}/tool-calls/{toolCallId}/undo` | Ejecuta la `UndoTool` de la herramienta con el `undoId` (o `batchId`) que devolvió su resultado, guardado por el servidor, pasado al único argumento Guid de la herramienta de deshacer, con `confirmed: true` (el clic lo es) y permisos vigentes. Un solo uso (atómico; se libera si no se pudo deshacer) → `{ outcome: "ok"\|"error"\|"denied", text }`; 404 `tool_call.not_found`, 409 `undo.{used,unavailable}`. En el siguiente turno el modelo ve en ese resultado que la persona lo deshizo |
 
 ## Flujo SSE (`text/event-stream`)
@@ -44,7 +45,7 @@ Cabeceras: `Content-Type: text/event-stream`, `Cache-Control: no-store, no-trans
 | `turn_start` | `{ conversationId, messageId }` (el del mensaje del asistente que se va a escribir) |
 | `text_delta` | `{ messageId, text }` |
 | `tool_call` | `{ toolCallId, name, label, module, scope, arguments }` (`label` en español, p. ej. «Crear tarea»; argumentos con textos largos recortados para mostrar) |
-| `tool_result` | `{ toolCallId, outcome: "ok"\|"error"\|"denied", summary, undoAvailable }` (`summary` ≤ 300 caracteres; el resultado completo solo va al modelo) |
+| `tool_result` | `{ toolCallId, outcome: "ok"\|"error"\|"denied", summary, undoAvailable }` (`summary` ≤ 300 caracteres y nunca un volcado de JSON: una lista se resume por su cantidad —«3 elementos.», «1 de 40 elementos.»—, otro objeto queda en `""`, un texto conserva su comienzo y un error su mensaje; el resultado completo se pide aparte con `GET …/tool-calls/{toolCallId}`) |
 | `confirmation_required` | `{ actionId, toolCallId, name, label, module, scope, arguments, expiresAt }` |
 | `action_resolved` | `{ actionId, decision: "approve"\|"reject"\|"expired", outcome? }` |
 | `title` | `{ title }` (primera vez: los primeros 60 caracteres del primer mensaje; sin llamada extra al modelo) |
