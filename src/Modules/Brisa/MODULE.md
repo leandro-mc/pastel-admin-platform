@@ -61,6 +61,7 @@ Son los mismos permisos que piden los endpoints; como cada nivel tiene uno solo,
 - **Deshacer:** `undo_change` (`undoId`, un solo uso; 409 si la tarea cambió). Es de «crear y editar» aunque restaure una eliminación.
 - **Ajustes:** `get_settings` y `update_settings` (zona IANA; solo cambia «hoy»).
 - **Importación:** `preview_import` (`content`, sin escribir), `import_tasks`, `list_import_batches` y `revert_import` (`batchId`).
+- **Asistente integrado** (mismas herramientas; marcas en `BrisaTools`, guía en `BrisaAgent.Definition.AssistantGuide`): `import_tasks` es `HighImpact` (pide confirmación); ninguna se oculta. `UndoTool`: `set_task_completed` y `delete_task` → `undo_change` (argumento `undoId`, que ellas devuelven) e `import_tasks` → `revert_import` (argumento y resultado se llaman `batchId`, no `undoId`).
 
 No se omite ningún endpoint: los 11 de `/api/brisa` tienen herramienta (`POST /import` da dos, para anunciar la vista previa como solo lectura; se queda en «crear y editar» porque la web la exige a quien gestiona). Brisa no tiene secretos, endpoints anónimos, cuentas, ediciones libres ni cargas de archivo (el archivo llega como texto, como en la web). Tema y tamaño de texto son del cliente y no existen en el servidor. El texto de tareas y archivos es dato de la persona: las instrucciones del agente lo advierten. Una herramienta nueva lleva `[McpServerTool]` y `[BrisaTool]`; sin la segunda la API no arranca.
 

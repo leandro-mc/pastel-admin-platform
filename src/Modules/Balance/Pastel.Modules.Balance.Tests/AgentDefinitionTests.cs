@@ -139,4 +139,50 @@ public sealed class AgentDefinitionTests
         Assert.All(AgentScope.All, scope => Assert.False(string.IsNullOrWhiteSpace(definition.ScopeDescriptions[scope])));
         Assert.False(string.IsNullOrWhiteSpace(definition.Instructions));
     }
+
+    private static string[] NamesWhere(Func<AgentToolAttribute, bool> predicate) =>
+        [.. ToolMethods.Where(m => predicate(MarkOf(m))).Select(NameOf).Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public void The_assistant_marks_are_exactly_the_reviewed_ones()
+    {
+        // Alto impacto sin ser «eliminar»: reexpresa todos los montos sin convertirlos, y bloquea las escrituras de todo el grupo.
+        Assert.Equal(["balance_change_group_currency", "balance_close_group"], NamesWhere(mark => mark.HighImpact));
+
+        // Ocultas en el chat: la hoja de gastos devuelve todos los gastos sin paginar y se guarda en bloque (hasta 500 cambios, con borrados);
+        // el chat tiene balance_list_expenses (paginada) y agregar, editar y eliminar de a uno, cada eliminación con su confirmación.
+        Assert.Equal(["balance_get_expense_sheet", "balance_save_expense_sheet"], NamesWhere(mark => mark.AssistantHidden));
+
+        // Balance no devuelve identificadores de deshacer: cerrar y reabrir o cambiar la moneda se revierten con su herramienta, sin undoId.
+        Assert.Empty(NamesWhere(mark => mark.UndoTool is not null));
+    }
+
+    [Fact]
+    public void High_impact_only_marks_writes_and_the_only_hidden_delete_tool_is_the_bulk_sheet_save()
+    {
+        // El nivel «eliminar» ya exige confirmación en el asistente (marcarlo sería redundante); una lectura nunca la necesita.
+        Assert.All(ToolMethods.Where(m => MarkOf(m).HighImpact), m => Assert.Equal(AgentScope.Write, MarkOf(m).Scope));
+
+        // Una eliminación oculta es una decisión explícita, nunca un descuido: solo el guardado en bloque de la hoja.
+        Assert.Equal(["balance_save_expense_sheet"], NamesWhere(mark => mark.Scope == AgentScope.Delete && mark.AssistantHidden));
+    }
+
+    [Fact]
+    public void Every_undo_tool_if_any_exists_in_the_module()
+    {
+        var names = ToolMethods.Select(NameOf).ToHashSet(StringComparer.Ordinal);
+        Assert.All(ToolMethods.Where(m => MarkOf(m).UndoTool is not null), m => Assert.Contains(MarkOf(m).UndoTool!, names));
+    }
+
+    [Fact]
+    public void The_assistant_guide_is_present_short_and_plain_text()
+    {
+        var guide = BalanceAgent.Definition.AssistantGuide;
+
+        Assert.False(string.IsNullOrWhiteSpace(guide));
+        Assert.True(guide!.Length <= 1500, $"La guía mide {guide.Length} caracteres (máximo 1500).");
+        Assert.DoesNotContain("**", guide, StringComparison.Ordinal);
+        Assert.DoesNotContain("```", guide, StringComparison.Ordinal);
+        Assert.DoesNotContain(guide.Split('\n'), line => line.TrimStart().StartsWith('#'));
+    }
 }
