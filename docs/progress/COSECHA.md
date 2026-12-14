@@ -1,19 +1,20 @@
 # Progreso — Cosecha
 
-Estado actual (no es un diario). Última actualización: 2026-11-30.
+Estado actual (no es un diario). Última actualización: 2026-12-14.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), aprobada por el propietario e integrada en `dev`: operación (pedidos, envíos, recepción, liquidación, reportes) y **Mercado** (prospectos, contacto, muestras, cotizaciones, ferias, precios, kit público y ruta).
 - Material inicial (investigación, requisitos, modelo de pago, política de reclamos, manuales y prototipo) en `archive/modulos`.
 
-## Verificado (2026-11-30)
-- Compilan el módulo, sus pruebas y las de integración; las migraciones se aplicaron en local sin tocar los datos; `tsc --noEmit`.
-- A mano en Chrome (escritorio y teléfono emulado): las vistas de Mercado sin errores ni desbordes; alta, actividad, muestra, secuencia, cotización aceptada como pedido, PDF, importación, feria, precios, costos, kit público con solicitud entrante y baja. La operación se revisó el 2026-11-29 (también claro, oscuro y modo campo).
+## Verificado
+- **2026-12-14:** pruebas unitarias de Cosecha (19) y de integración de `CosechaApiTests` (7) en verde con PostgreSQL 16 y una base **UTF-8** (en una `SQL_ASCII` fallan las columnas `jsonb` con tildes); ESLint y Prettier sobre `web/src/modules/cosecha` (103 archivos), `tsc --noEmit`, `check-design`, `check-module-boundaries` y `dotnet format --verify-no-changes`. Cosecha no tiene pruebas Vitest.
+- **2026-11-30:** las migraciones se aplicaron en local sin tocar los datos. A mano en Chrome (escritorio y teléfono emulado): las vistas de Mercado sin errores ni desbordes; alta, actividad, muestra, secuencia, cotización aceptada como pedido, PDF, importación, feria, precios, costos, kit público con solicitud entrante y baja. La operación se revisó el 2026-11-29 (también claro, oscuro y modo campo).
 
 ## Por verificar
-- **Pruebas escritas y no ejecutadas** (unitarias e integración de Cosecha), ESLint, Prettier, Vitest, `check-design` y CI.
+- CI del repositorio (el propietario lo dispara).
 - Verificación DNS de un dominio real (consulta un resolutor externo) y un envío real desde el correo del remitente.
 - Vista del comprador con cuenta propia, impresión, CSV en Excel, Firefox, teléfono real y lector de pantalla.
+- Generación real de los PDF de cotización y de kit (Typst no está instalado en el entorno de pruebas).
 
 ## Próxima iteración (archivado; no se trabaja sin decisión del propietario)
 La especificación está en `archive/modulos` (`docs/requirements/cosecha/`).
