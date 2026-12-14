@@ -311,6 +311,9 @@ public sealed class CosechaAgentsTests : IClassFixture<IdentityApiFactory>, IDis
         Assert.Equal($"Feria {suffix}", captured.GetProperty("fairName").GetString());
         var prices = await OkAsync(agent, "cosecha_add_market_price", new { request = new { channel = "Mayorista", currency = "CRC", pricePerKg = 1200m, source = "Visita al mercado" } });
         Assert.NotEmpty(prices.GetProperty("items").EnumerateArray());
+        // El enlace público solo existe con el kit publicado: la prueba lo publica en vez de depender de lo que dejó otra clase en la base.
+        var current = await OkAsync(agent, "cosecha_get_kit");
+        await OkAsync(agent, "cosecha_save_kit", new { request = new { kit = new { published = true, title = new { es = "Kit comercial" }, reliabilityFactor = 0.8m, weeks = 8 }, version = current.GetProperty("version").GetUInt32() } });
         var kit = await OkAsync(agent, "cosecha_get_kit");
         var regenerated = await OkAsync(agent, "cosecha_regenerate_kit_link");
         Assert.NotEqual(kit.GetProperty("url").GetString(), regenerated.GetProperty("url").GetString());
