@@ -38,26 +38,55 @@ public static class AgentScope
 
 /// <summary>
 /// Superficie para agentes de una aplicación. La declara el módulo al registrar sus herramientas. Cada nivel exige además,
-/// en cada llamada, el permiso funcional de la persona que lo autorizó: el agente nunca supera lo que ella puede hacer.
+/// en cada llamada, los permisos funcionales de la persona que lo autorizó: el agente nunca supera lo que ella puede hacer.
+/// <list type="bullet">
+/// <item><see cref="AccessPermission"/>: acceso a la aplicación. Sin él no se puede conectar un agente ni usar ninguna herramienta.</item>
+/// <item><see cref="ReadPermissions"/>: permisos de lectura por área que una herramienta de lectura puede exigir además del acceso (vacío si basta el acceso).</item>
+/// <item><see cref="WritePermissions"/> y <see cref="DeletePermissions"/>: para conceder el nivel hace falta <b>al menos uno</b>; si hay más de uno,
+/// cada herramienta declara el suyo (<see cref="AgentToolAttribute.Permission"/>) y esa llamada exige exactamente ese.</item>
+/// </list>
 /// </summary>
 public sealed record AgentModuleDefinition(
     string Code,
     string Name,
-    string ReadPermission,
-    string WritePermission,
-    string DeletePermission,
+    string AccessPermission,
+    IReadOnlyList<string> ReadPermissions,
+    IReadOnlyList<string> WritePermissions,
+    IReadOnlyList<string> DeletePermissions,
     string Instructions,
     IReadOnlyDictionary<string, string> ScopeDescriptions)
 {
     /// <summary>Ruta del servidor MCP de la aplicación (el «recurso» del OAuth): <c>/mcp/huella</c>.</summary>
     public string ResourcePath => "/mcp/" + Code;
 
-    public string PermissionFor(string scope) => scope switch
+    /// <summary>Permisos que habilitan un nivel (la persona necesita al menos uno, además del acceso).</summary>
+    public IReadOnlyList<string> PermissionsFor(string scope) => scope switch
     {
-        AgentScope.Read => ReadPermission,
-        AgentScope.Write => WritePermission,
-        AgentScope.Delete => DeletePermission,
+        AgentScope.Read => [AccessPermission],
+        AgentScope.Write => WritePermissions,
+        AgentScope.Delete => DeletePermissions,
         _ => throw new ArgumentOutOfRangeException(nameof(scope), scope, "Nivel desconocido."),
+    };
+
+    /// <summary>¿La persona puede conceder (o conserva) este nivel? Exige el acceso a la aplicación y al menos uno de los permisos del nivel.</summary>
+    public bool Allows(string scope, IReadOnlySet<string> effective) =>
+        effective.Contains(AccessPermission) && PermissionsFor(scope).Any(effective.Contains);
+
+    /// <summary>
+    /// ¿La persona puede ejecutar esta herramienta ahora? El acceso a la aplicación siempre; después, el permiso exacto de la
+    /// herramienta si lo declara, o cualquiera de los del nivel si no.
+    /// </summary>
+    public bool Allows(AgentToolAttribute tool, IReadOnlySet<string> effective) =>
+        effective.Contains(AccessPermission)
+        && (tool.Permission is { } required ? effective.Contains(required) : PermissionsFor(tool.Scope).Any(effective.Contains));
+
+    /// <summary>Un permiso exacto de herramienta debe pertenecer a su nivel (o a las lecturas por área declaradas).</summary>
+    public bool CanRequire(string scope, string permission) => scope switch
+    {
+        AgentScope.Read => permission == AccessPermission || ReadPermissions.Contains(permission),
+        AgentScope.Write => WritePermissions.Contains(permission),
+        AgentScope.Delete => DeletePermissions.Contains(permission),
+        _ => false,
     };
 }
 
@@ -71,6 +100,12 @@ public class AgentToolAttribute(string module, string scope) : Attribute
 
     /// <summary>Consume cuota externa (p. ej. la IA del propietario): tiene un límite de frecuencia más estricto.</summary>
     public bool Heavy { get; init; }
+
+    /// <summary>
+    /// Permiso funcional exacto que exige esta herramienta (además del acceso a la aplicación). Obligatorio cuando el nivel de la
+    /// herramienta lo habilitan varios permisos; si se omite se acepta cualquiera de los del nivel.
+    /// </summary>
+    public string? Permission { get; init; }
 }
 
 /// <summary>Claims de la identidad que se arma con un token de agente.</summary>

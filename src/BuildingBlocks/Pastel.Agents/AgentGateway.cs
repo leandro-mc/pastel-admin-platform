@@ -74,7 +74,8 @@ internal sealed class AgentGateway(
         }
 
         var permissions = http.RequestServices.GetRequiredService<IPermissionEvaluator>();
-        if (!await permissions.HasPermissionAsync(access.UserId, module.PermissionFor(declaration.Scope), cancellationToken))
+        var effective = await permissions.GetEffectivePermissionsAsync(access.UserId, cancellationToken);
+        if (!module.Allows(declaration, effective))
         {
             await RecordAsync(access, name, declaration.Scope, "denied", "agents.permission.missing", 0, http);
             return AgentResults.Denied(

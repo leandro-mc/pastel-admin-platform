@@ -58,14 +58,82 @@ The interface and the project documentation are in Spanish. Huella's public prof
 **Identity**, the platform module, manages accounts, roles, permissions and the audit log.
 
 ## Tech stack
-.NET 10 and ASP.NET Core (minimal APIs, one slice per feature) · PostgreSQL 17 with EF Core and one schema per module · React 19, TypeScript, Vite, React Router, TanStack Query and Tailwind CSS 4 · Typst for PDF documents · Nginx · Docker Compose · xUnit, Vitest and Playwright · GitHub Actions.
+.NET 10 and ASP.NET Core (minimal APIs, one slice per feature) · PostgreSQL 17 with EF Core and one schema per module · React 19, TypeScript, Vite, React Router, TanStack Query and Tailwind CSS 4 · Typst for PDF documents · remote MCP servers with OAuth 2.1 for AI agents · Nginx and Docker Compose locally · Cloudflare Workers, Render and Neon in production · xUnit, Vitest and Playwright · GitHub Actions.
 
 ## Architecture
-```text
-web (React / Vite / Tailwind) -> Nginx -> /api -> Pastel.Host -> Identity, Agora, Brisa, Balance, Cosecha, Huella
-                                                              -> PostgreSQL (one schema per module)
-```
-The backend is a modular monolith: modules do not share tables or join across schemas, and authorization is always enforced on the server, denying by default. Repository layout and boundary rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The backend is a modular monolith: modules do not share tables or join across schemas, and authorization is always enforced on the server, denying by default. The diagrams below show how the project is split and connected, from production down to the delivery pipeline. Their labels are in English, and GitHub shows the dark variants in dark mode. Repository layout and boundary rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+### 1 · Production architecture
+Static React on Cloudflare, one .NET container on Render and PostgreSQL on Neon, all on free tiers, with the external services and the GitHub Actions pipeline that ships it.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/01-production-architecture-dark.png">
+    <img src="docs/images/architecture/01-production-architecture.png" alt="Diagram: Production architecture" width="100%">
+  </picture>
+</p>
+
+### 2 · Backend modular monolith
+One .NET process with six modules. Each module owns its EF Core context, migrations and PostgreSQL schema; architecture tests forbid references between modules.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/02-backend-modular-monolith-dark.png">
+    <img src="docs/images/architecture/02-backend-modular-monolith.png" alt="Diagram: Backend modular monolith" width="100%">
+  </picture>
+</p>
+
+### 3 · Frontend architecture
+A React 19 shell that loads each application as a lazy module through a generated manifest. Modules import only from `@/core/*`.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/03-frontend-architecture-dark.png">
+    <img src="docs/images/architecture/03-frontend-architecture.png" alt="Diagram: Frontend architecture" width="100%">
+  </picture>
+</p>
+
+### 4 · Anatomy of a request
+Every layer from the browser to the database: edge sanitising, rate limits, cookie authentication, CSRF and server-side permissions that deny by default.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/04-request-and-security-dark.png">
+    <img src="docs/images/architecture/04-request-and-security.png" alt="Diagram: Anatomy of a request" width="100%">
+  </picture>
+</p>
+
+### 5 · AI agents with OAuth 2.1 and MCP
+Five separate MCP servers (one per application) behind one OAuth 2.1 consent flow. Each call is checked against the token's audience and level and the owner's live permissions.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/05-ai-agents-mcp-dark.png">
+    <img src="docs/images/architecture/05-ai-agents-mcp.png" alt="Diagram: AI agents with OAuth 2.1 and MCP" width="100%">
+  </picture>
+</p>
+
+### 6 · Git workflow and CI gates
+Few long-lived branches. CI runs on demand (a label or a PR approval), and nothing reaches `dev` or `main` without the owner.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/06-git-workflow-ci-dark.png">
+    <img src="docs/images/architecture/06-git-workflow-ci.png" alt="Diagram: Git workflow and CI gates" width="100%">
+  </picture>
+</p>
+
+### 7 · Deploy and backups
+A push to `main` ships only what changed: the API image, the web build, or both. An encrypted backup runs before each migration and again every day.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/07-deploy-and-backups-dark.png">
+    <img src="docs/images/architecture/07-deploy-and-backups.png" alt="Diagram: Deploy and backups" width="100%">
+  </picture>
+</p>
+
+<sub>Diagrams made with [stack-diagram](https://github.com/caru-ini/stack-diagram). Technology logos belong to their owners (icons from gilbarbara/logos, devicon and Lucide); the application logos are the repository's own.</sub>
 
 ## Getting started (Docker Desktop, Windows PowerShell)
 ```powershell

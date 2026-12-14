@@ -65,7 +65,7 @@ internal static class AgentConsentEndpoints
             code = m.Code,
             name = m.Name,
             url = urls.Resource(http, m),
-            canConnect = effective.Contains(m.ReadPermission),
+            canConnect = effective.Contains(m.AccessPermission),
             scopes = AgentScope.All.Select(s => ScopeView(m, s, effective)).ToArray(),
         });
         return Results.Json(new { servers, grants = await store.ListGrantsAsync(userId, cancellationToken) });
@@ -93,7 +93,7 @@ internal static class AgentConsentEndpoints
 
         var v = validated.Value;
         var effective = await permissions.GetEffectivePermissionsAsync(userId, cancellationToken);
-        if (!effective.Contains(v.Module.ReadPermission))
+        if (!effective.Contains(v.Module.AccessPermission))
         {
             return PastelProblem.From(NoAccess(v.Module), http);
         }
@@ -106,9 +106,9 @@ internal static class AgentConsentEndpoints
             {
                 scope = s,
                 description = v.Module.ScopeDescriptions.GetValueOrDefault(s, string.Empty),
-                allowed = effective.Contains(v.Module.PermissionFor(s)),
+                allowed = v.Module.Allows(s, effective),
                 // Leer y editar vienen marcados; eliminar nunca (decisión del propietario).
-                selected = s != AgentScope.Delete && effective.Contains(v.Module.PermissionFor(s)),
+                selected = s != AgentScope.Delete && v.Module.Allows(s, effective),
                 requested = v.RequestedScopes.Contains(s),
             }).ToArray(),
         });
@@ -137,7 +137,7 @@ internal static class AgentConsentEndpoints
 
         var v = validated.Value;
         var effective = await permissions.GetEffectivePermissionsAsync(userId, cancellationToken);
-        if (!effective.Contains(v.Module.ReadPermission))
+        if (!effective.Contains(v.Module.AccessPermission))
         {
             return PastelProblem.From(NoAccess(v.Module), http);
         }
@@ -152,7 +152,7 @@ internal static class AgentConsentEndpoints
 
         // Lo que se concede sale de lo que la persona marcó, nunca de lo que el cliente pidió, y solo de lo que su cuenta posee.
         var chosen = (body.Scopes ?? []).Distinct(StringComparer.Ordinal).ToArray();
-        if (chosen.Any(s => !AgentScope.IsKnown(s) || !effective.Contains(v.Module.PermissionFor(s))) || !chosen.Contains(AgentScope.Read))
+        if (chosen.Any(s => !AgentScope.IsKnown(s) || !v.Module.Allows(s, effective)) || !chosen.Contains(AgentScope.Read))
         {
             return PastelProblem.From(Invalid("Elija permisos que su cuenta tenga; leer es obligatorio."), http);
         }
@@ -183,7 +183,7 @@ internal static class AgentConsentEndpoints
 
         var effective = await permissions.GetEffectivePermissionsAsync(userId, cancellationToken);
         var chosen = (body?.Scopes ?? []).Distinct(StringComparer.Ordinal).ToArray();
-        if (chosen.Any(s => !AgentScope.IsKnown(s) || !effective.Contains(module.PermissionFor(s))) || !chosen.Contains(AgentScope.Read))
+        if (chosen.Any(s => !AgentScope.IsKnown(s) || !module.Allows(s, effective)) || !chosen.Contains(AgentScope.Read))
         {
             return PastelProblem.From(Invalid("Elija permisos que su cuenta tenga; leer es obligatorio."), http);
         }
@@ -309,7 +309,7 @@ internal static class AgentConsentEndpoints
     {
         scope,
         description = module.ScopeDescriptions.GetValueOrDefault(scope, string.Empty),
-        allowed = effective.Contains(module.PermissionFor(scope)),
+        allowed = module.Allows(scope, effective),
     };
 
     private static string? Q(HttpContext http, string name) => http.Request.Query[name].FirstOrDefault();

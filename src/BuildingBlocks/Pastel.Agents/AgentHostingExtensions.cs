@@ -35,6 +35,12 @@ public static class AgentHostingExtensions
                 throw new InvalidOperationException(
                     $"La herramienta {typeof(TTools).Name}.{method.Name} debe declarar su aplicación ({module.Code}) y su nivel con [AgentTool]. Sin eso no se expone.");
             }
+
+            if (declared.Permission is { } permission ? !module.CanRequire(declared.Scope, permission) : declared.Scope != AgentScope.Read && module.PermissionsFor(declared.Scope).Count != 1)
+            {
+                throw new InvalidOperationException(
+                    $"La herramienta {typeof(TTools).Name}.{method.Name} debe declarar un permiso exacto del nivel «{declared.Scope}» de {module.Code} (Permission), y ese permiso debe estar en la definición del módulo.");
+            }
         }
 
         services.AddSingleton(module);

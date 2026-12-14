@@ -11,9 +11,10 @@ internal static class HuellaAgent
     public static AgentModuleDefinition Definition { get; } = new(
         HuellaPermissions.Code,
         "Huella",
-        ReadPermission: HuellaPermissions.Access,
-        WritePermission: HuellaPermissions.ProfileManage,
-        DeletePermission: HuellaPermissions.ProfileManage,
+        AccessPermission: HuellaPermissions.Access,
+        ReadPermissions: [],
+        WritePermissions: [HuellaPermissions.ProfileManage],
+        DeletePermissions: [HuellaPermissions.ProfileManage],
         Instructions: """
             Huella es el banco profesional privado de una persona (experiencias, proyectos, habilidades, logros), su perfil público, sus ofertas de empleo y los CV, cartas y correos que se arman con todo eso.
             Reglas:

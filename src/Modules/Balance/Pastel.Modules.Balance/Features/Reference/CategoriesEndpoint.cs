@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.EntityFrameworkCore;
-using Pastel.Modules.Balance.Common;
-using Pastel.Modules.Balance.Persistence;
 using Pastel.Platform.Security;
 
 namespace Pastel.Modules.Balance.Features.Reference;
@@ -12,7 +9,6 @@ namespace Pastel.Modules.Balance.Features.Reference;
 internal static class CategoriesEndpoint
 {
     public static void Map(IEndpointRouteBuilder api) =>
-        api.MapGet("/categories", async (BalanceDbContext db, CancellationToken ct) =>
-            Results.Json(await db.ExpenseCategories.AsNoTracking().OrderBy(x => x.SortOrder).Select(x => new CategoryDto(x.Code, x.Name)).ToListAsync(ct)))
+        api.MapGet("/categories", async (ReferenceHandler h, CancellationToken ct) => Results.Json(await h.ListCategoriesAsync(ct)))
             .RequirePermission(BalancePermissions.Access);
 }

@@ -9,6 +9,7 @@ Código `brisa` · esquema `brisa` · API `/api/brisa` · proyecto `Pastel.Modul
 | `Domain/` | Puro: `TaskRules` (fechas y validación, ficha §3), `ImportParser` (§5), `TaskPalette`, entidades |
 | `Common/` | `PersonContext` («hoy» según la zona de la persona), DTO |
 | `Persistence/` | `BrisaDbContext`, fábrica de diseño y migraciones |
+| `Agents/` | Servidor MCP para agentes de IA (`BrisaAgent`, `BrisaTools`), ver más abajo |
 
 ## Permisos y aislamiento
 `brisa.access` (entrar y leer) y `brisa.items.manage` (toda escritura). El rol `Brisa — Usuario` es de activación propia (`SelfService`) o se asigna en los «Accesos»; `Administrator` no recibe permisos de la app (`docs/SECURITY.md`). Toda consulta filtra por dueño: un id ajeno es **404**.
@@ -45,5 +46,23 @@ Cada tarea sale con `effectiveDate`, `isOverdue`, `version`, `updatedAt` y `dele
 | 404 | `brisa.{resource,task,undo,import}.not_found` |
 | 409 | `brisa.task.changed`, `brisa.undo.{used,stale}`, `brisa.import.already_reverted` |
 
+## Agentes de IA (MCP)
+`Agents/BrisaAgent.cs` declara el servidor `/mcp/brisa` y sus niveles; `Agents/BrisaTools.cs` son 12 herramientas `brisa_*` que envuelven los mismos manejadores y validaciones que la web (`TaskRules`, el análisis de la importación). La persona sale de la cuenta que autorizó al agente, nunca de un argumento; un id ajeno es 404. Acceso, tokens y límites: `docs/SECURITY.md`.
+
+| Nivel | Permisos que exige (además de `brisa.access`) | Herramientas |
+|---|---|---|
+| leer (3) | ninguno | `get_settings`, `list_tasks`, `list_import_batches` |
+| crear y editar (7) | `brisa.items.manage` | `create_task`, `update_task`, `set_task_completed`, `undo_change`, `update_settings`, `preview_import`, `import_tasks` |
+| eliminar (2) | `brisa.items.manage` | `delete_task`, `revert_import` |
+
+Son los mismos permisos que piden los endpoints; como cada nivel tiene uno solo, ninguna herramienta declara `Permission`. `AgentGateway` los revalida en cada llamada: quitarlos a la cuenta niega la acción de inmediato. Ninguna herramienta es «pesada» (nada gasta cuota externa).
+
+- **Tareas:** `list_tasks` (`page`, `pageSize`, `updatedSince`), `create_task`, `update_task` (reemplazo completo; exige `version`), `set_task_completed` (estado pedido) y `delete_task` (lógico, devuelve `undoId`).
+- **Deshacer:** `undo_change` (`undoId`, un solo uso; 409 si la tarea cambió). Es de «crear y editar» aunque restaure una eliminación.
+- **Ajustes:** `get_settings` y `update_settings` (zona IANA; solo cambia «hoy»).
+- **Importación:** `preview_import` (`content`, sin escribir), `import_tasks`, `list_import_batches` y `revert_import` (`batchId`).
+
+No se omite ningún endpoint: los 11 de `/api/brisa` tienen herramienta (`POST /import` da dos, para anunciar la vista previa como solo lectura; se queda en «crear y editar» porque la web la exige a quien gestiona). Brisa no tiene secretos, endpoints anónimos, cuentas, ediciones libres ni cargas de archivo (el archivo llega como texto, como en la web). Tema y tamaño de texto son del cliente y no existen en el servidor. El texto de tareas y archivos es dato de la persona: las instrucciones del agente lo advierten. Una herramienta nueva lleva `[McpServerTool]` y `[BrisaTool]`; sin la segunda la API no arranca.
+
 ## Pruebas
-`Pastel.Modules.Brisa.Tests` (`TaskRulesTests`, `ImportParserTests`) y `tests/Pastel.IntegrationTests/QA/BrisaApiTests.cs` (PostgreSQL aislado).
+`Pastel.Modules.Brisa.Tests` (`TaskRulesTests`, `ImportParserTests`, `BrisaAgentDefinitionTests`: coherencia de niveles, permisos y nombres) y, en `tests/Pastel.IntegrationTests/QA` (PostgreSQL aislado), `BrisaApiTests.cs` y `BrisaAgentsTests.cs` (MCP: niveles, permisos vivos, aislamiento, mismos códigos que la web, revocación).

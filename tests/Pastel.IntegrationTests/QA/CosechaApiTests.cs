@@ -1,11 +1,7 @@
 using System.Net;
 using System.Text.Json;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Pastel.Modules.Identity.Domain;
-using Pastel.Modules.Identity.Persistence;
 using Xunit;
+using static Pastel.IntegrationTests.QA.CosechaQa;
 using static Pastel.IntegrationTests.QA.QaSupport;
 
 namespace Pastel.IntegrationTests.QA;
@@ -16,33 +12,22 @@ namespace Pastel.IntegrationTests.QA;
 /// la prueba mediante excepciones individuales, así no depende de qué roles existan en la base.
 /// </summary>
 [Collection(IdentityApiCollection.Name)]
-public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
+public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>, IDisposable
 {
-    private static readonly string[] ManagerPermissions =
-    [
-        "cosecha.access",
-        "cosecha.catalog.read", "cosecha.catalog.manage",
-        "cosecha.producers.read", "cosecha.producers.manage",
-        "cosecha.buyers.read", "cosecha.buyers.manage",
-        "cosecha.orders.read", "cosecha.orders.manage",
-        "cosecha.shipments.read", "cosecha.shipments.manage",
-        "cosecha.settlements.read", "cosecha.settlements.manage",
-        "cosecha.reports.read",
-    ];
+    private readonly AgentsKit _kit;
 
-    private static readonly string[] BuyerPermissions = ["cosecha.access", "cosecha.orders.read.own"];
+    /// <summary>
+    /// Cada cliente lleva su propia IP (cabecera de prueba): la clase suma más de 12 inicios de sesión por minuto y ese límite es
+    /// por IP, que en TestServer es siempre la misma.
+    /// </summary>
+    public CosechaApiTests(IdentityApiFactory factory) => _kit = new AgentsKit(factory, "cosecha");
 
-    private static readonly string[] CommercialPermissions = ["cosecha.access", "cosecha.market.read", "cosecha.market.manage"];
-
-    private readonly IdentityApiFactory _factory;
-
-    public CosechaApiTests(IdentityApiFactory factory) => _factory = factory;
+    public void Dispose() => _kit.Dispose();
 
     [RequiresPostgresFact]
     public async Task Routes_require_a_session_and_the_right_permission()
     {
-        _ = _factory.Server;
-        using var anonymous = NewClient(_factory);
+        using var anonymous = _kit.Anonymous();
         Assert.Equal(HttpStatusCode.Unauthorized, await StatusOfAsync(anonymous, HttpMethod.Get, "/api/cosecha/products"));
 
         using var accessOnly = await SignedInAsync(["cosecha.access"]);
@@ -61,7 +46,7 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         using var manager = await SignedInAsync(ManagerPermissions);
         var seed = await SeedAsync(manager, accountA.Id, accountB.Id);
 
-        using var buyerA = NewClient(_factory);
+        using var buyerA = _kit.Anonymous();
         await LoginAsync(buyerA, accountA.Email, accountA.Password);
 
         var list = await GetJsonAsync(buyerA, "/api/cosecha/my/orders");
@@ -79,7 +64,7 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         using var manager = await SignedInAsync(ManagerPermissions);
         var seed = await SeedAsync(manager, accountA.Id, Guid.NewGuid());
 
-        using var buyerA = NewClient(_factory);
+        using var buyerA = _kit.Anonymous();
         await LoginAsync(buyerA, accountA.Email, accountA.Password);
 
         foreach (var path in new[]
@@ -138,8 +123,7 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
     [RequiresPostgresFact]
     public async Task Market_needs_its_own_permission_and_does_not_open_producers_or_costs()
     {
-        _ = _factory.Server;
-        using var anonymous = NewClient(_factory);
+        using var anonymous = _kit.Anonymous();
         Assert.Equal(HttpStatusCode.Unauthorized, await StatusOfAsync(anonymous, HttpMethod.Get, "/api/cosecha/market/dashboard"));
 
         using var accessOnly = await SignedInAsync(["cosecha.access"]);
@@ -163,10 +147,10 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         var current = await GetJsonAsync(commercial, "/api/cosecha/market/kit");
         using var saved = await SendAsync(
             commercial, HttpMethod.Put, "/api/cosecha/market/kit",
-            new { kit = new { published = true, reliabilityFactor = 0.8m, weeks = 8 }, version = current.GetProperty("version").GetUInt32() });
+            new { kit = new { published = true, title = new { es = "Kit comercial" }, reliabilityFactor = 0.8m, weeks = 8 }, version = current.GetProperty("version").GetUInt32() });
         var token = TokenOf((await ReadJsonAsync(saved, HttpStatusCode.OK)).GetProperty("url").GetString()!);
 
-        using var anonymous = NewClient(_factory);
+        using var anonymous = _kit.Anonymous();
         using (var wrong = await KitAsync(anonymous, new string('a', token.Length)))
         {
             Assert.Equal(HttpStatusCode.NotFound, wrong.StatusCode);
@@ -218,7 +202,7 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         var queued = Assert.Single(await QueuedAsync(commercial, leadId));
         var token = TokenOf(queued.GetProperty("footer").GetString()!.Split('\n').Single(line => line.Contains("/cosecha/baja#", StringComparison.Ordinal)));
 
-        using var anonymous = NewClient(_factory);
+        using var anonymous = _kit.Anonymous();
         Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(anonymous, HttpMethod.Post, "/api/cosecha/public/unsubscribe", new { token = "no-existe" }));
         Assert.Equal(HttpStatusCode.NoContent, await StatusOfAsync(anonymous, HttpMethod.Post, "/api/cosecha/public/unsubscribe", new { token }));
 
@@ -242,115 +226,13 @@ public sealed class CosechaApiTests : IClassFixture<IdentityApiFactory>
         return queue.GetProperty("items").EnumerateArray().Where(item => item.GetProperty("leadId").GetGuid() == leadId).ToList();
     }
 
-    private sealed record Seed(Guid SeasonId, Guid ProducerId, Guid OrderAId, Guid OrderBId);
-
-    /// <summary>Datos mínimos creados por la API como lo haría el gestor: producto, temporada, un productor con capacidad y dos compradores con un pedido confirmado cada uno.</summary>
-    private static async Task<Seed> SeedAsync(HttpClient manager, Guid buyerAUserId, Guid buyerBUserId)
-    {
-        var suffix = Guid.NewGuid().ToString("N")[..8];
-        var product = await CreateAsync(manager, "/api/cosecha/products", new { name = $"Rambután {suffix}" });
-        var productId = product.GetProperty("id").GetGuid();
-        var season = await CreateAsync(
-            manager,
-            "/api/cosecha/seasons",
-            new { name = $"Temporada {suffix}", productId, startsOn = "2026-07-01", endsOn = "2026-12-31", defaultProducerPricePerKg = 650m });
-        var seasonId = season.GetProperty("id").GetGuid();
-        var producer = await CreateAsync(
-            manager,
-            "/api/cosecha/producers",
-            new { name = $"Productor {suffix}", phones = new[] { new { phone = "88881234", isPrimary = true } } });
-        var producerId = producer.GetProperty("id").GetGuid();
-        using (var capacity = await SendAsync(manager, HttpMethod.Put, $"/api/cosecha/producers/{producerId}/capacities/{seasonId}", new { estimatedCapacityKg = 100m }))
-        {
-            Assert.Equal(HttpStatusCode.OK, capacity.StatusCode);
-        }
-
-        var orderA = await CreateOrderAsync(manager, $"Comprador A {suffix}", buyerAUserId, seasonId, productId);
-        var orderB = await CreateOrderAsync(manager, $"Comprador B {suffix}", buyerBUserId, seasonId, productId);
-        return new Seed(seasonId, producerId, orderA, orderB);
-    }
-
-    private static async Task<Guid> CreateOrderAsync(HttpClient manager, string buyerName, Guid userId, Guid seasonId, Guid productId)
-    {
-        var buyer = await CreateAsync(
-            manager,
-            "/api/cosecha/buyers",
-            new { name = buyerName, userId, contacts = new[] { new { name = "Ana", phone = "88885678", isPrimary = true } } });
-        var order = await CreateAsync(
-            manager,
-            "/api/cosecha/orders",
-            new
-            {
-                buyerId = buyer.GetProperty("id").GetGuid(),
-                seasonId,
-                requiredOn = "2026-11-20",
-                confirm = true,
-                lines = new[] { new { productId, kilograms = 100m, pricePerKg = 900m } },
-            });
-        return order.GetProperty("summary").GetProperty("id").GetGuid();
-    }
-
-    private static async Task<JsonElement> CreateAsync(HttpClient client, string path, object body)
-    {
-        using var response = await SendAsync(client, HttpMethod.Post, path, body);
-        return await ReadJsonAsync(response, HttpStatusCode.Created);
-    }
-
-    private static async Task<JsonElement> GetJsonAsync(HttpClient client, string path)
-    {
-        using var response = await SendAsync(client, HttpMethod.Get, path);
-        return await ReadJsonAsync(response, HttpStatusCode.OK);
-    }
-
-    private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response, HttpStatusCode expected)
-    {
-        var body = await response.Content.ReadAsStringAsync();
-        Assert.True(response.StatusCode == expected, $"Se esperaba {(int)expected} y se obtuvo {(int)response.StatusCode}: {body}");
-        using var document = JsonDocument.Parse(body);
-        return document.RootElement.Clone();
-    }
-
     private async Task<HttpClient> SignedInAsync(string[] permissions)
     {
         var account = await CreateAccountAsync(permissions);
-        var client = NewClient(_factory);
+        var client = _kit.Anonymous();
         await LoginAsync(client, account.Email, account.Password);
         return client;
     }
 
-    private async Task<(Guid Id, string Email, string Password)> CreateAccountAsync(string[] permissionCodes)
-    {
-        _ = _factory.Server;
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<AppUser>>();
-        var suffix = Guid.NewGuid().ToString("N")[..8];
-        var email = $"qa.cosecha.{suffix}@pastel.test";
-        var password = $"Qa-Cosecha-{suffix}-Passphrase-2026!";
-        var now = DateTimeOffset.UtcNow;
-        var memberRoleId = await db.Roles.Where(role => role.NormalizedName == "MEMBER").Select(role => role.Id).SingleAsync();
-        var permissions = await db.Permissions.Where(permission => permissionCodes.Contains(permission.Code)).ToListAsync();
-        Assert.Equal(permissionCodes.Length, permissions.Count);
-
-        var user = new AppUser
-        {
-            Email = email,
-            NormalizedEmail = email.ToUpperInvariant(),
-            DisplayName = "QA Cosecha",
-            IsActive = true,
-            MustChangePassword = false,
-            CreatedAt = now,
-            UpdatedAt = now,
-        };
-        user.PasswordHash = hasher.HashPassword(user, password);
-        db.Users.Add(user);
-        db.UserRoles.Add(new UserRole { User = user, RoleId = memberRoleId });
-        foreach (var permission in permissions)
-        {
-            db.UserPermissionOverrides.Add(new UserPermissionOverride { User = user, PermissionId = permission.Id, Effect = PermissionEffect.Grant });
-        }
-
-        await db.SaveChangesAsync();
-        return (user.Id, email, password);
-    }
+    private Task<(Guid Id, string Email, string Password)> CreateAccountAsync(string[] permissionCodes) => CosechaQa.CreateAccountAsync(_kit.Factory.Services, permissionCodes);
 }
