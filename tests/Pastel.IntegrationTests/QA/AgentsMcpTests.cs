@@ -117,7 +117,7 @@ public sealed class AgentsMcpTests : IClassFixture<IdentityApiFactory>, IDisposa
         Assert.Equal(["S256"], server.GetProperty("code_challenge_methods_supported").EnumerateArray().Select(x => x.GetString()));
         Assert.Equal(["none"], server.GetProperty("token_endpoint_auth_methods_supported").EnumerateArray().Select(x => x.GetString()));
 
-        using var unknown = await anonymous.GetAsync("/.well-known/oauth-protected-resource/mcp/agora");
+        using var unknown = await anonymous.GetAsync("/.well-known/oauth-protected-resource/mcp/inexistente");
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
