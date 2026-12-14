@@ -29,9 +29,12 @@ namespace Pastel.IntegrationTests.QA;
 /// falso que consulta los permisos REALES de la persona. No llama a ningún proveedor de verdad. Exige la base aislada
 /// <c>pastel_integration_tests</c>, igual que <see cref="IdentityApiFactory"/>.
 /// </summary>
-public sealed class AsistenteApiFactory : WebApplicationFactory<global::Program>
+public class AsistenteApiFactory : WebApplicationFactory<global::Program>
 {
     private readonly IReadOnlyDictionary<string, string?> _overrides;
+
+    /// <summary>Por defecto el catálogo es falso; una prueba de humo lo deja real (las 257 herramientas de verdad) y solo falsea al proveedor.</summary>
+    protected virtual bool UseFakeCatalog => true;
 
     public AsistenteApiFactory()
         : this(new Dictionary<string, string?>())
@@ -86,9 +89,13 @@ public sealed class AsistenteApiFactory : WebApplicationFactory<global::Program>
                     .MigrationsAssembly(typeof(IdentityDbContext).Assembly.GetName().Name)));
 
             // Como el real: el catálogo es por ámbito y usa el IPermissionEvaluator de ese ámbito (que guarda los permisos en caché).
-            services.RemoveAll<IAssistantToolCatalog>();
             services.AddSingleton<FakeAppState>();
-            services.AddScoped<IAssistantToolCatalog, FakeAppCatalog>();
+            if (UseFakeCatalog)
+            {
+                services.RemoveAll<IAssistantToolCatalog>();
+                services.AddScoped<IAssistantToolCatalog, FakeAppCatalog>();
+            }
+
             services.RemoveAll<IChatProviderFactory>();
             services.AddSingleton<FakeProviderFactory>();
             services.AddSingleton<IChatProviderFactory>(sp => sp.GetRequiredService<FakeProviderFactory>());
