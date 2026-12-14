@@ -1,6 +1,6 @@
 # Progreso — Balance
 
-Estado actual (no es un diario). Actualizado: 2026-12-05.
+Estado actual (no es un diario). Actualizado: 2026-12-14.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 (PR #44). Prototipo y material inicial en `archive/modulos`.
@@ -9,8 +9,12 @@ Estado actual (no es un diario). Actualizado: 2026-12-05.
 - **Rediseño «papel mineral»** (rama `feat/balance-improvements`): paleta del prototipo del propietario, encabezado y pestañas sutiles, Resumen con la liquidación completa (Saldos y Liquidar pasaron al Resumen), categoría de gasto (tabla sembrada, columna, `GET /categories`, filtro). Sin fusionar a `dev`.
 - **Personas sin cuenta y asociación** (2026-12-06, misma rama): la administración agrega personas sin cuenta y luego las asocia con quien ingresó (hereda los gastos). Migración `AllowParticipantsWithoutAccount`. Compila (`dotnet build`, `tsc`); probado a mano por el propietario. Pruebas de la política escritas (sin ejecutar) y 4 de integración (`BalanceApiTests`) ejecutadas con `test-database.ps1`: 96 de 99 aprobadas; las 3 que fallan son de Cosecha y ya fallaban sin ellas.
 
+- **Servidor MCP para agentes de IA** (2026-12-14, rama `feat/balance-agents`): 25 herramientas `balance_*` (10 leer, 8 crear y editar, 7 eliminar) sobre los mismos manejadores y validaciones que la web; sin invitación ni ingreso por enlace (`src/Modules/Balance/MODULE.md`). Probado con PostgreSQL y un cliente MCP simulado; falta usarlo con un cliente real.
+
 ## Última validación
 2026-11-29: xUnit del módulo 54/54 y Vitest 103/103 antes de la interfaz compacta; las HTTP de la plataforma 73/73 (Balance no tiene propias). Lo posterior se verificó compilando, con `tsc` y a mano en Chrome y Firefox. 2026-12-05: `dotnet build` del módulo y `tsc` sin errores; migración aplicada en una base nueva y categorías, filtro, rechazo de una inexistente y guardado desde la hoja comprobados con la API real; capturas en claro, oscuro y teléfono.
+
+2026-12-14 (MCP): xUnit del módulo 68/68, 8 pruebas de integración `BalanceAgentsTests` y las de `BalanceApiTests` y `AppAccessTests` en verde, arquitectura 9/9, formato limpio.
 
 ## Por verificar
 - Pruebas del rediseño y de categorías (ninguna escrita ni ejecutada); la migración `AddExpenseCategories` no se probó sobre datos reales (los gastos existentes quedan en «Otros»).
