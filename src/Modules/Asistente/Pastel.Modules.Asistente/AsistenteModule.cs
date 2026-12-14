@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Pastel.Modules.Asistente.Chat;
+using Pastel.Modules.Asistente.Features;
 using Pastel.Modules.Asistente.Persistence;
 using Pastel.Modules.Asistente.Providers;
 using Pastel.Platform.Modules;
@@ -31,11 +34,14 @@ internal sealed class AsistenteModule : IPastelModule
     {
         services.AddPastelDbContext<AsistenteDbContext>(configuration, AsistenteDbContext.Schema);
         services.AddAssistantProviders();
+        services.TryAddSingleton<IChatProviderFactory, UnavailableChatProviderFactory>();
+        services.AddAsistenteCore(configuration);
+        services.AddAsistenteFeatures();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder api)
     {
-        // Los endpoints (/api/asistente) los monta el paquete «núcleo»; ver MODULE.md.
+        AsistenteEndpoints.Map(api);
     }
 
     public Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken) =>
