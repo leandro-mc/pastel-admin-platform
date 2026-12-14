@@ -221,7 +221,9 @@ public sealed class ConversationViewTests
         var late = (ToolPartView)ConversationViewBuilder.Build(rows, [action], Catalog.Find, Now.AddMinutes(31)).Single().Parts.Single();
 
         Assert.Equal((ToolStatus.PendingConfirmation, action.Id), (waiting.Status, waiting.ActionId));
+        Assert.Equal(action.ExpiresAt, waiting.ExpiresAt);
         Assert.Equal(ToolStatus.Expired, late.Status);
+        Assert.Null(late.ExpiresAt);
         Assert.Single(ConversationViewBuilder.PendingViews([action], Catalog.Find, Now.AddMinutes(1)));
         Assert.Empty(ConversationViewBuilder.PendingViews([action], Catalog.Find, Now.AddMinutes(31)));
     }

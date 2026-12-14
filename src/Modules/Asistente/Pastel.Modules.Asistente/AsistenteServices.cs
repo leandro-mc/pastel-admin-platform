@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Pastel.Modules.Asistente.Chat;
 using Pastel.Modules.Asistente.Security;
 
 namespace Pastel.Modules.Asistente;
@@ -18,6 +20,7 @@ internal static class AsistenteServices
         services.AddSingleton<AiKeyProtector>();
         services.AddSingleton<AssistantLimiter>();
         services.AddScoped<AssistantAudit>();
+        services.AddTransient<IStartupFilter, SseHeaderGuardStartupFilter>();
         return services;
     }
 }

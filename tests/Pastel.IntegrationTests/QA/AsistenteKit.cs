@@ -543,7 +543,7 @@ internal static class AsistenteHttpExtensions
             string? name = null;
             while (await reader.ReadLineAsync() is { } line)
             {
-                if (line.StartsWith(':'))
+                if (line.StartsWith(": ping", StringComparison.Ordinal))
                 {
                     pings++;
                 }

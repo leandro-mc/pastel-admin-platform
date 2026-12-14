@@ -26,7 +26,7 @@ public sealed class AsistenteSettingsApiTests(AsistenteApiFactory factory) : ICl
             (HttpMethod.Delete, "/settings/key", null), (HttpMethod.Post, "/settings/models", new { provider = "openai" }),
             (HttpMethod.Get, "/scopes", null), (HttpMethod.Get, "/conversations", null), (HttpMethod.Post, "/conversations", new { scope = "all" }),
             (HttpMethod.Get, $"/conversations/{id}", null), (HttpMethod.Patch, $"/conversations/{id}", new { title = "x" }),
-            (HttpMethod.Delete, $"/conversations/{id}", null),
+            (HttpMethod.Delete, $"/conversations/{id}", null), (HttpMethod.Post, $"/conversations/{id}/messages", new { text = "hola" }),
         ];
 
         foreach (var (method, path, body) in routes)

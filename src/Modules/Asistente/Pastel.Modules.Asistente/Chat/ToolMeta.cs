@@ -24,7 +24,7 @@ internal static class InternalTools
 }
 
 /// <summary>Metadatos de una fila <c>tool</c> que ven la persona y el servidor, nunca el modelo.</summary>
-internal sealed record ToolMeta(string Status, string Summary, string? UndoId = null, Guid? ActionId = null)
+internal sealed record ToolMeta(string Status, string Summary, string? UndoId = null, Guid? ActionId = null, string? Tool = null)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 

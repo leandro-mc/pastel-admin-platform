@@ -35,7 +35,7 @@ Un permiso: `asistente.access` (rol `Asistente — Usuario`, `SelfService`). Tod
 | `POST /conversations/{id}/tool-calls/{toolCallId}/undo` | Ejecuta la `UndoTool` de la herramienta con el `undoId` de su resultado; un solo uso → `{ outcome, text }` |
 
 ## Flujo SSE (`text/event-stream`)
-Cabeceras: `Cache-Control: no-store`, `X-Accel-Buffering: no`, sin compresión. Comentario `: ping` cada 15 s. Cada evento: `event: <tipo>` y `data: <json>` (una línea). Cerrar la conexión cancela el turno; lo ya completo queda guardado.
+Cabeceras: `Content-Type: text/event-stream`, `Cache-Control: no-store, no-transform`, `X-Accel-Buffering: no`; salen, junto con `turn_start`, **antes** de llamar al proveedor. Comentario `: ping` cada 15 s. El diagnóstico de `docs/OPERATIONS.md` §10 depende de ambos (cabeceras y ping). La plataforma pisa `Cache-Control` con `no-store` al empezar toda respuesta: `Chat/SseHeaderGuard` (filtro de arranque del módulo, antes de ese middleware) restituye el valor del flujo; se puede quitar si la plataforma deja de pisar una cabecera ya puesta. Cada evento: `event: <tipo>` y `data: <json>` (una línea). Cerrar la conexión cancela el turno; lo ya completo queda guardado. Un segundo turno en la misma conversación es 409 `conversation.busy`.
 
 | Evento | Datos |
 |---|---|
@@ -47,15 +47,15 @@ Cabeceras: `Cache-Control: no-store`, `X-Accel-Buffering: no`, sin compresión. 
 | `action_resolved` | `{ actionId, decision: "approve"\|"reject"\|"expired", outcome? }` |
 | `title` | `{ title }` (primera vez: los primeros 60 caracteres del primer mensaje; sin llamada extra al modelo) |
 | `usage` | `{ inputTokens, outputTokens }` (del turno) |
-| `error` | `{ code, message }` (código estable; mensaje en español sin cuerpo del proveedor) |
-| `done` | `{ stopReason: "end"\|"pending_confirmation"\|"step_limit"\|"cancelled"\|"error", pendingActions }` — siempre el último |
+| `error` | `{ code, message, retryAfterSeconds? }` (código estable; mensaje en español sin cuerpo del proveedor; `retryAfterSeconds` si el proveedor lo pidió) |
+| `done` | `{ stopReason: "end"\|"pending_confirmation"\|"step_limit"\|"cancelled"\|"error", pendingActions }` (`pendingActions` = número de confirmaciones vigentes) — siempre el último |
 
 Errores previos a abrir el flujo (sin configuración, mensaje vacío o largo, límite de frecuencia, conversación ajena) son JSON `problem+json` con su estado HTTP, no SSE.
 
-**Mensaje en `GET /conversations/{id}`:** `{ id, role: "user"\|"assistant", createdAt, parts: [...] }`; parte de texto `{ type: "text", text }`; parte de herramienta `{ type: "tool", toolCallId, name, label, module, scope, arguments, status: "ok"\|"error"\|"denied"\|"pending_confirmation"\|"rejected"\|"expired"\|"interrupted", summary?, actionId?, undoAvailable }`.
+**Mensaje en `GET /conversations/{id}`:** `{ id, role: "user"\|"assistant", createdAt, parts: [...] }`; parte de texto `{ type: "text", text }`; parte de herramienta `{ type: "tool", toolCallId, name, label, module, scope, arguments, status: "ok"\|"error"\|"denied"\|"pending_confirmation"\|"rejected"\|"expired"\|"interrupted", summary?, actionId?, expiresAt? (solo `pending_confirmation`), undoAvailable }`. `assistant_load_app` aparece como una parte de herramienta más.
 
 ## Bucle del agente (un turno)
-1. Valida configuración y límites; guarda el mensaje de la persona.
+1. Valida configuración y límites; guarda el mensaje de la persona. Un mensaje nuevo cancela las confirmaciones aún abiertas (resultado «no se confirmó», nada se ejecuta) y cierra como `expired` las vencidas.
 2. Herramientas del paso: alcance `<app>` → las de esa app; alcance `all` → `assistant_load_app` (herramienta interna: activa una app para el resto de la conversación, `conversations.ActiveModules`) más las de las apps activas. Siempre intersectadas con `VisibleToolsAsync` en **cada** paso (un permiso retirado entre pasos las quita).
 3. Prompt de sistema: reglas generales (abajo) + fecha, hora y zona + nombre de la persona + apps y qué hace cada una + `Instructions` y `AssistantGuide` de las apps activas. Historial recortado por presupuesto (≈ 60 000 tokens, estimados a 3,5 caracteres por token), siempre desde un turno completo y sin separar una llamada de su resultado.
 4. Hasta `MaxToolStepsPerTurn` pasos: se llama al proveedor en flujo; el texto se emite como `text_delta`; las llamadas se procesan **en orden y de a una**: nombre fuera del conjunto visible → resultado `denied` al modelo, sin ejecutar; `RequiresConfirmation` → se guarda una `pending_action` (argumentos tal cual los dio el modelo) y se emite `confirmation_required`, sin ejecutar; el resto se ejecuta con `InvokeAsync(..., confirmed: false)`. Los resultados al modelo se recortan a `MaxToolResultChars` con aviso explícito.

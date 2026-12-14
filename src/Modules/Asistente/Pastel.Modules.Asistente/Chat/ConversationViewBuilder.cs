@@ -12,7 +12,7 @@ internal sealed record TextPartView(string Text)
 
 internal sealed record ToolPartView(
     string ToolCallId, string Name, string Label, string Module, string Scope, JsonNode? Arguments,
-    string Status, string? Summary, Guid? ActionId, bool UndoAvailable)
+    string Status, string? Summary, Guid? ActionId, bool UndoAvailable, DateTimeOffset? ExpiresAt = null)
 {
     public string Type => "tool";
 }
@@ -135,6 +135,8 @@ internal static class ConversationViewBuilder
             { Status: ActionStatuses.Rejected } => ToolStatus.Rejected,
             _ => ToolStatus.Interrupted,
         };
-        return new ToolPartView(call.CallId, call.Name, tool.Label, tool.Module, tool.Scope, display, status, null, action?.Id, false);
+        return new ToolPartView(
+            call.CallId, call.Name, tool.Label, tool.Module, tool.Scope, display, status, null, action?.Id, false,
+            status == ToolStatus.PendingConfirmation ? action?.ExpiresAt : null);
     }
 }
