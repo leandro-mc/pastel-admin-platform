@@ -99,6 +99,28 @@ server {
         proxy_read_timeout 150s;
     }
 
+    # Asistente: el chat responde con un flujo SSE (`text/event-stream`, un `: ping` cada 15 s) que dura lo que dura el turno:
+    # varias llamadas al proveedor de IA (hasta 120 s cada una, Asistente:ProviderTimeoutSeconds) y herramientas. Sin
+    # búfer ni caché, y los 300 s cubren dos esperas largas seguidas (el tiempo de lectura corre entre dos lecturas, no
+    # por respuesta). `^~` evita que otro location con expresión regular lo capture. No lleva `gzip off`: `gzip_types`
+    # no incluye `text/event-stream`, así el flujo nunca se comprime y el JSON de las conversaciones sí. Los
+    # encabezados de seguridad se heredan del server (este location no declara `add_header`).
+    location ^~ /api/asistente/ {
+        proxy_pass http://api:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
     location /api/ {
         proxy_pass http://api:8080;
         proxy_http_version 1.1;
