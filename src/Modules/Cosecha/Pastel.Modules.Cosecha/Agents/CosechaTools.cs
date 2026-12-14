@@ -58,7 +58,7 @@ internal sealed partial class CosechaTools(
     IHttpContextAccessor http,
     IOptions<PublicBaseUrlOptions> publicBase)
 {
-    private const string VersionNote = "Para editar, «version» es la del último dato leído (0 al crear).";
+    private const string VersionNote = "«version»: la leída antes (0 al crear).";
 
     /// <summary>Origen de los enlaces que salen de la app (kit, baja de correo): el mismo cálculo que la API web.</summary>
     private string Origin() => MarketEndpoints.Origin(http.HttpContext!, publicBase.Value);

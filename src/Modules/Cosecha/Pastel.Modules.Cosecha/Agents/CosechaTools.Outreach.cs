@@ -30,12 +30,12 @@ internal sealed partial class CosechaTools
         Run(outreach.UpdateAsync(sequenceId, request, ct));
 
     [McpServerTool(Name = "cosecha_get_outreach_queue", ReadOnly = true), CosechaTool(AgentScope.Read, CosechaPermissions.MarketRead, "GET /market/outreach/queue")]
-    [Description("Cola de hoy: los pasos que tocan, con el mensaje ya redactado (enlace de baja incluido) y las verificaciones que los frenan (sin base legal, suprimido, sin dirección física, límite diario, pausa por rebotes). La app NO envía correos: la persona los envía desde su propio correo y luego los marca. Contiene datos de contacto.")]
+    [Description("Cola de hoy: los pasos que tocan, con el mensaje ya redactado (enlace de baja incluido) y las verificaciones que los frenan (sin base legal, suprimido, sin dirección física, límite diario, pausa por rebotes). La app NO envía correos: la persona los envía desde su correo y luego los marca. Trae datos de contacto.")]
     public Task<CallToolResult> GetOutreachQueue(CancellationToken ct) =>
         RunValue(outreach.QueueAsync(Origin(), ct));
 
     [McpServerTool(Name = "cosecha_record_outreach_step", Idempotent = false, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "POST /market/outreach/enrollments/{id}/step")]
-    [Description("Marca el resultado de un paso de la cola: «step» (índice del paso que toca, desde 0) y «outcome»: Sent u omitido (Skipped) avanzan la secuencia; Bounced, Replied, Unsubscribed o Complaint la detienen. Marque «Sent» SOLO cuando la persona confirme que ya lo envió; esta herramienta no envía nada y se rechaza si una verificación (base legal, supresión, límite) lo bloquea.")]
+    [Description("Marca el resultado de un paso de la cola: «step» (índice desde 0 del paso que toca) y «outcome». Sent y Skipped avanzan la secuencia; Bounced, Replied, Unsubscribed y Complaint la detienen. Marque «Sent» SOLO si la persona confirma que ya lo envió: esta herramienta no envía nada y se rechaza si una verificación (base legal, supresión, límite) lo bloquea.")]
     public Task<CallToolResult> RecordOutreachStep(Guid enrollmentId, StepOutcomeRequest request, CancellationToken ct) =>
         RunDone(outreach.RecordAsync(enrollmentId, request, Origin(), ct), "Paso registrado.");
 
@@ -50,7 +50,7 @@ internal sealed partial class CosechaTools
         RunValue(outreach.SenderAsync(ct));
 
     [McpServerTool(Name = "cosecha_save_sender", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "PUT /market/outreach/sender")]
-    [Description("Guarda el remitente: «name», «email», «organization», «physicalAddress» (obligatoria por ley en los correos de prospección) y «dkimSelector». Datos que da la persona; no los invente. " + VersionNote)]
+    [Description("Guarda el remitente: nombre, correo, organización, «physicalAddress» (obligatoria por ley en los correos de prospección) y «dkimSelector». Datos que da la persona; no los invente. " + VersionNote)]
     public Task<CallToolResult> SaveSender(SenderRequest request, CancellationToken ct) =>
         Run(outreach.SaveSenderAsync(request, ct));
 
