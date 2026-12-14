@@ -81,14 +81,14 @@ Errores previos a abrir el flujo (sin configuración, mensaje vacío o largo, l�
 `IChatProviderFactory.Create(provider, model, apiKey)` → `IChatClient` (`Microsoft.Extensions.AI.Abstractions`). Cada cliente: mensajes `system`/`user`/`assistant`/`tool` ↔ formato nativo, `ChatOptions.Tools` (`AIFunctionDeclaration` con el esquema JSON de la herramienta, **adaptado** a lo que cada proveedor admite, p. ej. sin `$ref` ni `oneOf` en Gemini), `ChatOptions.Instructions`, `MaxOutputTokens`; flujo SSE nativo → `ChatResponseUpdate` (texto, `FunctionCallContent` con argumentos completos, `UsageContent`); preserva campos opacos que el proveedor exige reenviar; mapea errores a `ProviderException` (`unauthorized`, `rate_limited` con `Retry-After`, `unreachable`, `timeout`, `bad_response`, `model_not_found`, `context_too_long`). Anthropic marca el prefijo estable (sistema + herramientas) con `cache_control`.
 
 ## Opciones (`Asistente:*`)
-`MaxUserMessageChars` 8000 · `MaxToolStepsPerTurn` 12 · `MaxToolResultChars` 24000 · `HistoryTokenBudget` 60000 · `MaxOutputTokens` 4096 · `MessagesPerMinute` 20 · `HeavyCallsPerMinute` 10 · `MaxConversations` 200 · `PendingActionMinutes` 30 · `RetentionDays` 90 · `ProviderTimeoutSeconds` 120. Validadas al arrancar.
+`MaxUserMessageChars` 8000 · `MaxToolStepsPerTurn` 12 · `MaxToolResultChars` 24000 · `HistoryTokenBudget` 60000 · `MaxOutputTokens` 4096 · `MessagesPerMinute` 20 · `HeavyCallsPerMinute` 10 · `MaxConversations` 200 · `PendingActionMinutes` 30 · `RetentionDays` 90 · `ProviderTimeoutSeconds` 120. Validadas al arrancar (`AsistenteOptionsValidator`: un valor fuera de rango impide iniciar).
 
 ## Códigos de error (mensajes en tuteo)
 | Estado | Códigos |
 |---|---|
 | 400 | `asistente.settings.{provider_invalid,model_invalid,key_required}`, `asistente.scope.invalid`, `asistente.message.{empty,too_long}`, `asistente.conversation.title_invalid` |
 | 404 | `asistente.{conversation,action,tool_call}.not_found` |
-| 409 | `asistente.settings.not_configured`, `asistente.settings.key_unreadable`, `asistente.action.{expired,already_decided}`, `asistente.undo.{unavailable,used}`, `asistente.conversation.too_many` |
+| 409 | `asistente.settings.not_configured`, `asistente.settings.key_unreadable`, `asistente.action.{expired,already_decided}`, `asistente.undo.{unavailable,used}`, `asistente.conversation.{too_many,busy}` (`busy`: ya hay un turno en curso en esa conversación) |
 | 429 | `asistente.rate_limited` |
 | 502/504 | `asistente.provider.{unauthorized,rate_limited,unreachable,timeout,bad_response,model_not_found,context_too_long}` |
 

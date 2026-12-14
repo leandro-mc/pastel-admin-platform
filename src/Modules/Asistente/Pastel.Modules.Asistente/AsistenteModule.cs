@@ -31,6 +31,7 @@ internal sealed class AsistenteModule : IPastelModule
     {
         services.AddPastelDbContext<AsistenteDbContext>(configuration, AsistenteDbContext.Schema);
         services.AddAssistantProviders();
+        services.AddAsistenteCore(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder api)
