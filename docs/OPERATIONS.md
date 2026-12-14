@@ -86,3 +86,36 @@ Reglas de seguridad: `docs/SECURITY.md`. Una dirección por aplicación: `https:
 - **Opcional** (`Agents__*`): `AccessTokenMinutes` (15), `RefreshTokenDays` (30), `GrantMaxDays` (180), `CodeSeconds` (60), `RequestsPerMinute` (120), `HeavyCallsPerMinute` (10) y `AllowedOrigins__0…` (claude.ai, claude.com).
 - **Borde:** el Worker (`run_worker_first`) y nginx reenvían `/mcp/*`, `/oauth/*`, `/.well-known/oauth-authorization-server` y `/.well-known/oauth-protected-resource/*` a la API; nginx no almacena la respuesta (flujo SSE) y da 150 s, como a `ai-run`. La migración `AddAgentAccess` solo agrega tablas (`identity.agent_*`).
 
+## 10. Asistente integrado (chat con IA propia)
+Producto: `docs/modules/ASISTENTE.md`; contrato (endpoints, flujo SSE y errores): `src/Modules/Asistente/MODULE.md`; seguridad: `docs/SECURITY.md`. Acceso con el rol `Asistente — Usuario` (activación propia). No lleva claves de IA en la configuración de la plataforma: cada persona guarda la suya en la app, cifrada con una clave derivada de `Jwt__SigningKey` (rotarla obliga a ingresarlas de nuevo: `asistente.settings.key_unreadable`). La API necesita la misma salida HTTPS a los proveedores que Huella (§6).
+
+**Opciones** `Asistente__*` (validadas al arrancar; la fuente es la sección «Opciones» del `MODULE.md`):
+| Opción | Defecto | Qué acota |
+|---|---|---|
+| `MaxUserMessageChars` | 8000 | Largo del mensaje de la persona |
+| `MaxToolStepsPerTurn` | 12 | Pasos con herramientas por turno |
+| `MaxToolResultChars` | 24000 | Resultado de una herramienta que ve el modelo |
+| `HistoryTokenBudget` | 60000 | Historial que se reenvía al proveedor |
+| `MaxOutputTokens` | 4096 | Respuesta del modelo por llamada |
+| `MessagesPerMinute` · `HeavyCallsPerMinute` | 20 · 10 | Mensajes por persona; llamadas «pesadas» (gastan la IA de Huella) |
+| `MaxConversations` | 200 | Conversaciones por persona |
+| `PendingActionMinutes` | 30 | Vigencia de una confirmación pendiente |
+| `RetentionDays` | 90 | Conservación de conversaciones desde su última actividad |
+| `ProviderTimeoutSeconds` | 120 | Tiempo máximo de cada llamada al proveedor |
+
+**Requisitos de streaming.** Cada turno es un flujo SSE (`POST /api/asistente/conversations/{id}/messages` y `…/actions/{id}/decision`) con `: ping` cada 15 s, `Cache-Control: no-store` y `X-Accel-Buffering: no`. Ningún salto puede almacenarlo en búfer, comprimirlo ni cortarlo mientras espera al proveedor (hasta 120 s por llamada, varias por turno).
+- **API:** no comprime respuestas.
+- **nginx (Docker):** `location ^~ /api/asistente/` de `deploy/nginx/default.conf.template`: sin búfer ni caché, HTTP/1.1 y 300 s de lectura y envío; el resto de `/api` sigue en 30 s. `gzip_types` no debe incluir `text/event-stream`.
+- **Cloudflare:** `/api/*` ya corre primero en el Worker, que devuelve la respuesta de la API sin leerla ni cambiarla; `deploy/cloudflare/worker.test.mjs` fija que el flujo llega en trozos con sus cabeceras y que cerrar la conexión cancela el turno. Cada mensaje y cada decisión cuenta para el tope diario de peticiones (§8). Los topes de CPU y de duración del plan gratuito para un flujo largo no se han verificado: contrástelos con la documentación vigente de Cloudflare.
+- **Render y Neon (§8):** un reinicio de Render corta el turno en curso (lo ya completo queda guardado y las confirmaciones pendientes sobreviven); tras una pausa de la API o de la base, la primera petición tarda.
+- El flujo de punta a punta (Cloudflare + Render + Neon) solo se prueba desplegado: estado en `docs/progress/ASISTENTE.md`.
+
+**«El chat se queda cargando».** En el navegador abra Red, la petición `messages` y la pestaña *EventStream*: separa «no llega nada» de «llega todo junto al final».
+| Qué se ve | Causa probable | Qué hacer |
+|---|---|---|
+| Los eventos llegan juntos al terminar el turno | Un salto almacena en búfer | Docker: `docker compose exec web nginx -T` debe mostrar `proxy_buffering off` en `/api/asistente/`. Producción: que `/api` siga pasando por el Worker y que nadie lea el cuerpo antes de devolverlo (`worker.test.mjs`) |
+| Se corta a los ~30 s con 504 (Docker) | La imagen `web` no trae el `location` del Asistente | Reconstruir `web` (§1) |
+| Se corta tras un tiempo fijo solo en producción, sin error del proveedor | El borde o Render cierran un flujo inactivo | Comprobar que llegan `turn_start` al abrir y un `: ping` cada 15 s; comparar con Docker local, donde solo interviene nginx |
+| Sin eventos y luego `asistente.provider.timeout` o `unreachable` | El proveedor tarda o la API no tiene salida | §6 (salida HTTPS) y `ProviderTimeoutSeconds` |
+| Primera petición muy lenta tras un rato sin uso | API o base dormidas | Esperar (§8: el cron mantiene la API; Neon duerme a los 5 min) |
+| El turno termina y pide una decisión | No está cargando: hay una confirmación pendiente (`done` con `pending_confirmation`) | Aprobar o rechazar la tarjeta; vence a los 30 min |
