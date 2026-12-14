@@ -83,7 +83,7 @@ La barra superior contiene **solo acciones globales entre aplicaciones** (patró
 ### 9.2 Qué hereda toda app y qué personaliza
 | Hereda (no se rediseña por app) | Personaliza cada app |
 |---|---|
-| Estructura, geometría, puntos de ruptura, plegado, barra inferior y menús | **Tokens de tema** claro y oscuro (`module-themes.css` o el archivo de la app), incluidos fondo, superficies, bordes y acentos |
+| Estructura, geometría, puntos de ruptura, plegado, barra inferior y menús; el ítem «Asistente» (primero del menú, solo con permiso y módulo presente) y «Accesos» (último), que agrega la plataforma | **Tokens de tema** claro y oscuro (`module-themes.css` o el archivo de la app), incluidos fondo, superficies, bordes y acentos |
 | Landmarks, enlace «Saltar al contenido», foco al `h1`, orden de teclado | Nombre, descripción corta, icono y orden en el manifiesto |
 | Control de app, ayuda, preferencias, cuenta, barra de ubicación (volver y migas) y modo desarrollador | Ítems de navegación: etiquetas, iconos, permisos y, si hay muchos, `group` |
 | Aviso de vista previa y pie | Composición y contenido de sus páginas; tipografía autoalojada; radios mediante `--shell-radius` |

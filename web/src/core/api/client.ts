@@ -226,6 +226,19 @@ export const api = {
   /** Descarga binaria (p. ej. un PDF) con la misma sesión, refresco y errores que el resto de la API. */
   blob: (path: string, options?: RequestOptions) =>
     readBlob({ method: "GET", path, ...options }),
+  /**
+   * POST cuya respuesta se lee como flujo (`text/event-stream`): mismo CSRF, refresco de sesión y errores que el resto,
+   * pero devuelve la `Response` sin consumir el cuerpo. No se reintenta y `timeoutMs` cubre todo el flujo.
+   */
+  stream: async (
+    path: string,
+    body?: unknown,
+    options?: RequestOptions,
+  ): Promise<Response> => {
+    const response = await execute({ method: "POST", path, body, ...options });
+    if (!response.ok) throw await problemFromResponse(response);
+    return response;
+  },
   /** Operaciones sin cuerpo de respuesta (204). */
   send: (
     method: Exclude<HttpMethod, "GET">,
