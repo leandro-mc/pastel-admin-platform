@@ -117,3 +117,54 @@ describe("core/api client", () => {
     expect(server.refreshCalls).toBe(0);
   });
 });
+
+describe("core/api client · stream", () => {
+  it("abre un POST con el token CSRF y devuelve la respuesta sin leerla", async () => {
+    const fetchMock = vi.fn<
+      (path: string, init?: RequestInit) => Promise<Response>
+    >(
+      async () =>
+        new Response("event: done\ndata: {}\n\n", {
+          status: 200,
+          headers: { "Content-Type": "text/event-stream" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await api.stream(
+      "/api/asistente/conversations/1/messages",
+      {
+        text: "hola",
+      },
+    );
+
+    expect(response.bodyUsed).toBe(false);
+    expect(await response.text()).toContain("event: done");
+    const init = fetchMock.mock.calls[0]![1]!;
+    expect(init.method).toBe("POST");
+    expect(init.credentials).toBe("include");
+    expect(new Headers(init.headers).get("X-CSRF-TOKEN")).toBe(
+      "token-de-prueba",
+    );
+    expect(JSON.parse(init.body as string)).toEqual({ text: "hola" });
+  });
+
+  it("un error HTTP se convierte en ApiError con su código y no se reintenta", async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ code: "asistente.rate_limited", detail: "Espera" }),
+          {
+            status: 429,
+            headers: { "Content-Type": "application/problem+json" },
+          },
+        ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      api.stream("/api/asistente/conversations/1/messages", { text: "x" }),
+    ).rejects.toMatchObject({ status: 429, code: "asistente.rate_limited" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

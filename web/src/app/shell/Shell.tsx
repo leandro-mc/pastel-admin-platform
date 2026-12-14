@@ -14,6 +14,7 @@ import {
 } from "../modules";
 import { routes } from "../routes";
 import { shellStrings, strings } from "../strings";
+import { appEntryNavItem, composeMenu } from "./appEntry";
 import BottomNav from "./BottomNav";
 import Footer from "./Footer";
 import { buildTrail, matchesPath, visibleNavItems } from "./navigation";
@@ -97,15 +98,18 @@ export default function Shell() {
     ? visibleNavItems(currentModule, hasPermission)
     : [];
   // «Accesos» lo aporta la plataforma a las apps con roles asignables, para quien administra cuentas.
-  const items =
+  const accessItem =
     currentModule &&
     hasPermission(MANAGE_ACCESS_PERMISSION) &&
     managed.data?.some((app) => app.code === currentModule.code)
-      ? [
-          ...ownItems,
-          { label: shellStrings.appAccess.nav, to: "accesos", icon: UserCog },
-        ]
-      : ownItems;
+      ? { label: shellStrings.appAccess.nav, to: "accesos", icon: UserCog }
+      : null;
+  // El Asistente (si el paquete lo incluye y la persona puede usarlo) es la primera opción del menú de cada app.
+  const entryItem = appEntryNavItem(currentModule, allModules, {
+    isAuthenticated: status === "authenticated",
+    hasPermission,
+  });
+  const items = composeMenu(ownItems, entryItem, accessItem);
   const hasBottomNav = items.length >= 2;
   const trail = buildTrail({
     pathname,

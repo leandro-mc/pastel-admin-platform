@@ -8,7 +8,7 @@
 | Proveedores (Gemini, OpenAI, Anthropic con herramientas y flujo) | `feat/asistente-providers` | pendiente |
 | Puente de herramientas en proceso (`IAssistantToolCatalog`) | `feat/asistente-tool-bridge` | hecho; por integrar |
 | Núcleo: datos, endpoints, bucle del agente, confirmaciones | `feat/asistente-core` | pendiente |
-| Frontend: módulo web, ruta por app, chat | `feat/asistente-web` | pendiente |
+| Frontend: módulo web, ruta por app, chat | `feat/asistente-web` | hecho contra el contrato; por verificar con el backend real |
 | Revisión de herramientas por app (Brisa, Balance, Ágora) | `feat/asistente-tools-a` | pendiente |
 | Revisión de herramientas por app (Cosecha, Huella) | `feat/asistente-tools-b` | pendiente |
 
