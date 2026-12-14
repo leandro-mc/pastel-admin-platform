@@ -18,7 +18,7 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 ## 3. Pendientes transversales
 - **Motor documental** (Typst, `Pastel.Documents`): lo usan Huella y Cosecha; quedan las fuentes autoalojadas de la interfaz y, en Ágora, la tarjeta para compartir.
 - **Catálogo persistente de aplicaciones.**
-- **Agentes de IA (MCP):** la base compartida (`Pastel.Agents`, aprobación en `/agentes`) está lista y solo Huella se expone; exponer otra app es sumar `AddAgentTools` en su módulo (`docs/SECURITY.md`). Pendientes de verificación: `docs/progress/PLATAFORMA.md`.
+- **Agentes de IA (MCP):** la base compartida (`Pastel.Agents`, aprobación en `/agentes`) está lista y las cinco apps se exponen (`/mcp/<app>`); exponer una nueva es sumar `AddAgentTools` en su módulo (`docs/SECURITY.md`). Pendientes de verificación: `docs/progress/PLATAFORMA.md`.
 - Decisiones abiertas por app: en el progreso de cada una. Registro de la investigación: rama `archive/modulos`.
 
 ## 4. Cómo continuar
