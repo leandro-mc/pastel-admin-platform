@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Pastel.Agents;
+using Pastel.Modules.Brisa.Agents;
 using Pastel.Modules.Brisa.Features;
 using Pastel.Modules.Brisa.Persistence;
 using Pastel.Platform.Modules;
@@ -28,6 +30,7 @@ internal sealed class BrisaModule : IPastelModule
     {
         services.AddPastelDbContext<BrisaDbContext>(configuration, BrisaDbContext.Schema);
         services.AddBrisaFeatures();
+        services.AddAgentTools<BrisaTools>(BrisaAgent.Definition);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder api) => BrisaEndpoints.Map(api);
