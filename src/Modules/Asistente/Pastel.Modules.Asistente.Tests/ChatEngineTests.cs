@@ -130,6 +130,37 @@ public sealed class ChatEngineReadWriteTests
     }
 
     [Fact]
+    public async Task The_days_usage_is_recorded_per_turn_in_utc_even_when_the_provider_fails()
+    {
+        var h = new Harness("brisa");
+        h.Client
+            .Step(new FunctionCallContent("c1", "brisa_list_tasks"), new UsageContent(new UsageDetails { InputTokenCount = 100, OutputTokenCount = 10 }))
+            .Step(new TextContent("Ok."), new UsageContent(new UsageDetails { InputTokenCount = 150, OutputTokenCount = 20 }));
+        await h.SendAsync("Hola");
+        var usage = Assert.Single(h.Store.Usage);
+        Assert.Equal((new DateOnly(2026, 12, 14), 250L, 30L, 2, 1), (usage.Day, usage.In, usage.Out, usage.Requests, usage.Calls));
+
+        h.Client.Raw(() => ScriptedClient.ThenThrow("Voy", new ProviderException("asistente.provider.unreachable", "Sin conexión.")));
+        await h.SendAsync("Otra vez");
+
+        Assert.Equal(2, h.Store.Usage.Count);
+        Assert.Equal((0L, 1, 0), (h.Store.Usage[1].In, h.Store.Usage[1].Requests, h.Store.Usage[1].Calls));
+    }
+
+    [Fact]
+    public async Task A_failure_recording_the_usage_never_breaks_the_turn()
+    {
+        var h = new Harness("brisa");
+        h.Store.FailUsage = true;
+        h.Client.Text("Hola.");
+
+        var sink = await h.SendAsync("Hola");
+
+        Assert.Equal("end", sink.Stop);
+        Assert.Equal("done", sink.Names[^1]);
+    }
+
+    [Fact]
     public async Task Duplicate_or_unsafe_call_ids_are_replaced_by_unique_ones()
     {
         var h = new Harness("brisa");

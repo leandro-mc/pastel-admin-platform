@@ -419,6 +419,8 @@ internal sealed class ChatEngine(
             await sink.SendAsync("usage", new { inputTokens = state.InputTokens, outputTokens = state.OutputTokens });
         }
 
+        await RecordUsageAsync(ctx, state);
+
         var pending = 0;
         try
         {
@@ -430,6 +432,25 @@ internal sealed class ChatEngine(
         }
 
         await sink.SendAsync("done", new { stopReason = stop, pendingActions = pending });
+    }
+
+    /// <summary>Suma lo del turno al consumo del día (UTC) de la persona; es informativo, así que un fallo se registra y no afecta al turno.</summary>
+    private async Task RecordUsageAsync(TurnContext ctx, TurnState state)
+    {
+        if (state.Requests == 0 && state.ToolCalls == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await store.AddUsageAsync(
+                ctx.OwnerId, DateOnly.FromDateTime(clock.UtcNow.UtcDateTime), state.InputTokens, state.OutputTokens, state.Requests, state.ToolCalls, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo registrar el consumo del día del asistente");
+        }
     }
 
     private async Task SavePartialTextAsync(TurnContext ctx, TurnState state, StepAccumulator step)

@@ -28,6 +28,8 @@ internal sealed class InMemoryChatStore : IChatStore
 
     public List<(DateOnly Day, long In, long Out, int Requests, int Calls)> Usage { get; } = [];
 
+    public bool FailUsage { get; set; }
+
     public Task<Conversation?> GetConversationAsync(Guid owner, Guid conversationId, CancellationToken cancellationToken) =>
         Task.FromResult(Conversation is { } c && c.OwnerId == owner && c.Id == conversationId ? c : null);
 
@@ -111,6 +113,11 @@ internal sealed class InMemoryChatStore : IChatStore
 
     public Task AddUsageAsync(Guid owner, DateOnly day, long inputTokens, long outputTokens, int requests, int toolCalls, CancellationToken cancellationToken)
     {
+        if (FailUsage)
+        {
+            throw new InvalidOperationException("El registro del consumo falló a propósito.");
+        }
+
         Usage.Add((day, inputTokens, outputTokens, requests, toolCalls));
         return Task.CompletedTask;
     }

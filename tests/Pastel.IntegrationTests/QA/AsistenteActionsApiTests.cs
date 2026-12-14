@@ -78,6 +78,34 @@ public sealed class AsistenteActionsApiTests(AsistenteApiFactory factory) : ICla
     }
 
     [RequiresPostgresFact]
+    public async Task Two_simultaneous_approvals_run_the_tool_exactly_once()
+    {
+        var actors = await AsistenteActors.ForAsync(factory);
+        Catalog.Reset();
+        var (conversation, action, taskId, script, _) = await PendingDeleteAsync(actors.A, actors.AId, "Doble clic " + Guid.NewGuid().ToString("N")[..6]);
+        script.Text("Listo.");
+        var path = $"{Api}/conversations/{conversation}/actions/{action}/decision";
+
+        // Un solo token CSRF para las dos peticiones: pedirlo en paralelo con la misma cookie las invalidaría entre sí.
+        var token = await QaSupport.CsrfTokenAsync(actors.A);
+        async Task<HttpStatusCode> ApproveAsync()
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = System.Net.Http.Json.JsonContent.Create(new { decision = "approve" }) };
+            request.Headers.Add("X-CSRF-TOKEN", token);
+            using var response = await actors.A.SendAsync(request);
+            await response.Content.ReadAsStringAsync();
+            return response.StatusCode;
+        }
+
+        var statuses = await Task.WhenAll(ApproveAsync(), ApproveAsync());
+
+        // Uno ejecuta; el otro choca con el turno en curso o con la decisión ya tomada (409): nunca se ejecuta dos veces.
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Conflict], statuses.Order().ToArray());
+        Assert.Single(Catalog.Calls, c => c.Owner == actors.AId && c.Name == "brisa_delete_task");
+        Assert.DoesNotContain(Catalog.TasksOf(actors.AId), t => t.Id == taskId);
+    }
+
+    [RequiresPostgresFact]
     public async Task Rejecting_never_runs_the_tool_and_tells_the_model_the_person_cancelled()
     {
         var actors = await AsistenteActors.ForAsync(factory);
