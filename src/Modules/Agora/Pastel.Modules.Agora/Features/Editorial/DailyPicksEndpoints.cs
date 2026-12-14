@@ -28,7 +28,7 @@ internal static class DailyPicksEndpoints
         EditorialSupport.Manage(editorial.MapPut("/daily-picks", ReplaceAsync));
     }
 
-    private static async Task<IResult> GetAsync(AgoraDbContext db, IOptions<AgoraOptions> options, CancellationToken cancellationToken) =>
+    internal static async Task<IResult> GetAsync(AgoraDbContext db, IOptions<AgoraOptions> options, CancellationToken cancellationToken) =>
         Results.Json(await CurrentAsync(db, options, cancellationToken));
 
     private static async Task<List<ArticleCardDto>> CurrentAsync(AgoraDbContext db, IOptions<AgoraOptions> options, CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ internal static class DailyPicksEndpoints
         return await ArticleProjection.CardsAsync(db, options.Value, picks, cancellationToken);
     }
 
-    private static async Task<IResult> ReplaceAsync(
+    internal static async Task<IResult> ReplaceAsync(
         DailyPicksRequest request,
         AgoraDbContext db,
         ICurrentUser user,

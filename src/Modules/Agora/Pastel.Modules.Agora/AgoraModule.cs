@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Pastel.Agents;
+using Pastel.Modules.Agora.Agents;
 using Pastel.Modules.Agora.Common;
 using Pastel.Modules.Agora.Features;
 using Pastel.Modules.Agora.Features.Share;
@@ -37,6 +39,7 @@ internal sealed class AgoraModule : IPastelModule
         services.AddPastelDbContext<AgoraDbContext>(configuration, AgoraDbContext.Schema);
         services.Configure<AgoraOptions>(configuration.GetSection(AgoraOptions.SectionName));
         services.AddAgoraRateLimits();
+        services.AddAgentTools<AgoraTools>(AgoraAgent.Definition);
 
         // La tarjeta PNG depende de CCR-2 (Pastel.Documents): mientras no exista, no hay imagen. Otra implementación la reemplaza.
         services.TryAddSingleton<IShareCardRenderer, UnavailableShareCardRenderer>();

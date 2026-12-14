@@ -35,7 +35,7 @@ internal static class ReactionAndReportEndpoints
             .RequirePermission(AgoraPermissions.SavedManage).RequireRateLimiting(AgoraRateLimits.Interaction);
     }
 
-    private static async Task<IResult> ReactAsync(
+    internal static async Task<IResult> ReactAsync(
         string slug, string kind, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -62,7 +62,7 @@ internal static class ReactionAndReportEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> RemoveReactionAsync(
+    internal static async Task<IResult> RemoveReactionAsync(
         string slug, string kind, AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -84,7 +84,7 @@ internal static class ReactionAndReportEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> ReportAsync(
+    internal static async Task<IResult> ReportAsync(
         string slug, ErrorReportRequest request, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))

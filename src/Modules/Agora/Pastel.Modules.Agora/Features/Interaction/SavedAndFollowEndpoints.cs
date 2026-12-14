@@ -45,7 +45,7 @@ internal static class SavedAndFollowEndpoints
     private static void Protect(RouteHandlerBuilder builder) =>
         builder.RequirePermission(AgoraPermissions.SavedManage).RequireRateLimiting(AgoraRateLimits.Interaction);
 
-    private static async Task<IResult> ListSavedAsync(
+    internal static async Task<IResult> ListSavedAsync(
         [AsParameters] PageQuery query, AgoraDbContext db, ICurrentUser user, IOptions<AgoraOptions> options, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -66,7 +66,7 @@ internal static class SavedAndFollowEndpoints
         return Results.Json(new PagedResult<ArticleCardDto>(cards, paging.Page, paging.PageSize, total));
     }
 
-    private static async Task<IResult> ListSavedSlugsAsync(AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> ListSavedSlugsAsync(AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
         {
@@ -82,7 +82,7 @@ internal static class SavedAndFollowEndpoints
         return Results.Json(new SavedSlugsDto(slugs));
     }
 
-    private static async Task<IResult> ListFollowedAsync(AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> ListFollowedAsync(AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
         {
@@ -99,7 +99,7 @@ internal static class SavedAndFollowEndpoints
         return Results.Json(new FollowedDto(slugs));
     }
 
-    private static async Task<IResult> ViewerAsync(
+    internal static async Task<IResult> ViewerAsync(
         string slug, AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -122,7 +122,7 @@ internal static class SavedAndFollowEndpoints
         return Results.Json(new ViewerDto(saved, reactions.Select(r => Wire.Of(r)).ToList(), following));
     }
 
-    private static async Task<IResult> SaveAsync(
+    internal static async Task<IResult> SaveAsync(
         string slug, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -181,7 +181,7 @@ internal static class SavedAndFollowEndpoints
     /// <summary>Lo leído se olvida pasado este tiempo: solo sirve para no repetir lo reciente.</summary>
     public static readonly TimeSpan ViewRetention = TimeSpan.FromDays(90);
 
-    private static async Task<IResult> UnsaveAsync(
+    internal static async Task<IResult> UnsaveAsync(
         string slug, AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -199,7 +199,7 @@ internal static class SavedAndFollowEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> FollowAsync(
+    internal static async Task<IResult> FollowAsync(
         string slug, AgoraDbContext db, ICurrentUser user, IClock clock, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))
@@ -222,7 +222,7 @@ internal static class SavedAndFollowEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> UnfollowAsync(
+    internal static async Task<IResult> UnfollowAsync(
         string slug, AgoraDbContext db, ICurrentUser user, HttpContext http, CancellationToken cancellationToken)
     {
         if (!InteractionSupport.TryGetUser(user, http, out var userId, out var failure))

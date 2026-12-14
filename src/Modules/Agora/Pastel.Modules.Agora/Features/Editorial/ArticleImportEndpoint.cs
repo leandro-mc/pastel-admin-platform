@@ -91,7 +91,7 @@ internal static class ArticleImportEndpoint
 
     private sealed record Context(AgoraDbContext Db, Guid UserId, string AuthorName, DateTimeOffset Now, bool DryRun, bool Publish);
 
-    private static async Task<IResult> ImportAsync(
+    internal static async Task<IResult> ImportAsync(
         ImportRequest request,
         AgoraDbContext db,
         ICurrentUser user,

@@ -99,7 +99,7 @@ internal static class NewsImportEndpoint
 
     private sealed record Known(HashSet<string> Headlines, HashSet<string> Urls, Dictionary<string, string> Topics);
 
-    private static async Task<IResult> ImportAsync(
+    internal static async Task<IResult> ImportAsync(
         NewsImportRequest request,
         AgoraDbContext db,
         ICurrentUser user,
@@ -289,7 +289,7 @@ internal static class NewsImportEndpoint
     private static NewsImportItemResult Rejected(int index, string? headline, string status, FieldErrors errors) =>
         new(index, headline ?? string.Empty, status, null, null, null, null, null, null, false, null, errors.ToDictionary(), []);
 
-    private static async Task<IResult> CatalogAsync(
+    internal static async Task<IResult> CatalogAsync(
         AgoraDbContext db, IClock clock, IOptions<AgoraOptions> options, CancellationToken cancellationToken)
     {
         var sample = await db.NewsLinks.AsNoTracking()

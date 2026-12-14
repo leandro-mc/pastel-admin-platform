@@ -1,6 +1,6 @@
 # Progreso — Ágora
 
-Estado actual (no es un diario). Actualizado: 2026-12-07.
+Estado actual (no es un diario). Actualizado: 2026-12-14.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), en `dev` desde el 2026-11-29 (PR #47). Prototipo y material inicial en `archive/modulos`.
@@ -14,6 +14,7 @@ Estado actual (no es un diario). Actualizado: 2026-12-07.
 - **Flujo por tandas** (2026-12-07, `feat/agora-improvements`): Inicio y Explorar cargan de a 10 con cursor (`GET /feed`, sin `OFFSET` ni conteo repetido), conservan lo cargado y el lugar al volver de una pieza; Guardados de a 10 con la página en la dirección; los videos de YouTube y Vimeo retoman el segundo. Compila (API, pruebas y `tsc`); `/feed` probado a mano contra PostgreSQL (sin repetidas ni saltos, serie en orden, cursor inválido 400) y la pantalla en Chromium contra la API local (tandas, lugar al volver, Guardados, video retomado). Pruebas pasadas el 2026-12-07: unitarias de Ágora (84), HTTP con PostgreSQL (21, entre ellas el flujo) y Vitest de Ágora (33), más ESLint, Prettier y `check-design` sobre lo cambiado.
 - **Inicio mezclado** (2026-12-07, `feat/agora-improvements`): lo nuevo (72 h) primero y en otro orden en cada carga, variedad de tema y serie, temas seguidos con más peso y lo ya leído (12 s abierta, guardado o marcado) al final; tabla `article_views` (migración `AddArticleViews`). Compila (API, pruebas y `tsc`); unitarias de Ágora 91/91 (`FeedRankingTests` 25 veces seguidas), a mano contra la API local (3 semillas, 87 piezas sin repetir) y 10 comprobaciones en Chromium (recargar, volver, Explorar por fecha, marca de lectura). Por verificar: la prueba HTTP nueva de `AgoraApiTests` (escrita, sin ejecutar).
 - **Importar noticias de actualidad** (2026-12-07, `feat/agora-improvements`): pestaña «Importar noticias» (`agora.content.import` + `agora.content.manage`). Fuentes oficiales de Costa Rica (`.go.cr`, `.ac.cr` y una lista) **y prensa costarricense confiable** (lista cerrada), comprobadas por el servidor (`NewsSources`; `Agora__News__ExtraOfficialHosts` y `Agora__News__ExtraPressHosts` suman dominios), con duplicados omitidos, fechas acotadas y «Revisar sin importar». El prompt trae los temas en seguimiento con su última fecha para buscar lo posterior y dice qué hacer si la IA no logra abrir los sitios; instrucciones guardadas aparte (`kind`, migración `AddBriefKind`). Compila (API, pruebas y `tsc`); `NewsSourcesTests` 63/63 y los Vitest de importación pasaron. Por verificar: la prueba HTTP nueva de `AgoraApiTests` (escrita, sin ejecutar), ESLint y Prettier.
+- **Agentes de IA (MCP)** (2026-12-14, `feat/agora-agents`): `/mcp/agora` con 46 herramientas (14 `read`, 28 `write`, 4 `delete`; `Heavy` solo las dos importaciones), envolturas de los mismos manejadores de la web y con el permiso exacto de cada ruta; sin endpoints anónimos ni `seen` (detalle en `MODULE.md`). Compila toda la solución (0 advertencias); unitarias de Ágora 163/163 (9 nuevas), arquitectura 9/9, `dotnet format` limpio y `AgoraAgentsTests` 15/15 con PostgreSQL, junto con `AgoraApiTests` y `AgentsMcpTests`. Por verificar: con un cliente MCP real; `AgentsMcpTests.Discovery_documents…` (de Huella) afirma que `mcp/agora` no existe y falla ahora que existe (una línea, fuera de este módulo).
 
 ## Última validación completa
 2026-11-28, antes del rediseño: pruebas unitarias, HTTP con PostgreSQL, arquitectura, Vitest, `tsc`, `check-design` y fronteras en verde. Lo posterior se verificó compilando y con pruebas a mano en Chrome y Firefox.
@@ -34,3 +35,4 @@ Estado actual (no es un diario). Actualizado: 2026-12-07.
 - Texto de la política de correcciones (condición de lanzamiento).
 - Número de revisores (¿por tema?, ¿editable en administración?), si se paga la revisión, edad mínima y apelación.
 - ¿Los editores ven contadores de reacciones? ¿Cómo se envía el resumen semanal (F2)?
+- Agentes de IA: ¿se expone la lectura pública de piezas (hoy un agente solo de revisión no ve el cuerpo) y `agora_verify_article`, que sella a nombre de la persona?
