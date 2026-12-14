@@ -97,7 +97,7 @@ internal sealed class AgentGateway(
         {
             var result = await next(context, cancellationToken);
             var failed = result.IsError == true;
-            await RecordAsync(access, name, declaration.Scope, failed ? "error" : "ok", failed ? ErrorCodeOf(result) : null, (int)watch.ElapsedMilliseconds, http);
+            await RecordAsync(access, name, declaration.Scope, failed ? "error" : "ok", failed ? AgentResults.ErrorCodeOf(result) : null, (int)watch.ElapsedMilliseconds, http);
             return result;
         }
         catch (OperationCanceledException)
@@ -131,25 +131,6 @@ internal sealed class AgentGateway(
         {
             // La actividad es informativa: su fallo no debe impedir ni deshacer lo que el agente ya hizo.
             logger.LogError(ex, "No se pudo registrar la actividad del agente");
-        }
-    }
-
-    private static string? ErrorCodeOf(CallToolResult result)
-    {
-        var text = (result.Content.OfType<TextContentBlock>().FirstOrDefault())?.Text;
-        if (text is null)
-        {
-            return null;
-        }
-
-        try
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(text);
-            return doc.RootElement.TryGetProperty("error", out var error) && error.TryGetProperty("code", out var code) ? code.GetString() : null;
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            return null;
         }
     }
 

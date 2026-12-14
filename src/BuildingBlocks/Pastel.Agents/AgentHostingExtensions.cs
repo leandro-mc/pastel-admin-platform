@@ -22,28 +22,25 @@ public static class AgentHostingExtensions
 
     /// <summary>
     /// Declara la superficie de agentes de una aplicación y registra su clase de herramientas (<c>[McpServerToolType]</c>, cada
-    /// método con <c>[McpServerTool]</c> y una marca <see cref="AgentToolAttribute"/>). Una herramienta sin la marca no se sirve.
+    /// método con <c>[McpServerTool]</c> con nombre propio y una marca <see cref="AgentToolAttribute"/>). Una herramienta sin la
+    /// marca no se sirve. La misma clase alimenta el catálogo del asistente integrado (<see cref="IAssistantToolCatalog"/>).
     /// </summary>
     public static IServiceCollection AddAgentTools<TTools>(this IServiceCollection services, AgentModuleDefinition module)
         where TTools : class
     {
-        foreach (var method in typeof(TTools).GetMethods().Where(m => m.GetCustomAttributes(typeof(McpServerToolAttribute), false).Length > 0))
+        var declared = AgentToolDiscovery.Declared(typeof(TTools), module);
+        var registered = services.Where(d => !d.IsKeyedService && d.ServiceType == typeof(AgentToolSource));
+        foreach (var other in registered.Select(d => d.ImplementationInstance).OfType<AgentToolSource>().Where(s => s.ToolType != typeof(TTools)))
         {
-            if (method.GetCustomAttributes(typeof(AgentToolAttribute), false).SingleOrDefault() is not AgentToolAttribute declared
-                || declared.Module != module.Code || !AgentScope.IsKnown(declared.Scope))
+            var names = AgentToolDiscovery.Declared(other.ToolType, other.Module).Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
+            if (declared.FirstOrDefault(t => names.Contains(t.Name)) is { } repeated)
             {
-                throw new InvalidOperationException(
-                    $"La herramienta {typeof(TTools).Name}.{method.Name} debe declarar su aplicación ({module.Code}) y su nivel con [AgentTool]. Sin eso no se expone.");
-            }
-
-            if (declared.Permission is { } permission ? !module.CanRequire(declared.Scope, permission) : declared.Scope != AgentScope.Read && module.PermissionsFor(declared.Scope).Count != 1)
-            {
-                throw new InvalidOperationException(
-                    $"La herramienta {typeof(TTools).Name}.{method.Name} debe declarar un permiso exacto del nivel «{declared.Scope}» de {module.Code} (Permission), y ese permiso debe estar en la definición del módulo.");
+                throw new InvalidOperationException($"El nombre de herramienta «{repeated.Name}» de {typeof(TTools).Name} ya lo usa {other.ToolType.Name}.");
             }
         }
 
         services.AddSingleton(module);
+        services.AddSingleton(new AgentToolSource(typeof(TTools), module));
         services.AddMcpServer().WithTools<TTools>();
         return services;
     }
@@ -61,6 +58,7 @@ public static class AgentHostingExtensions
             .Validate(x => x.HeavyCallsPerMinute is >= 1 and <= 100, "Agents:HeavyCallsPerMinute debe estar entre 1 y 100.")
             .ValidateOnStart();
 
+        services.AddAssistantToolCatalog();
         services.AddSingleton<AgentModuleCatalog>();
         services.AddSingleton<AgentUrls>();
         services.AddSingleton<GrantCallLimiter>();

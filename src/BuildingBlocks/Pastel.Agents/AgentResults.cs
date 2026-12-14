@@ -57,4 +57,24 @@ public static class AgentResults
     };
 
     public static CallToolResult Denied(string code, string message) => Fail(Error.Forbidden(code, message));
+
+    /// <summary>El código estable (<c>error.code</c>) de un resultado de <see cref="Fail"/>; nulo si el texto no tiene esa forma.</summary>
+    internal static string? ErrorCodeOf(CallToolResult result)
+    {
+        var text = result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text;
+        if (text is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(text);
+            return doc.RootElement.TryGetProperty("error", out var error) && error.TryGetProperty("code", out var code) ? code.GetString() : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 }
