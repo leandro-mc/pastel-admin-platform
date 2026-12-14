@@ -252,3 +252,125 @@ test("wrangler.jsonc ejecuta el Worker primero exactamente en las rutas que este
     );
   }
 });
+
+// --- Asistente: flujo SSE (POST /api/asistente/conversations/{id}/messages y /actions/{id}/decision) ---
+
+const SSE_HEADERS = { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" };
+const CONVERSATION = "019b0000-0000-7000-8000-000000000001";
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+/** Un flujo SSE que la prueba controla a mano: así se ve si el Worker lo deja pasar trozo a trozo o lo espera entero. */
+function controlledSse(headers = SSE_HEADERS) {
+  let controller;
+  let cancelled = false;
+  const body = new ReadableStream({
+    start: (c) => (controller = c),
+    cancel: () => {
+      cancelled = true;
+    },
+  });
+  return {
+    response: new Response(body, { headers }),
+    send: (text) => controller.enqueue(encoder.encode(text)),
+    close: () => controller.close(),
+    wasCancelled: () => cancelled,
+  };
+}
+
+/** Falla con un mensaje claro (en lugar de colgar la prueba) si el Worker retiene el trozo hasta que termine el flujo. */
+async function nextChunk(reader) {
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("el Worker retuvo el flujo: no llegó el trozo")), 1000).unref());
+  const { value, done } = await Promise.race([reader.read(), timeout]);
+  return done ? null : decoder.decode(value);
+}
+
+async function withFetch(replacement, run) {
+  const original = globalThis.fetch;
+  globalThis.fetch = replacement;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = original;
+  }
+}
+
+test("el flujo SSE del Asistente llega trozo a trozo, antes de que termine, y con sus cabeceras intactas", async () => {
+  const upstream = controlledSse();
+  await withFetch(async () => upstream.response, async () => {
+    const request = new Request(`https://pastel.example/api/asistente/conversations/${CONVERSATION}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ text: "hola" }),
+    });
+    const response = await worker.fetch(request, env);
+    // Las cabeceras ya están aquí y el flujo sigue abierto: el Worker no esperó el cuerpo.
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Content-Type"), "text/event-stream; charset=utf-8");
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("X-Accel-Buffering"), "no");
+    assert.equal(response.headers.get("Content-Encoding"), null);
+    assert.equal(response.headers.get("Content-Length"), null);
+
+    const reader = response.body.getReader();
+    for (const chunk of [": ping\n\n", 'event: text_delta\ndata: {"messageId":"m1","text":"Ho"}\n\n', 'event: text_delta\ndata: {"messageId":"m1","text":"la"}\n\n']) {
+      upstream.send(chunk);
+      assert.equal(await nextChunk(reader), chunk); // cada trozo llega solo, sin juntarse con los demás ni esperar al cierre
+    }
+    upstream.close();
+    assert.equal(await nextChunk(reader), null);
+  });
+});
+
+test("si la persona cierra la conexión, la cancelación llega a la API (el turno se cancela)", async () => {
+  const upstream = controlledSse();
+  await withFetch(async () => upstream.response, async () => {
+    const response = await worker.fetch(new Request(`https://pastel.example/api/asistente/conversations/${CONVERSATION}/messages`, { method: "POST", body: "{}" }), env);
+    const reader = response.body.getReader();
+    upstream.send(": ping\n\n");
+    assert.equal(await nextChunk(reader), ": ping\n\n");
+    await reader.cancel();
+    assert.equal(upstream.wasCancelled(), true);
+  });
+});
+
+test("los mensajes y las decisiones del Asistente llegan a la API con la sesión, el CSRF y el cuerpo intactos", async () => {
+  for (const path of [`/api/asistente/conversations/${CONVERSATION}/messages`, `/api/asistente/conversations/${CONVERSATION}/actions/019b0000-0000-7000-8000-000000000002/decision`]) {
+    const seen = [];
+    await withFetch(
+      async (request) => {
+        seen.push({ request, body: await request.clone().text() });
+        return new Response("{}", { status: 429, headers: { "Content-Type": "application/problem+json", "Retry-After": "12" } });
+      },
+      async () => {
+        const body = JSON.stringify({ text: "anota que pagué la cena" });
+        const request = new Request(`https://pastel.example${path}?x=1`, {
+          method: "POST",
+          body,
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "text/event-stream",
+            Cookie: "__Host-pastel_session=abc",
+            "X-CSRF-TOKEN": "csrf-1",
+            "CF-Connecting-IP": "203.0.113.9",
+            "X-Forwarded-For": "1.2.3.4",
+          },
+        });
+        const response = await worker.fetch(request, env);
+        const { request: forwarded, body: forwardedBody } = seen.at(-1);
+        assert.equal(forwarded.url, `https://pastel-api.example.com${path}?x=1`);
+        assert.equal(forwarded.method, "POST");
+        assert.equal(forwardedBody, body);
+        assert.equal(forwarded.headers.get("Accept"), "text/event-stream");
+        assert.equal(forwarded.headers.get("Cookie"), "__Host-pastel_session=abc");
+        assert.equal(forwarded.headers.get("X-CSRF-TOKEN"), "csrf-1");
+        assert.equal(forwarded.headers.get("X-Pastel-Edge-Secret"), env.EDGE_SECRET);
+        assert.equal(forwarded.headers.get("X-Pastel-Client-Ip"), "203.0.113.9");
+        assert.equal(forwarded.headers.get("X-Forwarded-For"), null);
+        // Los errores previos al flujo (límite de frecuencia, etc.) pasan sin cambios, y el borde no añade caché propia.
+        assert.equal(response.status, 429);
+        assert.equal(response.headers.get("Retry-After"), "12");
+        assert.equal(response.headers.get("Cache-Control"), null);
+      },
+    );
+  }
+});

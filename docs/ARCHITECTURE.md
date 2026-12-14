@@ -10,7 +10,7 @@ Monolito modular: un proceso, una base PostgreSQL y un esquema por módulo; **m�
 
 1. Un módulo **no referencia** el interior de otro. Solo puede usar `Pastel.SharedKernel`, `Pastel.Platform`, `Pastel.Documents` (motor documental), `Pastel.Agents` (acceso de agentes de IA, `docs/SECURITY.md`) y, si existe, el `*.Contracts` del otro módulo.
 2. Los tipos son `internal` por defecto. Lo público de un módulo vive en su `*.Contracts`.
-3. Un esquema por módulo (`identity`, `brisa`, `balance`, `agora`, `cosecha`, `huella`). **Sin claves foráneas ni joins entre esquemas**; se referencia por ID.
+3. Un esquema por módulo (`identity`, `brisa`, `balance`, `agora`, `cosecha`, `huella`, `asistente`). **Sin claves foráneas ni joins entre esquemas**; se referencia por ID.
 4. `Pastel.Platform`, `Pastel.SharedKernel`, `Pastel.Documents` y `Pastel.Agents` **no referencian módulos**. `Pastel.Host` no contiene reglas de negocio.
 5. Todo permiso funcional de una aplicación empieza con el código del módulo: `cosecha.orders.manage`. Identity puede declarar permisos transversales de plataforma bajo el grupo `platform` y el prefijo `platform.*`; esos permisos son reservados y no se conceden desde la administración de roles de una aplicación.
 6. Frontend: `web/src/modules/<m>` solo importa de `@/core/*`. `core` y `app` solo conocen los módulos por el manifiesto generado.
@@ -39,9 +39,10 @@ pastel/
 │   │   ├── Pastel.Platform/            # IPastelModule, ICurrentUser, permisos, auditoría, migrador
 │   │   ├── Pastel.Documents/           # CCR-2: IDocumentRenderer (Typst como proceso acotado) y fuentes autoalojadas
 │   │   └── Pastel.Agents/              # MCP + OAuth 2.1 para agentes de IA: protocolo, puerta de herramientas y límites
-│   │                                   #   (un módulo suma `AddAgentTools<T>`; el almacén lo implementa Identity)
+│   │                                   #   (un módulo suma `AddAgentTools<T>`; el almacén lo implementa Identity;
+│   │                                   #   `IAssistantToolCatalog` da esas mismas herramientas, en proceso, al módulo Asistente)
 │   └── Modules/
-│       ├── Identity/   Brisa/   Balance/   Agora/   Cosecha/   Huella/
+│       ├── Identity/   Brisa/   Balance/   Agora/   Cosecha/   Huella/   Asistente/
 ├── tests/
 │   ├── Pastel.ArchitectureTests/       # fronteras, permisos, estructura de módulos
 │   ├── Pastel.IntegrationTests/        # Foundation/ (Build, Fase 0) y QA/<M>/ (QA); PostgreSQL real
@@ -101,10 +102,10 @@ public interface IPastelModule
 
 ## 5. Datos y migraciones
 
-- Una sola instancia PostgreSQL; esquemas `identity`, `brisa`, `balance`, `agora`, `cosecha`, `huella`.
+- Una sola instancia PostgreSQL; esquemas `identity`, `brisa`, `balance`, `agora`, `cosecha`, `huella`, `asistente`.
 - Cada `DbContext`: `HasDefaultSchema("<code>")` y `MigrationsHistoryTable("__EFMigrationsHistory", "<code>")`. Migraciones dentro del proyecto del módulo:
   `dotnet ef migrations add Nombre --project src/Modules/<M>/Pastel.Modules.<M> --startup-project src/Host/Pastel.Host --context <M>DbContext`
-- El host migra en el orden de `IPastelModule.Order`. Se conserva `Database:ApplyMigrationsAtStartup` (con un solo nodo es correcto; con réplicas habría que pasar a un trabajo de migración aparte).
+- El host migra en el orden de `IPastelModule.Order` (Identity 0, Brisa 10, Balance 20, Ágora 30, Cosecha 40, Huella 50, Asistente 60). Se conserva `Database:ApplyMigrationsAtStartup` (con un solo nodo es correcto; con réplicas habría que pasar a un trabajo de migración aparte).
 - Identificadores: las claves de entidad son `Guid` v7 que asigna el servidor con `Guid.CreateVersion7()` en la propiedad `Id` de la entidad (el orden por tiempo mantiene compactos los índices de PostgreSQL). Lo secreto o impredecible (refresh tokens, token CSRF, contraseñas temporales con `RandomNumberGenerator`; el `jti` del JWT con `Guid.NewGuid()`) no es una clave y sigue siendo aleatorio. Un v7 deja ver su fecha de creación: nunca se usa como secreto ni como credencial, y la autorización no depende de que un identificador sea inadivinable.
 - Identificadores desde el cliente: **hoy no existen**; ningún endpoint acepta un `Id` propuesto por el cliente ni hay generador de GUID en el frontend. Si un módulo lo necesita (p. ej. Brisa al sincronizar sin conexión), lo diseña y documenta en su `MODULE.md` o en `DECISIONS.md`.
 - Fechas en UTC (`timestamptz`). Dinero en `numeric(18,2)` con moneda explícita.
