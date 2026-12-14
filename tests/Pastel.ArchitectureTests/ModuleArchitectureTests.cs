@@ -171,7 +171,7 @@ public sealed class ModuleArchitectureTests
     }
 
     [Fact]
-    public void EveryAgentToolIsMarkedWithItsModuleAndLevelAndOnlyHuellaIsExposedForNow()
+    public void EveryAgentToolIsMarkedWithItsModuleAndLevelAndOnlyApprovedModulesAreExposed()
     {
         var exposed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var module in ModuleLoader.Load())
@@ -188,12 +188,16 @@ public sealed class ModuleArchitectureTests
                 Assert.True(marks.Length == 1, $"{module.Code}: {tool.DeclaringType?.Name}.{tool.Name} debe declarar su nivel con [AgentTool].");
                 Assert.Equal(module.Code, marks[0].Module);
                 Assert.True(Pastel.Agents.AgentScope.IsKnown(marks[0].Scope));
+                Assert.StartsWith(module.Code + "_", tool.GetCustomAttributes(typeof(ModelContextProtocol.Server.McpServerToolAttribute), inherit: false)
+                    .Cast<ModelContextProtocol.Server.McpServerToolAttribute>().Single().Name ?? string.Empty, StringComparison.Ordinal);
                 exposed.Add(module.Code);
             }
         }
 
-        // Decisión de producto vigente: solo Huella se expone a agentes. Otra aplicación debe sumarse aquí a propósito.
-        Assert.Equal(["huella"], exposed.ToArray());
+        // Decisión del propietario (2026-12-14): Huella, Ágora, Brisa, Balance y Cosecha. Una aplicación nueva se suma aquí a propósito.
+        string[] approved = ["agora", "balance", "brisa", "cosecha", "huella"];
+        Assert.Empty(exposed.Except(approved, StringComparer.Ordinal));
+        Assert.Contains("huella", exposed);
     }
 
     [Fact]

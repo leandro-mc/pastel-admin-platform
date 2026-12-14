@@ -7,7 +7,7 @@ namespace Pastel.Agents.Tests;
 public sealed class ToolRegistrationTests
 {
     private static readonly AgentModuleDefinition Demo =
-        new("demo", "Demo", "demo.read", "demo.write", "demo.delete", "x", new Dictionary<string, string>());
+        new("demo", "Demo", "demo.access", [], ["demo.items.manage", "demo.orders.manage"], ["demo.items.manage"], "x", new Dictionary<string, string>());
 
     [McpServerToolType]
     private sealed class GoodTools
@@ -35,6 +35,35 @@ public sealed class ToolRegistrationTests
     {
         [McpServerTool(Name = "demo_scope"), AgentTool("demo", "root")]
         public string Scope() => "ok";
+    }
+
+    [McpServerToolType]
+    private sealed class ExactPermissionTools
+    {
+        [McpServerTool(Name = "demo_write"), AgentTool("demo", AgentScope.Write, Permission = "demo.orders.manage")]
+        public string Write() => "ok";
+    }
+
+    [McpServerToolType]
+    private sealed class AmbiguousWriteTools
+    {
+        [McpServerTool(Name = "demo_ambiguous"), AgentTool("demo", AgentScope.Write)]
+        public string Write() => "ok";
+    }
+
+    [McpServerToolType]
+    private sealed class ForeignPermissionTools
+    {
+        [McpServerTool(Name = "demo_foreign"), AgentTool("demo", AgentScope.Delete, Permission = "demo.orders.manage")]
+        public string Delete() => "ok";
+    }
+
+    [Fact]
+    public void A_write_tool_names_its_exact_permission_when_the_level_has_several()
+    {
+        new ServiceCollection().AddAgentTools<ExactPermissionTools>(Demo);
+        Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddAgentTools<AmbiguousWriteTools>(Demo));
+        Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddAgentTools<ForeignPermissionTools>(Demo));
     }
 
     [Fact]
