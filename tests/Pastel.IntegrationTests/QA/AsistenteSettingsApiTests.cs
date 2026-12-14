@@ -28,6 +28,7 @@ public sealed class AsistenteSettingsApiTests(AsistenteApiFactory factory) : ICl
             (HttpMethod.Get, $"/conversations/{id}", null), (HttpMethod.Patch, $"/conversations/{id}", new { title = "x" }),
             (HttpMethod.Delete, $"/conversations/{id}", null), (HttpMethod.Post, $"/conversations/{id}/messages", new { text = "hola" }),
             (HttpMethod.Post, $"/conversations/{id}/actions/{id}/decision", new { decision = "approve" }),
+            (HttpMethod.Post, $"/conversations/{id}/tool-calls/c1/undo", null),
         ];
 
         foreach (var (method, path, body) in routes)
@@ -47,6 +48,7 @@ public sealed class AsistenteSettingsApiTests(AsistenteApiFactory factory) : ICl
             (HttpMethod.Post, "/conversations", new { scope = "all" }),
             (HttpMethod.Post, $"/conversations/{Guid.NewGuid()}/messages", new { text = "hola" }),
             (HttpMethod.Post, $"/conversations/{Guid.NewGuid()}/actions/{Guid.NewGuid()}/decision", new { decision = "approve" }),
+            (HttpMethod.Post, $"/conversations/{Guid.NewGuid()}/tool-calls/c1/undo", null),
         ];
 
         foreach (var (method, path, body) in writes)

@@ -26,12 +26,15 @@ internal sealed class ToolRunner(
     private const int SummaryChars = 300;
     private static readonly TimeSpan ToolTimeout = TimeSpan.FromSeconds(90);
 
-    public async Task<ToolRun> RunAsync(TurnContext ctx, ToolDescriptor tool, string name, string argumentsJson, bool confirmed)
+    public Task<ToolRun> RunAsync(TurnContext ctx, ToolDescriptor tool, string name, string argumentsJson, bool confirmed) =>
+        RunAsync(ctx.OwnerId, ctx.Catalogs, tool, name, argumentsJson, confirmed);
+
+    public async Task<ToolRun> RunAsync(Guid ownerId, ICatalogSource catalogs, ToolDescriptor tool, string name, string argumentsJson, bool confirmed)
     {
-        if (tool.Heavy && !limiter.TryAcquire(ctx.OwnerId, LimitKind.HeavyCall, options.Value.HeavyCallsPerMinute, clock.UtcNow))
+        if (tool.Heavy && !limiter.TryAcquire(ownerId, LimitKind.HeavyCall, options.Value.HeavyCallsPerMinute, clock.UtcNow))
         {
             const string text = "Se alcanzó el límite por minuto de herramientas que consumen IA. Espera un momento antes de volver a intentarlo.";
-            await audit.RecordAsync(AssistantAudit.Denied, ctx.OwnerId, name, tool.Module, tool.Scope, ToolStatus.Denied, AsistenteErrors.RateLimited.Code);
+            await audit.RecordAsync(AssistantAudit.Denied, ownerId, name, tool.Module, tool.Scope, ToolStatus.Denied, AsistenteErrors.RateLimited.Code);
             return new ToolRun(ToolStatus.Denied, text, text, null, AsistenteErrors.RateLimited.Code);
         }
 
@@ -40,8 +43,8 @@ internal sealed class ToolRunner(
         {
             using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson);
             using var timeout = new CancellationTokenSource(ToolTimeout);
-            await using var lease = ctx.Catalogs.Begin();
-            result = await lease.Catalog.InvokeAsync(ctx.OwnerId, name, document.RootElement.Clone(), confirmed, lease.Services, timeout.Token);
+            await using var lease = catalogs.Begin();
+            result = await lease.Catalog.InvokeAsync(ownerId, name, document.RootElement.Clone(), confirmed, lease.Services, timeout.Token);
         }
         catch (Exception ex)
         {
@@ -63,7 +66,7 @@ internal sealed class ToolRunner(
         };
         var undoId = status == ToolStatus.Ok && tool.UndoTool is not null ? ToolDescriptors.FindUndoId(result.Text) : null;
         var action = status == ToolStatus.Denied ? AssistantAudit.Denied : confirmed ? AssistantAudit.Confirmed : AssistantAudit.Executed;
-        await audit.RecordAsync(action, ctx.OwnerId, name, tool.Module, tool.Scope, status, result.ErrorCode);
+        await audit.RecordAsync(action, ownerId, name, tool.Module, tool.Scope, status, result.ErrorCode);
         return new ToolRun(status, Truncate(result.Text, options.Value.MaxToolResultChars), Summarize(result), undoId, result.ErrorCode);
     }
 

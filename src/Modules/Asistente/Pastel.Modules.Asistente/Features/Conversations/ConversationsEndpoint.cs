@@ -19,6 +19,7 @@ internal static class ConversationsEndpoint
         conversations.MapDelete("/{id:guid}", DeleteAsync).RequirePermission(AsistentePermissions.Access);
         Messages.MessagesEndpoint.Map(conversations);
         Actions.ActionsEndpoint.Map(conversations);
+        Undo.UndoEndpoint.Map(conversations);
     }
 
     private static async Task<IResult> ListAsync(

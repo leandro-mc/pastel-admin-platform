@@ -640,6 +640,23 @@ public sealed class HistoryBuilderTests
     }
 
     [Fact]
+    public void A_change_the_person_undid_is_reported_to_the_model_in_its_result()
+    {
+        var done = Row(MessageRoles.Tool, MessageContent.Serialize([new FunctionResultContent("u1", "{\"id\":\"t1\"}")]), "u1");
+        done.UndoUsedAt = DateTimeOffset.UtcNow;
+        var rows = new List<StoredMessage>
+        {
+            Row(MessageRoles.User, MessageContent.Text("hola")),
+            Row(MessageRoles.Assistant, MessageContent.Serialize([new FunctionCallContent("u1", "brisa_complete_task")])),
+            done,
+        };
+
+        var result = Assert.IsType<FunctionResultContent>(HistoryBuilder.ToMessages(rows)[^1].Contents[0]);
+
+        Assert.EndsWith(HistoryBuilder.UndoneNote, result.Result!.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Two_user_messages_in_a_row_are_merged_and_orphan_results_are_dropped()
     {
         var rows = new List<StoredMessage>

@@ -10,6 +10,7 @@ namespace Pastel.Modules.Asistente.Domain;
 internal static class HistoryBuilder
 {
     public const double CharsPerToken = 3.5;
+    public const string UndoneNote = "\n\n[La persona deshizo este cambio con el botón Deshacer: ya no está aplicado.]";
     public const string InterruptedResult = "La acción se interrumpió antes de terminar y no se ejecutó. No asumas que se hizo.";
 
     /// <summary>Resultado de error que se entrega al modelo (la marca <c>isError</c> es la que entienden los clientes de proveedores).</summary>
@@ -31,7 +32,14 @@ internal static class HistoryBuilder
         {
             foreach (var result in MessageContent.Deserialize(row.ContentJson).OfType<FunctionResultContent>())
             {
-                results.TryAdd(result.CallId, new FunctionResultContent(result.CallId, MessageContent.ResultText(result)) { AdditionalProperties = result.AdditionalProperties });
+                var text = MessageContent.ResultText(result);
+                if (row.UndoUsedAt is not null)
+                {
+                    // La persona usó «Deshacer»: el modelo debe saber que lo que hizo esta llamada ya no rige.
+                    text += UndoneNote;
+                }
+
+                results.TryAdd(result.CallId, new FunctionResultContent(result.CallId, text) { AdditionalProperties = result.AdditionalProperties });
             }
         }
 
