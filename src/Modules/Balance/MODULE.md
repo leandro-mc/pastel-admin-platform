@@ -5,7 +5,8 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 ## Mapa
 | Carpeta | Qué hay |
 |---|---|
-| `Features/` | `Groups`, `Participants`, `Join`, `Expenses` (incluye la hoja), `Balances`, `Reference` (monedas y categorías) |
+| `Features/` | `Groups`, `Participants`, `Join`, `Expenses` (incluye la hoja), `Balances`, `Reference` (monedas y categorías, `ReferenceHandler`) |
+| `Agents/` | `BalanceAgent` (niveles, permisos, instrucciones) y `BalanceTools` (herramientas MCP) |
 | `Domain/` | Puro: `Money`, `Currency` (catálogo), `ShareCalculator` (D1), `SettlementCalculator` (D2), `GroupPolicy` (D3, D7), `Invitation`, `GroupTimeZone` (D9), entidades |
 | `Common/` | `GroupAccess` (pertenencia y rol), `LedgerReader`, `GroupJournal` (historial), DTO y validación |
 | `Security/` | `JoinAttemptLimiter`: 5 fallos por cuenta y enlace, o 20 por cuenta, bloquean 15 min (en memoria, un nodo) |
@@ -45,6 +46,20 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 Categoría de un gasto: `category_code` (clave foránea a `expense_categories`, por omisión `otros`); si el pedido no la trae queda `otros` (al editar se conserva), y una que no existe da `rows.N.category` / `category`. Agregar una categoría es una migración con su `INSERT`.
 
 Tablas: `currencies`, `expense_categories`, `groups`, `join_credentials`, `participants`, `expenses`, `group_events`.
+
+## Agentes de IA (MCP)
+Servidor `/mcp/balance`: `Agents/BalanceAgent.cs` declara niveles, permisos e instrucciones y `Agents/BalanceTools.cs` las 25 herramientas `balance_*`. Cada una envuelve el mismo manejador que su endpoint web (mismas validaciones de montos, fechas y monedas; misma política de grupo `GroupPolicy`; mismo 404 en un grupo ajeno): la cuenta sale del token del agente, nunca de un argumento. Acceso, tokens y límites: `docs/SECURITY.md`.
+
+| Nivel | Permiso que exige (además de `balance.access`) | Herramientas |
+|---|---|---|
+| Leer (10) | `balance.access` | `list_currencies`, `list_categories`, `list_groups`, `get_group`, `get_group_history`, `list_participants`, `list_expenses`, `get_expense_sheet`, `get_balances`, `get_settlement` |
+| Crear y editar (8) | `balance.groups.manage` | `create_group`, `update_group`, `change_group_currency`, `close_group`, `reopen_group`, `add_participant` (sin cuenta), `add_expense`, `update_expense` |
+| Eliminar (7) | `balance.groups.manage` | `delete_group`, `delete_expense`, `remove_participant`, `leave_group`, `link_participant` (mueve gastos), `set_participant_role` (da o quita la administración), `save_expense_sheet` (en bloque; puede borrar) |
+
+- Cada nivel tiene un solo permiso, así que ninguna herramienta lo repite; `BalanceToolAttribute` lo fija de todos modos (leer = `access`, el resto = `groups.manage`).
+- Va en «Crear y editar» lo reversible y registrado en el historial (moneda sin conversión, cerrar y reabrir). Va en «Eliminar» lo que no se deshace, lo masivo y lo que cede o quita el control de un grupo: un texto ajeno (descripción de un gasto) podría inducir a un agente a nombrar administradora a su autora.
+- **No se exponen:** `GET …/invitation` y `POST …/invitation/regenerate` (el enlace y el código son secretos de acceso y no deben pasar por un modelo) y `POST /join` (unirse es administración de acceso: un enlace ajeno haría a la persona miembro de un grupo con deudas inventadas, y el límite por IP de la web no rige en `/mcp`). Sin herramientas «pesadas» ni de archivos: Balance no usa IA ni genera documentos.
+- Pruebas: `AgentDefinitionTests` (coherencia de la definición) y `tests/Pastel.IntegrationTests/QA/BalanceAgentsTests.cs` (niveles, permisos vivos, aislamiento entre cuentas y miembros, cada área contra la web, revocación).
 
 ## Códigos de error (`Errors.cs` y validación)
 | Estado | Códigos |

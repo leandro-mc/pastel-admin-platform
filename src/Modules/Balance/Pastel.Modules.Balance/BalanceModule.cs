@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Pastel.Agents;
+using Pastel.Modules.Balance.Agents;
 using Pastel.Modules.Balance.Common;
 using Pastel.Modules.Balance.Features.Balances;
 using Pastel.Modules.Balance.Features.Expenses;
@@ -47,6 +49,7 @@ internal sealed class BalanceModule : IPastelModule
         services.AddScoped<ExpensesHandler>();
         services.AddScoped<BalancesHandler>();
         services.AddScoped<ReferenceHandler>();
+        services.AddAgentTools<BalanceTools>(BalanceAgent.Definition);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder api)
