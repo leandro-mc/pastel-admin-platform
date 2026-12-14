@@ -44,6 +44,19 @@ export type PlatformRoute = {
   lazy: ModuleRoute["lazy"];
 };
 
+/**
+ * Entrada que un módulo ofrece a las demás apps (hoy, el Asistente): la plataforma monta `lazy` en `<basePath de cada app>/<path>`
+ * y la añade como PRIMERA opción de su menú a quien pueda entrar al módulo que la ofrece. El shell no importa el módulo: lo
+ * lee del manifiesto. El componente toma la app de `useModuleScope()` (`@/core/ui/ModuleScope`).
+ */
+export type ModuleAppEntry = {
+  /** Segmento reservado bajo cada app (`asistente` → `/brisa/asistente`). */
+  path: string;
+  label: string;
+  icon: LucideIcon;
+  lazy: ModuleRoute["lazy"];
+};
+
 /** Contrato de `web/src/modules/<codigo>/manifest.ts` (ver `docs/ARCHITECTURE.md` 9.3). WP7 lo consume desde `virtual:pastel-modules`. */
 export type ModuleManifest = {
   code: string;
@@ -62,6 +75,8 @@ export type ModuleManifest = {
   order?: number;
   nav: ModuleNavItem[];
   routes: ModuleRoute[];
+  /** Entrada que el módulo ofrece a las demás apps (ver `ModuleAppEntry`). Lo entiende el shell; el resto la ignora. */
+  appEntry?: ModuleAppEntry;
   /** Rutas fuera de `basePath` que el router monta tal cual. Solo las usa el módulo de plataforma Identity. */
   platformRoutes?: PlatformRoute[];
 };

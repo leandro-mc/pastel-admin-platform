@@ -38,12 +38,12 @@ internal sealed partial class CosechaTools
     public Task<CallToolResult> GetQuote(Guid quoteId, CancellationToken ct) =>
         Run(sales.QuoteAsync(quoteId, ct));
 
-    [McpServerTool(Name = "cosecha_get_quote_pdf", ReadOnly = true), CosechaTool(AgentScope.Read, CosechaPermissions.MarketRead, "GET /market/quotes/{id}/pdf", Heavy = true)]
+    [McpServerTool(Name = "cosecha_get_quote_pdf", ReadOnly = true), CosechaTool(AgentScope.Read, CosechaPermissions.MarketRead, "GET /market/quotes/{id}/pdf", Heavy = true, AssistantHidden = true)]
     [Description("La cotización como PDF (se genera en el servidor: consume cuota), entregada como recurso incrustado.")]
     public async Task<CallToolResult> GetQuotePdf(Guid quoteId, CancellationToken ct) => Pdf(await kit.QuotePdfAsync(quoteId, ct), "cotizacion.pdf");
 
     [McpServerTool(Name = "cosecha_create_quote", Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "POST /market/quotes")]
-    [Description("Crea una cotización en borrador: «leadId», «language» (es o en), «incoterm» (EXW, FCA, FOB, CIP), «currency», «exchangeRate», «logisticsPerKgCrc», «validUntil», «paymentTerms», «place», «notes» y «lines» [{productId o description, kg, pricePerKg}]. Precios y kilos los define la persona; no los invente (la app avisa si un precio queda bajo el piso).")]
+    [Description("Crea una cotización en borrador para un prospecto («leadId»): «language» es o en, «validUntil», «paymentTerms» y «lines» [{productId o description, kg, pricePerKg}]. Precios y kilos los define la persona; no los invente (la app avisa si un precio queda bajo el piso).")]
     public Task<CallToolResult> CreateQuote(QuoteRequest request, CancellationToken ct) =>
         Run(sales.CreateQuoteAsync(request, ct));
 
@@ -52,8 +52,8 @@ internal sealed partial class CosechaTools
     public Task<CallToolResult> UpdateQuote(Guid quoteId, QuoteRequest request, CancellationToken ct) =>
         Run(sales.UpdateQuoteAsync(quoteId, request, ct));
 
-    [McpServerTool(Name = "cosecha_set_quote_status", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "POST /market/quotes/{id}/status")]
-    [Description("Cambia el estado de una cotización: Draft, Sent, Accepted o Rejected. Accepted y Rejected son DEFINITIVOS (la cotización queda bloqueada): úselos solo si la persona lo indica. Aceptar crea el pedido confirmado en la temporada activa (y registra al prospecto como comprador si hace falta); no se acepta una cotización vencida ni con líneas sin producto. Por eso exige además el permiso de gestionar pedidos. «version» es la de la cotización.")]
+    [McpServerTool(Name = "cosecha_set_quote_status", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "POST /market/quotes/{id}/status", HighImpact = true)]
+    [Description("Cambia el estado de una cotización. Accepted y Rejected son DEFINITIVOS (queda bloqueada): solo si la persona lo indica. Aceptar crea el pedido confirmado en la temporada activa (y registra al prospecto como comprador si hace falta); no se acepta una cotización vencida ni con líneas sin producto, y exige además el permiso de gestionar pedidos. «version» es la de la cotización.")]
     public async Task<CallToolResult> SetQuoteStatus(Guid quoteId, QuoteStatusRequest request, CancellationToken ct) =>
         await LackingAsync(CosechaPermissions.OrdersManage, ct) ?? await Run(sales.SetQuoteStatusAsync(quoteId, request, ct));
 
@@ -80,7 +80,7 @@ internal sealed partial class CosechaTools
         RunDone(market.DeleteFairAsync(fairId, ct), "Feria eliminada.");
 
     [McpServerTool(Name = "cosecha_capture_fair_lead", Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "POST /market/fairs/{id}/capture")]
-    [Description("Capta un prospecto en una feria: «organization», «name», «email», «phone», «country», «type», «notes» y «consent». «consent» es true SOLO si la persona dice que el contacto aceptó ser contactado; no lo presuma.")]
+    [Description("Capta un prospecto en una feria («organization», contacto y «notes»). «consent» es true SOLO si la persona dice que el contacto aceptó ser contactado; no lo presuma.")]
     public Task<CallToolResult> CaptureFairLead(Guid fairId, CaptureRequest request, CancellationToken ct) =>
         Run(market.CaptureAsync(fairId, request, ct));
 
@@ -92,7 +92,7 @@ internal sealed partial class CosechaTools
         RunValue(market.PricesAsync(ct));
 
     [McpServerTool(Name = "cosecha_add_market_price", Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.MarketManage, "POST /market/prices")]
-    [Description("Agrega un precio observado: «observedOn», «channel», «place», «currency», «pricePerKg», «source» y «notes». Debe ser un dato real que la persona vio o consiguió; con su fuente.")]
+    [Description("Agrega un precio observado de mercado («observedOn», «channel», «place», «currency», «pricePerKg» y «source»). Debe ser un dato real que la persona vio o consiguió; con su fuente.")]
     public Task<CallToolResult> AddMarketPrice(PriceRequest request, CancellationToken ct) =>
         Run(market.AddPriceAsync(request, ct));
 

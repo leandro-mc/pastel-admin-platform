@@ -54,11 +54,12 @@ La interfaz y la documentación del proyecto están en español. El perfil públ
 | **Brisa** | Pendientes del día a día: vistas de semana y mes, vencidas, fechas límite e importación. |
 | **Balance** | Gastos compartidos: quién pagó, cuánto le toca a cada quien y quién paga a quién. |
 | **Cosecha** | De la finca al comprador para una asociación de productores: búsqueda de compradores, pedidos, envíos, reparto entre productores, recepción y pagos. |
+| **Asistente** | Asistente integrado: cada persona conecta su propio proveedor de IA (Gemini, OpenAI o Anthropic) y, con lenguaje natural, consulta, registra, modifica y elimina lo que ya puede hacer en las demás aplicaciones. Actúa con los permisos de esa persona y pide confirmación antes de eliminar. |
 
 **Identity**, el módulo de plataforma, administra cuentas, roles, permisos y auditoría.
 
 ## Tecnologías
-.NET 10 y ASP.NET Core (endpoints mínimos por *slice*) · PostgreSQL 17 con EF Core y un esquema por módulo · React 19, TypeScript, Vite, React Router, TanStack Query y Tailwind CSS 4 · Typst para los documentos PDF · servidores MCP remotos con OAuth 2.1 para agentes de IA · Nginx y Docker Compose en local · Cloudflare Workers, Render y Neon en producción · xUnit, Vitest y Playwright · GitHub Actions.
+.NET 10 y ASP.NET Core (endpoints mínimos por *slice*) · PostgreSQL 17 con EF Core y un esquema por módulo · React 19, TypeScript, Vite, React Router, TanStack Query y Tailwind CSS 4 · Typst para los documentos PDF · servidores MCP remotos con OAuth 2.1 para agentes de IA y un asistente integrado que usa el proveedor de IA de cada persona · Nginx y Docker Compose en local · Cloudflare Workers, Render y Neon en producción · xUnit, Vitest y Playwright · GitHub Actions.
 
 ## Arquitectura
 El backend es un monolito modular: los módulos no comparten tablas ni cruzan esquemas, y la autorización se aplica siempre en el servidor, denegando por defecto. Los diagramas siguientes muestran cómo está separado y conectado el proyecto, desde producción hasta el pipeline de entrega. Sus etiquetas están en inglés y GitHub muestra las variantes oscuras en modo oscuro. Estructura del repositorio y reglas de frontera: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).

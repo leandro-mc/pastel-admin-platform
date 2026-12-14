@@ -54,11 +54,12 @@ The interface and the project documentation are in Spanish. Huella's public prof
 | **Brisa** | Everyday to-dos: week and month views, overdue items, deadlines and import. |
 | **Balance** | Shared expenses: who paid, each person's share and who pays whom. |
 | **Cosecha** | From farm to buyer for a growers' association: finding buyers, orders, shipments, allocation among growers, reception and payments. |
+| **Asistente** | An integrated assistant: each person connects their own AI provider (Gemini, OpenAI or Anthropic) and, in plain language, looks up, records, edits and deletes what they can already do in the other applications. It acts with that person's own permissions and asks for confirmation before deleting. |
 
 **Identity**, the platform module, manages accounts, roles, permissions and the audit log.
 
 ## Tech stack
-.NET 10 and ASP.NET Core (minimal APIs, one slice per feature) · PostgreSQL 17 with EF Core and one schema per module · React 19, TypeScript, Vite, React Router, TanStack Query and Tailwind CSS 4 · Typst for PDF documents · remote MCP servers with OAuth 2.1 for AI agents · Nginx and Docker Compose locally · Cloudflare Workers, Render and Neon in production · xUnit, Vitest and Playwright · GitHub Actions.
+.NET 10 and ASP.NET Core (minimal APIs, one slice per feature) · PostgreSQL 17 with EF Core and one schema per module · React 19, TypeScript, Vite, React Router, TanStack Query and Tailwind CSS 4 · Typst for PDF documents · remote MCP servers with OAuth 2.1 for AI agents and an integrated assistant that uses each person's own AI provider · Nginx and Docker Compose locally · Cloudflare Workers, Render and Neon in production · xUnit, Vitest and Playwright · GitHub Actions.
 
 ## Architecture
 The backend is a modular monolith: modules do not share tables or join across schemas, and authorization is always enforced on the server, denying by default. The diagrams below show how the project is split and connected, from production down to the delivery pipeline. Their labels are in English, and GitHub shows the dark variants in dark mode. Repository layout and boundary rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).

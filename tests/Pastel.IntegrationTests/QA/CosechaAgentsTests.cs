@@ -410,3 +410,68 @@ public sealed class CosechaAgentsTests : IClassFixture<IdentityApiFactory>, IDis
         Assert.Equal(1, await db.UserPermissionOverrides.Where(o => o.UserId == userId && o.PermissionId == permissionId).ExecuteDeleteAsync());
     }
 }
+
+/// <summary>
+/// Cómo se ofrece Cosecha al asistente integrado (reflexión, sin base de datos): qué herramientas piden confirmación aparte de las
+/// de «eliminar», cuáles no se ofrecen en un chat y que la guía exista y quepa. Si alguien cambia una marca, esta lista lo dice.
+/// </summary>
+public sealed class CosechaAssistantDefinitionTests
+{
+    /// <summary>Alto impacto sin ser «eliminar»: cierres y reaperturas, dinero, importación masiva, estados definitivos y publicar el kit.</summary>
+    private static readonly string[] HighImpact =
+    [
+        "cosecha_close_shipment", "cosecha_import_leads", "cosecha_register_payment", "cosecha_save_kit", "cosecha_set_quote_status",
+        "cosecha_set_season_status",
+    ];
+
+    /// <summary>Lecturas que solo entregan archivos (PDF, CSV) o un tablero sin paginar: inservibles en un chat.</summary>
+    private static readonly string[] Hidden =
+    [
+        "cosecha_export_report_csv", "cosecha_get_kit_pdf", "cosecha_get_leads_board", "cosecha_get_quote_pdf",
+    ];
+
+    private static readonly IReadOnlyList<(string Name, AgentToolAttribute Mark, McpServerToolAttribute Tool)> Tools = typeof(CosechaTools)
+        .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        .Select(m => (Tool: m.GetCustomAttribute<McpServerToolAttribute>(), Mark: m.GetCustomAttribute<AgentToolAttribute>()))
+        .Where(x => x.Tool is not null && x.Mark is not null)
+        .Select(x => (x.Tool!.Name!, x.Mark!, x.Tool!))
+        .ToList();
+
+    [Fact]
+    public void Only_the_expected_tools_ask_for_confirmation_beyond_the_delete_level()
+    {
+        Assert.Equal(HighImpact.Order(), Tools.Where(t => t.Mark.HighImpact).Select(t => t.Name).Order());
+        Assert.All(Tools.Where(t => t.Mark.HighImpact), t =>
+        {
+            Assert.NotEqual(AgentScope.Delete, t.Mark.Scope);
+            Assert.False(t.Tool.ReadOnly, $"{t.Name}: una lectura no pide confirmación.");
+        });
+    }
+
+    [Fact]
+    public void Only_file_and_oversized_reads_are_hidden_and_no_write_or_delete_is_ever_hidden()
+    {
+        Assert.Equal(Hidden.Order(), Tools.Where(t => t.Mark.AssistantHidden).Select(t => t.Name).Order());
+        Assert.All(Tools.Where(t => t.Mark.AssistantHidden), t => Assert.Equal(AgentScope.Read, t.Mark.Scope));
+        Assert.All(Tools.Where(t => t.Mark.Scope == AgentScope.Delete), t => Assert.False(t.Mark.AssistantHidden || t.Mark.HighImpact));
+    }
+
+    [Fact]
+    public void Cosecha_has_no_real_undo_and_any_undo_tool_would_exist_in_the_module()
+    {
+        var names = Tools.Select(t => t.Name).ToHashSet();
+
+        Assert.Empty(Tools.Where(t => t.Mark.UndoTool is not null).Select(t => t.Name));
+        Assert.All(Tools.Where(t => t.Mark.UndoTool is not null), t => Assert.Contains(t.Mark.UndoTool!, names));
+    }
+
+    [Fact]
+    public void The_assistant_guide_exists_and_fits_the_prompt_budget()
+    {
+        var guide = CosechaAgent.Definition.AssistantGuide;
+
+        Assert.False(string.IsNullOrWhiteSpace(guide));
+        Assert.True(guide!.Length <= 1500, $"La guía mide {guide.Length} caracteres.");
+        Assert.DoesNotContain("`", guide, StringComparison.Ordinal);
+    }
+}
