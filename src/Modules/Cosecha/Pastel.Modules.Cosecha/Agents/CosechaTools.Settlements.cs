@@ -19,8 +19,8 @@ internal sealed partial class CosechaTools
     public Task<CallToolResult> GetProducerStatement(Guid producerId, Guid? seasonId = null, CancellationToken ct = default) =>
         Run(settlements.StatementAsync(producerId, seasonId, ct));
 
-    [McpServerTool(Name = "cosecha_register_payment", Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.SettlementsManage, "POST /settlements/payments")]
-    [Description("Registra un pago a un productor: «producerId», «paidOn» (no puede ser futura), «amountCrc» (colones), «method» (Cash, Sinpe o Transfer), «reference» y «note». Se aplica a las entregas recibidas más antiguas primero (o solo a «deliveryIds», también de la más antigua a la más nueva) y no puede exceder lo adeudado. No se edita: si hubo un error, se anula con cosecha_void_payment. Hágalo solo con los datos que dio la persona.")]
+    [McpServerTool(Name = "cosecha_register_payment", Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.SettlementsManage, "POST /settlements/payments", HighImpact = true)]
+    [Description("Registra un pago a un productor: «paidOn» (no futura), «amountCrc» (colones), «method» (Cash, Sinpe o Transfer), «reference» y «note». Se aplica a las entregas recibidas más antiguas primero (o solo a «deliveryIds») y no puede exceder lo adeudado. No se edita: un error se anula con cosecha_void_payment. Solo con los datos que dio la persona.")]
     public Task<CallToolResult> RegisterPayment(PaymentRequest request, CancellationToken ct) =>
         Run(settlements.RegisterAsync(request, ct));
 
@@ -38,7 +38,7 @@ internal sealed partial class CosechaTools
     public Task<CallToolResult> GetReport(string kind, Guid? seasonId = null, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default) =>
         Run(reports.BuildAsync(kind, new ReportFilter(seasonId, from, to), ct));
 
-    [McpServerTool(Name = "cosecha_export_report_csv", ReadOnly = true), CosechaTool(AgentScope.Read, CosechaPermissions.ReportsRead, "GET /reports/{kind}/csv")]
+    [McpServerTool(Name = "cosecha_export_report_csv", ReadOnly = true), CosechaTool(AgentScope.Read, CosechaPermissions.ReportsRead, "GET /reports/{kind}/csv", AssistantHidden = true)]
     [Description("El mismo reporte como archivo CSV para Excel (" + ReportKinds + " Separador «;», coma decimal y sin fórmulas inyectables), entregado como recurso incrustado.")]
     public async Task<CallToolResult> ExportReportCsv(string kind, Guid? seasonId = null, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
     {

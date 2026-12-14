@@ -23,7 +23,7 @@ internal sealed partial class CosechaTools
         Run(products.CreateAsync(request, ct));
 
     [McpServerTool(Name = "cosecha_update_product", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.CatalogManage, "PUT /products/{id}")]
-    [Description("Cambia el nombre o si un producto está activo. Envíe «version» leída antes; si otra edición ganó, responde un conflicto.")]
+    [Description("Cambia el nombre o si un producto está activo. " + VersionNote)]
     public Task<CallToolResult> UpdateProduct(Guid productId, ProductRequest request, CancellationToken ct) =>
         Run(products.UpdateAsync(productId, request, ct));
 
@@ -35,7 +35,7 @@ internal sealed partial class CosechaTools
         RunValue(seasons.ListAsync(ct));
 
     [McpServerTool(Name = "cosecha_create_season", Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.CatalogManage, "POST /seasons")]
-    [Description("Crea una temporada: «name» (único), «productId», «startsOn» y «endsOn» (AAAA-MM-DD), «defaultProducerPricePerKg» en colones y «note». El precio lo da la persona; no lo invente.")]
+    [Description("Crea una temporada: «name» (único), «productId», «startsOn» y «endsOn» (AAAA-MM-DD) y «defaultProducerPricePerKg» en colones por kg. El precio lo da la persona; no lo invente. " + VersionNote)]
     public Task<CallToolResult> CreateSeason(SeasonRequest request, CancellationToken ct) =>
         Run(seasons.CreateAsync(request, ct));
 
@@ -44,8 +44,8 @@ internal sealed partial class CosechaTools
     public Task<CallToolResult> UpdateSeason(Guid seasonId, SeasonRequest request, CancellationToken ct) =>
         Run(seasons.UpdateAsync(seasonId, request, ct));
 
-    [McpServerTool(Name = "cosecha_set_season_status", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.CatalogManage, "POST /seasons/{id}/status")]
-    [Description("Cierra o reabre una temporada: «status» es «Active» o «Closed». Queda en la auditoría. Cerrarla bloquea pedidos y envíos nuevos; se puede reabrir.")]
+    [McpServerTool(Name = "cosecha_set_season_status", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.CatalogManage, "POST /seasons/{id}/status", HighImpact = true)]
+    [Description("Cierra o reabre una temporada: «status» «Active» o «Closed». Cerrarla bloquea pedidos y envíos nuevos; se puede reabrir. " + VersionNote)]
     public Task<CallToolResult> SetSeasonStatus(Guid seasonId, SeasonStatusRequest request, CancellationToken ct) =>
         Run(seasons.SetStatusAsync(seasonId, request, ct));
 
@@ -57,12 +57,12 @@ internal sealed partial class CosechaTools
         RunValue(policy.GetAsync(ct));
 
     [McpServerTool(Name = "cosecha_publish_payment_policy", Destructive = true), CosechaTool(AgentScope.Delete, CosechaPermissions.CatalogManage, "POST /policy/payment")]
-    [Description("PUBLICA una versión nueva de los parámetros del modelo de pago, con su vigencia («effectiveFrom»). Las versiones no se editan ni se borran: solo se agrega otra. «ratified» solo si la persona confirmó que la asamblea lo aprobó. Use solo valores que ella dé.")]
+    [Description("PUBLICA una versión nueva del modelo de pago, vigente desde «effectiveFrom». No se edita ni se borra: solo se agrega otra. «ratified» solo si la persona confirmó que la asamblea lo aprobó. Use solo valores que ella dé.")]
     public Task<CallToolResult> PublishPaymentPolicy(PaymentPolicyRequest request, CancellationToken ct) =>
         Run(policy.PublishPaymentAsync(request, ct));
 
     [McpServerTool(Name = "cosecha_publish_claims_policy", Destructive = true), CosechaTool(AgentScope.Delete, CosechaPermissions.CatalogManage, "POST /policy/claims")]
-    [Description("PUBLICA una versión nueva de los parámetros de la política de reclamos, con su vigencia («effectiveFrom»). Las versiones no se editan ni se borran: solo se agrega otra. «ratified» solo si la persona confirmó que la asamblea lo aprobó. Use solo valores que ella dé.")]
+    [Description("PUBLICA una versión nueva de la política de reclamos, vigente desde «effectiveFrom». No se edita ni se borra: solo se agrega otra. «ratified» solo si la persona confirmó que la asamblea lo aprobó. Use solo valores que ella dé.")]
     public Task<CallToolResult> PublishClaimsPolicy(ClaimsPolicyRequest request, CancellationToken ct) =>
         Run(policy.PublishClaimsAsync(request, ct));
 }

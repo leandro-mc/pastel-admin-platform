@@ -31,12 +31,12 @@ internal sealed partial class CosechaTools
         Run(orders.GetAsync(orderId, ct));
 
     [McpServerTool(Name = "cosecha_create_order", Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.OrdersManage, "POST /orders")]
-    [Description("Crea un pedido: «buyerId», «seasonId» (debe estar activa), «requiredOn», «notes» y hasta 10 líneas {productId, kilograms, pricePerKg}. «confirm»: true lo guarda ya confirmado; false, como borrador. Kilos y precios los da la persona; no los invente. " + VersionNote)]
+    [Description("Crea un pedido: «buyerId», «seasonId» (activa), «requiredOn» y hasta 10 líneas {productId, kilograms, pricePerKg}. «confirm»: true lo guarda ya confirmado; false, como borrador. Kilos y precios los da la persona; no los invente. " + VersionNote)]
     public Task<CallToolResult> CreateOrder(OrderRequest request, CancellationToken ct) =>
         Run(orders.CreateAsync(request, ct));
 
     [McpServerTool(Name = "cosecha_update_order", Idempotent = true, Destructive = false), CosechaTool(AgentScope.Write, CosechaPermissions.OrdersManage, "PUT /orders/{id}")]
-    [Description("Reemplaza los datos y las líneas de un pedido (envíe todo; lea antes con cosecha_get_order). Cada cambio queda en el registro de cambios; en un pedido ya entregado o de una temporada cerrada hace falta «note» que explique el cambio. " + VersionNote)]
+    [Description("Reemplaza los datos y las líneas de un pedido (envíe todo; lea antes con cosecha_get_order). En un pedido ya entregado o de una temporada cerrada hace falta «note» que explique el cambio. " + VersionNote)]
     public Task<CallToolResult> UpdateOrder(Guid orderId, OrderRequest request, CancellationToken ct) =>
         Run(orders.UpdateAsync(orderId, request, ct));
 
