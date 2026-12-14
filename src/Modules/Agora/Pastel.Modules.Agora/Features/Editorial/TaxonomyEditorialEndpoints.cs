@@ -41,7 +41,7 @@ internal static class TaxonomyEditorialEndpoints
         EditorialSupport.Manage(editorial.MapDelete("/series/{id:guid}", DeleteSeriesAsync));
     }
 
-    private static async Task<IResult> ListAsync(AgoraDbContext db, CancellationToken cancellationToken)
+    internal static async Task<IResult> ListAsync(AgoraDbContext db, CancellationToken cancellationToken)
     {
         var categoryCounts = await db.Articles.AsNoTracking()
             .GroupBy(a => a.CategoryId)
@@ -94,7 +94,7 @@ internal static class TaxonomyEditorialEndpoints
         return errors.Any ? errors.ToError("agora.taxonomy.invalid") : null;
     }
 
-    private static async Task<IResult> CreateCategoryAsync(TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> CreateCategoryAsync(TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         if (Validate(input, 80, out var name, out var description) is { } invalid)
         {
@@ -113,7 +113,7 @@ internal static class TaxonomyEditorialEndpoints
         return Results.Json(Item(category, new Counts(0, 0)), statusCode: StatusCodes.Status201Created);
     }
 
-    private static async Task<IResult> UpdateCategoryAsync(Guid id, TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> UpdateCategoryAsync(Guid id, TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         var category = await db.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
         if (category is null)
@@ -143,7 +143,7 @@ internal static class TaxonomyEditorialEndpoints
     /// Elimina un tema vacío. La base lo respalda: la clave foránea de las piezas es <c>Restrict</c>, así que una pieza creada
     /// justo en ese instante también impide el borrado. Quienes seguían el tema dejan de seguirlo (cascada).
     /// </summary>
-    private static async Task<IResult> DeleteCategoryAsync(
+    internal static async Task<IResult> DeleteCategoryAsync(
         Guid id, AgoraDbContext db, ICurrentUser user, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
     {
         var category = await db.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
@@ -175,7 +175,7 @@ internal static class TaxonomyEditorialEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> CreateSeriesAsync(TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> CreateSeriesAsync(TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         if (Validate(input, 100, out var name, out var description) is { } invalid)
         {
@@ -194,7 +194,7 @@ internal static class TaxonomyEditorialEndpoints
         return Results.Json(Item(series, new Counts(0, 0)), statusCode: StatusCodes.Status201Created);
     }
 
-    private static async Task<IResult> UpdateSeriesAsync(Guid id, TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
+    internal static async Task<IResult> UpdateSeriesAsync(Guid id, TaxonomyInput input, AgoraDbContext db, HttpContext http, CancellationToken cancellationToken)
     {
         var series = await db.Series.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
         if (series is null)
@@ -221,7 +221,7 @@ internal static class TaxonomyEditorialEndpoints
     }
 
     /// <summary>Elimina una serie vacía (sin piezas de ningún estado). Una serie con piezas se rechaza con 409.</summary>
-    private static async Task<IResult> DeleteSeriesAsync(
+    internal static async Task<IResult> DeleteSeriesAsync(
         Guid id, AgoraDbContext db, ICurrentUser user, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
     {
         var series = await db.Series.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);

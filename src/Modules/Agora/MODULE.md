@@ -77,5 +77,22 @@ Tablas: `articles` (con `article_tags`, `article_contributors`, `article_facts`,
 | 404 | `agora.{resource,article,category,series,news,error_report,verification,research_brief}.not_found`, `agora.share_card.unavailable` |
 | 409 | `agora.article.{invalid_state,concurrency}`, `agora.{category,series}.in_use`, `agora.verification.{not_published,duplicate,already_withdrawn}`, `agora.daily_pick.{limit,not_published}`, `agora.taxonomy.name_taken`, `agora.research_brief.{name_taken,limit}`, `agora.error_report.{limit,already_closed}` |
 
+## Agentes de IA (MCP, `/mcp/agora`)
+Servidor MCP por aplicación (`Pastel.Agents`; flujo OAuth y reglas comunes en `docs/ARCHITECTURE.md`). `Agents/AgoraAgent.cs` define el módulo (`AgoraAgent.Definition`: acceso `agora.access`, texto `Instructions` con las reglas de la app) y `Agents/AgoraTools.cs` las **46 herramientas**, envolturas delgadas: llaman a **los mismos manejadores** de los endpoints (`internal static` en `Features/`), así que validan y responden igual que la web; `AgoraAgentResults` traduce su `IResult` a la respuesta del agente (mismo `code`, `message` y `fields`, sin ejecutarlo). La persona sale de la cuenta que autorizó (`sub`); ninguna herramienta recibe un `userId`. Cada herramienta pide **exactamente** el permiso de su endpoint, y el nivel que la persona concedió solo se acota con lo que su cuenta tiene hoy (se revalida en cada llamada).
+
+| Nivel | Permisos que lo habilitan | Herramientas |
+|---|---|---|
+| `read` | `saved.manage`, `content.manage`, `content.review`, `content.import` | 14 (4 · 5 · 2 · 3) |
+| `write` | los mismos cuatro | 28 (7 · 15 · 2 · 4) |
+| `delete` | `content.manage`, `content.import` | 4 (3 · 0 · 0 · 1); nunca viene marcado de antemano |
+
+Las herramientas de lo personal y de revisión no entran en `delete`: guardar, seguir, reaccionar y retirar se deshacen.
+- **Persona** (`saved.manage`): `agora_list_saved`, `_list_saved_slugs`, `_list_followed`, `_get_article_viewer` · `agora_save_article`, `_unsave_article`, `_follow_category`, `_unfollow_category`, `_react_article`, `_remove_reaction`, `_report_article_error`. Siempre las de la cuenta de la sesión.
+- **Panel** (`content.manage`): `agora_list_articles`, `_get_article`, `_get_daily_picks`, `_get_taxonomy`, `_list_error_reports` · `_create_article`, `_update_article` (exige `version`), `_place_archived_article`, `_publish_article`, `_unpublish_article`, `_archive_article`, `_add_correction` (pública y permanente), `_set_daily_picks`, `_create_category`, `_update_category`, `_create_series`, `_update_series`, `_create_news`, `_update_news`, `_resolve_error_report` · `delete`: `_delete_category`, `_delete_series`, `_delete_news`.
+- **Revisión** (`content.review`): `agora_get_review_queue`, `_list_verifications` · `_verify_article` (sella a nombre de la persona: solo si lo pidió; la regla de separación de funciones sigue en el servidor), `_withdraw_verification`.
+- **Importar** (`content.import`): `agora_get_import_catalog`, `_get_news_import_catalog`, `_list_research_briefs` · `_create_research_brief`, `_update_research_brief`, `_import_articles` y `_import_news` (**`Heavy`**: 10 por minuto; `dryRun` primero; las noticias exigen además `content.manage`) · `delete`: `_delete_research_brief`.
+
+**No se exponen** (y por qué): los 8 endpoints anónimos (`/home`, `/taxonomy`, `/articles`, `/articles/{slug}`, `/feed`, `/news`, `/share/{slug}` y su tarjeta) porque no hay cuenta a la que atribuirlos; como consecuencia, un agente solo con revisión o solo con lo personal no lee el cuerpo publicado ni descubre slugs fuera de lo que ya tiene. `PUT /articles/{slug}/seen` porque es la señal de lectura de la persona y un agente deformaría su inicio. No hay cuentas, sesiones ni accesos en Ágora, ni secretos, ni subida de archivos. Las importaciones **no descargan ningún enlace**: el servidor solo comprueba el dominio de la lista (`NewsSources`), así que no abren SSRF. Una herramienta nueva necesita `[McpServerTool]` + `[AgoraTool(nivel, Permission = …)]` (el arranque falla si falta) y su prueba en `AgoraAgentsTests`.
+
 ## Pendiente (requiere zona compartida o trabajo aparte)
 Tarjeta PNG (`IShareCardRenderer`, hoy `UnavailableShareCardRenderer`; `Pastel.Documents` ya existe) · metadatos en `/agora/p/{slug}` vía nginx (hoy se comparte `/api/agora/share/{slug}`) · caché pública (la plataforma fuerza `no-store`).
