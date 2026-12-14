@@ -111,7 +111,8 @@ internal sealed class ChatEngine(
         for (var step = 1; step <= max; step++)
         {
             ct.ThrowIfCancellationRequested();
-            var plan = await ToolPlanner.PlanAsync(ctx.Catalog, ctx.OwnerId, ctx.Conversation.Scope, state.Active, ct);
+            await using var lease = ctx.Catalogs.Begin();
+            var plan = await ToolPlanner.PlanAsync(lease.Catalog, ctx.OwnerId, ctx.Conversation.Scope, state.Active, ct);
             var history = HistoryBuilder.Build(
                 await store.GetMessagesAsync(ctx.OwnerId, ctx.Conversation.Id, ct), HistoryBuilder.BudgetChars(options.Value.HistoryTokenBudget));
             var chatOptions = new ChatOptions
@@ -172,7 +173,7 @@ internal sealed class ChatEngine(
                     return "cancelled";
                 }
 
-                if (await ProcessCallAsync(ctx, state, assistantId, plan, step_.Calls[i], sink) == ToolStatus.PendingConfirmation)
+                if (await ProcessCallAsync(ctx, state, lease.Catalog, assistantId, plan, step_.Calls[i], sink) == ToolStatus.PendingConfirmation)
                 {
                     pending++;
                 }
@@ -199,10 +200,10 @@ internal sealed class ChatEngine(
     }
 
     private async Task<string> ProcessCallAsync(
-        TurnContext ctx, TurnState state, Guid assistantRowId, StepPlan plan, FunctionCallContent call, IChatEventSink sink)
+        TurnContext ctx, TurnState state, IAssistantToolCatalog catalog, Guid assistantRowId, StepPlan plan, FunctionCallContent call, IChatEventSink sink)
     {
         var argumentsJson = ToolDescriptors.ArgumentsJson(call);
-        var tool = ToolDescriptors.Describe(call.Name, argumentsJson, ctx.Catalog.Find);
+        var tool = ToolDescriptors.Describe(call.Name, argumentsJson, catalog.Find);
         state.ToolCalls++;
         await sink.SendAsync("tool_call", new
         {
@@ -217,7 +218,7 @@ internal sealed class ChatEngine(
         ToolRun run;
         if (call.Name == InternalTools.LoadApp)
         {
-            run = await LoadAppAsync(ctx, state, plan, argumentsJson);
+            run = await LoadAppAsync(ctx, state, catalog, plan, argumentsJson);
         }
         else if (plan.Visible.All(t => t.Name != call.Name))
         {
@@ -245,7 +246,7 @@ internal sealed class ChatEngine(
         return run.Status;
     }
 
-    private async Task<ToolRun> LoadAppAsync(TurnContext ctx, TurnState state, StepPlan plan, string argumentsJson)
+    private async Task<ToolRun> LoadAppAsync(TurnContext ctx, TurnState state, IAssistantToolCatalog catalog, StepPlan plan, string argumentsJson)
     {
         string? code = null;
         try
@@ -268,7 +269,7 @@ internal sealed class ChatEngine(
             await store.SetActiveModulesAsync(ctx.OwnerId, ctx.Conversation.Id, JsonSerializer.Serialize(state.Active.Order()), CancellationToken.None);
         }
 
-        var available = await ctx.Catalog.VisibleToolsAsync(ctx.OwnerId, [code], CancellationToken.None);
+        var available = await catalog.VisibleToolsAsync(ctx.OwnerId, [code], CancellationToken.None);
         var text = $"App «{module.Name}» activada. Herramientas disponibles desde el próximo paso: {string.Join(", ", available.Select(t => t.Name))}.";
         return new ToolRun(ToolStatus.Ok, text, $"Se activó la app {module.Name}.", null, null);
     }
@@ -309,7 +310,8 @@ internal sealed class ChatEngine(
 
     private async Task ApplyDecisionAsync(TurnContext ctx, TurnState state, PendingAction action, bool approve, IChatEventSink sink)
     {
-        var tool = ToolDescriptors.Describe(action.ToolName, action.ArgumentsJson, ctx.Catalog.Find);
+        await using var lease = ctx.Catalogs.Begin();
+        var tool = ToolDescriptors.Describe(action.ToolName, action.ArgumentsJson, lease.Catalog.Find);
         ToolRun run;
         if (!approve)
         {
@@ -348,8 +350,16 @@ internal sealed class ChatEngine(
     private async Task ResolveActionsAsync(TurnContext ctx, IChatEventSink sink, bool includeOpen)
     {
         var now = clock.UtcNow;
-        var actions = await store.GetActionsAsync(ctx.OwnerId, ctx.Conversation.Id, CancellationToken.None);
-        foreach (var action in actions.Where(a => a.Status == ActionStatuses.Pending && (includeOpen || a.ExpiresAt <= now)))
+        var due = (await store.GetActionsAsync(ctx.OwnerId, ctx.Conversation.Id, CancellationToken.None))
+            .Where(a => a.Status == ActionStatuses.Pending && (includeOpen || a.ExpiresAt <= now))
+            .ToList();
+        if (due.Count == 0)
+        {
+            return;
+        }
+
+        await using var lease = ctx.Catalogs.Begin();
+        foreach (var action in due)
         {
             var expired = action.ExpiresAt <= now;
             if (!await store.TryTransitionAsync(ctx.OwnerId, action.Id, ActionStatuses.Pending, expired ? ActionStatuses.Expired : ActionStatuses.Rejected, now, CancellationToken.None))
@@ -357,7 +367,7 @@ internal sealed class ChatEngine(
                 continue;
             }
 
-            var tool = ToolDescriptors.Describe(action.ToolName, action.ArgumentsJson, ctx.Catalog.Find);
+            var tool = ToolDescriptors.Describe(action.ToolName, action.ArgumentsJson, lease.Catalog.Find);
             var text = expired
                 ? "La confirmación venció sin respuesta de la persona. No se ejecutó."
                 : "La persona siguió con otro mensaje sin confirmar esta acción. No se ejecutó.";

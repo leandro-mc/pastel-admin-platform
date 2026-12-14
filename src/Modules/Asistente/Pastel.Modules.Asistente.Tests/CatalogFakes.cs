@@ -20,6 +20,9 @@ internal sealed class FakeCatalog : IAssistantToolCatalog
 
     public List<(string Name, string ArgumentsJson, bool Confirmed)> Invocations { get; } = [];
 
+    /// <summary>Los servicios de ámbito con que se invocó cada herramienta (en el mismo orden que <see cref="Invocations"/>).</summary>
+    public List<IServiceProvider> InvokedWith { get; } = [];
+
     public Func<string, JsonElement, bool, AssistantToolResult> Handler { get; set; } =
         (_, _, _) => new AssistantToolResult(AssistantToolOutcome.Ok, "{}");
 
@@ -54,6 +57,7 @@ internal sealed class FakeCatalog : IAssistantToolCatalog
         Guid userId, string name, JsonElement arguments, bool confirmed, IServiceProvider requestServices, CancellationToken cancellationToken)
     {
         Invocations.Add((name, arguments.GetRawText(), confirmed));
+        InvokedWith.Add(requestServices);
         var info = Find(name);
         if (info is null)
         {

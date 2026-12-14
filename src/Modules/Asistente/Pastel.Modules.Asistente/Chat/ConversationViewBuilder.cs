@@ -83,6 +83,32 @@ internal static class ConversationViewBuilder
         return views.Where(v => v.Parts.Count > 0).ToList();
     }
 
+    /// <summary>Id del mensaje que ve la persona para la fila <paramref name="rowId"/>: el de la primera fila de su tramo (desde el último mensaje de la persona).</summary>
+    public static Guid MessageIdOf(IReadOnlyList<StoredMessage> rows, Guid rowId)
+    {
+        var index = -1;
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Id == rowId)
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index < 0)
+        {
+            return rowId;
+        }
+
+        while (index > 0 && rows[index - 1].Role != MessageRoles.User)
+        {
+            index--;
+        }
+
+        return rows[index].Id;
+    }
+
     /// <summary>Confirmaciones que la persona todavía puede resolver (pendientes y sin vencer).</summary>
     public static IReadOnlyList<PendingActionView> PendingViews(
         IReadOnlyList<PendingAction> actions, Func<string, AssistantToolInfo?> find, DateTimeOffset now) =>

@@ -87,8 +87,19 @@ public sealed class ToolDescriptorTests
     [InlineData("{\"undoId\":null}", null)]
     [InlineData("{\"a\":{\"b\":{\"c\":{\"d\":{\"undoId\":\"too-deep\"}}}}}", null)]
     [InlineData("texto que no es json", null)]
+    [InlineData("{\"imported\":3,\"batchId\":\"lote-1\"}", "lote-1")]
     public void Finds_the_undo_id_the_tool_returned(string result, string? expected) =>
         Assert.Equal(expected, ToolDescriptors.FindUndoId(result));
+
+    [Theory]
+    [InlineData("""{"type":"object","properties":{"undoId":{"type":"string","format":"uuid"}},"required":["undoId"]}""", "undoId")]
+    [InlineData("""{"type":"object","properties":{"batchId":{"type":"string","format":"uuid"},"note":{"type":"string"}}}""", "batchId")]
+    [InlineData("""{"type":"object","properties":{"batchId":{"type":"string"},"note":{"type":"string"}},"required":["batchId"]}""", "batchId")]
+    [InlineData("""{"type":"object","properties":{"lote":{"type":"string"}}}""", "lote")]
+    [InlineData("""{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"string"}}}""", "undoId")]
+    [InlineData("""{"type":"object"}""", "undoId")]
+    public void The_undo_argument_is_the_only_guid_of_the_undo_tool(string schema, string expected) =>
+        Assert.Equal(expected, ToolDescriptors.UndoArgumentName(System.Text.Json.JsonDocument.Parse(schema).RootElement));
 
     [Fact]
     public void An_unknown_tool_is_described_without_trusting_it()

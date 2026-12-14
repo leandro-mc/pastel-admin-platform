@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Pastel.Modules.Asistente.Chat;
 using Pastel.Modules.Asistente.Features.Conversations;
+using Pastel.Modules.Asistente.Features.Actions;
 using Pastel.Modules.Asistente.Features.Messages;
 using Pastel.Modules.Asistente.Features.Settings;
 
@@ -13,6 +14,7 @@ internal static class AsistenteEndpoints
     public static IServiceCollection AddAsistenteFeatures(this IServiceCollection services)
     {
         services.AddSingleton<ConversationLocks>();
+        services.AddSingleton<ICatalogSource, ScopedCatalogSource>();
         services.AddScoped<SettingsHandler>();
         services.AddScoped<ScopesHandler>();
         services.AddScoped<ConversationsHandler>();
@@ -21,6 +23,7 @@ internal static class AsistenteEndpoints
         services.AddScoped<ChatEngine>();
         services.AddScoped<TurnPreparer>();
         services.AddScoped<MessagesHandler>();
+        services.AddScoped<ActionsHandler>();
         return services;
     }
 

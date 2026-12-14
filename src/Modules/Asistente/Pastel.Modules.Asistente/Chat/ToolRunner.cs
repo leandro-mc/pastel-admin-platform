@@ -13,7 +13,7 @@ internal sealed record ToolRun(string Status, string ModelText, string Summary, 
 /// <summary>Contexto de un turno: la persona, la conversación y lo que el turno puede usar. El motor no toca HTTP.</summary>
 internal sealed record TurnContext(
     Guid OwnerId, Domain.Conversation Conversation, string PersonName, Microsoft.Extensions.AI.IChatClient Client,
-    IAssistantToolCatalog Catalog, IServiceProvider RequestServices);
+    ICatalogSource Catalogs);
 
 /// <summary>
 /// Ejecuta UNA llamada contra el catálogo: límite de herramientas pesadas, tiempo máximo (no atado a la desconexión: una escritura a medias es
@@ -40,7 +40,8 @@ internal sealed class ToolRunner(
         {
             using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson);
             using var timeout = new CancellationTokenSource(ToolTimeout);
-            result = await ctx.Catalog.InvokeAsync(ctx.OwnerId, name, document.RootElement.Clone(), confirmed, ctx.RequestServices, timeout.Token);
+            await using var lease = ctx.Catalogs.Begin();
+            result = await lease.Catalog.InvokeAsync(ctx.OwnerId, name, document.RootElement.Clone(), confirmed, lease.Services, timeout.Token);
         }
         catch (Exception ex)
         {

@@ -74,7 +74,10 @@ internal static class ToolDescriptors
     public static string ArgumentsJson(FunctionCallContent call) =>
         call.Arguments is { Count: > 0 } ? JsonSerializer.Serialize(call.Arguments, AIJsonUtilities.DefaultOptions) : "{}";
 
-    /// <summary>Busca el <c>undoId</c> que devolvió una herramienta (en la raíz o dentro de un objeto anidado de poca profundidad).</summary>
+    /// <summary>
+    /// Busca el identificador con que se deshace lo que hizo una herramienta: <c>undoId</c> (cambios sueltos) o <c>batchId</c> (importaciones),
+    /// en la raíz o dentro de un objeto anidado de poca profundidad.
+    /// </summary>
     public static string? FindUndoId(string resultText)
     {
         try
@@ -94,10 +97,13 @@ internal static class ToolDescriptors
                 return null;
             }
 
-            if (element.TryGetProperty("undoId", out var direct) && direct.ValueKind == JsonValueKind.String
-                && direct.GetString() is { Length: > 0 and <= 100 } id)
+            foreach (var name in UndoIdProperties)
             {
-                return id;
+                if (element.TryGetProperty(name, out var direct) && direct.ValueKind == JsonValueKind.String
+                    && direct.GetString() is { Length: > 0 and <= 100 } id)
+                {
+                    return id;
+                }
             }
 
             foreach (var property in element.EnumerateObject())
@@ -110,6 +116,35 @@ internal static class ToolDescriptors
 
             return null;
         }
+    }
+
+    private static readonly string[] UndoIdProperties = ["undoId", "batchId"];
+
+    /// <summary>
+    /// Nombre del argumento de la herramienta de deshacer que recibe el identificador: el único de formato <c>uuid</c>; si no hay uno solo,
+    /// el único obligatorio o el único que declara; y <c>undoId</c> como último recurso.
+    /// </summary>
+    public static string UndoArgumentName(JsonElement schema)
+    {
+        if (schema.ValueKind != JsonValueKind.Object || !schema.TryGetProperty("properties", out var properties) || properties.ValueKind != JsonValueKind.Object)
+        {
+            return UndoIdProperties[0];
+        }
+
+        var all = properties.EnumerateObject().ToList();
+        var guids = all.Where(p => p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("format", out var f) && f.GetString() == "uuid").ToList();
+        if (guids.Count == 1)
+        {
+            return guids[0].Name;
+        }
+
+        if (schema.TryGetProperty("required", out var required) && required.ValueKind == JsonValueKind.Array
+            && required.EnumerateArray().Select(r => r.GetString()).Where(r => r is not null).ToList() is [var only])
+        {
+            return only!;
+        }
+
+        return all.Count == 1 ? all[0].Name : UndoIdProperties[0];
     }
 
     private static string LoadAppModule(string argumentsJson)

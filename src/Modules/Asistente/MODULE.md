@@ -31,7 +31,7 @@ Un permiso: `asistente.access` (rol `Asistente — Usuario`, `SelfService`). Tod
 | `GET /conversations/{id}` | Conversación + `messages` (forma abajo; las filas `assistant`/`tool` seguidas son UN mensaje, con id de su primera fila) + `pendingActions` (lista con el cuerpo de `confirmation_required`, solo las vigentes) |
 | `PATCH /conversations/{id}` · `DELETE /conversations/{id}` | `{ title }` (≤ 80) · borra conversación, mensajes y acciones |
 | `POST /conversations/{id}/messages` | `{ text }` → **SSE** (turno completo) |
-| `POST /conversations/{id}/actions/{actionId}/decision` | `{ decision: "approve" \| "reject" }` → **SSE** (ejecuta o cancela; si ya no quedan pendientes continúa el turno) |
+| `POST /conversations/{id}/actions/{actionId}/decision` | `{ decision: "approve" \| "reject" }` → **SSE** (ejecuta o cancela; si ya no quedan pendientes continúa el turno). Antes del flujo: 404 si la acción no es de la persona ni de esa conversación, 409 si ya se decidió o venció; el paso de «pendiente» a «aprobada/rechazada» es atómico (se decide una sola vez). `turn_start.messageId` es el del mensaje que contiene la llamada |
 | `POST /conversations/{id}/tool-calls/{toolCallId}/undo` | Ejecuta la `UndoTool` de la herramienta con el `undoId` de su resultado; un solo uso → `{ outcome, text }` |
 
 ## Flujo SSE (`text/event-stream`)
@@ -56,7 +56,7 @@ Errores previos a abrir el flujo (sin configuración, mensaje vacío o largo, l�
 
 ## Bucle del agente (un turno)
 1. Valida configuración y límites; guarda el mensaje de la persona. Un mensaje nuevo cancela las confirmaciones aún abiertas (resultado «no se confirmó», nada se ejecuta) y cierra como `expired` las vencidas.
-2. Herramientas del paso: alcance `<app>` → las de esa app; alcance `all` → `assistant_load_app` (herramienta interna: activa una app para el resto de la conversación, `conversations.ActiveModules`) más las de las apps activas. Siempre intersectadas con `VisibleToolsAsync` en **cada** paso (un permiso retirado entre pasos las quita).
+2. Herramientas del paso: alcance `<app>` → las de esa app; alcance `all` → `assistant_load_app` (herramienta interna: activa una app para el resto de la conversación, `conversations.ActiveModules`) más las de las apps activas. Siempre intersectadas con `VisibleToolsAsync` en **cada** paso (un permiso retirado entre pasos las quita). Cada paso y cada llamada abren un ámbito de DI **nuevo** (`Chat/CatalogSource`) y su `IServiceProvider` es el `requestServices` de la herramienta: `IPermissionEvaluator` cachea por ámbito, así un permiso retirado a mitad del turno se nota en la siguiente llamada.
 3. Prompt de sistema: reglas generales (abajo) + fecha, hora y zona + nombre de la persona + apps y qué hace cada una + `Instructions` y `AssistantGuide` de las apps activas. Historial recortado por presupuesto (≈ 60 000 tokens, estimados a 3,5 caracteres por token), siempre desde un turno completo y sin separar una llamada de su resultado.
 4. Hasta `MaxToolStepsPerTurn` pasos: se llama al proveedor en flujo; el texto se emite como `text_delta`; las llamadas se procesan **en orden y de a una**: nombre fuera del conjunto visible → resultado `denied` al modelo, sin ejecutar; `RequiresConfirmation` → se guarda una `pending_action` (argumentos tal cual los dio el modelo) y se emite `confirmation_required`, sin ejecutar; el resto se ejecuta con `InvokeAsync(..., confirmed: false)`. Los resultados al modelo se recortan a `MaxToolResultChars` con aviso explícito.
 5. Si el paso dejó acciones pendientes: se guarda el mensaje y termina con `done { pending_confirmation }`; **no se vuelve a llamar al modelo** hasta resolver todas. La decisión `approve` ejecuta la acción guardada con `confirmed: true` (argumentos del servidor, nunca del cliente), `reject` devuelve «La persona canceló esta acción». Con la última decisión, el turno continúa en ese mismo flujo.
@@ -86,7 +86,7 @@ Errores previos a abrir el flujo (sin configuración, mensaje vacío o largo, l�
 ## Códigos de error (mensajes en tuteo)
 | Estado | Códigos |
 |---|---|
-| 400 | `asistente.settings.{provider_invalid,model_invalid,key_required}`, `asistente.scope.invalid`, `asistente.message.{empty,too_long}`, `asistente.conversation.title_invalid` |
+| 400 | `asistente.settings.{provider_invalid,model_invalid,key_required}`, `asistente.scope.invalid`, `asistente.message.{empty,too_long}`, `asistente.action.decision_invalid`, `asistente.conversation.title_invalid` |
 | 404 | `asistente.{conversation,action,tool_call}.not_found` |
 | 409 | `asistente.settings.not_configured`, `asistente.settings.key_unreadable`, `asistente.action.{expired,already_decided}`, `asistente.undo.{unavailable,used}`, `asistente.conversation.{too_many,busy}` (`busy`: ya hay un turno en curso en esa conversación) |
 | 429 | `asistente.rate_limited` |

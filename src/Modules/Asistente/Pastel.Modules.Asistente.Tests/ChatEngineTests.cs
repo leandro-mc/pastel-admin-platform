@@ -146,6 +146,38 @@ public sealed class ChatEngineReadWriteTests
     }
 }
 
+public sealed class ChatEngineScopeTests
+{
+    [Fact]
+    public async Task Each_step_and_each_call_gets_a_fresh_scope_so_a_removed_permission_is_noticed()
+    {
+        var h = new Harness("brisa");
+        h.Client.Calls(ScriptedClient.Call("c1", "brisa_list_tasks"), ScriptedClient.Call("c2", "brisa_list_tasks")).Text("Listo.");
+
+        await h.SendAsync("Lista dos veces");
+
+        Assert.Equal(0, h.Source.Open);
+        Assert.Equal(4, h.Source.Opened);
+        Assert.Equal(2, h.Catalog.InvokedWith.Distinct().Count());
+        Assert.All(h.Catalog.InvokedWith, services => Assert.Contains(services, h.Source.Scopes));
+    }
+
+    [Fact]
+    public async Task A_decision_runs_the_tool_in_its_own_scope_and_closes_every_scope()
+    {
+        var h = new Harness("brisa");
+        h.Client.Calls(ScriptedClient.Call("c1", "brisa_delete_task", new { taskId = "t1" })).Text("Hecho.");
+        await h.SendAsync("Elimina t1");
+        var action = Assert.Single(h.Store.Actions);
+        await h.Store.TryTransitionAsync(Harness.Owner, action.Id, ActionStatuses.Pending, ActionStatuses.Approved, h.Clock.UtcNow, CancellationToken.None);
+
+        await h.DecideAsync(action, approve: true);
+
+        Assert.Equal(0, h.Source.Open);
+        Assert.Contains(h.Catalog.InvokedWith.Single(), h.Source.Scopes);
+    }
+}
+
 public sealed class ChatEngineLoadAppTests
 {
     [Fact]

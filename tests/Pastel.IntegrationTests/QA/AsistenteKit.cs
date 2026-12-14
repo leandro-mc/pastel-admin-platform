@@ -85,9 +85,10 @@ public sealed class AsistenteApiFactory : WebApplicationFactory<global::Program>
                     .MigrationsHistoryTable("__EFMigrationsHistory", IdentityDbContext.Schema)
                     .MigrationsAssembly(typeof(IdentityDbContext).Assembly.GetName().Name)));
 
+            // Como el real: el catálogo es por ámbito y usa el IPermissionEvaluator de ese ámbito (que guarda los permisos en caché).
             services.RemoveAll<IAssistantToolCatalog>();
-            services.AddSingleton<FakeAppCatalog>();
-            services.AddSingleton<IAssistantToolCatalog>(sp => sp.GetRequiredService<FakeAppCatalog>());
+            services.AddSingleton<FakeAppState>();
+            services.AddScoped<IAssistantToolCatalog, FakeAppCatalog>();
             services.RemoveAll<IChatProviderFactory>();
             services.AddSingleton<FakeProviderFactory>();
             services.AddSingleton<IChatProviderFactory>(sp => sp.GetRequiredService<FakeProviderFactory>());
@@ -114,7 +115,30 @@ public sealed class AsistenteApiFactory : WebApplicationFactory<global::Program>
 }
 
 /// <summary>Catálogo falso de una app «Brisa»: herramientas con efectos en memoria por persona y permisos leídos de Identity en cada llamada.</summary>
-internal sealed class FakeAppCatalog(IServiceScopeFactory scopes) : IAssistantToolCatalog
+/// <summary>Lo que el catálogo falso comparte entre ámbitos: las tareas de cada persona, lo ejecutado y los deshacer pendientes.</summary>
+internal sealed class FakeAppState
+{
+    public ConcurrentDictionary<Guid, List<FakeTask>> Tasks { get; } = new();
+
+    public ConcurrentDictionary<string, (Guid Owner, FakeTask Before)> Undo { get; } = new();
+
+    public ConcurrentQueue<(Guid Owner, string Name, bool Confirmed)> Calls { get; } = new();
+
+    public sealed class FakeTask
+    {
+        public string Id { get; init; } = Guid.NewGuid().ToString("N");
+
+        public string Title { get; set; } = string.Empty;
+
+        public bool Completed { get; set; }
+    }
+
+    public List<FakeTask> TasksOf(Guid owner) => Tasks.GetOrAdd(owner, _ => []);
+
+    public void Reset() => Calls.Clear();
+}
+
+internal sealed class FakeAppCatalog(FakeAppState state, IPermissionEvaluator permissions, ICurrentUser currentUser) : IAssistantToolCatalog
 {
     private const string Access = "brisa.access";
     private const string Manage = "brisa.items.manage";
@@ -133,25 +157,7 @@ internal sealed class FakeAppCatalog(IServiceScopeFactory scopes) : IAssistantTo
         new("brisa_regenerate_link", "Regenera el enlace público.", "brisa", AgentScope.Write, false, true, null, null, Schema),
     ];
 
-    private readonly ConcurrentDictionary<Guid, List<FakeTask>> _tasks = new();
-    private readonly ConcurrentDictionary<string, (Guid Owner, FakeTask Before)> _undo = new();
-
-    public ConcurrentQueue<(Guid Owner, string Name, bool Confirmed)> Calls { get; } = new();
-
-    public sealed class FakeTask
-    {
-        public string Id { get; init; } = Guid.NewGuid().ToString("N");
-
-        public string Title { get; set; } = string.Empty;
-
-        public bool Completed { get; set; }
-    }
-
     public IReadOnlyList<AgentModuleDefinition> Modules => [Brisa];
-
-    public List<FakeTask> TasksOf(Guid owner) => _tasks.GetOrAdd(owner, _ => []);
-
-    public void Reset() => Calls.Clear();
 
     public async Task<IReadOnlyList<AgentModuleDefinition>> AccessibleModulesAsync(Guid userId, CancellationToken cancellationToken) =>
         (await PermissionsAsync(userId, cancellationToken)).Contains(Access) ? [Brisa] : [];
@@ -173,19 +179,20 @@ internal sealed class FakeAppCatalog(IServiceScopeFactory scopes) : IAssistantTo
     public async Task<AssistantToolResult> InvokeAsync(
         Guid userId, string name, JsonElement arguments, bool confirmed, IServiceProvider requestServices, CancellationToken cancellationToken)
     {
-        if (requestServices.GetRequiredService<ICurrentUser>().UserId != userId)
-        {
-            return new AssistantToolResult(AssistantToolOutcome.Denied, "Persona distinta.", "agents.permission.missing");
-        }
-
         var info = Find(name);
         if (info is null)
         {
             return new AssistantToolResult(AssistantToolOutcome.Unknown, "No existe esa herramienta.");
         }
 
-        var visible = await VisibleToolsAsync(userId, ["brisa"], cancellationToken);
-        if (visible.All(t => t.Name != name))
+        if (requestServices.GetRequiredService<ICurrentUser>().UserId != userId)
+        {
+            return new AssistantToolResult(AssistantToolOutcome.Denied, "Persona distinta.", "assistant.identity_mismatch");
+        }
+
+        // Los permisos salen del evaluador del ámbito que recibió la llamada (el que abrió el motor para ella).
+        var effective = await requestServices.GetRequiredService<IPermissionEvaluator>().GetEffectivePermissionsAsync(userId, cancellationToken);
+        if (!effective.Contains(Access) || (info.Scope != AgentScope.Read && !effective.Contains(Manage)))
         {
             return new AssistantToolResult(AssistantToolOutcome.Denied, "Ya no tienes permiso para esta acción.", "agents.permission.missing");
         }
@@ -195,10 +202,10 @@ internal sealed class FakeAppCatalog(IServiceScopeFactory scopes) : IAssistantTo
             return new AssistantToolResult(AssistantToolOutcome.Denied, "Requiere confirmación.", "assistant.confirmation_required");
         }
 
-        Calls.Enqueue((userId, name, confirmed));
-        var tasks = TasksOf(userId);
+        state.Calls.Enqueue((userId, name, confirmed));
+        var tasks = state.TasksOf(userId);
         string Arg(string key) => arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(key, out var v) ? v.ToString() : string.Empty;
-        static string Dto(FakeTask t, string? undoId = null) => JsonSerializer.Serialize(new { id = t.Id, title = t.Title, completed = t.Completed, undoId });
+        static string Dto(FakeAppState.FakeTask t, string? undoId = null) => JsonSerializer.Serialize(new { id = t.Id, title = t.Title, completed = t.Completed, undoId });
 
         lock (tasks)
         {
@@ -212,7 +219,7 @@ internal sealed class FakeAppCatalog(IServiceScopeFactory scopes) : IAssistantTo
                         return new AssistantToolResult(AssistantToolOutcome.Error, "{\"error\":{\"code\":\"brisa.task.title_required\",\"message\":\"El título es obligatorio.\"}}", "brisa.task.title_required");
                     }
 
-                    var created = new FakeTask { Title = Arg("title") };
+                    var created = new FakeAppState.FakeTask { Title = Arg("title") };
                     tasks.Add(created);
                     return Ok(Dto(created));
                 case "brisa_set_task_completed":
@@ -223,11 +230,11 @@ internal sealed class FakeAppCatalog(IServiceScopeFactory scopes) : IAssistantTo
                     }
 
                     var undoId = Guid.NewGuid().ToString("N");
-                    _undo[undoId] = (userId, new FakeTask { Id = target.Id, Title = target.Title, Completed = target.Completed });
+                    state.Undo[undoId] = (userId, new FakeAppState.FakeTask { Id = target.Id, Title = target.Title, Completed = target.Completed });
                     target.Completed = Arg("completed") != "False";
                     return Ok(Dto(target, undoId));
                 case "brisa_undo_change":
-                    if (!_undo.TryRemove(Arg("undoId"), out var entry) || entry.Owner != userId)
+                    if (!state.Undo.TryRemove(Arg("undoId"), out var entry) || entry.Owner != userId)
                     {
                         return new AssistantToolResult(AssistantToolOutcome.Error, "{\"error\":{\"code\":\"brisa.undo.not_found\",\"message\":\"Ya no se puede deshacer.\"}}", "brisa.undo.not_found");
                     }
@@ -252,11 +259,8 @@ internal sealed class FakeAppCatalog(IServiceScopeFactory scopes) : IAssistantTo
         static AssistantToolResult Ok(string text) => new(AssistantToolOutcome.Ok, text);
     }
 
-    private async Task<IReadOnlySet<string>> PermissionsAsync(Guid userId, CancellationToken cancellationToken)
-    {
-        await using var scope = scopes.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<IPermissionEvaluator>().GetEffectivePermissionsAsync(userId, cancellationToken);
-    }
+    private async Task<IReadOnlySet<string>> PermissionsAsync(Guid userId, CancellationToken cancellationToken) =>
+        currentUser.UserId == userId ? await permissions.GetEffectivePermissionsAsync(userId, cancellationToken) : new HashSet<string>();
 }
 
 /// <summary>Un guion por clave de API: lo que el «proveedor» responderá en cada paso, y qué recibió.</summary>
@@ -377,6 +381,8 @@ internal sealed record SseReply(HttpStatusCode Status, IReadOnlyList<(string Eve
 /// <summary>Personas de prueba y utilidades HTTP del Asistente.</summary>
 internal sealed class AsistenteActors
 {
+    public required AsistenteApiFactory Factory { get; init; }
+
     public required HttpClient A { get; init; }
 
     public required HttpClient B { get; init; }
@@ -424,6 +430,7 @@ internal sealed class AsistenteActors
 
         return new AsistenteActors
         {
+            Factory = factory,
             A = await LoginAsync(factory, a),
             B = await LoginAsync(factory, b),
             NoApps = await LoginAsync(factory, noApps),

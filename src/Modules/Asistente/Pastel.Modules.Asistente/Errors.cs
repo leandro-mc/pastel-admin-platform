@@ -28,6 +28,9 @@ internal static class AsistenteErrors
     public static Error MessageTooLong(int max) => Error.Validation(
         "asistente.message.too_long", $"Tu mensaje es muy largo. Acórtalo a {max} caracteres o menos.");
 
+    public static readonly Error DecisionInvalid = Error.Validation(
+        "asistente.action.decision_invalid", "La decisión debe ser aprobar o rechazar.");
+
     public static readonly Error TitleInvalid = Error.Validation(
         "asistente.conversation.title_invalid", "Escribe un título de 1 a 80 caracteres.");
 

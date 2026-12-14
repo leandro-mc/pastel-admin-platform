@@ -12,7 +12,7 @@ public sealed class AsistenteChatApiTests(AsistenteApiFactory factory) : IClassF
 {
     private const string Api = "/api/asistente";
 
-    private FakeAppCatalog Catalog => factory.Services.GetRequiredService<FakeAppCatalog>();
+    private FakeAppState Catalog => factory.Services.GetRequiredService<FakeAppState>();
 
     private FakeProviderFactory Providers => factory.Services.GetRequiredService<FakeProviderFactory>();
 
@@ -149,6 +149,44 @@ public sealed class AsistenteChatApiTests(AsistenteApiFactory factory) : IClassF
         Assert.Equal("error", reply.StopReason);
         Assert.Equal("done", reply.Names[^1]);
         Assert.DoesNotContain(key, string.Join('\n', reply.Events.Select(e => e.Data.GetRawText())), StringComparison.Ordinal);
+    }
+
+    [RequiresPostgresFact]
+    public async Task A_permission_removed_in_the_middle_of_a_turn_is_noticed_by_the_next_call_and_the_next_step()
+    {
+        var actors = await AsistenteActors.ForAsync(factory);
+        Catalog.Reset();
+        var key = NewKey();
+        await actors.B.ConfigureAsync(key);
+        var readOnly = await AsistenteActors.CreateRoleAsync(factory, "asistente.access", "brisa.access");
+        var script = Providers.Script(key)
+            .Calls(ScriptedChatClient.Call("a1", "brisa_list_tasks"))
+            .Custom((_, _) => RevokeThenCreateAsync(actors, readOnly))
+            .Text("No tengo permiso para crear tareas.");
+        var conversation = (await actors.B.CreateConversationAsync("brisa")).GetProperty("id").GetGuid();
+        try
+        {
+            var reply = await actors.B.SseAsync($"{Api}/conversations/{conversation}/messages", new { text = "Lista y crea una tarea" });
+
+            // El permiso se retiró mientras el modelo pensaba: la llamada ya no pasa y el paso siguiente ni ofrece la herramienta.
+            Assert.Equal(["ok", "denied"], reply.Of("tool_result").Select(r => r.GetProperty("outcome").GetString()!).ToArray());
+            Assert.DoesNotContain(Catalog.Calls, c => c.Owner == actors.BId && c.Name == "brisa_create_task");
+            Assert.DoesNotContain(Catalog.TasksOf(actors.BId), t => t.Title == "No debe existir");
+            Assert.DoesNotContain("brisa_create_task", script.Requests[2].Options!.Tools!.Select(t => t.Name));
+            Assert.Contains("brisa_list_tasks", script.Requests[2].Options!.Tools!.Select(t => t.Name));
+            Assert.Equal("end", reply.StopReason);
+        }
+        finally
+        {
+            await AsistenteActors.SetRoleAsync(factory, actors.BId, actors.BrisaRoleId);
+        }
+    }
+
+    private static async IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate> RevokeThenCreateAsync(AsistenteActors actors, Guid readOnlyRole)
+    {
+        await AsistenteActors.SetRoleAsync(actors.Factory, actors.BId, readOnlyRole);
+        yield return new Microsoft.Extensions.AI.ChatResponseUpdate(
+            Microsoft.Extensions.AI.ChatRole.Assistant, [ScriptedChatClient.Call("a2", "brisa_create_task", new { title = "No debe existir" })]);
     }
 
     private static async IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate> SlowAnswerAsync(Task gate)

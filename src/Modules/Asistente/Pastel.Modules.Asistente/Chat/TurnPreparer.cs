@@ -105,7 +105,7 @@ internal sealed class TurnPreparer(
         }
 
         await RetentionPurger.PurgeAsync(db, owner.Value, now, options.Value.RetentionDays, cancellationToken);
-        var context = new TurnContext(owner.Value, conversation, currentUser.DisplayName ?? string.Empty, client, catalog, services);
+        var context = new TurnContext(owner.Value, conversation, currentUser.DisplayName ?? string.Empty, client, services.GetRequiredService<ICatalogSource>());
         return new PreparedTurn(context, lease);
     }
 }

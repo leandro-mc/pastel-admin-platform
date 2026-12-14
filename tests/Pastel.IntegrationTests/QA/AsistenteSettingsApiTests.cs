@@ -27,6 +27,7 @@ public sealed class AsistenteSettingsApiTests(AsistenteApiFactory factory) : ICl
             (HttpMethod.Get, "/scopes", null), (HttpMethod.Get, "/conversations", null), (HttpMethod.Post, "/conversations", new { scope = "all" }),
             (HttpMethod.Get, $"/conversations/{id}", null), (HttpMethod.Patch, $"/conversations/{id}", new { title = "x" }),
             (HttpMethod.Delete, $"/conversations/{id}", null), (HttpMethod.Post, $"/conversations/{id}/messages", new { text = "hola" }),
+            (HttpMethod.Post, $"/conversations/{id}/actions/{id}/decision", new { decision = "approve" }),
         ];
 
         foreach (var (method, path, body) in routes)
@@ -45,6 +46,7 @@ public sealed class AsistenteSettingsApiTests(AsistenteApiFactory factory) : ICl
             (HttpMethod.Put, "/settings", new { provider = "openai", model = "gpt-4.1-mini", apiKey = "clave-sin-csrf-123" }),
             (HttpMethod.Post, "/conversations", new { scope = "all" }),
             (HttpMethod.Post, $"/conversations/{Guid.NewGuid()}/messages", new { text = "hola" }),
+            (HttpMethod.Post, $"/conversations/{Guid.NewGuid()}/actions/{Guid.NewGuid()}/decision", new { decision = "approve" }),
         ];
 
         foreach (var (method, path, body) in writes)

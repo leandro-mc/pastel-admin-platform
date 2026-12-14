@@ -215,6 +215,7 @@ internal sealed class Harness
             Catalog.Accessible.Remove("brisa");
         }
 
+        _source = new CountingSource(Catalog);
         Options = new AsistenteOptions();
         tune?.Invoke(Options);
         Conversation = new Conversation { OwnerId = Owner, Scope = scope, CreatedAt = Clock.UtcNow, UpdatedAt = Clock.UtcNow };
@@ -223,6 +224,8 @@ internal sealed class Harness
         var runner = new ToolRunner(audit, new AssistantLimiter(), Clock, Microsoft.Extensions.Options.Options.Create(Options), NullLogger<ToolRunner>.Instance);
         Engine = new ChatEngine(Store, runner, Clock, Microsoft.Extensions.Options.Options.Create(Options), NullLogger<ChatEngine>.Instance);
     }
+
+    private readonly CountingSource _source;
 
     public FakeCatalog Catalog { get; }
 
@@ -242,7 +245,9 @@ internal sealed class Harness
 
     public CollectingSink Sink { get; private set; } = new();
 
-    public TurnContext Context => new(Owner, Conversation, "Ana Prueba", Client, Catalog, null!);
+    public CountingSource Source => _source;
+
+    public TurnContext Context => new(Owner, Conversation, "Ana Prueba", Client, _source);
 
     public async Task<CollectingSink> SendAsync(string text, CancellationToken cancellationToken = default)
     {
@@ -260,4 +265,37 @@ internal sealed class Harness
 
     public IEnumerable<AIContent> Contents(string role) =>
         Store.Rows.Where(r => r.Role == role).SelectMany(r => MessageContent.Deserialize(r.ContentJson));
+}
+
+/// <summary>Entrega el catálogo falso y cuenta cuántos ámbitos se abrieron (uno por paso y uno por llamada ejecutada).</summary>
+internal sealed class CountingSource(IAssistantToolCatalog catalog) : ICatalogSource
+{
+    public int Opened { get; private set; }
+
+    public int Open { get; private set; }
+
+    public List<IServiceProvider> Scopes { get; } = [];
+
+    public CatalogLease Begin()
+    {
+        Opened++;
+        Open++;
+        var services = new EmptyServices();
+        Scopes.Add(services);
+        return new CatalogLease(catalog, services, new Closer(this));
+    }
+
+    private sealed class EmptyServices : IServiceProvider
+    {
+        public object? GetService(Type serviceType) => null;
+    }
+
+    private sealed class Closer(CountingSource owner) : IAsyncDisposable
+    {
+        public ValueTask DisposeAsync()
+        {
+            owner.Open--;
+            return ValueTask.CompletedTask;
+        }
+    }
 }
