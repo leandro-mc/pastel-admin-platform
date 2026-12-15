@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Pastel.Agents;
 using Pastel.Platform.Security;
 
 namespace Pastel.Modules.Identity.Security;
@@ -15,7 +16,16 @@ internal sealed class CurrentUser(IHttpContextAccessor accessor, IPermissionEval
     /// <summary>El nombre vigente de la base (ya cargado al validar la sesión); el del token solo si no hay otro, pues puede quedar atrasado tras renombrar.</summary>
     public string? DisplayName => Context?.GetSessionUser()?.DisplayName ?? Context?.User.FindFirst("name")?.Value;
 
-    public string? TimeZoneId => Context?.Items.TryGetValue(JwtBearerSetup.SessionTimeZoneItemKey, out var zone) == true ? zone as string : null;
+    /// <summary>
+    /// La zona de «Mi cuenta»: la de la sesión del navegador (ya cargada al validarla) o, en <c>/mcp</c>, la que <c>AgentBearerHandler</c> puso en el
+    /// claim del agente (solo el esquema de agentes la produce). Siempre es la de la persona dueña de la sesión o de la concesión.
+    /// </summary>
+    public string? TimeZoneId =>
+        Context is null
+            ? null
+            : Context.Items.TryGetValue(JwtBearerSetup.SessionTimeZoneItemKey, out var zone)
+                ? zone as string
+                : Context.User.Identities.FirstOrDefault(i => i.AuthenticationType == AgentDefaults.Scheme)?.FindFirst(AgentClaims.TimeZone)?.Value;
 
     public string? ClientIp => Context?.Connection.RemoteIpAddress?.ToString();
 

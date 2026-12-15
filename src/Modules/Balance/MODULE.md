@@ -40,7 +40,7 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 - **Personas sin cuenta:** `participants.account_id` admite nulo, con `CHECK` de que no administran. Cuentan en el reparto y pueden pagar gastos que registra la administración. Al asociarlas, quien hereda conserva su propio número de alta; el reparto pasa a una persona menos y las unidades sobrantes se reasignan. No se asocian dos personas con cuenta.
 - Escrituras en transacción serializable con reintento (`TransactionRunner`); `xmin` como `version` → 409.
 - El token (192 bits) viaja en el cuerpo y en el `#` del enlace, nunca en la ruta ni en registros; `join_credentials` va aparte de `groups`. Un fallo de ingreso responde siempre igual.
-- **Zona (D9):** es del grupo (`groups.time_zone`) y se edita con `PATCH`. Al crear sin zona, `GroupTimeZone.DefaultFor(ICurrentUser.TimeZoneId)` usa la de «Mi cuenta» de quien lo crea si Balance la acepta y, si no, `America/Costa_Rica`; una explícita inválida sigue dando `balance.group.time_zone_invalid`. Las peticiones de agentes MCP no traen `ICurrentUser.TimeZoneId`: su valor por omisión es Costa Rica.
+- **Zona (D9):** es del grupo (`groups.time_zone`) y se edita con `PATCH`. Al crear sin zona, `GroupTimeZone.DefaultFor(ICurrentUser.TimeZoneId)` usa la de «Mi cuenta» de quien lo crea si Balance la acepta y, si no, `America/Costa_Rica`; una explícita inválida sigue dando `balance.group.time_zone_invalid`. `balance_create_group` usa igual la zona de la persona que autorizó al agente (claim `agent_timezone`).
 - Cuentas solo como `account_id`: sin claves foráneas a otros esquemas. El nombre visible es una copia tomada al ingresar.
 - Cambiar el catálogo de monedas exige editar `CurrencyCatalog` y una migración de `balance.currencies`.
 

@@ -137,6 +137,9 @@ public static class AgentClaims
     public const string Module = "agent_module";
     public const string Scope = "agent_scope";
     public const string Client = "agent_client";
+
+    /// <summary>Zona horaria de «Mi cuenta» de la persona del agente; solo existe si la eligió y es válida. No concede nada.</summary>
+    public const string TimeZone = "agent_timezone";
 }
 
 /// <summary>Lo que se sabe del agente que hace la petición actual (derivado de su token validado).</summary>

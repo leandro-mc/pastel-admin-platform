@@ -31,7 +31,7 @@ Cada tarea sale con `effectiveDate`, `isOverdue`, `version`, `updatedAt` y `dele
 
 ## Reglas que no se rompen
 - `TaskRules` recibe «hoy» y la zona: nunca usa el reloj ni la zona del servidor. Su espejo es `web/src/modules/brisa/domain/dates.ts`; cambie ambos.
-- **Zona:** `PersonContext.ResolveZone` la resuelve sin fallar: `ICurrentUser.TimeZoneId` («Mi cuenta») si es válida; si no, la que la persona guardó antes en `settings`; si no, `America/Costa_Rica`; en último caso UTC. Brisa no la escribe (no hay `PUT` ni herramienta). Las peticiones de agentes MCP no traen `ICurrentUser.TimeZoneId` (solo la sesión del navegador lo carga): allí cae a la guardada antes o a Costa Rica.
+- **Zona:** `PersonContext.ResolveZone` la resuelve sin fallar: `ICurrentUser.TimeZoneId` («Mi cuenta») si es válida; si no, la que la persona guardó antes en `settings`; si no, `America/Costa_Rica`; en último caso UTC. Brisa no la escribe (no hay `PUT` ni herramienta). En `/mcp` la zona es la de la persona que autorizó al agente (claim `agent_timezone`, validada por Identity y leída en cada llamada): el «hoy» del agente es el de la web.
 - Nada reescribe `ScheduledDate` por el paso de los días.
 - `CompletedAt`, `CreatedAt` y `UpdatedAt` los pone el servidor (importar conserva `createdAt`).
 - **Deshacer:** `task_undos` guarda hecha, `CompletedAt` y `DeletedAt` previos y el `UpdatedAt` posterior; la restauración es serializable, solo toca esos campos y rechaza si `UpdatedAt` cambió. Las de más de un día se podan.

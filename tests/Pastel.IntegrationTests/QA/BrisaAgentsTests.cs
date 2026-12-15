@@ -351,6 +351,46 @@ public sealed class BrisaAgentsTests(IdentityApiFactory factory) : IClassFixture
         Assert.Equal("2026-10-30", after.GetProperty("dueDate").GetString());
     }
 
+    [RequiresPostgresFact]
+    public async Task The_agent_reads_the_zone_of_its_own_person_live_and_an_invalid_or_missing_one_falls_back_without_failing()
+    {
+        var ana = await NewAccountAsync("zonaAna", Access, Manage);
+        var beto = await NewAccountAsync("zonaBeto", Access, Manage);
+        await SetAccountZoneAsync(ana.Id, "Asia/Tokyo");
+        var agentAna = (await _kit.ConnectAsync(await _kit.SessionAsync(ana.Email, ana.Password), "read", "write")).Token;
+        var agentBeto = (await _kit.ConnectAsync(await _kit.SessionAsync(beto.Email, beto.Password), "read", "write")).Token;
+
+        // Cada agente ve la zona de su propia persona; la de Ana no llega al agente de Beto (que no eligió y usa la predeterminada).
+        var settings = await OkAsync(agentAna, "brisa_get_settings");
+        Assert.Equal("Asia/Tokyo", settings.GetProperty("timeZoneId").GetString());
+        Assert.Equal("America/Costa_Rica", (await OkAsync(agentBeto, "brisa_get_settings")).GetProperty("timeZoneId").GetString());
+
+        // El «hoy» de una tarea nueva sale de esa zona, igual que en la web.
+        var created = await OkAsync(agentAna, "brisa_create_task", new { title = "Con la zona de Mi cuenta" });
+        Assert.Equal(settings.GetProperty("today").GetString(), created.GetProperty("scheduledDate").GetString());
+        var web = await _kit.SessionAsync(ana.Email, ana.Password);
+        using var viaWeb = await QaSupport.SendAsync(web, HttpMethod.Get, "/api/brisa/settings");
+        Assert.Equal("Asia/Tokyo", JsonDocument.Parse(await viaWeb.Content.ReadAsStringAsync()).RootElement.GetProperty("timeZoneId").GetString());
+
+        // Se lee en cada llamada: cambiar la zona en Mi cuenta se ve de inmediato con el mismo token.
+        await SetAccountZoneAsync(ana.Id, "Europe/Madrid");
+        Assert.Equal("Europe/Madrid", (await OkAsync(agentAna, "brisa_get_settings")).GetProperty("timeZoneId").GetString());
+
+        // Una zona que no pasa la regla de Identity (o ya no existe) o la ausencia de zona caen al respaldo sin romper al agente.
+        foreach (var invalid in new string?[] { "Marte/Fobos", "../../etc/passwd", "America/Costa Rica", new string('a', 64), null })
+        {
+            await SetAccountZoneAsync(ana.Id, invalid);
+            var fallback = await OkAsync(agentAna, "brisa_get_settings");
+            Assert.Equal("America/Costa_Rica", fallback.GetProperty("timeZoneId").GetString());
+            Assert.Contains(await ListIdsAsync(agentAna), id => id == created.GetProperty("id").GetString());
+        }
+
+        // La zona no concede nada: el agente de solo lectura sigue sin poder escribir aunque su persona tenga zona.
+        await SetAccountZoneAsync(ana.Id, "Asia/Tokyo");
+        var readOnly = (await _kit.ConnectAsync(await _kit.SessionAsync(ana.Email, ana.Password), "read")).Token;
+        Assert.True(AgentsKit.IsFailure(await _kit.McpAsync(readOnly, "tools/call", new { name = "brisa_create_task", arguments = new { title = "No debería" } })));
+    }
+
     // ---------------------------------------------------------------- Áreas funcionales: importación
 
     [RequiresPostgresFact]
@@ -558,6 +598,14 @@ public sealed class BrisaAgentsTests(IdentityApiFactory factory) : IClassFixture
 
         await SetPermissionsAsync(role.Id, permissionCodes);
         return new Account(user.Id, role.Id, email, password);
+    }
+
+    /// <summary>Guarda la zona de «Mi cuenta» directamente en la base (también valores que la API rechazaría).</summary>
+    private async Task SetAccountZoneAsync(Guid userId, string? timeZoneId)
+    {
+        using var scope = _kit.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+        await db.Users.Where(u => u.Id == userId).ExecuteUpdateAsync(s => s.SetProperty(u => u.TimeZoneId, timeZoneId));
     }
 
     /// <summary>Deja al rol con exactamente estos permisos (los efectivos de la cuenta cambian en la siguiente petición).</summary>
