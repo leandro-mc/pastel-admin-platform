@@ -150,15 +150,15 @@ Bibliotecas aprobadas (instaladas por Fase 0; cualquier otra requiere autorizaci
 | `/cuenta` | Mi cuenta: perfil, seguridad, preferencias |
 | `/agentes`, `/agentes/autorizar` | Agentes de IA: conectar, permisos, actividad y revocación; pantalla de aprobación del asistente — módulo Identity |
 | `/configuracion/*` | Administración (usuarios, roles, módulos, auditoría) — módulo Identity |
-| `/asistente`, `/asistente/ajustes` | Asistente global (todas las apps) y sus ajustes — módulo Asistente |
-| `/<app>/asistente` | Mismo chat limitado a esa app: ruta reservada que la plataforma monta en cada app desde el `appEntry` del Asistente |
+| `/asistente`, `/asistente/c/<id>`, `/asistente/c/nueva`, `/asistente/ajustes` | Asistente global (todas las apps), una conversación abierta (pantalla hija con migas y «volver») y sus ajustes — módulo Asistente |
+| `/<app>/asistente`, `/<app>/asistente/c/<id>` | Mismo chat limitado a esa app: ruta reservada (y sus hijas) que la plataforma monta en cada app desde el `appEntry` del Asistente |
 | `/brisa/*`, `/balance/*`, `/agora/*`, `/cosecha/*`, `/huella/*` | Cada subaplicación |
 
 Los segmentos raíz de plataforma y de módulos son **palabras reservadas** (no pueden usarse como `slug` públicos).
 
 ### 9.3 Manifiesto y descubrimiento
 
-La plataforma agrega a cada módulo la ruta reservada `accesos` y su ítem de menú, y ofrece activar la app a quien no tiene permiso si es de activación propia: el módulo no escribe nada de eso. Un módulo puede declarar además `appEntry` (`{ path, label, icon, lazy }`): la plataforma monta esa pantalla en `/<app>/<path>` de **cada** app (menos la propia y Workspace) y pone su ítem **primero** en el menú, solo si el módulo está en el manifiesto generado y la persona puede acceder a él (hoy solo el Asistente; el componente lee su app de `useModuleScope()`). Ver `app/shell/appEntry.ts`.
+La plataforma agrega a cada módulo la ruta reservada `accesos` y su ítem de menú, y ofrece activar la app a quien no tiene permiso si es de activación propia: el módulo no escribe nada de eso. Un módulo puede declarar además `appEntry` (`{ path, label, icon, lazy, routes? }`; `routes` son pantallas hijas con su `crumb`, relativas a `path`): la plataforma monta esa pantalla en `/<app>/<path>` de **cada** app (menos la propia y Workspace) y pone su ítem **primero** en el menú, solo si el módulo está en el manifiesto generado y la persona puede acceder a él (hoy solo el Asistente; el componente lee su app de `useModuleScope()`). Ver `app/shell/appEntry.ts`.
 
 ```ts
 // web/src/modules/cosecha/manifest.ts
