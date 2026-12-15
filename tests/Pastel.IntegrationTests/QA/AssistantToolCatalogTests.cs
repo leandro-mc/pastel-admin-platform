@@ -93,7 +93,7 @@ public sealed class AssistantToolCatalogTests(IdentityApiFactory factory, ITestO
         Assert.Empty(set.Unsupported);
         Assert.Equal(["agora", "balance", "brisa", "cosecha", "huella"], set.Modules.Select(m => m.Code));
         Assert.Equal(mcp.Count, set.Tools.Count + hidden);
-        Assert.True(mcp.Count >= 250, $"Se esperaban cerca de 257 herramientas MCP y hay {mcp.Count}.");
+        Assert.True(mcp.Count >= 250, $"Se esperaban cerca de 258 herramientas MCP y hay {mcp.Count}.");
         Assert.True(hidden > 0 && set.Tools.Count >= 230, $"El catálogo debe ocultar las herramientas marcadas y conservar el resto: {set.Tools.Count} visibles, {hidden} ocultas.");
         Assert.Equal(set.Tools.Count, set.Tools.Select(t => t.Info.Name).Distinct(StringComparer.Ordinal).Count());
 
@@ -121,6 +121,24 @@ public sealed class AssistantToolCatalogTests(IdentityApiFactory factory, ITestO
         Assert.Contains(tools, t => t.Info.Scope == AgentScope.Delete);
         Assert.All(tools.Where(t => t.Info.Scope == AgentScope.Delete), t => Assert.True(t.Info.RequiresConfirmation, t.Info.Name));
         Assert.All(tools, t => Assert.Equal(t.Info.Scope == AgentScope.Delete || t.Declaration.HighImpact, t.Info.RequiresConfirmation));
+    }
+
+    [Fact]
+    public void Deleting_an_agora_piece_reaches_the_assistant_only_as_a_confirmed_delete_with_no_undo_and_the_guide_says_when_to_archive()
+    {
+        using var app = Compose();
+        var set = app.Services.GetRequiredService<AssistantToolSet>();
+        var tool = set.Tools.Single(t => t.Info.Name == "agora_delete_article");
+
+        Assert.Equal(AgentScope.Delete, tool.Info.Scope);
+        Assert.True(tool.Info.RequiresConfirmation);
+        Assert.Null(tool.Info.UndoTool);
+        Assert.Equal("agora.content.delete", tool.Info.Permission);
+
+        // El asistente sabe cuándo archivar y cuándo eliminar: la guía de Ágora lo dice.
+        var guide = set.Modules.Single(m => m.Code == "agora").AssistantGuide;
+        Assert.Contains("archivar", guide, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("definitivo", guide, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

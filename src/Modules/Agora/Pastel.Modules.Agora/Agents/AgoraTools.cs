@@ -334,6 +334,11 @@ internal sealed class AgoraTools(
 
     // ───────────────────────────── Eliminar (nivel «eliminar») ─────────────────────────────
 
+    [McpServerTool(Name = "agora_delete_article", Destructive = true, Idempotent = true), AgoraTool(AgentScope.Delete, Permission = AgoraPermissions.ContentDelete)]
+    [Description("Elimina PARA SIEMPRE una pieza que no está publicada (borrador o archivada), con sus fuentes, correcciones, verificaciones y lo que las personas guardaron o señalaron de ella; no se puede recuperar. Una publicada responde 409 agora.article.delete_published: antes hay que despublicarla o archivarla. Si solo se quiere retirarla de lo público, use agora_archive_article (se puede volver a publicar). Solo si la persona pidió eliminar esa pieza.")]
+    public async Task<CallToolResult> DeleteArticle([Description("Id de la pieza (el «id» de agora_list_articles).")] Guid articleId, CancellationToken ct) =>
+        AgoraAgentResults.From(await ArticleEditorialEndpoints.DeleteAsync(articleId, db, user, audit, Http, ct), "Pieza eliminada.");
+
     [McpServerTool(Name = "agora_delete_category", Destructive = true, Idempotent = true), AgoraTool(AgentScope.Delete, Permission = AgoraPermissions.ContentManage)]
     [Description("Elimina un tema SIN piezas de ningún estado (409 agora.category.in_use si tiene). Quienes lo seguían dejan de seguirlo; no se puede recuperar.")]
     public async Task<CallToolResult> DeleteCategory([Description("Id del tema.")] Guid categoryId, CancellationToken ct) =>
