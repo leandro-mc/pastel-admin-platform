@@ -9,6 +9,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["tests/components/**/*.test.{ts,tsx}"],
     setupFiles: ["./tests/setup.ts"],
+    // Las pruebas de accesibilidad (axe) tardan 6 s en el runner de CI con toda la suite en paralelo; el valor por defecto (5 s) las vencía.
+    testTimeout: 20_000,
     clearMocks: true,
     restoreMocks: true,
   },

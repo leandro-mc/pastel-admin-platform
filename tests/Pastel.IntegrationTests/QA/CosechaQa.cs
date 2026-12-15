@@ -103,7 +103,11 @@ internal static class CosechaQa
         return document.RootElement.Clone();
     }
 
-    public static async Task<(Guid Id, string Email, string Password)> CreateAccountAsync(IServiceProvider services, string[] permissionCodes)
+    /// <summary>
+    /// <paramref name="timeZoneId"/> es la zona de «Mi cuenta» (nulo = la predeterminada); se guarda tal cual, así una prueba puede
+    /// dejar un valor que la API de Mi cuenta no aceptaría.
+    /// </summary>
+    public static async Task<(Guid Id, string Email, string Password)> CreateAccountAsync(IServiceProvider services, string[] permissionCodes, string? timeZoneId = null)
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
@@ -121,6 +125,7 @@ internal static class CosechaQa
             Email = email,
             NormalizedEmail = email.ToUpperInvariant(),
             DisplayName = "QA Cosecha",
+            TimeZoneId = timeZoneId,
             IsActive = true,
             MustChangePassword = false,
             CreatedAt = now,

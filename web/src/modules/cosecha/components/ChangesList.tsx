@@ -1,5 +1,5 @@
 import type { Change } from "../api/schemas";
-import { formatDateTime } from "../format";
+import { useFormatDateTime } from "../api/zone";
 import { strings } from "../strings";
 import { td, th } from "../styles";
 import { Panel } from "./Panel";
@@ -9,6 +9,7 @@ const t = strings.common;
 
 /** Registro de cambios de cantidades y precios: qué cambió, antes y después, nota y quién. */
 export function ChangesList({ changes }: { changes: readonly Change[] }) {
+  const formatDateTime = useFormatDateTime();
   return (
     <Panel title={t.changesTitle}>
       {changes.length === 0 ? (

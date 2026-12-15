@@ -19,7 +19,7 @@ La opera **una persona** (quizá con apoyo), desde el teléfono o el computador.
 Permisos (prefijo `cosecha.`): `access`; `read`/`manage` de `catalog`, `producers`, `buyers`, `orders`, `shipments`, `settlements`, `market`; `reports.read`; `orders.read.own`. Solo Owner/Superuser los asigna. El administrador de Pastel no los recibe.
 
 ## 3. Datos y estados
-Dinero en colones `numeric(18,2)`, peso en kg `numeric(12,2)`, zona `America/Costa_Rica`. Toda entidad editable tiene autoría y control de concurrencia; productores y compradores se **archivan**, no se borran.
+Dinero en colones `numeric(18,2)`, peso en kg `numeric(12,2)`, el día del negocio es el de `America/Costa_Rica` (fechas guardadas y reglas compartidas); el «hoy» de la pantalla Hoy y las horas mostradas usan la zona de «Mi cuenta» de cada persona. Toda entidad editable tiene autoría y control de concurrencia; productores y compradores se **archivan**, no se borran.
 
 - **Pedido:** Borrador → Confirmado → Parcial → Entregado · Cancelado (Parcial y Entregado se derivan de lo entregado).
 - **Envío:** Planificado → En recolección → Recolectado → Entregado → Cerrado (retroceder exige nota).
