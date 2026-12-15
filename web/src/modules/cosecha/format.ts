@@ -1,3 +1,4 @@
+/** Zona del negocio: la de las fechas guardadas y la que se usa si la persona no tiene una (ver `MODULE.md`, «Fechas y zonas»). */
 const TZ = "America/Costa_Rica";
 
 const kgFormat = new Intl.NumberFormat("es-CR", { maximumFractionDigits: 2 });
@@ -30,13 +31,25 @@ export function formatDate(iso: string | null | undefined): string {
   return `${day}/${month}/${year}`;
 }
 
-export function formatDateTime(iso: string | null | undefined): string {
+/**
+ * Instante (cuándo pasó algo) en la zona de la persona (`zone`, la de «Mi cuenta»). Sin zona, o con una que este navegador no
+ * reconoce, en Costa Rica: nunca falla. Las fechas de calendario (`aaaa-mm-dd`) van por `formatDate`, que no depende de la zona.
+ */
+export function formatDateTime(
+  iso: string | null | undefined,
+  zone?: string | null,
+): string {
   if (!iso) return EMPTY;
-  return new Date(iso).toLocaleString("es-CR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: TZ,
-  });
+  const moment = new Date(iso);
+  const options = { dateStyle: "short", timeStyle: "short" } as const;
+  try {
+    return moment.toLocaleString("es-CR", {
+      ...options,
+      timeZone: zone ?? TZ,
+    });
+  } catch {
+    return moment.toLocaleString("es-CR", { ...options, timeZone: TZ });
+  }
 }
 
 /** Número escrito por la persona: acepta «1 234,5» y «1234.5». Devuelve `null` si no es un número. */
@@ -55,7 +68,7 @@ export function toFieldText(value: number | null | undefined): string {
   return value == null ? "" : String(value).replace(".", ",");
 }
 
-/** Fecha de hoy en Costa Rica como `aaaa-mm-dd`. */
+/** Día del negocio (hoy en Costa Rica) como `aaaa-mm-dd`: el que el servidor usa para validar y guardar fechas, sea cual sea la zona de la persona. */
 export function todayIso(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
 }

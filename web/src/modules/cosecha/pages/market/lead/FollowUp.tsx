@@ -5,11 +5,11 @@ import {
   useScripts,
   type LeadDetail,
 } from "../../../api/market";
+import { useFormatDateTime } from "../../../api/zone";
 import { FormAlert } from "../../../components/FormAlert";
 import { Panel } from "../../../components/Panel";
 import { TextArea } from "../../../components/TextArea";
 import { fieldMessage } from "../../../errors";
-import { formatDateTime } from "../../../format";
 import { strings } from "../../../strings";
 import { orUndefined, toOptions } from "../shared";
 
@@ -135,6 +135,7 @@ export function FollowUp({
   lead: LeadDetail;
   canManage: boolean;
 }) {
+  const formatDateTime = useFormatDateTime();
   return (
     <>
       {canManage ? (

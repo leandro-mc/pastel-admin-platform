@@ -7,11 +7,11 @@ import {
   useSender,
   type Sender,
 } from "../../../api/market";
+import { useFormatDateTime } from "../../../api/zone";
 import { FormAlert } from "../../../components/FormAlert";
 import { Panel } from "../../../components/Panel";
 import { QueryState } from "../../../components/QueryState";
 import { fieldMessage } from "../../../errors";
-import { formatDateTime } from "../../../format";
 import { strings } from "../../../strings";
 import { orUndefined, Tag } from "../shared";
 
@@ -24,6 +24,7 @@ function SenderForm({
   sender: Sender;
   canManage: boolean;
 }) {
+  const formatDateTime = useFormatDateTime();
   const notify = useNotify();
   const save = useSaveSender();
   const check = useCheckDomain();

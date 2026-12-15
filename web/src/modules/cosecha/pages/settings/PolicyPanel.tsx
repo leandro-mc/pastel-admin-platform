@@ -7,13 +7,9 @@ import {
 } from "../../api/mutations";
 import { usePolicy } from "../../api/queries";
 import type { ClaimsPolicy, PaymentPolicy } from "../../api/schemas";
+import { useFormatDateTime } from "../../api/zone";
 import { QueryState } from "../../components/QueryState";
-import {
-  formatCrc,
-  formatDate,
-  formatDateTime,
-  formatNumber,
-} from "../../format";
+import { formatCrc, formatDate, formatNumber } from "../../format";
 import { strings } from "../../strings";
 import { td, th, densityClass } from "../../styles";
 import { PolicyForm, type PolicyField } from "./PolicyForm";
@@ -129,6 +125,7 @@ function Current({ rows }: { rows: [string, string][] | null }) {
 }
 
 function History({ versions }: { versions: readonly Version[] }) {
+  const formatDateTime = useFormatDateTime();
   if (versions.length === 0)
     return <p className="text-sm text-muted">{t.historyEmpty}</p>;
   return (
