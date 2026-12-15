@@ -22,7 +22,7 @@ internal static class OperationsEndpoints
                 x => x.LimitBytes is >= StorageOptions.MinLimitBytes and <= StorageOptions.MaxLimitBytes,
                 "Identity:Storage:LimitBytes debe estar entre 16 MiB y 10 TiB.")
             .ValidateOnStart();
-        services.AddIdentityOpsRateLimits();
+        services.AddIdentityOpsRateLimits(configuration);
         services.AddSingleton<ReadAuditThrottle>();
         services.AddSingleton<StorageReadingCache>();
         services.AddScoped<BackupsHandler>();

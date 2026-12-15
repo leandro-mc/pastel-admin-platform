@@ -11,6 +11,10 @@
     <ProjectReference Include="../../src/Host/Pastel.Host/Pastel.Host.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Tabla de casos de «toca respaldar»: la comparten la prueba unitaria y la que ejecuta scripts/backup-gate.sql. -->
+    <Compile Include="../../src/Modules/Identity/Pastel.Modules.Identity.Tests/BackupGateCases.cs" Link="QA/BackupGateCases.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />

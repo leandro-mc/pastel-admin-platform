@@ -3,10 +3,26 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Pastel.SharedKernel;
 
 namespace Pastel.Modules.Identity.Security;
+
+/// <summary>Límites por minuto de las pantallas de operación (<c>Identity:Operations</c>). Un valor fuera de 1–600 se ignora: nunca se desactiva el límite.</summary>
+internal sealed class IdentityOpsRateLimitOptions
+{
+    public const string SectionName = "Identity:Operations";
+    public const int DefaultReadPerMinute = 30;
+    public const int DefaultWritePerMinute = 6;
+
+    public int ReadPerMinute { get; init; } = DefaultReadPerMinute;
+
+    public int WritePerMinute { get; init; } = DefaultWritePerMinute;
+
+    public static int Effective(int configured, int fallback) => configured is >= 1 and <= 600 ? configured : fallback;
+}
 
 /// <summary>Límites de uso de las pantallas de operación (Respaldos y Almacenamiento): por persona, no por IP.</summary>
 internal static class IdentityOpsRateLimits
@@ -17,12 +33,19 @@ internal static class IdentityOpsRateLimits
     /// <summary>Cambios (configurar o pedir un respaldo): 6 por minuto y persona.</summary>
     public const string Write = "identity-ops-write";
 
-    public static IServiceCollection AddIdentityOpsRateLimits(this IServiceCollection services) =>
-        services.AddRateLimiter(options =>
+    public static IServiceCollection AddIdentityOpsRateLimits(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<IdentityOpsRateLimitOptions>().Bind(configuration.GetSection(IdentityOpsRateLimitOptions.SectionName));
+        services.AddRateLimiter(_ => { });
+        services.AddOptions<RateLimiterOptions>().Configure<IOptions<IdentityOpsRateLimitOptions>>((options, ops) =>
         {
-            options.AddPolicy(Read, context => PerUser(context, Read, 30));
-            options.AddPolicy(Write, context => PerUser(context, Write, 6));
+            var read = IdentityOpsRateLimitOptions.Effective(ops.Value.ReadPerMinute, IdentityOpsRateLimitOptions.DefaultReadPerMinute);
+            var write = IdentityOpsRateLimitOptions.Effective(ops.Value.WritePerMinute, IdentityOpsRateLimitOptions.DefaultWritePerMinute);
+            options.AddPolicy(Read, context => PerUser(context, Read, read));
+            options.AddPolicy(Write, context => PerUser(context, Write, write));
         });
+        return services;
+    }
 
     private static RateLimitPartition<string> PerUser(HttpContext context, string policy, int permitsPerMinute) =>
         RateLimitPartition.GetFixedWindowLimiter(
