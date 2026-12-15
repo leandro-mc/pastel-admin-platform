@@ -10,10 +10,13 @@ namespace Pastel.Modules.Asistente.Chat;
 /// <summary>Resultado de ejecutar (o negar) una llamada: lo que ve el modelo, lo que ve la persona y el rastro.</summary>
 internal sealed record ToolRun(string Status, string ModelText, string Summary, string? UndoId, string? ErrorCode, bool NeedsConfirmation = false);
 
-/// <summary>Contexto de un turno: la persona, la conversación y lo que el turno puede usar. El motor no toca HTTP.</summary>
+/// <summary>
+/// Contexto de un turno: la persona, la conversación y lo que el turno puede usar. El motor no toca HTTP.
+/// <paramref name="TimeZoneId"/> es la zona que la persona eligió en «Mi cuenta» (nulo o inválida: Costa Rica); define su «hoy».
+/// </summary>
 internal sealed record TurnContext(
     Guid OwnerId, Domain.Conversation Conversation, string PersonName, Microsoft.Extensions.AI.IChatClient Client,
-    ICatalogSource Catalogs);
+    ICatalogSource Catalogs, string? TimeZoneId = null);
 
 /// <summary>
 /// Ejecuta UNA llamada contra el catálogo: límite de herramientas pesadas, tiempo máximo (no atado a la desconexión: una escritura a medias es
@@ -24,6 +27,9 @@ internal sealed class ToolRunner(
 {
     public const string ConfirmationRequiredCode = "assistant.confirmation_required";
     private const int SummaryChars = 300;
+
+    /// <summary>Inicio del aviso que <see cref="Truncate"/> agrega al final de un resultado recortado.</summary>
+    public const string TruncationMarker = "[Resultado recortado:";
     private static readonly TimeSpan ToolTimeout = TimeSpan.FromSeconds(90);
 
     public Task<ToolRun> RunAsync(TurnContext ctx, ToolDescriptor tool, string name, string argumentsJson, bool confirmed) =>
@@ -86,14 +92,24 @@ internal sealed class ToolRunner(
 
         var cut = max > 0 && char.IsHighSurrogate(text[max - 1]) ? max - 1 : max;
         return text[..cut]
-            + $"\n\n[Resultado recortado: se muestran los primeros {cut} de {text.Length} caracteres. Pide menos datos (filtros o una página más pequeña) para ver el resto.]";
+            + $"\n\n{TruncationMarker} se muestran los primeros {cut} de {text.Length} caracteres. Pide menos datos (filtros o una página más pequeña) para ver el resto.]";
     }
 
-    /// <summary>Resumen para la persona (≤ 300 caracteres): el mensaje del error si falló; si no, el comienzo del resultado.</summary>
+    /// <summary>
+    /// Resumen para la persona (≤ 300 caracteres): el mensaje del error si falló; si el resultado es un texto, su comienzo. Un resultado en JSON
+    /// NO se vuelca (la persona lo abre ordenado con «Ver datos»): una lista se resume por su cantidad y lo demás queda sin resumen.
+    /// </summary>
     public static string Summarize(AssistantToolResult result)
     {
         var text = result.Text;
-        if (result.Outcome != AssistantToolOutcome.Ok)
+        if (result.Outcome == AssistantToolOutcome.Ok)
+        {
+            if (JsonSummary(text) is { } summary)
+            {
+                return summary;
+            }
+        }
+        else
         {
             try
             {
@@ -112,5 +128,46 @@ internal sealed class ToolRunner(
 
         var compact = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         return compact.Length <= SummaryChars ? compact : compact[..(char.IsHighSurrogate(compact[SummaryChars - 2]) ? SummaryChars - 2 : SummaryChars - 1)] + "…";
+    }
+
+    /// <summary>Resumen de un resultado en JSON, o <c>null</c> si no es JSON (objeto o lista). Cadena vacía = no hay nada que decir en una línea.</summary>
+    private static string? JsonSummary(string text)
+    {
+        var trimmed = text.AsSpan().TrimStart();
+        if (trimmed.IsEmpty || trimmed[0] is not ('{' or '['))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(text);
+            var root = document.RootElement;
+            if (root.ValueKind == JsonValueKind.Array)
+            {
+                return Count(root.GetArrayLength(), null);
+            }
+
+            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array)
+            {
+                var total = root.TryGetProperty("totalCount", out var count) && count.TryGetInt32(out var value) ? value : (int?)null;
+                return Count(items.GetArrayLength(), total);
+            }
+
+            return string.Empty;
+        }
+        catch (JsonException)
+        {
+            // Recortado a medias o inválido: se trata como texto.
+            return null;
+        }
+
+        static string Count(int shown, int? total) => (shown, total) switch
+        {
+            (0, _) => "Sin resultados.",
+            (1, null) => "1 elemento.",
+            (_, { } all) when all > shown => $"{shown} de {all} elementos.",
+            _ => $"{shown} elementos.",
+        };
     }
 }

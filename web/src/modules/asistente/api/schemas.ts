@@ -117,6 +117,15 @@ const partsSchema = z.array(z.unknown()).transform((items): MessagePart[] =>
   }),
 );
 
+/** Resultado completo de una llamada a herramienta, tal como lo guardó el servidor (texto; casi siempre JSON). */
+export const toolResultSchema = z.object({
+  toolCallId: z.string(),
+  result: z.string(),
+  /** El servidor recortó el resultado antes de guardarlo: puede no ser JSON válido. */
+  truncated: z.boolean().default(false),
+});
+export type ToolResult = z.infer<typeof toolResultSchema>;
+
 export const serverMessageSchema = z.object({
   id: z.string(),
   role: z.enum(["user", "assistant"]),

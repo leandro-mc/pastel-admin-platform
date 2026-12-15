@@ -121,6 +121,7 @@ internal sealed class IdentityModule : IPastelModule
         // El redirect_uri de Google debe coincidir exacto con App:PublicBaseUrl, sin depender de cómo llegue el proxy.
         services.Configure<PublicBaseUrlOptions>(options => options.PathPrefixes.Add("/api/auth/google"));
         services.AddIdentityFeatures();
+        services.AddIdentityOperations(configuration);
         services.AddSingleton<IAgentStore, AgentStore>();
 
         services.AddSingleton<IPastelStartupTask, ProductionSecurityValidationTask>();

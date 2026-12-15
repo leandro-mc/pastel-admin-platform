@@ -1,5 +1,10 @@
 import { matchPath } from "react-router";
-import type { ModuleManifest, ModuleNavItem } from "@/core/modules/types";
+import type {
+  ModuleAppEntry,
+  ModuleManifest,
+  ModuleNavItem,
+  ModuleRoute,
+} from "@/core/modules/types";
 import { routes } from "../routes";
 import { shellStrings } from "../strings";
 
@@ -72,24 +77,40 @@ function segmentsUnder(pathname: string, basePath: string): string[] {
   return pathname.slice(basePath.length).split("/").filter(Boolean);
 }
 
+/** Rutas con nombre de una app: las de su manifiesto y las hijas de la entrada que le ofrece otro módulo (el Asistente). */
+function routeCrumbs(
+  module: ModuleManifest,
+  entry: ModuleAppEntry | null | undefined,
+): { pattern: string; crumb?: string }[] {
+  const named = (base: string, list: readonly ModuleRoute[] = []) =>
+    list.flatMap((route) =>
+      route.path
+        ? [{ pattern: `${base}/${route.path}`, crumb: route.crumb }]
+        : [],
+    );
+  return [
+    ...named(module.basePath, module.routes),
+    ...(entry ? named(`${module.basePath}/${entry.path}`, entry.routes) : []),
+  ];
+}
+
 /**
  * Nombre de la pantalla en `path` (ruta absoluta): el que aportó la página (`useCrumbLabel`), el `crumb` de la ruta del
  * manifiesto que la sirve o, si es un destino de la navegación, su etiqueta. Sin ninguno, esa ruta no aporta miga.
  */
 function labelAt(
   module: ModuleManifest,
+  entry: ModuleAppEntry | null | undefined,
   items: readonly ModuleNavItem[],
   path: string,
   labels: Readonly<Record<string, string>>,
 ): string | undefined {
   if (labels[path]) return labels[path];
-  const serving = module.routes.filter(
-    (r) =>
-      r.path &&
-      matchPath({ path: `${module.basePath}/${r.path}`, end: true }, path),
+  const serving = routeCrumbs(module, entry).filter((route) =>
+    matchPath({ path: route.pattern, end: true }, path),
   );
   // Como el router: la ruta fija (`grupos/nuevo`) gana a la dinámica (`grupos/:groupId`).
-  const route = serving.find((r) => !r.path?.includes(":")) ?? serving[0];
+  const route = serving.find((r) => !r.pattern.includes(":")) ?? serving[0];
   if (route?.crumb) return route.crumb;
   if (path === `${module.basePath}/accesos`) return shellStrings.appAccess.nav;
   return items.find((item) => item.to && itemHref(module, item) === path)
@@ -100,21 +121,28 @@ function labelAt(
  * Migas de la ubicación: la app y, por cada tramo de la URL que es una pantalla con nombre, esa pantalla (cada una
  * enlaza a su ruta; la última es la página actual y no es enlace). La jerarquía sale de la URL, así que un módulo solo
  * declara el `crumb` de sus rutas. Si la pantalla cuelga de un destino de la navegación que la URL no contiene
- * (`alsoActiveOn`), ese destino va como padre.
+ * (`alsoActiveOn`), ese destino va como padre. `entry` es la entrada que otro módulo ofrece a esta app (sus pantallas hijas
+ * también aportan migas).
  */
 export function buildTrail(input: {
   pathname: string;
   module: ModuleManifest | null;
   items: readonly ModuleNavItem[];
   labels: Readonly<Record<string, string>>;
+  entry?: ModuleAppEntry | null;
 }): Crumb[] {
-  const { pathname, module, items, labels } = input;
+  const { pathname, module, items, labels, entry } = input;
   const account = shellStrings.account;
   if (pathname === routes.account) return [{ label: account.mine }];
   if (pathname === routes.password)
     return [
       { label: account.mine, to: routes.account },
       { label: account.security },
+    ];
+  if (pathname === routes.accountEmail)
+    return [
+      { label: account.mine, to: routes.account },
+      { label: account.confirmEmail },
     ];
   if (pathname === routes.agents) return [{ label: account.agents }];
   if (pathname === routes.agentsAuthorize)
@@ -128,7 +156,7 @@ export function buildTrail(input: {
   let path = module.basePath;
   for (const segment of segmentsUnder(pathname, module.basePath)) {
     path += `/${segment}`;
-    const label = labelAt(module, items, path, labels);
+    const label = labelAt(module, entry, items, path, labels);
     if (label) trail.push({ label, to: path });
   }
 

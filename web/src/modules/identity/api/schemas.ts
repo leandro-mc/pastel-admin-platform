@@ -5,6 +5,23 @@ import { userSchema } from "@/core/auth/schemas";
 export { userSchema };
 export type { User } from "@/core/auth/schemas";
 
+/** `GET /api/auth/account` y respuesta de `PUT /api/auth/account/profile`: lo que la persona edita en «Mi cuenta». */
+export const accountSchema = z.object({
+  displayName: z.string(),
+  email: z.string(),
+  /** `null`: la persona usa la zona de la plataforma (`defaultTimeZoneId`). */
+  timeZoneId: z.string().nullable(),
+  defaultTimeZoneId: z.string(),
+  hasPassword: z.boolean(),
+  googleLinked: z.boolean(),
+  /** Si puede cambiar su correo desde «Mi cuenta» y, si no, el motivo (`mail_unavailable`, `google`, `reserved`). */
+  emailChange: z.object({
+    available: z.boolean(),
+    reason: z.string().nullable(),
+  }),
+});
+export type Account = z.infer<typeof accountSchema>;
+
 export const permissionSchema = z.object({
   id: z.string(),
   moduleCode: z.string(),
@@ -47,6 +64,7 @@ export const auditEntrySchema = z.object({
   ipAddress: z.string().nullable(),
   traceId: z.string().nullable(),
   createdAt: z.string(),
+  severity: z.enum(["critical", "high", "medium", "low"]).catch("low"),
 });
 
 /** Página del servidor: `{ items, page, pageSize, totalCount }`. */

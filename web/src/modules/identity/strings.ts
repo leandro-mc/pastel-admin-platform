@@ -87,18 +87,81 @@ export const identityStrings = {
       removeAria: (app: string) => `Quitar ${app}`,
     },
     title: "Mi cuenta",
-    subtitle: "Revise su perfil y mantenga su acceso bajo control.",
+    subtitle:
+      "Actualice sus datos, revise su perfil y mantenga su acceso bajo control.",
     active: "Cuenta activa",
     name: "Nombre",
     email: "Correo electrónico",
     createdAt: "Fecha de alta",
     roles: "Roles asignados",
     noRoles: "Sin roles",
-    editTitle: "¿Necesita actualizar sus datos?",
-    editHint:
-      "Por ahora la edición del perfil está deshabilitada para mantener la información consistente.",
-    editRequest: "Solicitar cambio",
-    editNotice: "Solicite a administración que actualice su nombre de perfil.",
+    /** Datos personales y preferencias que la persona edita por su cuenta (nunca roles, estado ni permisos). */
+    profile: {
+      editEyebrow: "Sus datos",
+      editTitle: "Editar mi información",
+      personalTitle: "Datos personales",
+      personalHint:
+        "Su nombre se muestra en las aplicaciones, en los correos y en el historial de la cuenta.",
+      name: "Nombre",
+      nameCharacters:
+        "El nombre no puede incluir saltos de línea ni caracteres de control.",
+      preferencesTitle: "Preferencias",
+      preferencesHint:
+        "La zona horaria define qué día y hora son «hoy» y «mañana» para el asistente de Pastel.",
+      timeZone: "Zona horaria",
+      timeZoneDefault: (zone: string) => `Predeterminada (${zone})`,
+      timeZoneHint: (time: string) => `Hora actual en esa zona: ${time}`,
+      useDevice: (zone: string) => `Usar la de este dispositivo (${zone})`,
+      administrativeNote:
+        "Su correo se cambia más abajo. Los roles, los permisos y el estado de la cuenta los define administración.",
+      save: "Guardar cambios",
+      saving: "Guardando…",
+      discard: "Descartar",
+      saved: "Datos guardados.",
+      conflict:
+        "Su cuenta cambió mientras la editaba. Cargamos los datos actuales; revise y guarde de nuevo.",
+      loading: "Cargando sus datos…",
+      loadError: "No se pudieron cargar los datos de su cuenta.",
+      retry: "Reintentar",
+      unexpected:
+        "No se pudo guardar. Intente de nuevo; si continúa, comparta el código de soporte.",
+    },
+    /** Cambio del propio correo: operación sensible, aparte y con la contraseña actual. */
+    emailChange: {
+      eyebrow: "Operación sensible",
+      title: "Correo electrónico",
+      hint: "Es el correo con el que ingresa y al que llegan los avisos de seguridad.",
+      current: "Correo actual",
+      change: "Cambiar correo",
+      cancel: "Cancelar",
+      explain:
+        "Le enviaremos un enlace a la dirección nueva. El correo no cambia hasta que lo abra, el enlace vence en 30 minutos y, al confirmar, se cierran todas sus sesiones.",
+      newEmail: "Correo nuevo",
+      emailPlaceholder: "nombre@correo.com",
+      password: "Contraseña actual",
+      passwordHint: "La pedimos para confirmar que es usted.",
+      passwordRequired: "Escriba su contraseña actual.",
+      sameEmail: "Ese ya es el correo de su cuenta.",
+      submit: "Enviar enlace de confirmación",
+      submitting: "Enviando…",
+      sentTitle: "Revise su bandeja de entrada",
+      sent: "Si la dirección puede usarse, le enviamos un enlace de confirmación; vence en 30 minutos. También avisamos a su correo actual. Hasta que confirme, seguirá ingresando con el correo de ahora.",
+      another: "Usar otra dirección",
+      close: "Cerrar",
+      unexpected:
+        "No se pudo enviar el enlace. Intente de nuevo; si continúa, comparta el código de soporte.",
+      /** Por qué la cuenta no puede cambiar el correo por sí misma (`emailChange.reason`). */
+      unavailable: {
+        mail_unavailable:
+          "Este entorno no envía correos, así que no se puede confirmar una dirección nueva. Solicite el cambio a administración.",
+        google:
+          "Su cuenta ingresa con Google y no tiene contraseña de Pastel, así que aquí no se puede confirmar su identidad. Solicite el cambio a administración.",
+        reserved:
+          "El correo de esta cuenta lo administra la plataforma. Solicite el cambio a administración.",
+        other:
+          "El cambio de correo no está disponible para esta cuenta. Solicítelo a administración.",
+      },
+    },
     securityTitle: "Seguridad",
     securityHint: "Su acceso se revisa en cada solicitud.",
     password: "Contraseña",
@@ -111,6 +174,24 @@ export const identityStrings = {
     authorization: "Autorización",
     session: "Sesión",
     sessionHint: "Tokens de corta duración y renovación rotativa.",
+  },
+  /** `/cuenta/correo#<enlace>`: confirma el correo nuevo que la persona pidió desde «Mi cuenta». */
+  confirmEmail: {
+    title: "Confirmar el correo nuevo",
+    subtitle:
+      "Al confirmar, el correo de su cuenta cambia y se cierran todas sus sesiones. Ingrese de nuevo con el correo nuevo.",
+    confirm: "Confirmar el cambio",
+    confirming: "Confirmando…",
+    cancel: "Cancelar",
+    done: "Correo actualizado. Ingrese con el correo nuevo.",
+    invalidTitle: "El enlace no sirve",
+    invalid:
+      "El enlace no es válido, ya se usó o venció, o pertenece a otra cuenta. Pida el cambio de nuevo desde «Mi cuenta», con la cuenta que lo solicitó.",
+    unavailable:
+      "El cambio de correo no está disponible en este momento. Solicítelo a administración.",
+    back: "Volver a Mi cuenta",
+    unexpected:
+      "No se pudo confirmar el cambio. Intente de nuevo; si continúa, comparta el código de soporte.",
   },
   changePassword: {
     title: "Cambiar contraseña",

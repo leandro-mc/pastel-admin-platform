@@ -7,6 +7,12 @@ internal sealed class AppUser
     public required string NormalizedEmail { get; set; }
     public required string DisplayName { get; set; }
 
+    /// <summary>
+    /// Zona horaria IANA que la propia persona elige (define su «hoy»; la usa el Asistente). Nulo: la de la plataforma
+    /// (<see cref="Common.AccountTimeZones.Default"/>).
+    /// </summary>
+    public string? TimeZoneId { get; set; }
+
     /// <summary>Nulo en cuentas que solo ingresan con Google (o cuya contraseña temporal fue invalidada al vincular).</summary>
     public string? PasswordHash { get; set; }
 

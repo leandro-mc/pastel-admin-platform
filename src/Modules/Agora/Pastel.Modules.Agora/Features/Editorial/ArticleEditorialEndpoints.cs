@@ -22,7 +22,8 @@ internal sealed record CorrectionRequest(string? Text);
 internal sealed record PlacementInput(Guid? CategoryId, Guid? SeriesId, int? SeriesOrder, long? Version);
 
 /// <summary>
-/// Piezas del panel editorial (<c>agora.content.manage</c>): crear, editar, publicar, despublicar, archivar y corregir. Publicar exige
+/// Piezas del panel editorial (<c>agora.content.manage</c>): crear, editar, publicar, despublicar, archivar y corregir; eliminar es
+/// aparte y exige <c>agora.content.delete</c> (<see cref="DeleteAsync"/>). Publicar exige
 /// al menos 2 fuentes, tipo y resumen (AG-EDI-01). Si el contenido sustantivo cambia, la versión sube y el sello lo refleja; quien
 /// edita contenido sustantivo queda como colaborador y por eso no puede verificar la pieza.
 /// </summary>
@@ -44,6 +45,7 @@ internal static class ArticleEditorialEndpoints
         EditorialSupport.Manage(editorial.MapPost("/articles/{id:guid}/unpublish", UnpublishAsync));
         EditorialSupport.Manage(editorial.MapPost("/articles/{id:guid}/archive", ArchiveAsync));
         EditorialSupport.Manage(editorial.MapPost("/articles/{id:guid}/corrections", AddCorrectionAsync));
+        editorial.MapDelete("/articles/{id:guid}", DeleteAsync).RequirePermission(AgoraPermissions.ContentDelete);
     }
 
     internal static async Task<IResult> ListAsync(
@@ -350,6 +352,60 @@ internal static class ArticleEditorialEndpoints
         }
 
         return Results.Json(await EditorialSupport.ToDtoAsync(db, options, article, cancellationToken));
+    }
+
+    /// <summary>
+    /// Elimina para siempre una pieza que <b>no está publicada</b> (borrador o archivada). Una publicada se despublica o archiva antes,
+    /// así que nada visible desaparece de golpe. La base borra en cascada, dentro del esquema <c>agora</c>, todo lo que cuelga de la
+    /// pieza (fuentes, datos clave, etiquetas, video, correcciones, verificaciones, guardados, lecturas, reacciones y avisos de
+    /// error), sin dejar huérfanos; los temas, series y etiquetas se conservan. El borrado lleva la condición de estado dentro de la
+    /// misma instrucción, así que una publicación concurrente no se lleva por delante una pieza que ya salió a la luz.
+    /// </summary>
+    internal static async Task<IResult> DeleteAsync(
+        Guid id, AgoraDbContext db, ICurrentUser user, IAuditTrail audit, HttpContext http, CancellationToken cancellationToken)
+    {
+        var article = await db.Articles.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+        if (article is null)
+        {
+            return PastelProblem.From(AgoraErrors.ArticleNotFound, http);
+        }
+
+        if (article.Status == ArticleStatus.Published)
+        {
+            return PastelProblem.From(AgoraErrors.ArticleDeletePublished, http);
+        }
+
+        // Lo que se pierde, para el registro de auditoría (la pieza ya no existirá para consultarlo).
+        var related = new
+        {
+            sources = await db.Sources.CountAsync(x => x.ArticleId == id, cancellationToken),
+            corrections = await db.Corrections.CountAsync(x => x.ArticleId == id, cancellationToken),
+            verifications = await db.Verifications.CountAsync(x => x.ArticleId == id, cancellationToken),
+            savedBy = await db.SavedArticles.CountAsync(x => x.ArticleId == id, cancellationToken),
+            reactions = await db.Reactions.CountAsync(x => x.ArticleId == id, cancellationToken),
+            errorReports = await db.ErrorReports.CountAsync(x => x.ArticleId == id, cancellationToken),
+        };
+
+        var deleted = await db.Articles
+            .Where(a => a.Id == id && a.Status != ArticleStatus.Published)
+            .ExecuteDeleteAsync(cancellationToken);
+        if (deleted == 0)
+        {
+            // Otra persona la publicó o la eliminó entre la lectura y el borrado.
+            var stillThere = await db.Articles.AsNoTracking().AnyAsync(a => a.Id == id, cancellationToken);
+            return PastelProblem.From(stillThere ? AgoraErrors.ArticleDeletePublished : AgoraErrors.ArticleNotFound, http);
+        }
+
+        await audit.WriteAsync(
+            new AuditRecord(
+                "agora.article.deleted",
+                AgoraPermissions.Code,
+                user.UserId,
+                null,
+                article.Slug,
+                Before: new { article.Id, article.Title, Status = Wire.Of(article.Status), article.CreatedAt, article.PublishedAt, related }),
+            cancellationToken);
+        return Results.NoContent();
     }
 
     internal static async Task<IResult> AddCorrectionAsync(

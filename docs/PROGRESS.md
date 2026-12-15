@@ -20,6 +20,7 @@ Solo lo transversal. El estado de cada aplicación vive en `docs/progress/<APP>.
 - **Motor documental** (Typst, `Pastel.Documents`): lo usan Huella y Cosecha; quedan las fuentes autoalojadas de la interfaz y, en Ágora, la tarjeta para compartir.
 - **Catálogo persistente de aplicaciones.**
 - **Agentes de IA (MCP):** la base compartida (`Pastel.Agents`, aprobación en `/agentes`) está lista y las cinco apps se exponen (`/mcp/<app>`); exponer una nueva es sumar `AddAgentTools` en su módulo (`docs/SECURITY.md`). Pendientes de verificación: `docs/progress/PLATAFORMA.md`.
+- **Workspace (administración):** pendientes en `docs/progress/PLATAFORMA.md`: pasar la revisión (commit) al API, persistir las claves de Data Protection, MFA, dispositivo por sesión, resumen de uso del Asistente, limitadores y caché compartidos con varias réplicas, volumen de `auth.refresh.succeeded` y meter el respaldo previo de `Deploy` en el grupo de concurrencia `backup`.
 - Decisiones abiertas por app: en el progreso de cada una. Registro de la investigación: rama `archive/modulos`.
 
 ## 4. Cómo continuar

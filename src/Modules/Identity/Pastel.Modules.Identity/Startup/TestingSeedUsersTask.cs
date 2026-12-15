@@ -29,6 +29,9 @@ internal sealed class TestingSeedUsersTask(
         new("test.member@pastel.local", "QA — Member", "Local-Only-Test-Member-2026!", AppRole.MemberName),
     ];
 
+    /// <summary>Correos normalizados de las cuentas de prueba públicas. Los usa la verificación de postura: si existen y están activas, es un riesgo fuera de desarrollo.</summary>
+    public static IReadOnlyList<string> FixtureNormalizedEmails { get; } = [.. Fixtures.Select(f => f.Email.ToUpperInvariant())];
+
     public int Order => 30;
 
     public async Task RunAsync(IServiceProvider services, CancellationToken cancellationToken)

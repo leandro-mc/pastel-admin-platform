@@ -1,5 +1,10 @@
+import type { RouteObject } from "react-router";
 import { canAccess } from "../modules";
-import type { ModuleManifest, ModuleNavItem } from "@/core/modules/types";
+import type {
+  ModuleAppEntry,
+  ModuleManifest,
+  ModuleNavItem,
+} from "@/core/modules/types";
 
 /** Quién puede entrar al módulo que ofrece la entrada (sesión y permisos de la persona). */
 export type EntryAccess = {
@@ -55,4 +60,19 @@ export function composeMenu(
   access: ModuleNavItem | null,
 ): ModuleNavItem[] {
   return [...(entry ? [entry] : []), ...own, ...(access ? [access] : [])];
+}
+
+/**
+ * Rutas que monta la entrada bajo cada app: su pantalla (`<path>`) y sus pantallas hijas (`<path>/<ruta>`). Son hermanas, no
+ * anidadas, y las del mismo módulo comparten el componente: pasar de una a otra no lo desmonta (el chat conserva su sesión).
+ */
+export function appEntryChildren(entry: ModuleAppEntry): RouteObject[] {
+  return [
+    { path: entry.path, lazy: entry.lazy },
+    ...(entry.routes ?? []).flatMap((route) =>
+      route.path
+        ? [{ path: `${entry.path}/${route.path}`, lazy: route.lazy }]
+        : [],
+    ),
+  ];
 }

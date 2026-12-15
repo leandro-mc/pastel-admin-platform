@@ -2,11 +2,12 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useNotify } from "@/core/notifications";
+import { KEEP_FOCUS } from "@/core/routes";
 import { Badge, Button, ConfirmDialog, StateView } from "@/core/ui";
 import { useDeleteConversation } from "../api/mutations";
 import type { useConversations } from "../api/queries";
 import type { ConversationSummary } from "../api/schemas";
-import { ALL_SCOPE, SELECTED_PARAM } from "../paths";
+import { ALL_SCOPE, conversationPath } from "../paths";
 import { toChatError } from "../state/errors";
 import { formatWhen } from "../state/format";
 import { useAppName } from "../state/useAppName";
@@ -16,19 +17,31 @@ type Props = {
   query: ReturnType<typeof useConversations>;
   /** Alcance de la pantalla: en la global, cada conversación muestra a qué app está limitada. */
   scope: string;
+  /** Dirección de la pantalla del chat (`/asistente` o `/<app>/asistente`): de ella cuelga cada conversación. */
+  base: string;
   selected: string | null;
+  /** Con una conversación ya abierta, elegir otra reemplaza la entrada del historial: la lista es un selector, no un recorrido. */
+  replaceOnPick: boolean;
   onNew: () => void;
   onDeleted: (id: string) => void;
 };
 
+/** La conversación abierta no se distingue solo por el color: fondo, peso y barra de acento (como el menú del shell). */
+const ACTIVE_ROW =
+  "bg-accent-soft font-semibold before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-sm before:bg-accent before:content-['']";
+
 function Row({
   item,
+  base,
   selected,
+  replaceOnPick,
   showScope,
   onAskDelete,
 }: {
   item: ConversationSummary;
+  base: string;
   selected: boolean;
+  replaceOnPick: boolean;
   showScope: boolean;
   onAskDelete: (item: ConversationSummary) => void;
 }) {
@@ -37,11 +50,17 @@ function Row({
   return (
     <li className="flex items-stretch gap-1">
       <Link
-        to={{ search: `?${SELECTED_PARAM}=${encodeURIComponent(item.id)}` }}
+        to={conversationPath(base, item.id)}
+        replace={replaceOnPick}
+        state={KEEP_FOCUS}
         aria-current={selected ? "page" : undefined}
-        className={`flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-xl px-3 py-2 text-left hover:bg-accent-soft focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none ${selected ? "bg-accent-soft font-medium" : ""}`}
+        className={`relative flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-xl px-3 py-2 text-left hover:bg-accent-soft focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none ${selected ? ACTIVE_ROW : ""}`}
       >
-        <span className="truncate text-sm text-fg">{title}</span>
+        <span
+          className={`truncate text-sm ${selected ? "text-accent-strong" : "text-fg"}`}
+        >
+          {title}
+        </span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           <span>{formatWhen(item.updatedAt)}</span>
           {showScope && item.scope !== ALL_SCOPE ? (
@@ -68,7 +87,9 @@ function Row({
 export function ConversationList({
   query,
   scope,
+  base,
   selected,
+  replaceOnPick,
   onNew,
   onDeleted,
 }: Props) {
@@ -109,7 +130,9 @@ export function ConversationList({
             <Row
               key={item.id}
               item={item}
+              base={base}
               selected={item.id === selected}
+              replaceOnPick={replaceOnPick}
               showScope={scope === ALL_SCOPE}
               onAskDelete={setAsking}
             />

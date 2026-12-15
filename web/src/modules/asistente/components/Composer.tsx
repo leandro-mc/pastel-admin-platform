@@ -15,6 +15,8 @@ type Props = {
   streaming: boolean;
   provider: string | null;
   inputRef: RefObject<HTMLTextAreaElement | null>;
+  /** Poco espacio visible (teclado abierto): sin la nota de privacidad ni el recordatorio de atajos. */
+  compact?: boolean;
 };
 
 /**
@@ -29,6 +31,7 @@ export function Composer({
   streaming,
   provider,
   inputRef,
+  compact = false,
 }: Props) {
   const t = strings.composer;
   const canSend = draft.trim().length > 0 && !streaming;
@@ -80,16 +83,18 @@ export function Composer({
           </Button>
         )}
       </div>
-      <p className="flex flex-wrap justify-between gap-x-3 px-1 text-xs text-muted">
-        <span>{t.privacy(provider)}</span>
-        {draft.length >= COUNTER_FROM ? (
-          <span aria-live="polite">
-            {t.counter(draft.length, MAX_MESSAGE_CHARS)}
-          </span>
-        ) : (
-          <span className="max-sm:hidden">{t.hint}</span>
-        )}
-      </p>
+      {compact && draft.length < COUNTER_FROM ? null : (
+        <p className="flex flex-wrap justify-between gap-x-3 px-1 text-xs text-muted">
+          {compact ? null : <span>{t.privacy(provider)}</span>}
+          {draft.length >= COUNTER_FROM ? (
+            <span aria-live="polite">
+              {t.counter(draft.length, MAX_MESSAGE_CHARS)}
+            </span>
+          ) : (
+            <span className="max-sm:hidden">{t.hint}</span>
+          )}
+        </p>
+      )}
     </div>
   );
 }

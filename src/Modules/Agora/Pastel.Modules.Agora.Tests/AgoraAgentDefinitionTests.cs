@@ -137,6 +137,29 @@ public sealed class AgoraAgentDefinitionTests
         Assert.Equal(AgoraPermissions.SavedManage, byName["agora_save_article"]);
         Assert.Equal(AgoraPermissions.ContentManage, byName["agora_publish_article"]);
         Assert.Equal(AgoraPermissions.ContentManage, byName["agora_delete_category"]);
+
+        // Eliminar una pieza no es gestionar: tiene su propio permiso.
+        Assert.Equal(AgoraPermissions.ContentDelete, byName["agora_delete_article"]);
+    }
+
+    [Fact]
+    public void DeletingPiecesIsReservedToAdministrationAndIsAConfirmedLevelWithoutUndo()
+    {
+        var module = new AgoraModule();
+        var roles = module.SuggestedRoles.ToDictionary(role => role.Name, role => role.PermissionCodes);
+        Assert.Contains(AgoraPermissions.ContentDelete, roles["Ágora — Administración"]);
+        Assert.DoesNotContain(AgoraPermissions.ContentDelete, roles["Ágora — Autor"]);
+        Assert.DoesNotContain(AgoraPermissions.ContentDelete, roles["Ágora — Revisor"]);
+        Assert.DoesNotContain(AgoraPermissions.ContentDelete, module.EveryAccountPermissions);
+
+        // Nivel «eliminar» (el asistente siempre pide confirmación), visible para el asistente y sin deshacer: no hay cómo recuperarla.
+        var tool = Tools().Single(candidate => candidate.Name == "agora_delete_article");
+        Assert.Equal(AgentScope.Delete, tool.Agent.Scope);
+        Assert.True(tool.Mcp.Destructive);
+        Assert.False(tool.Agent.AssistantHidden);
+        Assert.Null(tool.Agent.UndoTool);
+        Assert.Contains(AgoraPermissions.ContentDelete, Definition.DeletePermissions);
+        Assert.Contains("agora_delete_article", Definition.Instructions, StringComparison.Ordinal);
     }
 
     private static List<string> NamesWhere(Func<Tool, bool> predicate) =>

@@ -19,6 +19,15 @@ internal static class IdentityPermissions
     public const string ModulesRead = "settings.modules.read";
     public const string ModulesManage = "settings.modules.manage";
     public const string AuditRead = "settings.audit.read";
+
+    /// <summary>Panel de administración: cifras agregadas y salud del sistema. Cada sección además exige su permiso de origen.</summary>
+    public const string OverviewRead = "settings.overview.read";
+
+    /// <summary>Seguridad: sesiones activas, clientes de agentes, cuentas con privilegios y verificaciones de postura.</summary>
+    public const string SecurityRead = "settings.security.read";
+
+    /// <summary>Seguridad: cerrar sesiones y revocar agentes de otras personas. No concede nada nuevo a nadie.</summary>
+    public const string SecurityManage = "settings.security.manage";
     public const string WorkspaceAccess = "platform.workspace.access";
     public const string OwnerPrivilege = "platform.owner";
 
@@ -45,12 +54,16 @@ internal static class IdentityPermissions
             new(ModulesRead, "Ver módulos", "Consultar los módulos registrados."),
             new(ModulesManage, "Administrar módulos", "Activar o desactivar módulos."),
             new(AuditRead, "Ver auditoría", "Consultar los eventos de auditoría administrativos."),
+            new(OverviewRead, "Ver el panel", "Consultar el panel de administración: cifras agregadas y salud del sistema."),
+            new(SecurityRead, "Ver seguridad", "Consultar sesiones activas, agentes de IA conectados, cuentas con privilegios y la postura de seguridad."),
+            new(SecurityManage, "Gestionar seguridad", "Cerrar sesiones de otras personas y revocar agentes de IA conectados."),
         ]),
         new("platform", "Plataforma", 200,
         [
             new(WorkspaceAccess, "Acceder a Pastel Workspace", "Entrar al espacio de administración global de la plataforma."),
             new(DeveloperMode, "Modo desarrollador", "Previsualizar cada aplicación con los permisos de otro rol. Solo cambia lo que se muestra; la autorización real no cambia."),
             new(OwnerPrivilege, "Propietario y superusuario", "Privilegio reservado al rol Owner/Superuser; no se concede a administradores generales ni a roles de aplicaciones."),
+            .. OperationsPermissions.Catalog,
         ]),
     ];
 }

@@ -18,17 +18,24 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+    public DbSet<EmailChangeToken> EmailChangeTokens => Set<EmailChangeToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AgentClient> AgentClients => Set<AgentClient>();
     public DbSet<AgentAuthCode> AgentAuthCodes => Set<AgentAuthCode>();
     public DbSet<AgentGrant> AgentGrants => Set<AgentGrant>();
     public DbSet<AgentToken> AgentTokens => Set<AgentToken>();
     public DbSet<AgentActivity> AgentActivities => Set<AgentActivity>();
+    public DbSet<BackupSettings> BackupSettings => Set<BackupSettings>();
+    public DbSet<BackupRun> BackupRuns => Set<BackupRun>();
+    public DbSet<StorageSnapshot> StorageSnapshots => Set<StorageSnapshot>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.ApplyConfiguration(new BackupSettingsConfiguration());
+        modelBuilder.ApplyConfiguration(new BackupRunConfiguration());
+        modelBuilder.ApplyConfiguration(new StorageSnapshotConfiguration());
 
         modelBuilder.Entity<AppUser>(e =>
         {
@@ -37,6 +44,7 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.Email).HasMaxLength(320).IsRequired();
             e.Property(x => x.NormalizedEmail).HasMaxLength(320).IsRequired();
             e.Property(x => x.DisplayName).HasMaxLength(100).IsRequired();
+            e.Property(x => x.TimeZoneId).HasMaxLength(64);
             e.Property(x => x.PasswordHash).HasMaxLength(512);
             e.Property(x => x.Version).IsRowVersion();
             e.HasIndex(x => x.NormalizedEmail).IsUnique();
@@ -109,6 +117,8 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.CreatedByIp).HasMaxLength(64);
             e.HasIndex(x => x.TokenHash).IsUnique();
             e.HasIndex(x => new { x.UserId, x.ExpiresAt });
+            // Conteo y listado de sesiones activas de toda la plataforma (panel de seguridad): solo recorre las vigentes.
+            e.HasIndex(x => x.ExpiresAt).HasFilter("\"RevokedAt\" IS NULL").HasDatabaseName("IX_refresh_tokens_ExpiresAt_active");
             e.HasOne(x => x.User).WithMany(x => x.RefreshTokens).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -116,6 +126,18 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
         {
             e.ToTable("password_reset_tokens");
             e.HasKey(x => x.Id);
+            e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => new { x.UserId, x.ExpiresAt });
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<EmailChangeToken>(e =>
+        {
+            e.ToTable("email_change_tokens");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NewEmail).HasMaxLength(320).IsRequired();
+            e.Property(x => x.NewNormalizedEmail).HasMaxLength(320).IsRequired();
             e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
             e.HasIndex(x => x.TokenHash).IsUnique();
             e.HasIndex(x => new { x.UserId, x.ExpiresAt });
@@ -194,6 +216,7 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.ErrorCode).HasMaxLength(100);
             e.Property(x => x.Ip).HasMaxLength(64);
             e.HasIndex(x => new { x.GrantId, x.At });
+            e.HasIndex(x => x.At);
             e.HasOne(x => x.Grant).WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -209,6 +232,8 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.TraceId).HasMaxLength(64);
             e.HasIndex(x => x.CreatedAt);
             e.HasIndex(x => new { x.Module, x.Action });
+            // Señales de seguridad del panel (intentos fallidos, reutilización de sesión) por acción y ventana de tiempo.
+            e.HasIndex(x => new { x.Action, x.CreatedAt });
             e.HasIndex(x => x.ActorUserId);
             e.HasIndex(x => x.TargetUserId);
         });

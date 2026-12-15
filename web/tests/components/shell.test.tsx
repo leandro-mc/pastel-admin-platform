@@ -145,6 +145,10 @@ describe("shell — navegación", () => {
     expect(buildTrail({ ...base, pathname: "/cuenta" })).toEqual([
       { label: "Mi cuenta" },
     ]);
+    expect(buildTrail({ ...base, pathname: "/cuenta/correo" })).toEqual([
+      { label: "Mi cuenta", to: "/cuenta" },
+      { label: "Confirmar correo" },
+    ]);
     expect(
       buildTrail({ ...base, module: null, pathname: "/desconocida" }),
     ).toEqual([]);
