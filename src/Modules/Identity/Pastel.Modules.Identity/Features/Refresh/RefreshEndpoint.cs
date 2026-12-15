@@ -8,13 +8,13 @@ using Pastel.Platform.Security;
 
 namespace Pastel.Modules.Identity.Features.Refresh;
 
-/// <summary><c>POST /api/auth/refresh</c>: rota el refresh token (cookie) y emite un acceso nuevo. Sin cuerpo.</summary>
+/// <summary><c>POST /api/auth/refresh</c>: rota el refresh token (cookie) y emite un acceso nuevo. Sin cuerpo. Cuota propia (30/min por IP).</summary>
 internal static class RefreshEndpoint
 {
     public static void Map(IEndpointRouteBuilder auth) =>
         auth.MapPost("/refresh", HandleAsync)
             .AllowAnonymousExplicit()
-            .RequireRateLimiting(PastelHostingExtensions.AuthRateLimit);
+            .RequireRateLimiting(PastelHostingExtensions.RefreshRateLimit);
 
     private static async Task<IResult> HandleAsync(
         RefreshHandler handler, SessionCookies cookies, HttpContext http, CancellationToken cancellationToken)

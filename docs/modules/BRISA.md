@@ -1,6 +1,6 @@
 # Brisa — ficha de producto
 
-Pendientes del día a día, con calma. Icono propio (`BrisaIcon`) y logo · esquema `brisa` · ruta `/brisa` · API `/api/brisa`. Lleva a la web el comportamiento de una app Android de Brisa, que **sigue sin conectarse** a Pastel.
+Pendientes del día a día, con calma. Icono propio (`BrisaIcon`) y logo · esquema `brisa` · ruta `/brisa` · API `/api/brisa`. Lleva a la web el comportamiento de una app Android de Brisa; la API ya está preparada para que esa app sincronice (§7), pero la app **aún no está conectada**.
 
 Los códigos `V…`, `AC…`, `C…` y `N…` de las pruebas remiten al inventario archivado; las reglas vigentes son las de esta ficha.
 
@@ -30,7 +30,7 @@ Resultado: abierta con límite vigente avanza cada medianoche hasta su límite y
 
 **Validación bloqueante** al crear, modificar e importar: `día ≤ fecha límite`, comparando el día elegido o el guardado, **no** el efectivo que muestra el editor. Ejemplo (hoy 18, guardada día 15 y límite 25): límite 17 es válido y queda vencida en el 17; día 26 se rechaza. Un día pasado con límite vigente se permite. Mensaje: «El día de la tarea no puede ser después de su fecha límite. Cambia la fecha límite si necesitas más tiempo.»
 
-**Límites y estado:** título obligatorio ≤ 150 y notas ≤ 2000 tras recortar, sin truncar; color `#RRGGBB`. `CompletedAt` lo fija el servidor al marcar hecha y vuelve a nulo al reabrir.
+**Límites y estado:** título obligatorio ≤ 150 y notas ≤ 2000 tras recortar, sin truncar; color `#RRGGBB`. `CompletedAt` lo fija el servidor al marcar hecha y vuelve a nulo al reabrir; solo un cliente sin conexión puede proponer el instante real del cierre (§7).
 
 Casos base (hoy = 18; solo el día del mes):
 
@@ -59,7 +59,7 @@ Acepta la lista JSON de la app o `{"format":"brisa-export","version":1,"tasks":[
 - **Vista previa** con totales, sin escribir. **Todo o nada:** un registro inválido rechaza el lote e informa fila, campo y motivo.
 - Tolerancias: prioridad desconocida → Media con aviso; ausente → Media; sin color → `#DDE8D5`; sin `createdAt` → momento de importar, con aviso.
 - Se conservan los `id`; **nunca sobrescribe**: igual → «ya existente»; distinto o eliminada → se omite y se informa.
-- Los datos entran tal cual (`CompletedAt` nulo). Un lote se **revierte** una vez y solo quita lo no editado después.
+- Los datos entran tal cual: `CompletedAt` queda nulo, salvo que el archivo traiga `completedAt` (ms UTC, solo en tareas hechas, acotado como en §7). Un lote se **revierte** una vez y solo quita lo no editado después.
 
 ## 6. Identidad y diseño (prevalece sobre las guías generales)
 - **Tuteo**, cálido y sin culpa, sin voseo; los textos originales de la app se conservan (`strings.ts`).
@@ -67,10 +67,19 @@ Acepta la lista JSON de la app o `{"format":"brisa-export","version":1,"tasks":[
 - **Escritorio compacto:** lo importante visible sin desplazarse y controles proporcionados.
 - **Teléfono, como la app Android:** cabecera con rango, contadores, «Ir a hoy» y flechas (más la búsqueda); días en columnas angostas con los vecinos a la vista y una sola columna de tarjetas. Tocar una tarjeta la abre; el círculo con check tenue la marca y, hecha, se rellena.
 
-## 7. Fuera de alcance
-App Android y sincronización sin conexión, recordatorios y notificaciones, compartir pendientes, repetición y horas, indicador de días acumulados, tour de bienvenida (basta el aviso de primera vez). Tema «Del sistema» y contador de Vencidas en el menú: exigen cambiar la plataforma.
+## 7. Sincronización con la app Android
+**Fuera de alcance:** recordatorios y notificaciones, compartir pendientes, repetición y horas, indicador de días acumulados, tour de bienvenida (basta el aviso de primera vez). Tema «Del sistema» y contador de Vencidas en el menú: exigen cambiar la plataforma.
 
-**Preparado para sincronizar:** id `Guid` (hoy v7 del servidor), `UpdatedAt`, borrado lógico, versión de concurrencia y lectura incremental `?updatedSince=`. El id propuesto por el cliente, la creación idempotente y el modelo de conflicto se deciden con la sincronización.
+La app Android funciona sin conexión y sincroniza con la misma API y la misma sesión que la web (cookies y CSRF: `docs/SECURITY.md`, «Clientes nativos»). La web no cambia; todo campo nuevo es opcional. Contrato exacto y códigos de error: `src/Modules/Brisa/MODULE.md`, «Sincronización con un cliente móvil».
+
+- **Una tarea creada sin conexión conserva su id.** El cliente la genera (UUID) y `POST /tasks` es idempotente por ese id: reenviarla tras un corte devuelve la misma tarea, nunca un duplicado. El mismo UUID de otra persona no choca ni revela nada.
+- **Un id eliminado no vuelve a crearse** (409 `brisa.task.id_deleted`): borrar en un dispositivo no se deshace por un reintento tardío de otro. Si la persona quiere la tarea, el cliente la crea con un id nuevo; la única restauración es «Deshacer» (§4).
+- **El cierre conserva su hora real.** El cliente puede enviar `completedAt` (y `createdAt` al crear); el servidor lo acepta si es plausible (desde 2000, no futuro) y, si no, responde 400 con su código. `UpdatedAt` y la versión son siempre del servidor.
+- **Lectura incremental y estable.** Las eliminaciones llegan como lápidas (`deletedAt`); el orden es `(UpdatedAt, Id)`; una lectura grande se pagina con cursor sin saltarse ni repetir tareas aunque algo cambie a mitad; `GET /tasks/{id}` lee una sola, también eliminada.
+- **Reintentar es seguro.** Marcar una tarea ya marcada y eliminar una ya eliminada son éxito sin cambiar nada ni abrir un «Deshacer».
+- **Conflictos.** Si dos dispositivos editan la misma tarea, gana quien llegue primero y el otro recibe 409 (`brisa.task.changed`). El cliente relee, combina **campo a campo** (en un mismo campo gana lo local) y reintenta. Una edición sobre una tarea eliminada o inexistente es 404 y el cliente la vuelve a crear con id nuevo.
+- **Cuentas.** Solo ingresa con contraseña quien tiene una; las cuentas solo de Google no pueden usar la app Android. Si la cuenta no activó Brisa, la API responde 403 `brisa.access.not_activated` y la app puede ofrecer activarla con el consentimiento de la persona.
+- **Sin sincronización por lotes ni credenciales propias de la app** hasta decidirlo el propietario (`docs/DECISIONS.md`, «Brisa y la sincronización móvil»).
 
 ## 8. Criterios de aceptación
 
@@ -82,10 +91,11 @@ Los resultados esperados salen de esta ficha, no del código.
 1. Fechas de §3: la tabla de casos y sus consecuencias, como función pura.
 2. La persona A nunca ve, edita ni borra pendientes de la B (404).
 3. «Deshacer» seguro (§4), incluida una eliminación.
-4. Borrado lógico, `?updatedSince=` solo con cambios y 409 claro por concurrencia.
+4. Borrado lógico, `?updatedSince=` con cambios y lápidas en orden estable, y 409 claro por concurrencia.
 5. A las 23:30 locales del 18 (19 en UTC) «hoy» sigue siendo el 18; cambia a las 00:00 locales.
 6. Importación: el ejemplo de `ImportParserTests` (5 registros: 4 abiertas, 1 hecha, 3 con fecha límite) entra con totales y campos íntegros; reimportar no duplica; un archivo corrupto no importa nada a medias.
-7. Anónimo 401; sin `brisa.access` 403.
+7. Anónimo 401; sin `brisa.access` 403 (`brisa.access.not_activated`).
+8. Sincronización (§7): crear con `id` es idempotente y un id ajeno no se filtra; un id eliminado no se reutiliza; `completedAt` acotado; eliminar y marcar repetidos no cambian nada.
 
 ### Diferido a QA — Etapa 2
-Paridad completa contra la app Android (casos del inventario archivado); alta rápida en 360 px, teclado y texto «Muy grande»; accesibilidad a 320 px en ambos temas; módulo aislado (`PASTEL_MODULES=brisa`); idempotencia con id de cliente, junto con la sincronización.
+Paridad completa contra la app Android (casos del inventario archivado); alta rápida en 360 px, teclado y texto «Muy grande»; accesibilidad a 320 px en ambos temas; módulo aislado (`PASTEL_MODULES=brisa`); sincronización de punta a punta con la app real.

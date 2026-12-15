@@ -1,6 +1,10 @@
 server_tokens off;
 limit_req_zone $binary_remote_addr zone=authlimit:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=refreshlimit:10m rate=30r/m;
 limit_req_zone $binary_remote_addr zone=googlelimit:10m rate=20r/m;
+
+# Superar un límite responde 429 (por omisión nginx usa 503, que un cliente no distingue de una caída).
+limit_req_status 429;
 
 # El enlace público de Huella (/huella/p/<token>) lleva su clave en la ruta: esa petición no se registra y la página
 # no envía su dirección como referente. Se mira $request_uri porque try_files cambia $uri a /index.html.
@@ -51,6 +55,16 @@ server {
     proxy_hide_header Cross-Origin-Opener-Policy;
     proxy_hide_header Content-Security-Policy;
 
+    # El 429 que genera nginx (limit_req) usa el contrato de error de la API: problem+json con `code` y Retry-After.
+    error_page 429 = @pastel_rate_limited;
+    location @pastel_rate_limited {
+        default_type application/problem+json;
+        add_header Retry-After "10" always;
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/snippets/security-headers.conf;
+        return 429 '{"type":"urn:pastel:error:rate-limited","title":"Demasiados intentos","status":429,"detail":"Hubo demasiados intentos. Espere un momento e intente de nuevo.","code":"platform.rate_limited"}';
+    }
+
     location = /health/web {
         access_log off;
         default_type text/plain;
@@ -59,8 +73,23 @@ server {
         return 200 "ok\n";
     }
 
-    location ~ ^/api/auth/(login|register|refresh)$ {
+    location ~ ^/api/auth/(login|register)$ {
         limit_req zone=authlimit burst=4 nodelay;
+        proxy_pass http://api:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 30s;
+    }
+
+    # Renovar la sesión: cuota propia (30/min), como en la API; un cliente móvil renueva en segundo plano y no debe
+    # competir con los intentos de ingreso. Exige un secreto de 256 bits, no una contraseña.
+    location = /api/auth/refresh {
+        limit_req zone=refreshlimit burst=10 nodelay;
         proxy_pass http://api:8080;
         proxy_http_version 1.1;
         proxy_set_header Host $http_host;

@@ -18,6 +18,13 @@ internal sealed class UpdateTaskHandler(BrisaDbContext db, PersonContext people,
         }
 
         var me = person.Value;
+
+        // Un cliente que reenvía la tarea completa puede incluir su id: solo vale si es el de la ruta.
+        if (request.Id is not null && !(Guid.TryParseExact(request.Id.Trim(), "D", out var bodyId) && bodyId == id))
+        {
+            return BrisaErrors.IdInvalid;
+        }
+
         var task = await db.Tasks.FirstOrDefaultAsync(t => t.OwnerId == me.UserId && t.Id == id && t.DeletedAt == null, cancellationToken);
         if (task is null)
         {

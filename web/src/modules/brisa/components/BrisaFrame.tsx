@@ -177,8 +177,10 @@ function Ready({
       deleteTask.mutate(
         { id: task.id },
         {
-          onSuccess: ({ undoId }) =>
-            show({ kind: "undo", undoId, message: strings.undo.deleted }),
+          onSuccess: ({ undoId }) => {
+            if (!undoId) return;
+            show({ kind: "undo", undoId, message: strings.undo.deleted });
+          },
           onError: (error) =>
             show({ kind: "error", message: brisaMessage(error) }),
         },

@@ -7,6 +7,7 @@ using Pastel.Modules.Brisa.Features;
 using Pastel.Modules.Brisa.Persistence;
 using Pastel.Platform.Modules;
 using Pastel.Platform.Persistence;
+using Pastel.Platform.Security;
 
 namespace Pastel.Modules.Brisa;
 
@@ -30,6 +31,9 @@ internal sealed class BrisaModule : IPastelModule
     {
         services.AddPastelDbContext<BrisaDbContext>(configuration, BrisaDbContext.Schema);
         services.AddBrisaFeatures();
+
+        // Sin brisa.access el 403 lleva un código propio: el cliente móvil sabe que debe ofrecer activar Brisa (PUT /api/auth/apps/brisa).
+        services.AddPermissionDeniedError(BrisaPermissions.Access, BrisaErrors.NotActivated);
         services.AddAgentTools<BrisaTools>(BrisaAgent.Definition);
     }
 

@@ -26,6 +26,12 @@ namespace Pastel.Platform.Hosting;
 public static class PastelHostingExtensions
 {
     public const string AuthRateLimit = "auth";
+
+    /// <summary>
+    /// Renovar la sesión tiene cuota propia: exige un secreto de 256 bits (no se adivina), así que no necesita el tope de las rutas
+    /// que reciben contraseñas, y compartirlo dejaba a un cliente móvil sin renovar mientras alguien reintentaba un ingreso desde la misma IP.
+    /// </summary>
+    public const string RefreshRateLimit = "refresh";
     public const string GoogleRateLimit = "google";
     public const string ClientErrorsRateLimit = "client-errors";
 
@@ -122,6 +128,7 @@ public static class PastelHostingExtensions
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(AuthRateLimit, context => PerIp(context, 12));
+            options.AddPolicy(RefreshRateLimit, context => PerIp(context, 30));
             options.AddPolicy(GoogleRateLimit, context => PerIp(context, 20));
             options.AddPolicy(ClientErrorsRateLimit, context => PerIp(context, 10));
             options.OnRejected = async (context, cancellationToken) =>
