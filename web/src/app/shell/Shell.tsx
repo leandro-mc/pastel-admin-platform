@@ -14,7 +14,7 @@ import {
 } from "../modules";
 import { routes } from "../routes";
 import { shellStrings, strings } from "../strings";
-import { appEntryNavItem, composeMenu } from "./appEntry";
+import { appEntryHost, appEntryNavItem, composeMenu } from "./appEntry";
 import BottomNav from "./BottomNav";
 import Footer from "./Footer";
 import { buildTrail, matchesPath, visibleNavItems } from "./navigation";
@@ -99,6 +99,8 @@ export default function Shell() {
     module: currentModule,
     items,
     labels: useCrumbLabels(),
+    // Las pantallas hijas de la entrada del Asistente también aportan migas.
+    entry: entryItem ? (appEntryHost(allModules)?.appEntry ?? null) : null,
   });
   const back = useBackNavigation(trail);
   const context = useMemo(

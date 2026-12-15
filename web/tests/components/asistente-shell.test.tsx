@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthContextValue } from "../../src/core/auth";
 import type { ModuleManifest } from "../../src/core/modules/types";
 import {
+  appEntryChildren,
   appEntryHost,
   appEntryNavItem,
   composeMenu,
@@ -158,5 +159,60 @@ describe("shell · entrada «Asistente» en el menú de cada app", () => {
         labels: {},
       }),
     ).toEqual([{ label: "Brisa", to: "/brisa" }, { label: "Asistente" }]);
+  });
+
+  describe("pantallas hijas de la entrada", () => {
+    const entryWithChildren = {
+      path: "asistente",
+      label: "Asistente",
+      icon: Users,
+      lazy,
+      routes: [
+        { path: "c/nueva", crumb: "Nueva conversación", lazy },
+        { path: "c/:conversationId", crumb: "Conversación", lazy },
+      ],
+    };
+    const menu = () => [
+      appEntryNavItem(brisa, modules, access("asistente.access"))!,
+    ];
+    const trail = (
+      pathname: string,
+      labels: Record<string, string> = {},
+      entry: typeof entryWithChildren | null = entryWithChildren,
+    ) => buildTrail({ pathname, module: brisa, items: menu(), labels, entry });
+
+    it("aportan su miga: «<App> › Asistente › Conversación», y el nombre real que dé la página", () => {
+      expect(trail("/brisa/asistente/c/7")).toEqual([
+        { label: "Brisa", to: "/brisa" },
+        { label: "Asistente", to: "/brisa/asistente" },
+        { label: "Conversación" },
+      ]);
+      expect(
+        trail("/brisa/asistente/c/7", { "/brisa/asistente/c/7": "Plan" }).at(
+          -1,
+        ),
+      ).toEqual({ label: "Plan" });
+    });
+
+    it("la ruta fija «nueva» gana a la dinámica, y sin `entry` no hay migas hijas", () => {
+      expect(trail("/brisa/asistente/c/nueva").at(-1)).toEqual({
+        label: "Nueva conversación",
+      });
+      expect(trail("/brisa/asistente/c/7", {}, null)).toEqual([
+        { label: "Brisa", to: "/brisa" },
+        { label: "Asistente" },
+      ]);
+    });
+
+    it("el router las monta junto a la entrada, como hermanas", () => {
+      expect(appEntryChildren(entryWithChildren).map((r) => r.path)).toEqual([
+        "asistente",
+        "asistente/c/nueva",
+        "asistente/c/:conversationId",
+      ]);
+      expect(
+        appEntryChildren({ path: "asistente", label: "A", icon: Users, lazy }),
+      ).toHaveLength(1);
+    });
   });
 });

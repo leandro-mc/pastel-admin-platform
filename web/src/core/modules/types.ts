@@ -55,6 +55,11 @@ export type ModuleAppEntry = {
   label: string;
   icon: LucideIcon;
   lazy: ModuleRoute["lazy"];
+  /**
+   * Pantallas hijas de la entrada, con `path` relativo a `path` (`c/:id` → `/brisa/asistente/c/:id`). Se montan junto a la
+   * entrada y aportan su `crumb` a las migas, como las rutas del módulo (la jerarquía sale de la URL).
+   */
+  routes?: ModuleRoute[];
 };
 
 /** Contrato de `web/src/modules/<codigo>/manifest.ts` (ver `docs/ARCHITECTURE.md` 9.3). WP7 lo consume desde `virtual:pastel-modules`. */
