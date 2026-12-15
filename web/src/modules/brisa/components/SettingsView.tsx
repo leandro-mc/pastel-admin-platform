@@ -1,38 +1,13 @@
 import { Globe, Info, Type, type LucideIcon } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
-import { Alert, Button, SelectField } from "@/core/ui";
-import { labelClass } from "@/core/ui/styles";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { usePreferences, type TextSize, type Theme } from "@/core/preferences";
-import { useUpdateSettings } from "../api/mutations";
+import { routes } from "@/core/routes";
+import { labelClass, secondaryButton } from "@/core/ui/styles";
 import { formatLong } from "../domain/calendar";
 import { useBrisa } from "../state/BrisaContext";
-import { brisaMessage } from "../state/errors";
 import { strings } from "../strings";
 import { choiceClass, panelClass } from "./styles";
-
-/** Zonas más usadas, por si el navegador no sabe listar todas (`Intl.supportedValuesOf`). */
-const FALLBACK_ZONES = [
-  "America/Costa_Rica",
-  "America/Mexico_City",
-  "America/Bogota",
-  "America/Panama",
-  "America/New_York",
-  "America/Los_Angeles",
-  "America/Argentina/Buenos_Aires",
-  "Europe/Madrid",
-  "UTC",
-];
-
-function listZones(current: string): string[] {
-  let zones: string[];
-  try {
-    zones = Intl.supportedValuesOf("timeZone");
-  } catch {
-    zones = FALLBACK_ZONES;
-  }
-  const all = new Set([...zones, "UTC", current]);
-  return [...all].sort((a, b) => a.localeCompare(b));
-}
 
 const textSizes: TextSize[] = ["small", "normal", "large", "xlarge"];
 const themes: { value: Theme; label: string }[] = [
@@ -88,14 +63,10 @@ function Card({
   );
 }
 
-/** Configuración: zona horaria por persona (define «hoy»), tema y tamaño de texto de la plataforma. */
+/** Configuración: la zona horaria vigente (la de «Mi cuenta», solo lectura), tema y tamaño de texto de la plataforma. */
 export function SettingsView() {
   const { zone, today } = useBrisa();
   const { theme, setTheme, textSize, setTextSize } = usePreferences();
-  const update = useUpdateSettings();
-  const [selected, setSelected] = useState(zone);
-  const [saved, setSaved] = useState(false);
-  const zones = useMemo(() => listZones(zone), [zone]);
 
   return (
     <div className="grid items-start gap-3 lg:grid-cols-2">
@@ -104,41 +75,18 @@ export function SettingsView() {
         title={strings.settings.timeZoneTitle}
         description={strings.settings.timeZoneDescription}
       >
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setSaved(false);
-            update.mutate(selected, { onSuccess: () => setSaved(true) });
-          }}
-        >
-          {update.isError ? (
-            <Alert variant="error" message={brisaMessage(update.error)} />
-          ) : null}
-          {saved ? (
-            <Alert variant="success" message={strings.settings.saved} />
-          ) : null}
-          <SelectField
-            label={strings.settings.timeZoneLabel}
-            hint={strings.settings.timeZoneNow(formatLong(today))}
-            value={selected}
-            onChange={(event) => {
-              setSelected(event.target.value);
-              setSaved(false);
-            }}
-            options={zones.map((id) => ({ value: id, label: id }))}
-          />
-          <div>
-            <Button
-              type="submit"
-              loading={update.isPending}
-              loadingLabel={strings.settings.saving}
-              disabled={selected === zone}
-            >
-              {strings.settings.save}
-            </Button>
-          </div>
-        </form>
+        <div>
+          <p className={labelClass}>{strings.settings.timeZoneLabel}</p>
+          <p className="mt-0.5 text-sm text-fg">{zone.replaceAll("_", " ")}</p>
+          <p className="mt-1 text-xs text-muted">
+            {strings.settings.timeZoneNow(formatLong(today))}
+          </p>
+        </div>
+        <div>
+          <Link to={routes.account} className={secondaryButton}>
+            {strings.settings.timeZoneChange}
+          </Link>
+        </div>
       </Card>
 
       <div className="flex flex-col gap-3">

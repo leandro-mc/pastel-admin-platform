@@ -21,6 +21,9 @@ internal sealed class GroupAccess(BalanceDbContext db, ICurrentUser currentUser)
 {
     public Guid AccountId => currentUser.UserId ?? throw new InvalidOperationException("La acción exige una sesión válida.");
 
+    /// <summary>Zona horaria elegida en «Mi cuenta» (nula si no eligió o la petición no viene de una sesión del navegador).</summary>
+    public string? AccountTimeZoneId => currentUser.TimeZoneId;
+
     /// <summary>Nombre visible de la cuenta, tomado de la sesión (se guarda como instantánea en el grupo).</summary>
     public string DisplayName =>
         string.IsNullOrWhiteSpace(currentUser.DisplayName) ? "Persona sin nombre" : Parsing.Truncate(currentUser.DisplayName.Trim(), 100);

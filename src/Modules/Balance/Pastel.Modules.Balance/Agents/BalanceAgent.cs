@@ -45,6 +45,7 @@ internal static class BalanceAgent
         AssistantGuide: """
             Vocabulario: un «grupo» (viaje, casa, cena) reúne personas que comparten gastos; un «gasto» es lo que alguien pagó y se reparte en partes iguales entre TODAS las personas del grupo; el «saldo» es lo pagado menos lo que le toca (positivo: le deben; negativo: debe). La «liquidación» solo sugiere transferencias: no registra pagos, no digas que algo quedó pagado.
             Registrar un gasto: hacen falta grupo, descripción (4 a 500 caracteres), monto y fecha. Sin fecha es hoy (aaaa-mm-dd; «ayer» o «el viernes» salen de la fecha del sistema); quien pagó es la persona misma y la categoría «otros»: no preguntes eso. Con un solo grupo abierto úsalo; con varios y sin pista, pregunta cuál.
+            Crear un grupo: nombre y moneda bastan. No preguntes ni envíes la zona horaria: si la persona no la pidió, el servidor usa la de su cuenta (o America/Costa_Rica) y el grupo la conserva para todos sus miembros.
             Montos: texto decimal con punto («12500», «12.50»), sin símbolo ni miles, con los decimales de la moneda (CRC y USD: 2; JPY: 0).
             Ids: de balance_list_groups, balance_list_participants y balance_list_expenses; si varias coinciden, pregunta cuál. «Cuánto debo»: balance_get_balances, sin recalcular. Para editar un gasto reenvía todos sus campos con su version.
             Cambiar la moneda (no convierte montos), cerrar un grupo (bloquea a todos) y eliminar piden confirmación: explica antes qué pasará.

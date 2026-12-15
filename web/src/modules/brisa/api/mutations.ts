@@ -8,7 +8,6 @@ import { brisaKeys } from "./keys";
 import {
   importReportSchema,
   revertResultSchema,
-  settingsSchema,
   taskChangeSchema,
   taskDeletedSchema,
   taskSchema,
@@ -97,15 +96,6 @@ export function useUndo() {
       api.post(`/api/brisa/undo/${undoId}`, taskSchema),
     onSuccess: (task) => upsertTask(client, task),
     onError: () => client.invalidateQueries({ queryKey: brisaKeys.tasks }),
-  });
-}
-
-export function useUpdateSettings() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (timeZoneId: string) =>
-      api.put("/api/brisa/settings", settingsSchema, { timeZoneId }),
-    onSuccess: (settings) => client.setQueryData(brisaKeys.settings, settings),
   });
 }
 

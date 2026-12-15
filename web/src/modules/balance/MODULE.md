@@ -3,7 +3,7 @@
 Código `balance` · ruta `/balance` · acceso `balance.access` (escribir pide además `balance.groups.manage`). Backend: `src/Modules/Balance/MODULE.md`. Producto: `docs/modules/BALANCE.md`.
 
 ## Mapa
-`manifest.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `lib/` (`money.ts`, `format.ts`, `errors.ts`, `timeZones.ts`, `usePageIdentity.ts`) · `components/` (incluye `CategoryChip`) · `pages/` (una por ruta, exportan `Component`). Pruebas: `web/tests/components/balance-money.test.ts`.
+`manifest.ts` · `strings.ts` (todos los textos) · `api/` (`schemas.ts` zod, `keys.ts`, `queries.ts`, `mutations.ts`) · `lib/` (`money.ts`, `format.ts`, `errors.ts`, `timeZones.ts`, `usePageIdentity.ts`) · `components/` (incluye `CategoryChip`) · `pages/` (una por ruta, exportan `Component`). Pruebas: `web/tests/components/balance-money.test.ts` y `balance-zone.test.tsx`.
 
 ## Rutas
 | Ruta | Pantalla |
@@ -18,6 +18,7 @@ Código `balance` · ruta `/balance` · acceso `balance.access` (escribir pide a
 ## Reglas
 - Solo se importa de `@/core/*`. El servidor autoriza; la interfaz solo oculta (`useCanWrite`). Nada se guarda en el navegador.
 - **Dinero:** cadenas decimales, nunca `number`; sumas en pantalla con `toUnits`/`fromUnits` (`bigint`). El servidor reparte y liquida.
+- **Zona:** es del grupo (se edita en Ajustes). «Nuevo grupo» la preselecciona con la de Mi cuenta (`useAccountTimeZone` de `@/core/auth`; `initialZone` aplica el mismo criterio que el servidor y cae a Costa Rica) y envía lo que se vea; mientras no se conoce, el envío espera.
 - **Hoja:** borrador en memoria, guardado todo o nada, errores en su fila y confirmación al salir con cambios.
 - **Densidad** (`components/styles.ts`): 14 px y controles de 36 px con ratón, 44 px táctiles; `pageClass` la aplica a los controles de `@/core/ui`, y los diálogos propios reciben `densityClass`. Tarjetas con `Card`; listas en filas o tablas bajas; iconos solos con `aria-label` y `title`.
 - **Personas** (`PeoplePage`): la administración agrega a alguien sin cuenta (`AddPerson`) y, con `LinkDialog`, la asocia con una cuenta que ya ingresó. Quien no tiene cuenta lleva la marca «Sin cuenta» (`participantLabel` en `lib/people.ts` para selectores) y no se nombra administradora.

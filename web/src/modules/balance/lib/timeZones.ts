@@ -1,5 +1,16 @@
 export const DEFAULT_ZONE = "America/Costa_Rica";
 
+/**
+ * Zona con la que se preselecciona un grupo nuevo: la de «Mi cuenta» si el servidor de Balance la acepta (identificador con «/»
+ * o «UTC», hasta 64 caracteres) y, si no, la predeterminada. Es el mismo criterio con que el servidor la elige si no se envía.
+ */
+export function initialZone(accountZone: string | undefined): string {
+  const zone = accountZone?.trim();
+  return zone && zone.length <= 64 && (zone === "UTC" || zone.includes("/"))
+    ? zone
+    : DEFAULT_ZONE;
+}
+
 /** Zonas IANA que ofrece el navegador; el servidor valida la elegida. */
 export function timeZones(current?: string): string[] {
   const all =

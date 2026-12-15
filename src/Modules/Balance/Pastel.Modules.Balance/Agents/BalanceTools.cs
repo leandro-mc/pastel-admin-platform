@@ -59,7 +59,7 @@ internal sealed class BalanceTools(
         [Description("Código de la moneda, p. ej. CRC, USD o EUR (balance_list_currencies).")] string currencyCode,
         [Description("Descripción opcional.")] string? description = null,
         [Description("Fecha de inicio aaaa-mm-dd; por omisión, hoy en la zona del grupo.")] string? startDate = null,
-        [Description("Zona horaria IANA, p. ej. America/Costa_Rica (por omisión).")] string? timeZone = null,
+        [Description("Zona horaria IANA del grupo, p. ej. America/Costa_Rica. Si la persona no pide otra, omítela: el servidor usa la de su «Mi cuenta» cuando la conoce y, si no, America/Costa_Rica.")] string? timeZone = null,
         CancellationToken ct = default) => AgentResults.From(await groups.CreateAsync(new CreateGroupRequest(name, description, currencyCode, startDate, timeZone), ct));
 
     [McpServerTool(Name = "balance_update_group", Idempotent = true, Destructive = false), BalanceTool(AgentScope.Write)]

@@ -6,7 +6,7 @@ using Pastel.Platform.Security;
 
 namespace Pastel.Modules.Brisa.Features.SetCompleted;
 
-/// <summary><c>PUT /api/brisa/tasks/{id}/completed</c>: marca o reabre (estado pedido, no alternancia). Devuelve la tarea y el id para deshacer.</summary>
+/// <summary><c>PUT /api/brisa/tasks/{id}/completed</c>: marca o reabre (estado pedido, no alternancia; repetirlo es válido). Devuelve la tarea y el id para deshacer (nulo si nada cambió).</summary>
 internal static class SetCompletedEndpoint
 {
     public static void Map(IEndpointRouteBuilder tasks) =>
@@ -16,5 +16,5 @@ internal static class SetCompletedEndpoint
 
     private static async Task<IResult> HandleAsync(
         Guid id, SetCompletedRequest request, SetCompletedHandler handler, HttpContext http, CancellationToken cancellationToken) =>
-        (await handler.HandleAsync(id, request.Completed, cancellationToken)).ToResponse(http);
+        (await handler.HandleAsync(id, request.Completed, request.CompletedAt, cancellationToken)).ToResponse(http);
 }
