@@ -17,7 +17,13 @@ Los cambios reciben `version` (`xmin`); si otra edición ganó, 409 `platform.co
 | `shipments` (pedidos, reparto, recepción, entrega, estado, cierre) | `shipments.*` | Sugerir el reparto no guarda; las entregas recibidas no se pisan |
 | `settlements` | `settlements.*` | Pago a las entregas más antiguas; no se edita, se anula |
 | `reports/{kind}[/csv]` | `reports.read` | CSV con BOM, `;`, coma decimal y sin fórmulas inyectables |
-| `today` | `shipments.read` | Los pagos próximos solo con `settlements.read` |
+| `today` | `shipments.read` | Los pagos próximos solo con `settlements.read`; «hoy» es el de la persona (ver «Fechas y zonas») |
+
+## Fechas y zonas
+Dos días distintos, y cada fecha pertenece a uno solo:
+- **Día del negocio** (`Domain/Rules/CostaRicaTime`; Costa Rica, UTC−6 fijo, no depende de tzdata): toda fecha que se guarda o decide algo compartido, para que no cambie según quién la mire (dos personas en zonas distintas aceptarían o verían cosas diferentes en el mismo instante). Vigencia de políticas y pago previsto de las entregas; pagos y precios «no futuros»; fechas por defecto y vigencia de muestras, pedidos y cotizaciones; secuencias (inicio, vencimiento, tope diario y calentamiento del único remitente); tablero y kit de Mercado; orden por cercanía de los pedidos pendientes sin `date`; la fecha del PDF de cotización. Quien está en otra zona rellena y valida estas fechas con el día de Costa Rica (la web igual: `todayIso`).
+- **Día de la persona** (`Common/PersonTime`, servicio por petición; reglas puras en `Domain/Rules/ZonedTime`, que reciben la zona): la de `ICurrentUser.TimeZoneId` («Mi cuenta»). Nula, inválida (forma y longitud) o desconocida en el sistema, o sin sesión de persona (agentes MCP, rutas anónimas): Costa Rica fija; nunca falla. Solo para lo que cambia lo que ella ve y no guarda nada: `GET today` (qué envíos son de hoy o atrasados y la ventana de 7 días de pagos) y, en el CSV de reportes, el día del nombre del archivo y los instantes (las fechas `DateOnly` no se convierten).
+- Horario de verano: `TimeZoneInfo` aplica el desfase de cada fecha; sin la base de zonas del sistema (imagen sin tzdata) la zona cae a Costa Rica fija en vez de fallar.
 
 ## Mercado (`market/…`)
 Lectura con `market.read`, cambios con `market.manage`. Además: convertir pide `buyers.manage`; el estado de una cotización, `orders.manage`; guardar costos, `catalog.manage`.
