@@ -122,7 +122,8 @@ export const strings = {
     currency: "Moneda",
     currencyHint: "Todos los gastos del grupo se anotan en esta moneda.",
     timeZone: "Zona horaria",
-    timeZoneHint: "Define qué día es «hoy» para el grupo.",
+    timeZoneHint:
+      "Define qué día es «hoy» para todo el grupo. Empieza con la zona de tu cuenta y puedes cambiarla ahora o después en los ajustes del grupo.",
     startDate: "Fecha de inicio",
     submit: "Crear grupo",
   },
@@ -379,7 +380,8 @@ export const strings = {
       "Pida a alguien que administre el grupo que cambie estos ajustes.",
     dataTitle: "Datos del grupo",
     saved: "Los cambios se guardaron.",
-    timeZoneHint: "Cambiarla no modifica las fechas de los gastos.",
+    timeZoneHint:
+      "Es la zona del grupo, igual para todas las personas. Cambiarla no modifica las fechas de los gastos.",
     startDate: (date: string) =>
       `Fecha de inicio: ${date} (no se puede cambiar).`,
     currencyTitle: "Moneda",

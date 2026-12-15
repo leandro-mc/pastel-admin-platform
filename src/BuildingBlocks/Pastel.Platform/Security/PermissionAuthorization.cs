@@ -8,10 +8,31 @@ using Microsoft.Extensions.Options;
 using Pastel.Platform.Auditing;
 using Pastel.Platform.Errors;
 using Pastel.Platform.Observability;
+using Pastel.SharedKernel;
 
 namespace Pastel.Platform.Security;
 
 public sealed record PermissionRequirement(string PermissionCode) : IAuthorizationRequirement;
+
+/// <summary>
+/// Error propio (<c>403</c>) con que un módulo responde cuando falta un permiso concreto, en lugar del genérico
+/// <c>platform.forbidden</c>. Sirve a los clientes que deben distinguir «no activaste la app» de cualquier otra denegación.
+/// Se registra con <see cref="PermissionDeniedErrorExtensions.AddPermissionDeniedError"/>; los permisos sin registro no cambian.
+/// </summary>
+public sealed record PermissionDeniedError(string PermissionCode, Error Error);
+
+public static class PermissionDeniedErrorExtensions
+{
+    public static IServiceCollection AddPermissionDeniedError(this IServiceCollection services, string permissionCode, Error error)
+    {
+        if (error.Type != ErrorType.Forbidden)
+        {
+            throw new ArgumentException("Solo un error de tipo Forbidden puede sustituir a la denegación de un permiso.", nameof(error));
+        }
+
+        return services.AddSingleton(new PermissionDeniedError(permissionCode, error));
+    }
+}
 
 /// <summary>Resuelve políticas dinámicas <c>permission:&lt;codigo&gt;</c>.</summary>
 internal sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : IAuthorizationPolicyProvider
@@ -86,7 +107,8 @@ internal sealed class DeniedAccessThrottle
 }
 
 /// <summary>Respuestas 401 y 403 en <c>problem+json</c>; los accesos denegados quedan en el log y en la auditoría (con límite).</summary>
-internal sealed class PastelAuthorizationResultHandler(DeniedAccessThrottle throttle, ILogger<PastelAuthorizationResultHandler> logger)
+internal sealed class PastelAuthorizationResultHandler(
+    DeniedAccessThrottle throttle, IEnumerable<PermissionDeniedError> deniedErrors, ILogger<PastelAuthorizationResultHandler> logger)
     : IAuthorizationMiddlewareResultHandler
 {
     public async Task HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult authorizeResult)
@@ -103,7 +125,12 @@ internal sealed class PastelAuthorizationResultHandler(DeniedAccessThrottle thro
             return;
         }
 
-        var permission = policy.Requirements.OfType<PermissionRequirement>().FirstOrDefault()?.PermissionCode ?? "(sesión)";
+        // Con varios permisos exigidos (p. ej. acceso y gestión) importan los que fallaron, no el primero de la política.
+        var failed = authorizeResult.AuthorizationFailure?.FailedRequirements.OfType<PermissionRequirement>()
+            .Select(r => r.PermissionCode).ToList() ?? [];
+        var permission = failed.FirstOrDefault()
+            ?? policy.Requirements.OfType<PermissionRequirement>().FirstOrDefault()?.PermissionCode
+            ?? "(sesión)";
         Guid? userId = Guid.TryParse(context.User.FindFirst("sub")?.Value, out var id) ? id : null;
         if (throttle.ShouldReport($"{userId}:{permission}", DateTimeOffset.UtcNow))
         {
@@ -113,7 +140,8 @@ internal sealed class PastelAuthorizationResultHandler(DeniedAccessThrottle thro
 
         // El rechazo ya se registró arriba con límite de frecuencia: evita una advertencia por cada petición repetida.
         context.Items[PastelProblem.LogSuppressedItem] = true;
-        await PastelProblem.From(PlatformErrors.Forbidden, context).ExecuteAsync(context);
+        var error = deniedErrors.FirstOrDefault(d => failed.Contains(d.PermissionCode))?.Error ?? PlatformErrors.Forbidden;
+        await PastelProblem.From(error, context).ExecuteAsync(context);
     }
 
     private async Task AuditDeniedAsync(HttpContext context, Guid? userId, string permission)

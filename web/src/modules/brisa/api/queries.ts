@@ -39,12 +39,16 @@ export function useTasks() {
   });
 }
 
-/** Zona horaria de la persona y su «hoy» en esa zona. */
+/**
+ * Zona horaria vigente de la persona (la de «Mi cuenta», que Brisa no edita) y su «hoy» en esa zona. Se vuelve a pedir al
+ * volver de «Mi cuenta», donde pudo cambiar.
+ */
 export function useSettings() {
   return useQuery({
     queryKey: brisaKeys.settings,
     queryFn: ({ signal }) =>
       api.get("/api/brisa/settings", settingsSchema, { signal }),
+    refetchOnMount: "always",
   });
 }
 

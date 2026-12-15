@@ -38,7 +38,8 @@ export const taskChangeSchema = z.object({
 
 export const taskDeletedSchema = z.object({
   taskId: z.string(),
-  undoId: z.string(),
+  // Nulo si la tarea ya estaba eliminada (otra pestaña o un reintento): no hay nada que deshacer.
+  undoId: z.string().nullable(),
 });
 
 export const settingsSchema = z.object({

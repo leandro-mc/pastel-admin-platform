@@ -39,9 +39,14 @@ public enum AgentRefreshStatus
 
 public sealed record AgentRefreshOutcome(AgentRefreshStatus Status, IReadOnlyList<string> Scopes, string Module);
 
-/// <summary>Agente autenticado por un token de acceso vigente, con la concesión y la cuenta válidas.</summary>
+/// <summary>
+/// Agente autenticado por un token de acceso vigente, con la concesión y la cuenta válidas. <paramref name="TimeZoneId"/> es la zona IANA
+/// que la persona dueña de la concesión eligió en «Mi cuenta», ya validada por quien la entrega (nula si no eligió una o no sirve); solo
+/// se usa para formatear fechas («hoy»), nunca para autorizar.
+/// </summary>
 public sealed record AgentIdentity(
-    Guid GrantId, Guid UserId, string UserName, string ClientId, string ClientName, string Module, IReadOnlyList<string> Scopes);
+    Guid GrantId, Guid UserId, string UserName, string ClientId, string ClientName, string Module, IReadOnlyList<string> Scopes,
+    string? TimeZoneId = null);
 
 public sealed record AgentGrantView(
     Guid Id,

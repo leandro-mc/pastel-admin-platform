@@ -10,7 +10,7 @@ namespace Pastel.Modules.Brisa.Features.Import;
 /// <summary>
 /// Importa tareas (vista previa o definitivo). Todo o nada; sin duplicar por <c>(OwnerId, Id)</c>: un id que ya existe con
 /// contenido igual no cambia nada y con contenido distinto se omite y se informa, nunca se sobrescribe. Los datos entran
-/// tal cual (no se reprograma nada; la regla del día efectivo actúa después). Cada lote queda identificado para revertirlo.
+/// tal cual (no se reprograma nada; la regla del día efectivo actúa después); el cierre real (`completedAt`) se conserva si el archivo lo trae. Cada lote queda identificado para revertirlo.
 /// </summary>
 internal sealed class ImportTasksHandler(BrisaDbContext db, PersonContext people, IClock clock)
 {
@@ -23,7 +23,7 @@ internal sealed class ImportTasksHandler(BrisaDbContext db, PersonContext people
         }
 
         var me = person.Value;
-        var analysis = ImportParser.Parse(request.Content);
+        var analysis = ImportParser.Parse(request.Content, clock.UtcNow);
         if (!analysis.Accepted)
         {
             return Report(analysis, request.DryRun, null, 0, 0, 0, 0, []);
@@ -87,7 +87,8 @@ internal sealed class ImportTasksHandler(BrisaDbContext db, PersonContext people
                     Priority = record.Priority,
                     ColorHex = record.ColorHex,
                     IsCompleted = record.Completed,
-                    CompletedAt = null,
+                    // Hecha sin cierre conocido (CompletedAt nulo) o con el instante real que trae el archivo (acotado).
+                    CompletedAt = record.Completed ? record.CompletedAt : null,
                     CreatedAt = record.CreatedAt ?? now,
                     // Igual al instante del lote: así la reversión distingue lo que no se tocó después.
                     UpdatedAt = now,

@@ -6,7 +6,10 @@ using Pastel.SharedKernel;
 
 namespace Pastel.Modules.Brisa.Features.DeleteTask;
 
-/// <summary>Elimina de forma lógica (<c>DeletedAt</c>): la tarea deja de verse y se puede restaurar con «Deshacer».</summary>
+/// <summary>
+/// Elimina de forma lógica (<c>DeletedAt</c>): la tarea deja de verse y se puede restaurar con «Deshacer». Es idempotente: eliminar
+/// una tarea ya eliminada es un reintento válido (éxito sin <c>undoId</c> ni cambio de <c>UpdatedAt</c>); un id ajeno o inexistente es 404.
+/// </summary>
 internal sealed class DeleteTaskHandler(BrisaDbContext db, PersonContext people, IClock clock)
 {
     public async Task<Result<TaskDeletedResponse>> HandleAsync(Guid id, CancellationToken cancellationToken)
@@ -18,10 +21,15 @@ internal sealed class DeleteTaskHandler(BrisaDbContext db, PersonContext people,
         }
 
         var me = person.Value;
-        var task = await db.Tasks.FirstOrDefaultAsync(t => t.OwnerId == me.UserId && t.Id == id && t.DeletedAt == null, cancellationToken);
+        var task = await db.Tasks.FirstOrDefaultAsync(t => t.OwnerId == me.UserId && t.Id == id, cancellationToken);
         if (task is null)
         {
             return BrisaErrors.TaskNotFound;
+        }
+
+        if (task.DeletedAt is not null)
+        {
+            return new TaskDeletedResponse(task.Id, null);
         }
 
         var now = clock.UtcNow;
