@@ -340,6 +340,26 @@ export function useArticleTransition() {
   });
 }
 
+/**
+ * Elimina para siempre una pieza que no está publicada (`DELETE …/editorial/articles/{id}`). Se refresca todo el módulo
+ * (listados, temas y series, guardados) menos la ficha de esa pieza: ya no existe y pedirla de nuevo respondería 404.
+ */
+export function useDeleteArticle() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.send("DELETE", `/api/agora/editorial/articles/${id}`),
+    onSuccess: (_data, id) => {
+      const detail = agoraKeys.editorialArticle(id);
+      return client.invalidateQueries({
+        queryKey: agoraKeys.all,
+        predicate: (query) =>
+          JSON.stringify(query.queryKey) !== JSON.stringify(detail),
+      });
+    },
+  });
+}
+
 export function useAddCorrection() {
   const invalidate = useInvalidate();
   return useMutation({

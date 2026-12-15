@@ -1,6 +1,6 @@
 import { UserCog } from "lucide-react";
 import { MANAGE_ACCESS_PERMISSION, useManagedApps } from "@/core/apps";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { RouterProvider } from "react-aria-components";
 import { useAuth } from "@/core/auth";
@@ -14,7 +14,7 @@ import {
 } from "../modules";
 import { routes } from "../routes";
 import { shellStrings, strings } from "../strings";
-import { appEntryNavItem, composeMenu } from "./appEntry";
+import { appEntryHost, appEntryNavItem, composeMenu } from "./appEntry";
 import BottomNav from "./BottomNav";
 import Footer from "./Footer";
 import { buildTrail, matchesPath, visibleNavItems } from "./navigation";
@@ -23,6 +23,7 @@ import Sidebar from "./Sidebar";
 import LocationBar from "./LocationBar";
 import ShellHeader from "./ShellHeader";
 import { useBackNavigation } from "./useBackNavigation";
+import { useFocusHeadingOnNavigation } from "./useFocusHeadingOnNavigation";
 
 const COLLAPSED_KEY = "pastel-sidebar-collapsed";
 
@@ -32,24 +33,6 @@ function readCollapsed(): boolean {
   } catch {
     return false;
   }
-}
-
-/** Al navegar, el foco pasa al `h1` de la página nueva (la primera carga no lo mueve). */
-function useFocusHeadingOnNavigation(): void {
-  const { pathname } = useLocation();
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    const id = window.requestAnimationFrame(() => {
-      const heading = document.querySelector<HTMLElement>("#contenido h1");
-      heading?.setAttribute("tabindex", "-1");
-      heading?.focus({ preventScroll: false });
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [pathname]);
 }
 
 const skipLinkClass =
@@ -118,6 +101,8 @@ export default function Shell() {
     module: currentModule,
     items,
     labels: useCrumbLabels(),
+    // Las pantallas hijas de la entrada del Asistente también aportan migas.
+    entry: entryItem ? (appEntryHost(allModules)?.appEntry ?? null) : null,
   });
   const back = useBackNavigation(trail);
   const context = useMemo(

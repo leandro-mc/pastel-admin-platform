@@ -13,6 +13,21 @@ export const routes = {
   agentsAuthorize: "/agentes/autorizar",
 } as const;
 
+/**
+ * Estado de navegación con el que una pantalla avisa que el cambio de dirección ocurre dentro de ella (elegir otra
+ * conversación de la lista del chat, pasar de «nueva» a su id): el shell no mueve el foco al `h1`, como sí hace al llegar
+ * a una pantalla distinta.
+ */
+export const KEEP_FOCUS = { keepFocus: true } as const;
+
+export function keepsFocus(state: unknown): boolean {
+  return (
+    typeof state === "object" &&
+    state !== null &&
+    (state as { keepFocus?: unknown }).keepFocus === true
+  );
+}
+
 /** Ruta de inicio de sesión con retorno a la ruta pedida. */
 export function loginPath(returnUrl: string): string {
   return returnUrl === routes.home

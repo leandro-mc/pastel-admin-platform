@@ -107,7 +107,6 @@ describe("asistente · teclado del celular (chat)", () => {
             settings={settings}
             onCreated={vi.fn()}
             onDeleted={vi.fn()}
-            onOpenList={vi.fn()}
           />
         </MemoryRouter>
       </QueryClientProvider>,

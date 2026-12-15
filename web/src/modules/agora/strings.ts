@@ -439,6 +439,35 @@ export const strings = {
       restore: "Pasar a borrador",
       archivedNote:
         "Esta pieza está archivada. Solo se le puede cambiar el tema y la serie; para editarla, pásela a borrador.",
+      delete: {
+        title: "Eliminar para siempre",
+        hint: "Archivar retira la pieza de Ágora y se puede revertir. Eliminar la borra de forma definitiva.",
+        publishedNote:
+          "Una pieza publicada no se elimina directamente. Despublíquela o archívela primero.",
+        action: "Eliminar pieza",
+        dialogTitle: "¿Eliminar esta pieza para siempre?",
+        dialogMessage: (title: string) =>
+          `«${title}» se borrará de forma definitiva. No se puede deshacer ni recuperar.`,
+        willDelete: "Se borrará junto con:",
+        content: (sources: number) =>
+          `Su texto y sus fuentes (${sources}), datos clave, etiquetas y video.`,
+        reviews: (corrections: number, verifications: number) => {
+          const parts = [
+            corrections > 0 ? `correcciones (${corrections})` : "",
+            verifications > 0 ? `verificaciones (${verifications})` : "",
+          ].filter((part) => part !== "");
+          return `Sus ${parts.join(" y ")}.`;
+        },
+        people:
+          "Lo que las personas guardaron, leyeron, marcaron o señalaron de ella.",
+        kept: "El tema, la serie y las etiquetas no se borran.",
+        archiveInstead:
+          "Si solo quiere quitarla de Ágora, archívela: queda guardada y puede volver a borrador.",
+        confirm: "Eliminar para siempre",
+        deleting: "Eliminando…",
+        deleted: "Pieza eliminada.",
+        alreadyGone: "La pieza ya no existe.",
+      },
       relocateTitle: "Cambiar tema y serie",
       relocateHint:
         "Sirve para liberar un tema o una serie que ya no se usa: solo se eliminan los que no tienen piezas.",

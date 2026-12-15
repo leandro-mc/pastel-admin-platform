@@ -119,7 +119,6 @@ function open(
           settings={settings}
           onCreated={props.onCreated ?? vi.fn()}
           onDeleted={vi.fn()}
-          onOpenList={vi.fn()}
         />
       </MemoryRouter>
     </QueryClientProvider>,
