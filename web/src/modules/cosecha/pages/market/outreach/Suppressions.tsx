@@ -5,19 +5,20 @@ import {
   useRemoveSuppression,
   useSuppressions,
 } from "../../../api/market";
+import { useFormatDateTime } from "../../../api/zone";
 import { DataTable } from "../../../components/DataTable";
 import { FormAlert } from "../../../components/FormAlert";
 import { Pager } from "../../../components/Pager";
 import { Panel } from "../../../components/Panel";
 import { QueryState } from "../../../components/QueryState";
 import { fieldMessage } from "../../../errors";
-import { formatDateTime } from "../../../format";
 import { strings } from "../../../strings";
 import { ghostButton, td, th } from "../../../styles";
 
 const t = strings.market.outreach;
 
 export function SuppressionsPanel({ canManage }: { canManage: boolean }) {
+  const formatDateTime = useFormatDateTime();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const list = useSuppressions(search.trim(), page);

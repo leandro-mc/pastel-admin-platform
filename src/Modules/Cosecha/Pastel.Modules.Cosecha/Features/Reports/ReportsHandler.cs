@@ -18,7 +18,7 @@ internal sealed record ReportFilter(Guid? SeasonId, DateOnly? From, DateOnly? To
 internal sealed record ReportFile(string FileName, byte[] Content);
 
 /// <summary>Reportes por envío, productor, comprador y temporada. El margen es informativo y solo lo ve quien tiene <c>reports.read</c>.</summary>
-internal sealed class ReportsHandler(CosechaDbContext db, Stamper stamper, OrderQueries orderQueries)
+internal sealed class ReportsHandler(CosechaDbContext db, PersonTime person, OrderQueries orderQueries)
 {
     private const int MaxRows = 5000;
     private static readonly string[] Kinds = ["shipments", "producers", "buyers", "season"];
@@ -48,8 +48,8 @@ internal sealed class ReportsHandler(CosechaDbContext db, Stamper stamper, Order
             return table.Error;
         }
 
-        var content = CsvDocument.Write([.. table.Value.Columns.Select(c => c.Label)], table.Value.Rows);
-        return new ReportFile($"cosecha-{kind}-{CostaRicaTime.Today(stamper.Now):yyyy-MM-dd}.csv", content);
+        var content = CsvDocument.Write([.. table.Value.Columns.Select(c => c.Label)], table.Value.Rows, person.Zone);
+        return new ReportFile($"cosecha-{kind}-{person.Today:yyyy-MM-dd}.csv", content);
     }
 
     private async Task<Data> LoadAsync(ReportFilter filter, CancellationToken ct)

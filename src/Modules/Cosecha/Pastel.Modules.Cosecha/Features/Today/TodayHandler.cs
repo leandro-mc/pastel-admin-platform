@@ -18,14 +18,17 @@ internal sealed record DuePayment(Guid ProducerId, string ProducerName, decimal 
 /// <summary><c>PaymentsDueSoon</c> va vacío para quien no tiene <c>settlements.read</c>: los montos a productores no se muestran sin ese permiso.</summary>
 internal sealed record TodayDto(DateOnly Today, IReadOnlyList<TodayShipment> Shipments, IReadOnlyList<DuePayment> PaymentsDueSoon);
 
-/// <summary>Pantalla «Hoy»: lo que requiere atención ahora, en orden de fecha (hasta 20 envíos abiertos y los pagos de los próximos 7 días).</summary>
-internal sealed class TodayHandler(CosechaDbContext db, Stamper stamper, ICurrentUser currentUser, ShipmentQueries queries, SettlementsHandler settlements)
+/// <summary>
+/// Pantalla «Hoy»: lo que requiere atención ahora, en orden de fecha (hasta 20 envíos abiertos y los pagos de los próximos 7 días).
+/// «Hoy» es el de quien consulta (zona de «Mi cuenta»): solo cambia qué envíos se ven de hoy o atrasados, no ninguna fecha guardada.
+/// </summary>
+internal sealed class TodayHandler(CosechaDbContext db, PersonTime person, ICurrentUser currentUser, ShipmentQueries queries, SettlementsHandler settlements)
 {
     private const int PaymentWindowDays = 7;
 
     public async Task<TodayDto> GetAsync(CancellationToken ct)
     {
-        var today = CostaRicaTime.Today(stamper.Now);
+        var today = person.Today;
         var open = await db.Shipments.AsNoTracking().Where(s => s.Status != ShipmentStatus.Closed).OrderBy(s => s.ShipmentDate).Take(20).ToListAsync(ct);
         var ids = open.Select(s => s.Id).ToList();
         var unconfirmed = await db.Deliveries.AsNoTracking().Where(d => ids.Contains(d.ShipmentId) && d.Status == DeliveryStatus.Requested).Select(d => d.ShipmentId).ToListAsync(ct);

@@ -26,6 +26,7 @@ internal static class CosechaEndpoints
     public static IServiceCollection AddCosechaFeatures(this IServiceCollection services)
     {
         services.AddScoped<Stamper>();
+        services.AddScoped<PersonTime>();
         services.AddScoped<ChangeLog>();
         services.AddSingleton<IUniqueViolationSource, CosechaUniqueViolations>();
         services.AddScoped<ProductsHandler>();
