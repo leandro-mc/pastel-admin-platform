@@ -16,6 +16,9 @@ internal static class JwtBearerSetup
     /// <summary>Resumen de la persona de la petición, cargado junto con el estado de sesión (misma consulta).</summary>
     public const string SessionUserItemKey = "identity.session-user";
 
+    /// <summary>Zona horaria elegida por la persona (o ausente), cargada en la misma consulta. La lee <see cref="CurrentUser"/>.</summary>
+    public const string SessionTimeZoneItemKey = "identity.session-time-zone";
+
     public static IServiceCollection AddIdentityAuthentication(this IServiceCollection services)
     {
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
@@ -89,6 +92,7 @@ internal static class JwtBearerSetup
                 x.Id,
                 x.Email,
                 x.DisplayName,
+                x.TimeZoneId,
                 x.IsActive,
                 x.MustChangePassword,
                 x.AccessFailedCount,
@@ -108,6 +112,7 @@ internal static class JwtBearerSetup
         context.HttpContext.Items[SessionUserItemKey] = new UserSummary(
             row.Id, row.Email, row.DisplayName, row.IsActive, row.MustChangePassword, row.AccessFailedCount, row.LockoutEnd, row.CreatedAt,
             row.Roles.OrderBy(x => x, StringComparer.Ordinal).ToArray());
+        context.HttpContext.Items[SessionTimeZoneItemKey] = row.TimeZoneId;
         context.HttpContext.Items[PastelSessionState.ItemKey] = state;
     }
 }

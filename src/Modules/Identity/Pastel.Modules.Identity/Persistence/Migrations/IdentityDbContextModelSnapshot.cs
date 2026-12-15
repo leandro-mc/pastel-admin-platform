@@ -338,6 +338,10 @@ namespace Pastel.Modules.Identity.Persistence.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
 
+                    b.Property<string>("TimeZoneId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<int>("TokenVersion")
                         .HasColumnType("integer");
 

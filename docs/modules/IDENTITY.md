@@ -20,6 +20,10 @@ La plantilla local activa `TESTING_SEED_ENABLED=true` y proporciona las cuentas 
 
 Login local opcional y Google OAuth/OIDC opcional (código + PKCE); Google requiere credenciales y redirect URI configurados. Pastel emite sus propias cookies `HttpOnly`, protege las escrituras con CSRF, rota refresh tokens y almacena solo su hash. El frontend consume `/api/auth/options` para mostrar opciones de acceso.
 
+## Mi cuenta (autoservicio)
+
+Cualquier persona con sesión cambia sus propios datos sin intermediarios, en `/cuenta`: **nombre para mostrar** y **zona horaria** (define su «hoy»; la usa el Asistente; vacía = `America/Costa_Rica`). Lo administrativo (roles, estado, permisos, bloqueo) no se edita aquí y un intento de enviarlo se rechaza. Cada cambio queda en la auditoría con los campos que cambiaron. No hay teléfono ni foto: la plataforma no los usa y no se piden datos sin uso. El tamaño del texto y el tema son preferencias del dispositivo (`core/preferences`), no de la cuenta.
+
 ## Agentes de IA
 
 Una persona con acceso a una aplicación (hoy Huella) puede conectarle asistentes de IA mediante su servidor MCP: aprueba cada agente, elige qué puede hacer (leer, crear y editar, eliminar; este último apagado por defecto), ve su actividad y lo revoca cuando quiera. El agente actúa solo en nombre de quien lo autorizó y nunca con más permisos que ella. Pantallas `/agentes` y `/agentes/autorizar`; reglas en `docs/SECURITY.md`.

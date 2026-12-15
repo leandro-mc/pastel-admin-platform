@@ -37,6 +37,7 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.Email).HasMaxLength(320).IsRequired();
             e.Property(x => x.NormalizedEmail).HasMaxLength(320).IsRequired();
             e.Property(x => x.DisplayName).HasMaxLength(100).IsRequired();
+            e.Property(x => x.TimeZoneId).HasMaxLength(64);
             e.Property(x => x.PasswordHash).HasMaxLength(512);
             e.Property(x => x.Version).IsRowVersion();
             e.HasIndex(x => x.NormalizedEmail).IsUnique();

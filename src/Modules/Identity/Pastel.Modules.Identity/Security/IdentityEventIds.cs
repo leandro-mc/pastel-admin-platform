@@ -16,6 +16,7 @@ internal static class IdentityEventIds
     public static readonly EventId PasswordResetRequested = new(1031, nameof(PasswordResetRequested));
     public static readonly EventId PasswordResetCompleted = new(1032, nameof(PasswordResetCompleted));
     public static readonly EventId PasswordResetRejected = new(1033, nameof(PasswordResetRejected));
+    public static readonly EventId ProfileUpdated = new(1034, nameof(ProfileUpdated));
     public static readonly EventId PrivilegeDenied = new(1040, nameof(PrivilegeDenied));
     public static readonly EventId AdminChange = new(1050, nameof(AdminChange));
     public static readonly EventId GoogleLogin = new(1060, nameof(GoogleLogin));
