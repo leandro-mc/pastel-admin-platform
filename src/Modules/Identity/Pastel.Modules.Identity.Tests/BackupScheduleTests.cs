@@ -136,11 +136,13 @@ public sealed class BackupScheduleTests
     }
 
     [Theory]
-    [InlineData("2026-12-15T07:17:00Z", "2026-12-15T07:17:00Z")]
-    [InlineData("2026-12-15T07:17:01Z", "2026-12-15T08:17:00Z")]
-    [InlineData("2026-12-15T07:00:00Z", "2026-12-15T07:17:00Z")]
+    [InlineData("2026-12-15T07:17:00Z", "2026-12-15T10:17:00Z")]
+    [InlineData("2026-12-15T10:17:00Z", "2026-12-15T10:17:00Z")]
+    [InlineData("2026-12-15T10:17:01Z", "2026-12-15T15:17:00Z")]
+    [InlineData("2026-12-15T00:00:00Z", "2026-12-15T00:17:00Z")]
+    [InlineData("2026-12-15T20:30:00Z", "2026-12-16T00:17:00Z")]
     [InlineData("2026-12-15T23:30:00Z", "2026-12-16T00:17:00Z")]
-    public void NextGateRunIsTheNextTickOfTheHourlyWorkflow(string moment, string expected)
+    public void NextGateRunIsTheNextTickOfTheFiveHourWorkflow(string moment, string expected)
     {
         Assert.Equal(Utc(expected), BackupSchedule.NextGateRun(Utc(moment)));
     }
@@ -150,27 +152,27 @@ public sealed class BackupScheduleTests
     {
         // Ciclo vencido: el próximo ciclo del flujo.
         Assert.Equal(
-            Utc("2026-12-15T08:17:00Z"),
+            Utc("2026-12-15T10:17:00Z"),
             BackupSchedule.NextRunAt(Input("2026-12-15T07:30:00Z", success: "2026-12-14T07:20:00Z")));
 
-        // Ciclo cubierto: el primer ciclo del flujo del siguiente respaldo (mañana 07:00 → 07:17).
+        // Ciclo cubierto: el primer ciclo del flujo del siguiente respaldo (mañana 07:00 → el ciclo de las 10:17).
         Assert.Equal(
-            Utc("2026-12-16T07:17:00Z"),
+            Utc("2026-12-16T10:17:00Z"),
             BackupSchedule.NextRunAt(Input("2026-12-15T09:00:00Z", success: "2026-12-15T07:05:00Z")));
 
         // Semanal: el domingo siguiente.
         Assert.Equal(
-            Utc("2026-12-20T07:17:00Z"),
+            Utc("2026-12-20T10:17:00Z"),
             BackupSchedule.NextRunAt(Input("2026-12-15T09:00:00Z", "weekly", success: "2026-12-13T07:05:00Z")));
 
-        // Enfriamiento tras un fallo: 3 h después del fallo, en el primer ciclo posible.
+        // Enfriamiento tras un fallo: 3 h después del fallo (11:30), en el primer ciclo posible.
         Assert.Equal(
-            Utc("2026-12-15T12:17:00Z"),
+            Utc("2026-12-15T15:17:00Z"),
             BackupSchedule.NextRunAt(Input("2026-12-15T09:17:00Z", success: "2026-12-14T07:20:00Z", failure: "2026-12-15T08:30:00Z")));
 
         // Solicitud inmediata, aun con los programados desactivados.
         Assert.Equal(
-            Utc("2026-12-15T09:17:00Z"),
+            Utc("2026-12-15T10:17:00Z"),
             BackupSchedule.NextRunAt(Input("2026-12-15T09:10:00Z", "disabled", requested: "2026-12-15T09:09:00Z")));
 
         // Desactivado y sin solicitud: nada programado.

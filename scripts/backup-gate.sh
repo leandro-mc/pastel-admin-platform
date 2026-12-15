@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compuerta del respaldo (docs/OPERATIONS.md §8). El flujo `Backup` corre cada hora; este script decide si toca respaldar
+# Compuerta del respaldo (docs/OPERATIONS.md §8). El flujo `Backup` corre cada 5 horas; este script decide si toca respaldar
 # leyendo de la base la configuración que guarda Workspace (frecuencia, hora, retención y solicitudes) y el último respaldo
 # correcto. La decisión la toma scripts/backup-gate.sql (SQL fijo, solo lectura); aquí solo se valida su salida.
 #

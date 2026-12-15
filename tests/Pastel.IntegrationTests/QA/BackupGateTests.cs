@@ -375,12 +375,12 @@ public sealed class BackupGateTests : IClassFixture<IdentityApiFactory>
     private static string[] WorkflowLines() => File.ReadAllLines(RepoFile(".github", "workflows", "backup.yml"));
 
     [Fact]
-    public void The_workflow_runs_only_on_a_fixed_hourly_schedule_or_by_hand()
+    public void The_workflow_runs_only_on_a_fixed_five_hour_schedule_or_by_hand()
     {
         var text = string.Join('\n', WorkflowLines());
 
-        Assert.Contains($"cron: \"{BackupSchedule.GateMinuteUtc} * * * *\"", text);
-        Assert.Equal(60, BackupSchedule.GateIntervalMinutes);
+        Assert.Contains($"cron: \"{BackupSchedule.GateMinuteUtc} */5 * * *\"", text);
+        Assert.Equal([0, 5, 10, 15, 20], BackupSchedule.GateHoursUtc);
         var triggers = Regex.Matches(text, @"^  (\w+):", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
         Assert.Contains("schedule", triggers);
         Assert.Contains("workflow_dispatch", triggers);

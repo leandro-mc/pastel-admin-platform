@@ -95,11 +95,11 @@ internal sealed record BackupDecision(bool Due, string Reason, string Label);
 /// </remarks>
 internal static class BackupSchedule
 {
-    /// <summary>Minuto UTC en que corre el ciclo del flujo (<c>cron: "17 * * * *"</c> de <c>backup.yml</c>; lo comprueba <c>BackupGateTests</c>).</summary>
+    /// <summary>Minuto UTC en que corre el ciclo del flujo (<c>cron: "17 */5 * * *"</c> de <c>backup.yml</c>; lo comprueba <c>BackupGateTests</c>).</summary>
     public const int GateMinuteUtc = 17;
 
-    /// <summary>Cada cuánto corre la compuerta. Es también el retardo máximo habitual de una solicitud inmediata.</summary>
-    public const int GateIntervalMinutes = 60;
+    /// <summary>Horas UTC en que corre el flujo: cada 5 horas (<c>*/5</c>), de modo que el hueco de las 20:17 a las 00:17 es de 4 h. Es también el retardo máximo habitual de una solicitud inmediata.</summary>
+    public static readonly int[] GateHoursUtc = [0, 5, 10, 15, 20];
 
     /// <summary>Valores que usa la compuerta si la configuración falta o es inválida: diario, 07:00 UTC (01:00 en Costa Rica) y 30 días.</summary>
     public const int DefaultHourUtc = 7;
@@ -170,12 +170,21 @@ internal static class BackupSchedule
             : new BackupDecision(true, "slot", "programado");
     }
 
-    /// <summary>Primer ciclo del flujo (minuto <see cref="GateMinuteUtc"/> de cada hora) en o después de <paramref name="moment"/>.</summary>
+    /// <summary>Primer ciclo del flujo (<see cref="GateHoursUtc"/> al minuto <see cref="GateMinuteUtc"/>) en o después de <paramref name="moment"/>.</summary>
     public static DateTimeOffset NextGateRun(DateTimeOffset moment)
     {
         var utc = moment.ToUniversalTime();
-        var tick = new DateTimeOffset(utc.Year, utc.Month, utc.Day, utc.Hour, GateMinuteUtc, 0, TimeSpan.Zero);
-        return tick >= utc ? tick : tick.AddHours(1);
+        var midnight = new DateTimeOffset(utc.Year, utc.Month, utc.Day, 0, GateMinuteUtc, 0, TimeSpan.Zero);
+        foreach (var hour in GateHoursUtc)
+        {
+            var tick = midnight.AddHours(hour);
+            if (tick >= utc)
+            {
+                return tick;
+            }
+        }
+
+        return midnight.AddDays(1).AddHours(GateHoursUtc[0]);
     }
 
     /// <summary>

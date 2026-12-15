@@ -84,7 +84,7 @@ const backupStatus = (overrides: Record<string, unknown> = {}) => ({
     ],
     retentionDays: [7, 14, 30, 60, 90, 180, 365],
     gateMinuteUtc: 17,
-    gateIntervalMinutes: 60,
+    gateHoursUtc: [0, 5, 10, 15, 20],
     failureBackoffHours: 3,
   },
   ...overrides,
@@ -233,17 +233,23 @@ describe("formato de Respaldos y Almacenamiento", () => {
   });
 
   it.each([
-    ["2026-12-15T09:30:00Z", "daily", 7, "2026-12-16T07:17:00Z"],
-    ["2026-12-15T06:00:00Z", "daily", 7, "2026-12-15T07:17:00Z"],
-    ["2026-12-15T09:30:00Z", "every_6h", 7, "2026-12-15T13:17:00Z"],
-    ["2026-12-15T09:30:00Z", "every_12h", 7, "2026-12-15T19:17:00Z"],
-    ["2026-12-15T09:30:00Z", "weekly", 7, "2026-12-20T07:17:00Z"],
-    ["2026-12-13T08:00:00Z", "weekly", 7, "2026-12-20T07:17:00Z"],
+    ["2026-12-15T09:30:00Z", "daily", 7, "2026-12-16T10:17:00Z"],
+    ["2026-12-15T06:00:00Z", "daily", 7, "2026-12-15T10:17:00Z"],
+    ["2026-12-15T09:30:00Z", "every_6h", 7, "2026-12-15T15:17:00Z"],
+    ["2026-12-15T09:30:00Z", "every_12h", 7, "2026-12-15T20:17:00Z"],
+    ["2026-12-15T09:30:00Z", "weekly", 7, "2026-12-20T10:17:00Z"],
+    ["2026-12-13T08:00:00Z", "weekly", 7, "2026-12-20T10:17:00Z"],
   ])(
     "el próximo ciclo desde %s (%s, hora %i) es %s",
     (now, frequency, hour, expected) => {
       expect(
-        nextScheduledCycle(new Date(now), frequency, hour, 17)
+        nextScheduledCycle(
+          new Date(now),
+          frequency,
+          hour,
+          17,
+          [0, 5, 10, 15, 20],
+        )
           ?.toISOString()
           .replace(".000", ""),
       ).toBe(expected);
@@ -251,7 +257,9 @@ describe("formato de Respaldos y Almacenamiento", () => {
   );
 
   it("desactivado no tiene próximo ciclo", () => {
-    expect(nextScheduledCycle(new Date(NOW), "disabled", 7, 17)).toBeNull();
+    expect(
+      nextScheduledCycle(new Date(NOW), "disabled", 7, 17, [0, 5, 10, 15, 20]),
+    ).toBeNull();
   });
 });
 
@@ -404,7 +412,7 @@ describe("Respaldos", () => {
     await screen.findByText(/Al día\./);
 
     expect(
-      screen.getByText(/normalmente en menos de una hora/),
+      screen.getByText(/puede tardar hasta unas 5 horas/),
     ).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: "Pedir respaldo ahora" }),

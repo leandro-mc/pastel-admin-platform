@@ -91,7 +91,7 @@ const PERIOD_SECONDS: Record<string, number> = {
 const SUNDAY_ANCHOR_SECONDS = 259_200;
 
 /**
- * Primer ciclo del flujo (minuto `gateMinute` de cada hora, UTC) en que correría el próximo ciclo de la frecuencia elegida,
+ * Primer ciclo del flujo (`gateHours` UTC al minuto `gateMinute`) que atiende el próximo ciclo de la frecuencia elegida,
  * contando desde `now`. Es la vista previa del formulario; no sabe si el ciclo en curso ya está cubierto por un respaldo
  * (eso lo dice el servidor en «Próximo respaldo»). Nulo si los respaldos programados están desactivados.
  */
@@ -100,6 +100,7 @@ export function nextScheduledCycle(
   frequency: string,
   hourUtc: number,
   gateMinute: number,
+  gateHours: readonly number[],
 ): Date | null {
   const period = PERIOD_SECONDS[frequency];
   if (period === undefined) return null;
@@ -107,8 +108,25 @@ export function nextScheduledCycle(
   const nowSeconds = Math.floor(now.getTime() / 1000);
   const slot =
     anchor + (Math.floor((nowSeconds - anchor) / period) + 1) * period;
-  // El ciclo del flujo de esa hora (minuto `gateMinute`) es el primero que lo atiende.
-  const tick = new Date(slot * 1000);
-  tick.setUTCMinutes(gateMinute, 0, 0);
-  return tick;
+  return nextGateTick(new Date(slot * 1000), gateMinute, gateHours);
+}
+
+/** Primer ciclo del flujo en o después de `from` (las mismas horas y minuto que el cron de `backup.yml`). */
+export function nextGateTick(
+  from: Date,
+  gateMinute: number,
+  gateHours: readonly number[],
+): Date {
+  const hours = [...gateHours].sort((a, b) => a - b);
+  const day = new Date(from.getTime());
+  day.setUTCHours(0, gateMinute, 0, 0);
+  for (let offset = 0; offset <= 1; offset += 1) {
+    for (const hour of hours) {
+      const tick = new Date(day.getTime());
+      tick.setUTCDate(tick.getUTCDate() + offset);
+      tick.setUTCHours(hour, gateMinute, 0, 0);
+      if (tick.getTime() >= from.getTime()) return tick;
+    }
+  }
+  return from;
 }

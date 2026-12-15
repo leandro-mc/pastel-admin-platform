@@ -34,7 +34,7 @@ Quien administra ve en `/configuracion` un **Panel** con el estado real de la pl
 
 ## Respaldos y almacenamiento
 
-Solo el Owner/Superuser (permisos `platform.backups.*` y `platform.storage.read`) ve en Workspace dos pantallas: **Respaldos**, donde elige cada cuánto se respalda la base (6, 12, 24 horas o semanal), la hora preferida y cuántos días se conservan, pide un respaldo adicional (se hace en el siguiente ciclo horario, con un retraso máximo declarado) y ve el historial y la salud; y **Almacenamiento**, de solo lectura, con el uso de la base frente a un límite configurable (0,5 GiB por defecto), el reparto por esquema y tabla, el crecimiento y una proyección con alertas al 80 % y 90 %. Pastel no guarda ningún token de GitHub; todo cambio y toda consulta quedan auditados.
+Solo el Owner/Superuser (permisos `platform.backups.*` y `platform.storage.read`) ve en Workspace dos pantallas: **Respaldos**, donde elige cada cuánto se respalda la base (6, 12, 24 horas o semanal), la hora preferida y cuántos días se conservan, pide un respaldo adicional (se hace en el siguiente ciclo del flujo, que corre cada 5 horas, con un retraso máximo declarado) y ve el historial y la salud; y **Almacenamiento**, de solo lectura, con el uso de la base frente a un límite configurable (0,5 GiB por defecto), el reparto por esquema y tabla, el crecimiento y una proyección con alertas al 80 % y 90 %. Pastel no guarda ningún token de GitHub; todo cambio y toda consulta quedan auditados.
 
 ## Fixtures de QA locales
 

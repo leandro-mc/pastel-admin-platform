@@ -17,7 +17,7 @@ internal sealed record BackupOptions(
     IReadOnlyList<BackupFrequencyOption> Frequencies,
     IReadOnlyList<int> RetentionDays,
     int GateMinuteUtc,
-    int GateIntervalMinutes,
+    IReadOnlyList<int> GateHoursUtc,
     int FailureBackoffHours);
 
 /// <summary>

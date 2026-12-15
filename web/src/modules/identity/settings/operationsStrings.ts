@@ -70,7 +70,7 @@ export const operationsStrings = {
       previewNone:
         "Con esta configuración no se harán respaldos automáticos (los pedidos desde aquí se siguen atendiendo).",
       effect:
-        "Los cambios se aplican en el próximo ciclo del flujo, que corre cada hora (minuto 17 UTC), y no mueven los respaldos ya hechos. Una retención menor borra respaldos antiguos al terminar el siguiente respaldo.",
+        "Los cambios se aplican en el próximo ciclo del flujo, que corre cada 5 horas (00:17, 05:17, 10:17, 15:17 y 20:17 UTC), y no mueven los respaldos ya hechos. Una retención menor borra respaldos antiguos al terminar el siguiente respaldo.",
       save: "Guardar cambios",
       saving: "Guardando…",
       saved: "Configuración guardada.",
@@ -86,7 +86,7 @@ export const operationsStrings = {
     },
     request: {
       title: "Pedir un respaldo ahora",
-      body: "No se hace al instante: se marca la solicitud y el flujo la atiende en su próximo ciclo (cada hora, en el minuto 17 UTC), normalmente en menos de una hora. GitHub puede demorar unos minutos más; después, el respaldo tarda lo que tarde la copia.",
+      body: "No se hace al instante: se marca la solicitud y el flujo la atiende en su próximo ciclo (cada 5 horas: 00:17, 05:17, 10:17, 15:17 y 20:17 UTC), así que puede tardar hasta unas 5 horas. GitHub puede demorar unos minutos más; después, el respaldo tarda lo que tarde la copia.",
       button: "Pedir respaldo ahora",
       requesting: "Pidiendo…",
       pending: (when: string) =>

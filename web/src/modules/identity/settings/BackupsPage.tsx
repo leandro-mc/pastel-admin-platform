@@ -240,6 +240,7 @@ function SettingsPanel({
     frequency,
     hour,
     status.options.gateMinuteUtc,
+    status.options.gateHoursUtc,
   );
 
   const submit = async (event: FormEvent) => {

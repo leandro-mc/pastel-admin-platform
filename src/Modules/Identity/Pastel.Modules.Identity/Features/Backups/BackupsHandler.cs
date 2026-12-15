@@ -15,7 +15,7 @@ internal static class BackupErrors
 {
     public static readonly Error RequestPending = Error.Conflict(
         "identity.backups.request_pending",
-        "Ya hay un respaldo pedido en espera. Se hará en el próximo ciclo del flujo (cada hora); no hace falta pedirlo de nuevo.");
+        "Ya hay un respaldo pedido en espera. Se hará en el próximo ciclo del flujo (cada 5 horas); no hace falta pedirlo de nuevo.");
 
     public static Error InvalidSettings(FieldErrors errors) =>
         errors.ToError("identity.backups.invalid_settings", "Revise la frecuencia, la hora y la retención e intente de nuevo.");
@@ -161,7 +161,7 @@ internal sealed class BackupsHandler(
             .ToArray(),
         BackupSchedule.AllowedRetentionDays,
         BackupSchedule.GateMinuteUtc,
-        BackupSchedule.GateIntervalMinutes,
+        BackupSchedule.GateHoursUtc,
         (int)BackupSchedule.FailureBackoff.TotalHours);
 
     private static BackupRunView ToView(BackupRun run) => new(

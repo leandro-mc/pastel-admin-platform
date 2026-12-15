@@ -1,12 +1,12 @@
 name: Backup
 # Respaldo cifrado de la base de producción (docs/OPERATIONS.md §8). Autorizado por el propietario: corre solo por calendario o a mano,
-# nunca por commit ni PR. El calendario es una cadencia fija y corta (cada hora, minuto 17 UTC); la frecuencia real (cada 6 h, 12 h,
+# nunca por commit ni PR. El calendario es una cadencia fija (cada 5 horas, minuto 17 UTC: 00:17, 05:17, 10:17, 15:17 y 20:17); la frecuencia real (cada 6 h, 12 h,
 # diario, semanal o desactivado), la hora y la retención las elige Workspace › Respaldos y las lee la compuerta de la base
 # (scripts/backup-gate.sh): si no toca respaldar, el trabajo termina en segundos. El minuto del cron está duplicado en
-# BackupSchedule.GateMinuteUtc (Identity); BackupGateTests exige que coincidan.
+# BackupSchedule.GateMinuteUtc y GateHoursUtc (Identity); BackupGateTests exige que coincidan.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 */5 * * *"
   workflow_dispatch:
 
 permissions:

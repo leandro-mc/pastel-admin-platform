@@ -54,7 +54,7 @@ export const backupStatusSchema = z.object({
     ),
     retentionDays: z.array(z.number()),
     gateMinuteUtc: z.number(),
-    gateIntervalMinutes: z.number(),
+    gateHoursUtc: z.array(z.number()),
     failureBackoffHours: z.number(),
   }),
 });

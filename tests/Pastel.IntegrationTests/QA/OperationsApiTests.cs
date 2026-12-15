@@ -266,6 +266,7 @@ public sealed class OperationsApiTests : IClassFixture<IdentityApiFactory>, IAsy
             options.GetProperty("frequencies").EnumerateArray().Select(x => x.GetProperty("value").GetString()!).ToArray());
         Assert.Equal([7, 14, 30, 60, 90, 180, 365], options.GetProperty("retentionDays").EnumerateArray().Select(x => x.GetInt32()).ToArray());
         Assert.Equal(17, options.GetProperty("gateMinuteUtc").GetInt32());
+        Assert.Equal([0, 5, 10, 15, 20], options.GetProperty("gateHoursUtc").EnumerateArray().Select(x => x.GetInt32()).ToArray());
 
         // Leer no crea la configuración: la fila solo se crea al guardar.
         Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM identity.backup_settings"));
