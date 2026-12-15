@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/core/api";
 import { identityKeys } from "./keys";
 import {
+  accountSchema,
   resetPasswordResultSchema,
   roleSchema,
   userRolesResultSchema,
@@ -31,11 +32,37 @@ export type UserAccessChange = {
   administrator: boolean;
 };
 
+export type ProfileChange = {
+  displayName: string;
+  /** Vacío: usar la zona de la plataforma. */
+  timeZoneId: string;
+};
+
+export type EmailChangeRequest = { newEmail: string; currentPassword: string };
+
 /** Cada mutación invalida lo que cambia; la pantalla no mantiene copias propias de los datos. */
 function useInvalidate() {
   const client = useQueryClient();
   return (...keys: (readonly unknown[])[]) =>
     Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })));
+}
+
+/** Guarda el nombre y la zona horaria de la propia cuenta. Solo esos dos campos viajan: el resto es administrativo. */
+export function useSaveProfile() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (change: ProfileChange) =>
+      api.put("/api/auth/account/profile", accountSchema, change),
+    onSuccess: () => invalidate(identityKeys.account),
+  });
+}
+
+/** Pide el cambio de correo: el servidor responde igual exista o no la dirección y envía el enlace de confirmación. */
+export function useRequestEmailChange() {
+  return useMutation({
+    mutationFn: (request: EmailChangeRequest) =>
+      api.send("POST", "/api/auth/account/email", request),
+  });
 }
 
 export function useCreateUser() {

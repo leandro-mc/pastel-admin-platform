@@ -21,7 +21,7 @@ const tabs = settingsStrings.tabs;
 
 /**
  * Módulo de plataforma Identity: Configuración (`/configuracion/*`) y las pantallas de acceso que usa todo el shell
- * (`/ingresar`, `/cuenta`, `/cuenta/contrasena`). Siempre se incluye en el paquete.
+ * (`/ingresar`, `/cuenta`, `/cuenta/contrasena`, `/cuenta/correo`). Siempre se incluye en el paquete.
  */
 export default {
   code: "identity",
@@ -128,6 +128,11 @@ export default {
       path: routes.password,
       session: true,
       lazy: () => import("./pages/ChangePasswordPage"),
+    },
+    {
+      path: routes.accountEmail,
+      session: true,
+      lazy: () => import("./pages/ConfirmEmailPage"),
     },
     {
       path: routes.agents,

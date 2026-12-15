@@ -12,7 +12,10 @@ internal sealed class CurrentUser(IHttpContextAccessor accessor, IPermissionEval
 
     public Guid? UserId => Guid.TryParse(Context?.User.FindFirst("sub")?.Value, out var id) ? id : null;
 
-    public string? DisplayName => Context?.User.FindFirst("name")?.Value;
+    /// <summary>El nombre vigente de la base (ya cargado al validar la sesión); el del token solo si no hay otro, pues puede quedar atrasado tras renombrar.</summary>
+    public string? DisplayName => Context?.GetSessionUser()?.DisplayName ?? Context?.User.FindFirst("name")?.Value;
+
+    public string? TimeZoneId => Context?.Items.TryGetValue(JwtBearerSetup.SessionTimeZoneItemKey, out var zone) == true ? zone as string : null;
 
     public string? ClientIp => Context?.Connection.RemoteIpAddress?.ToString();
 

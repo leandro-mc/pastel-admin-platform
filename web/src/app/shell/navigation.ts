@@ -116,6 +116,11 @@ export function buildTrail(input: {
       { label: account.mine, to: routes.account },
       { label: account.security },
     ];
+  if (pathname === routes.accountEmail)
+    return [
+      { label: account.mine, to: routes.account },
+      { label: account.confirmEmail },
+    ];
   if (pathname === routes.agents) return [{ label: account.agents }];
   if (pathname === routes.agentsAuthorize)
     return [

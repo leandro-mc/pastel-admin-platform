@@ -100,6 +100,9 @@ internal sealed class IdentityRetentionService(
                 await db.PasswordResetTokens
                     .Where(x => x.ExpiresAt < now.AddDays(-7))
                     .ExecuteDeleteAsync(cancellationToken);
+                await db.EmailChangeTokens
+                    .Where(x => x.ExpiresAt < now.AddDays(-7))
+                    .ExecuteDeleteAsync(cancellationToken);
                 // Agentes de IA: actividad 90 días; tokens y códigos vencidos hace más de un día; concesiones cerradas hace 90 días;
                 // registros de clientes que nadie llegó a aprobar.
                 var agentCutoff = now.AddDays(-90);

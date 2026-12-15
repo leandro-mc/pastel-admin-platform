@@ -99,6 +99,7 @@ export const shellStrings = {
     agents: "Agentes de IA",
     authorizeAgent: "Autorizar agente",
     security: "Seguridad",
+    confirmEmail: "Confirmar correo",
     profileDescription: "Perfil y seguridad",
     theme: "Tema",
     light: "Claro",

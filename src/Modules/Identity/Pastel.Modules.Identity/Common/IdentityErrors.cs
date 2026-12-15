@@ -41,6 +41,22 @@ internal static class IdentityErrors
     public static readonly Error PasswordResetInvalid = Error.Validation(
         "identity.password_reset.invalid", "El enlace no es válido o ya venció. Solicite uno nuevo desde la pantalla de ingreso.");
 
+    // Cambio de correo propio («Mi cuenta»)
+    public static readonly Error EmailChangeUnavailable = Error.Forbidden(
+        "identity.email_change.unavailable", "Cambiar el correo no está disponible ahora. Pida el cambio a administración.");
+
+    public static readonly Error EmailChangeGoogleManaged = Error.Forbidden(
+        "identity.email_change.google_managed", "Su cuenta ingresa con Google y su correo lo administra Google. Pida el cambio a administración.");
+
+    public static readonly Error EmailChangeReserved = Error.Forbidden(
+        "identity.email_change.reserved", "El correo de esta cuenta se define en la configuración del servidor y no se cambia desde aquí.");
+
+    public static readonly Error EmailChangeInvalid = Error.Validation(
+        "identity.email_change.invalid", "El enlace no es válido o ya venció. Pida el cambio de correo de nuevo desde Mi cuenta.");
+
+    public static readonly Error ReauthLocked = Error.TooManyRequests(
+        "identity.reauth.locked", "Demasiados intentos con la contraseña. Espere unos minutos e intente de nuevo.", 900);
+
     // Usuarios
     public static readonly Error UserNotFound = Error.NotFound("identity.user.not_found", "No se encontró la persona usuaria.");
 

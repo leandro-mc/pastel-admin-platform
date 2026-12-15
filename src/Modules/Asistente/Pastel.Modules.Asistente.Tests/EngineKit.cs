@@ -254,7 +254,10 @@ internal sealed class Harness
 
     public CountingSource Source => _source;
 
-    public TurnContext Context => new(Owner, Conversation, "Ana Prueba", Client, _source);
+    /// <summary>Zona horaria elegida por la persona en «Mi cuenta» (nulo: la predeterminada).</summary>
+    public string? TimeZoneId { get; set; }
+
+    public TurnContext Context => new(Owner, Conversation, "Ana Prueba", Client, _source, TimeZoneId);
 
     public async Task<CollectingSink> SendAsync(string text, CancellationToken cancellationToken = default)
     {

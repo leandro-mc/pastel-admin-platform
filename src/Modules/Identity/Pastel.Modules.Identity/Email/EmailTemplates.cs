@@ -11,6 +11,9 @@ internal static class EmailTemplates
     public const string KindReset = "password-reset";
     public const string KindResetDone = "password-reset-done";
     public const string KindGoogleOnly = "password-reset-google";
+    public const string KindEmailChangeConfirm = "email-change-confirm";
+    public const string KindEmailChangeNotice = "email-change-notice";
+    public const string KindEmailChangeDone = "email-change-done";
 
     public static EmailMessage PasswordReset(string to, string name, string link, int minutes) => Build(
         to, name, KindReset,
@@ -32,6 +35,30 @@ internal static class EmailTemplates
         ["Alguien pidió restablecer la contraseña de esta cuenta, pero esta cuenta ingresa con Google y no tiene contraseña que restablecer."],
         new EmailAction("Ir al ingreso", loginLink),
         "Use el botón «Continuar con Google» con este mismo correo. Si usted no lo pidió, ignore este correo.");
+
+    /// <summary>Va a la dirección <b>nueva</b>: el enlace solo sirve con la sesión de la cuenta abierta.</summary>
+    public static EmailMessage EmailChangeConfirm(string to, string name, string link, int minutes) => Build(
+        to, name, KindEmailChangeConfirm,
+        "Confirme su correo nuevo de Pastel",
+        [$"Recibimos una solicitud para usar esta dirección como el correo de su cuenta de Pastel. El enlace sirve una sola vez, vence en {minutes} minutos y debe abrirlo con la sesión de esa cuenta iniciada."],
+        new EmailAction("Confirmar el correo nuevo", link),
+        "Si usted no lo pidió, ignore este correo: no se cambia nada.");
+
+    /// <summary>Va a la dirección <b>actual</b> cuando alguien pide cambiarla (la dirección nueva sale enmascarada).</summary>
+    public static EmailMessage EmailChangeNotice(string to, string name, string maskedNewEmail, string accountLink) => Build(
+        to, name, KindEmailChangeNotice,
+        "Pidieron cambiar el correo de su cuenta de Pastel",
+        [$"Se pidió cambiar el correo de su cuenta de Pastel a {maskedNewEmail}. Hasta que se confirme desde esa dirección, su correo actual no cambia."],
+        new EmailAction("Revisar mi cuenta", accountLink),
+        "Si no fue usted, cambie su contraseña de inmediato y avise a quien administra la plataforma.");
+
+    /// <summary>Va a la dirección <b>anterior</b> cuando el cambio se confirmó: es la señal para detectar una cuenta tomada.</summary>
+    public static EmailMessage EmailChangeDone(string to, string name, string maskedNewEmail, string loginLink) => Build(
+        to, name, KindEmailChangeDone,
+        "El correo de su cuenta de Pastel cambió",
+        [$"El correo de su cuenta de Pastel ahora es {maskedNewEmail} y se cerraron las sesiones abiertas. Ingrese con el correo nuevo."],
+        new EmailAction("Ir al ingreso", loginLink),
+        "Si no fue usted, avise de inmediato a quien administra la plataforma: otra persona pudo haber tomado su cuenta.");
 
     private sealed record EmailAction(string Label, string Url);
 

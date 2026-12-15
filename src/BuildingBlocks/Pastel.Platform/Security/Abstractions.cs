@@ -13,6 +13,13 @@ public interface ICurrentUser
 
     string? ClientIp { get; }
 
+    /// <summary>
+    /// Zona horaria IANA que la persona eligió en «Mi cuenta» (define su «hoy»), o nulo si usa la predeterminada de la plataforma
+    /// (<c>America/Costa_Rica</c>). Solo existe en peticiones con sesión; otras formas de acceso (p. ej. agentes MCP) devuelven nulo.
+    /// Quien la usa debe resolverla con tolerancia (<c>TimeZoneInfo.TryFindSystemTimeZoneById</c>) y caer a la predeterminada.
+    /// </summary>
+    string? TimeZoneId => null;
+
     Task<bool> HasPermissionAsync(string permissionCode, CancellationToken cancellationToken = default);
 }
 
