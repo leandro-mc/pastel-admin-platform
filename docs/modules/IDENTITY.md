@@ -24,6 +24,10 @@ Login local opcional y Google OAuth/OIDC opcional (código + PKCE); Google requi
 
 Una persona con acceso a una aplicación (hoy Huella) puede conectarle asistentes de IA mediante su servidor MCP: aprueba cada agente, elige qué puede hacer (leer, crear y editar, eliminar; este último apagado por defecto), ve su actividad y lo revoca cuando quiera. El agente actúa solo en nombre de quien lo autorizó y nunca con más permisos que ella. Pantallas `/agentes` y `/agentes/autorizar`; reglas en `docs/SECURITY.md`.
 
+## Panel y Seguridad de Workspace
+
+Quien administra ve en `/configuracion` un **Panel** con el estado real de la plataforma (personas, cuentas con privilegios, sesiones activas, intentos de ingreso fallidos, agentes de IA, postura de seguridad, eventos recientes y salud del sistema) y en **Seguridad** las herramientas para actuar: cerrar una sesión o todas las de una persona, bloquear y desbloquear cuentas, exigir el cambio de contraseña, revocar conexiones de agentes y revisar la postura (verificaciones calculadas con los datos reales, cada una con su gravedad y la acción recomendada). La **Auditoría** filtra por categoría y gravedad, oculta por defecto las renovaciones automáticas de sesión, muestra la retención y exporta a CSV (máximo 5.000 eventos, sin IP ni detalles). Permisos nuevos: `settings.overview.read`, `settings.security.read` y `settings.security.manage` (los reciben Administrator y Owner). No hay datos inventados: lo que la plataforma no registra (dispositivo de cada sesión, MFA, uso del Asistente) no se muestra. Detalle técnico: `src/Modules/Identity/MODULE.md`.
+
 ## Fixtures de QA locales
 
 Cuentas, contraseñas y protección: `docs/TESTING.md` §5 y `docs/SECURITY.md`, «Cuentas de prueba locales».
