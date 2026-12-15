@@ -16,6 +16,8 @@ internal static class BrisaErrors
     public const string DueInvalidCode = "brisa.task.due_invalid";
     public const string DayAfterDeadlineCode = "brisa.task.day_after_deadline";
     public const string ColorInvalidCode = "brisa.task.color_invalid";
+    public const string CompletedAtInvalidCode = "brisa.task.completed_at_invalid";
+    public const string CreatedAtInvalidCode = "brisa.task.created_at_invalid";
 
     public const string DayAfterDeadlineMessage =
         "El día de la tarea no puede ser después de su fecha límite. Cambia la fecha límite si necesitas más tiempo.";
@@ -27,6 +29,26 @@ internal static class BrisaErrors
 
     public static readonly Error TaskChanged = Error.Conflict(
         "brisa.task.changed", "Esta tarea cambió mientras la editabas. Recarga para ver la versión más reciente y vuelve a intentarlo.");
+
+    public static readonly Error IdInvalid = Error.Validation(
+        "brisa.task.id_invalid",
+        "El identificador de la tarea no es válido: debe ser un UUID distinto de cero.",
+        new Dictionary<string, string[]> { ["id"] = ["Usa un UUID válido y distinto de cero."] });
+
+    /// <summary>Un identificador eliminado es una lápida: no se reutiliza para crear (política de la ficha §7).</summary>
+    public static readonly Error IdDeleted = Error.Conflict(
+        "brisa.task.id_deleted",
+        "Esa tarea se eliminó y su identificador no se puede volver a usar. Crea la tarea con otro identificador o usa «Deshacer» si fue reciente.");
+
+    public static readonly Error CursorInvalid = Error.Validation(
+        "brisa.tasks.cursor_invalid",
+        "El cursor de la lista no es válido. Vuelve a empezar la lectura sin cursor.",
+        new Dictionary<string, string[]> { ["cursor"] = ["Usa el cursor tal como lo devolvió la lista y sin «page»."] });
+
+    /// <summary>Falta <c>brisa.access</c>: la persona no activó Brisa (o se la quitaron). Distingue este 403 de cualquier otro para el cliente móvil.</summary>
+    public static readonly Error NotActivated = Error.Forbidden(
+        "brisa.access.not_activated",
+        "Brisa no está activada en tu cuenta. Actívala desde «Mi cuenta» y vuelve a intentarlo.");
 
     public static readonly Error VersionRequired = Error.Validation(
         "brisa.task.version_required", "No pudimos saber qué versión de la tarea estabas editando. Recárgala e inténtalo de nuevo.");

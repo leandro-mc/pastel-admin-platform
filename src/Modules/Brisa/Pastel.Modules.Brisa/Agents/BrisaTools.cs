@@ -105,7 +105,7 @@ internal sealed class BrisaTools(
     [McpServerTool(Name = "brisa_delete_task", Destructive = true, Idempotent = true), BrisaTool(AgentScope.Delete, UndoTool = "brisa_undo_change")]
     [Description(
         "Elimina una tarea (borrado lógico: deja de verse). Devuelve su «undoId»: brisa_undo_change la restaura mientras no cambie y el id no se " +
-        "haya podado (hasta un día). Solo si la persona lo pidió.")]
+        "haya podado (hasta un día). Si ya estaba eliminada no cambia nada y «undoId» es nulo. Solo si la persona lo pidió.")]
     public async Task<CallToolResult> DeleteTask(
         [Description("Id de la tarea.")] Guid taskId,
         CancellationToken ct = default) =>
@@ -162,5 +162,5 @@ internal sealed class BrisaTools(
 
     private const string ContentDescription =
         "Texto JSON del archivo: la lista de tareas de la app, o {\"format\":\"brisa-export\",\"version\":1,\"tasks\":[…]}. Cada tarea: id (GUID), " +
-        "title, details, scheduledDate, dueDate, priority, colorHex, completed y createdAt (milisegundos UTC).";
+        "title, details, scheduledDate, dueDate, priority, colorHex, completed, createdAt y, si está hecha, completedAt (milisegundos UTC, opcional).";
 }

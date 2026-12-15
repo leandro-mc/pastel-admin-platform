@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Pastel.Modules.Brisa.Common;
 using Pastel.Modules.Brisa.Features.CreateTask;
 using Pastel.Modules.Brisa.Features.DeleteTask;
+using Pastel.Modules.Brisa.Features.GetTask;
 using Pastel.Modules.Brisa.Features.Import;
 using Pastel.Modules.Brisa.Features.ListTasks;
 using Pastel.Modules.Brisa.Features.SetCompleted;
@@ -20,6 +21,7 @@ internal static class BrisaEndpoints
     {
         services.AddScoped<PersonContext>();
         services.AddScoped<ListTasksHandler>();
+        services.AddScoped<GetTaskHandler>();
         services.AddScoped<CreateTaskHandler>();
         services.AddScoped<UpdateTaskHandler>();
         services.AddScoped<SetCompletedHandler>();
@@ -35,6 +37,7 @@ internal static class BrisaEndpoints
     {
         var tasks = api.MapGroup("/tasks");
         ListTasksEndpoint.Map(tasks);
+        GetTaskEndpoint.Map(tasks);
         CreateTaskEndpoint.Map(tasks);
         UpdateTaskEndpoint.Map(tasks);
         SetCompletedEndpoint.Map(tasks);

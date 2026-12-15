@@ -13,9 +13,10 @@ internal sealed record ImportRecord(
     TaskPriority Priority,
     string ColorHex,
     bool Completed,
-    DateTimeOffset? CreatedAt)
+    DateTimeOffset? CreatedAt,
+    DateTimeOffset? CompletedAt = null)
 {
-    /// <summary>¿La tarea guardada tiene el mismo contenido? Se comparan los campos del archivo; <c>CreatedAt</c> solo si el archivo lo trae.</summary>
+    /// <summary>¿La tarea guardada tiene el mismo contenido? Se comparan los campos del archivo; <c>CreatedAt</c> y <c>CompletedAt</c> solo si el archivo los trae.</summary>
     public bool SameAs(BrisaTask task) =>
         task.Title == Title
         && task.Notes == Notes
@@ -24,7 +25,8 @@ internal sealed record ImportRecord(
         && task.Priority == Priority
         && string.Equals(task.ColorHex, ColorHex, StringComparison.OrdinalIgnoreCase)
         && task.IsCompleted == Completed
-        && (CreatedAt is null || task.CreatedAt.ToUnixTimeMilliseconds() == CreatedAt.Value.ToUnixTimeMilliseconds());
+        && (CreatedAt is null || task.CreatedAt.ToUnixTimeMilliseconds() == CreatedAt.Value.ToUnixTimeMilliseconds())
+        && (CompletedAt is null || task.CompletedAt?.ToUnixTimeMilliseconds() == CompletedAt.Value.ToUnixTimeMilliseconds());
 }
 
 /// <summary>Un error o aviso del archivo, con fila y campo cuando se conocen.</summary>
@@ -53,10 +55,12 @@ internal sealed record ImportSummary(int Records, int Open, int Done, int WithDe
 /// Lee y valida un archivo de importación (ficha §5): el arreglo crudo de <c>tasks_json</c> o el sobre
 /// <c>brisa-export</c>. Es puro (sin base de datos). Estricto y de todo o nada: cualquier registro inválido rechaza el lote y
 /// se informa fila, campo y motivo. Única tolerancia: prioridad desconocida → Media con aviso.
+/// <c>completedAt</c> (milisegundos UTC, opcional, solo de tareas hechas) conserva el cierre real de un cliente sin conexión; se acota
+/// como en <see cref="ClientInstants"/> (con <paramref name="now"/>; sin él, solo el piso).
 /// </summary>
 internal static class ImportParser
 {
-    public static ImportAnalysis Parse(string? content)
+    public static ImportAnalysis Parse(string? content, DateTimeOffset? now = null)
     {
         if (string.IsNullOrWhiteSpace(content))
         {
@@ -89,7 +93,7 @@ internal static class ImportParser
             foreach (var element in list.EnumerateArray())
             {
                 row++;
-                ParseRecord(element, row, seen, records, errors, warnings);
+                ParseRecord(element, row, now, seen, records, errors, warnings);
             }
 
             if (row == 0)
@@ -137,6 +141,7 @@ internal static class ImportParser
     private static void ParseRecord(
         JsonElement element,
         int row,
+        DateTimeOffset? now,
         HashSet<Guid> seen,
         List<ImportRecord> records,
         List<ImportIssue> errors,
@@ -157,6 +162,7 @@ internal static class ImportParser
         var color = ReadText(element, "colorHex", row, errors);
         var completed = ReadBool(element, "completed", row, errors);
         var createdAt = ReadCreatedAt(element, row, errors, warnings);
+        var completedAt = ReadCompletedAt(element, row, completed, now, errors, warnings);
 
         if (id is { } guid && !seen.Add(guid))
         {
@@ -213,7 +219,8 @@ internal static class ImportParser
             priority,
             data.ColorHex ?? TaskRules.DefaultColorHex,
             completed,
-            createdAt));
+            createdAt,
+            completedAt));
     }
 
     /// <summary>Los campos del archivo son los de la app Android (<c>details</c> son las notas).</summary>
@@ -290,6 +297,51 @@ internal static class ImportParser
         }
 
         errors.Add(new ImportIssue(row, "createdAt", "«createdAt» debe ser un número de milisegundos válido."));
+        return null;
+    }
+
+    /// <summary>
+    /// <c>completedAt</c> en milisegundos UTC. Ausente o nulo: se desconoce (como siempre). En una tarea abierta se ignora con aviso;
+    /// fuera de cotas (futuro o anterior al año 2000) rechaza el lote.
+    /// </summary>
+    private static DateTimeOffset? ReadCompletedAt(
+        JsonElement element, int row, bool completed, DateTimeOffset? now, List<ImportIssue> errors, List<ImportIssue> warnings)
+    {
+        if (!element.TryGetProperty("completedAt", out var value) || value.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var milliseconds))
+        {
+            DateTimeOffset instant;
+            try
+            {
+                instant = DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                errors.Add(new ImportIssue(row, "completedAt", "«completedAt» debe ser un número de milisegundos válido."));
+                return null;
+            }
+
+            if (!completed)
+            {
+                warnings.Add(new ImportIssue(row, "completedAt", "La tarea está abierta: se ignoró «completedAt»."));
+                return null;
+            }
+
+            var bounded = instant;
+            if (instant < ClientInstants.Floor || (now is { } current && !ClientInstants.TryBound(instant, current, out bounded)))
+            {
+                errors.Add(new ImportIssue(row, "completedAt", "«completedAt» no puede ser futuro ni anterior al año 2000."));
+                return null;
+            }
+
+            return bounded;
+        }
+
+        errors.Add(new ImportIssue(row, "completedAt", "«completedAt» debe ser un número de milisegundos válido."));
         return null;
     }
 }
