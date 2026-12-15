@@ -40,6 +40,7 @@ Código `balance` · esquema `balance` · API `/api/balance` · proyecto `Pastel
 - **Personas sin cuenta:** `participants.account_id` admite nulo, con `CHECK` de que no administran. Cuentan en el reparto y pueden pagar gastos que registra la administración. Al asociarlas, quien hereda conserva su propio número de alta; el reparto pasa a una persona menos y las unidades sobrantes se reasignan. No se asocian dos personas con cuenta.
 - Escrituras en transacción serializable con reintento (`TransactionRunner`); `xmin` como `version` → 409.
 - El token (192 bits) viaja en el cuerpo y en el `#` del enlace, nunca en la ruta ni en registros; `join_credentials` va aparte de `groups`. Un fallo de ingreso responde siempre igual.
+- **Zona (D9):** es del grupo (`groups.time_zone`) y se edita con `PATCH`. Al crear sin zona, `GroupTimeZone.DefaultFor(ICurrentUser.TimeZoneId)` usa la de «Mi cuenta» de quien lo crea si Balance la acepta y, si no, `America/Costa_Rica`; una explícita inválida sigue dando `balance.group.time_zone_invalid`. Las peticiones de agentes MCP no traen `ICurrentUser.TimeZoneId`: su valor por omisión es Costa Rica.
 - Cuentas solo como `account_id`: sin claves foráneas a otros esquemas. El nombre visible es una copia tomada al ingresar.
 - Cambiar el catálogo de monedas exige editar `CurrencyCatalog` y una migración de `balance.currencies`.
 
@@ -60,7 +61,7 @@ Servidor `/mcp/balance`: `Agents/BalanceAgent.cs` declara niveles, permisos e in
 - Va en «Crear y editar» lo reversible y registrado en el historial (moneda sin conversión, cerrar y reabrir). Va en «Eliminar» lo que no se deshace, lo masivo y lo que cede o quita el control de un grupo: un texto ajeno (descripción de un gasto) podría inducir a un agente a nombrar administradora a su autora.
 - **No se exponen:** `GET …/invitation` y `POST …/invitation/regenerate` (el enlace y el código son secretos de acceso y no deben pasar por un modelo) y `POST /join` (unirse es administración de acceso: un enlace ajeno haría a la persona miembro de un grupo con deudas inventadas, y el límite por IP de la web no rige en `/mcp`). Sin herramientas «pesadas» ni de archivos: Balance no usa IA ni genera documentos.
 - **Asistente integrado** (marcas en `BalanceTools`, guía en `BalanceAgent.Definition.AssistantGuide`): `HighImpact` (confirmación) en `change_group_currency` y `close_group`; ocultas `get_expense_sheet` (sin paginar) y `save_expense_sheet` (en bloque; el chat edita gasto a gasto); sin `UndoTool` (Balance no devuelve `undoId`).
-- Pruebas: `AgentDefinitionTests` (coherencia de la definición) y `tests/Pastel.IntegrationTests/QA/BalanceAgentsTests.cs` (niveles, permisos vivos, aislamiento entre cuentas y miembros, cada área contra la web, revocación).
+- Pruebas: `AgentDefinitionTests` (coherencia de la definición), `GroupTimeZoneTests` (zona por omisión) y, en `tests/Pastel.IntegrationTests/QA`, `BalanceAgentsTests.cs` (niveles, permisos vivos, aislamiento entre cuentas y miembros, cada área contra la web, revocación) y `BalanceGroupZoneTests.cs` (zona del grupo nuevo y compartida por sus miembros).
 
 ## Códigos de error (`Errors.cs` y validación)
 | Estado | Códigos |
