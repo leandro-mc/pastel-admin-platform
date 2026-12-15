@@ -357,7 +357,9 @@ public sealed class BrisaApiTests : IClassFixture<IdentityApiFactory>
             ids.Add((await CreateTaskAsync(actors.A, $"Sync {i}")).GetProperty("id").GetString()!);
         }
 
-        var since = Uri.EscapeDataString((await GetAsync(actors.A, ids[0])).GetProperty("updatedAt").GetDateTimeOffset().AddSeconds(-1).ToString("O"));
+        // Las cuentas de la clase se comparten: se lee desde un microsegundo antes de la primera tarea de esta prueba
+        // para no mezclar pendientes de otras (UpdatedAt de PostgreSQL tiene precisión de microsegundos).
+        var since = Uri.EscapeDataString((await GetAsync(actors.A, ids[0])).GetProperty("updatedAt").GetDateTimeOffset().AddTicks(-10).ToString("O"));
 
         // Un borrado aparece en la lectura incremental, con orden total (updatedAt, id) y cursor de continuación.
         await ActAsync(actors.A, HttpMethod.Post, $"{TasksPath}/{ids[1]}/delete");
