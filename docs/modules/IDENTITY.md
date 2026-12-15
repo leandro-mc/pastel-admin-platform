@@ -32,6 +32,10 @@ Una persona con acceso a una aplicación (hoy Huella) puede conectarle asistente
 
 Quien administra ve en `/configuracion` un **Panel** con el estado real de la plataforma (personas, cuentas con privilegios, sesiones activas, intentos de ingreso fallidos, agentes de IA, postura de seguridad, eventos recientes y salud del sistema) y en **Seguridad** las herramientas para actuar: cerrar una sesión o todas las de una persona, bloquear y desbloquear cuentas, exigir el cambio de contraseña, revocar conexiones de agentes y revisar la postura (verificaciones calculadas con los datos reales, cada una con su gravedad y la acción recomendada). La **Auditoría** filtra por categoría y gravedad, oculta por defecto las renovaciones automáticas de sesión, muestra la retención y exporta a CSV (máximo 5.000 eventos, sin IP ni detalles). Permisos nuevos: `settings.overview.read`, `settings.security.read` y `settings.security.manage` (los reciben Administrator y Owner). No hay datos inventados: lo que la plataforma no registra (dispositivo de cada sesión, MFA, uso del Asistente) no se muestra. Detalle técnico: `src/Modules/Identity/MODULE.md`.
 
+## Respaldos y almacenamiento
+
+Solo el Owner/Superuser (permisos `platform.backups.*` y `platform.storage.read`) ve en Workspace dos pantallas: **Respaldos**, donde elige cada cuánto se respalda la base (6, 12, 24 horas o semanal), la hora preferida y cuántos días se conservan, pide un respaldo adicional (se hace en el siguiente ciclo horario, con un retraso máximo declarado) y ve el historial y la salud; y **Almacenamiento**, de solo lectura, con el uso de la base frente a un límite configurable (0,5 GiB por defecto), el reparto por esquema y tabla, el crecimiento y una proyección con alertas al 80 % y 90 %. Pastel no guarda ningún token de GitHub; todo cambio y toda consulta quedan auditados.
+
 ## Fixtures de QA locales
 
 Cuentas, contraseñas y protección: `docs/TESTING.md` §5 y `docs/SECURITY.md`, «Cuentas de prueba locales».

@@ -25,11 +25,17 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
     public DbSet<AgentGrant> AgentGrants => Set<AgentGrant>();
     public DbSet<AgentToken> AgentTokens => Set<AgentToken>();
     public DbSet<AgentActivity> AgentActivities => Set<AgentActivity>();
+    public DbSet<BackupSettings> BackupSettings => Set<BackupSettings>();
+    public DbSet<BackupRun> BackupRuns => Set<BackupRun>();
+    public DbSet<StorageSnapshot> StorageSnapshots => Set<StorageSnapshot>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.ApplyConfiguration(new BackupSettingsConfiguration());
+        modelBuilder.ApplyConfiguration(new BackupRunConfiguration());
+        modelBuilder.ApplyConfiguration(new StorageSnapshotConfiguration());
 
         modelBuilder.Entity<AppUser>(e =>
         {

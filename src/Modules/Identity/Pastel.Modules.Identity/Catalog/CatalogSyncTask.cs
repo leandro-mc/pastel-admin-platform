@@ -134,6 +134,7 @@ internal sealed class CatalogSyncTask(ModuleCatalog catalog, ILogger<CatalogSync
             .Where(x => x.Permission.Code == IdentityPermissions.WorkspaceAccess
                 || x.Permission.Code == IdentityPermissions.OwnerPrivilege
                 || x.Permission.Code == IdentityPermissions.DeveloperMode
+                || OperationsPermissions.OwnerOnly.Contains(x.Permission.Code)
                 || ownerAccountOnlyCodes.Contains(x.Permission.Code))
             .ToListAsync(cancellationToken);
         db.RolePermissions.RemoveRange(legacyRestricted);
@@ -181,6 +182,7 @@ internal sealed class CatalogSyncTask(ModuleCatalog catalog, ILogger<CatalogSync
         var restrictedOverrides = await db.UserPermissionOverrides.Include(x => x.Permission)
             .Where(x => x.Permission.Code == IdentityPermissions.WorkspaceAccess
                 || x.Permission.Code == IdentityPermissions.OwnerPrivilege
+                || OperationsPermissions.OwnerOnly.Contains(x.Permission.Code)
                 || ownerAccountOnlyCodes.Contains(x.Permission.Code)
                 // El modo desarrollador es una excepción individual de plataforma: puede concederla un
                 // Administrator que lo tenga, así que no se retira por no haberla concedido el Owner.

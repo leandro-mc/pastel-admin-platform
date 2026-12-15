@@ -209,6 +209,7 @@ internal sealed class PrivilegeGuard(
         var reserved = permissionCodes.Where(code =>
                 code == IdentityPermissions.OwnerPrivilege
                 || code == IdentityPermissions.WorkspaceAccess
+                || OperationsPermissions.IsOwnerOnly(code)
                 || catalog.GrantPolicyOf(code) == PermissionGrantPolicy.OwnerAccountOnly)
             .ToArray();
         if (reserved.Length > 0)

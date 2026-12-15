@@ -1,4 +1,6 @@
 import {
+  DatabaseBackup,
+  HardDrive,
   LayoutDashboard,
   LayoutGrid,
   LockKeyhole,
@@ -16,11 +18,13 @@ import {
   settingsPaths,
   termsPath,
 } from "./paths";
+import { operationsStrings } from "./settings/operationsStrings";
 import { securityStrings } from "./settings/securityStrings";
 import { settingsStrings } from "./settings/strings";
 import { identityStrings } from "./strings";
 
 const tabs = settingsStrings.tabs;
+const operationsTabs = operationsStrings.tabs;
 
 /**
  * Módulo de plataforma Identity: Configuración (`/configuracion/*`) y las pantallas de acceso que usa todo el shell
@@ -78,6 +82,18 @@ export default {
       icon: ScrollText,
       requiredPermission: identityPermissions.auditRead,
     },
+    {
+      label: operationsTabs.backups,
+      to: "respaldos",
+      icon: DatabaseBackup,
+      requiredPermission: identityPermissions.backupsRead,
+    },
+    {
+      label: operationsTabs.storage,
+      to: "almacenamiento",
+      icon: HardDrive,
+      requiredPermission: identityPermissions.storageRead,
+    },
   ],
   routes: [
     { index: true, lazy: () => import("./settings/OverviewPage") },
@@ -120,6 +136,16 @@ export default {
       path: "seguridad/agentes",
       crumb: securityStrings.nav.agents,
       lazy: () => import("./settings/AgentsSecurityPage"),
+    },
+    {
+      path: "respaldos",
+      crumb: operationsTabs.backups,
+      lazy: () => import("./settings/BackupsPage"),
+    },
+    {
+      path: "almacenamiento",
+      crumb: operationsTabs.storage,
+      lazy: () => import("./settings/StoragePage"),
     },
     {
       path: "accesos/usuario/:userId",

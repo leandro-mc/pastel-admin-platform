@@ -11,6 +11,8 @@ export const settingsPaths = {
   securityAgents: `${routes.settings}/seguridad/agentes`,
   securityAccounts: `${routes.settings}/seguridad/cuentas`,
   audit: `${routes.settings}/auditoria`,
+  backups: `${routes.settings}/respaldos`,
+  storage: `${routes.settings}/almacenamiento`,
   userAccess: (userId: string) =>
     `${routes.settings}/accesos/usuario/${userId}`,
   roleAccess: (roleId: string) => `${routes.settings}/accesos/rol/${roleId}`,
@@ -42,4 +44,7 @@ export const identityPermissions = {
   auditRead: "settings.audit.read",
   workspaceAccess: "platform.workspace.access",
   ownerPrivilege: "platform.owner",
+  backupsRead: "platform.backups.read",
+  backupsManage: "platform.backups.manage",
+  storageRead: "platform.storage.read",
 } as const;

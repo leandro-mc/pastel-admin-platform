@@ -169,5 +169,7 @@ internal static class IdentityEndpoints
         RequirePasswordChangeEndpoint.Map(security);
 
         ListDeveloperRolesEndpoint.Map(apiRoot.MapGroup("/admin/developer"));
+
+        OperationsEndpoints.Map(apiRoot);
     }
 }
