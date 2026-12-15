@@ -19,6 +19,7 @@ public static class PastelDbContextExtensions
             npgsql => npgsql
                 .MigrationsHistoryTable("__EFMigrationsHistory", schema)
                 .MigrationsAssembly(typeof(TContext).Assembly.GetName().Name)));
+        services.AddSingleton<IMigrationStatusProbe>(new MigrationStatusProbe<TContext>(schema));
         return services;
     }
 

@@ -111,6 +111,8 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.CreatedByIp).HasMaxLength(64);
             e.HasIndex(x => x.TokenHash).IsUnique();
             e.HasIndex(x => new { x.UserId, x.ExpiresAt });
+            // Conteo y listado de sesiones activas de toda la plataforma (panel de seguridad): solo recorre las vigentes.
+            e.HasIndex(x => x.ExpiresAt).HasFilter("\"RevokedAt\" IS NULL").HasDatabaseName("IX_refresh_tokens_ExpiresAt_active");
             e.HasOne(x => x.User).WithMany(x => x.RefreshTokens).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -208,6 +210,7 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.ErrorCode).HasMaxLength(100);
             e.Property(x => x.Ip).HasMaxLength(64);
             e.HasIndex(x => new { x.GrantId, x.At });
+            e.HasIndex(x => x.At);
             e.HasOne(x => x.Grant).WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -223,6 +226,8 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
             e.Property(x => x.TraceId).HasMaxLength(64);
             e.HasIndex(x => x.CreatedAt);
             e.HasIndex(x => new { x.Module, x.Action });
+            // Señales de seguridad del panel (intentos fallidos, reutilización de sesión) por acción y ventana de tiempo.
+            e.HasIndex(x => new { x.Action, x.CreatedAt });
             e.HasIndex(x => x.ActorUserId);
             e.HasIndex(x => x.TargetUserId);
         });

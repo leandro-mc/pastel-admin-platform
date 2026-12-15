@@ -1,5 +1,7 @@
 import {
+  LayoutDashboard,
   LayoutGrid,
+  LockKeyhole,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -14,6 +16,7 @@ import {
   settingsPaths,
   termsPath,
 } from "./paths";
+import { securityStrings } from "./settings/securityStrings";
 import { settingsStrings } from "./settings/strings";
 import { identityStrings } from "./strings";
 
@@ -37,6 +40,12 @@ export default {
   requiredAnyPermission: [identityPermissions.workspaceAccess],
   nav: [
     {
+      label: securityStrings.nav.overview,
+      to: "",
+      icon: LayoutDashboard,
+      requiredPermission: identityPermissions.overviewRead,
+    },
+    {
       label: tabs.users,
       to: "usuarios",
       icon: Users,
@@ -58,6 +67,12 @@ export default {
       requiredPermission: identityPermissions.modulesRead,
     },
     {
+      label: securityStrings.nav.security,
+      to: "seguridad",
+      icon: LockKeyhole,
+      requiredPermission: identityPermissions.securityRead,
+    },
+    {
       label: tabs.audit,
       to: "auditoria",
       icon: ScrollText,
@@ -65,7 +80,7 @@ export default {
     },
   ],
   routes: [
-    { index: true, lazy: () => import("./settings/SettingsIndex") },
+    { index: true, lazy: () => import("./settings/OverviewPage") },
     {
       path: "usuarios",
       crumb: tabs.users,
@@ -85,6 +100,26 @@ export default {
       path: "auditoria",
       crumb: tabs.audit,
       lazy: () => import("./settings/AuditPage"),
+    },
+    {
+      path: "seguridad",
+      crumb: securityStrings.nav.security,
+      lazy: () => import("./settings/PosturePage"),
+    },
+    {
+      path: "seguridad/sesiones",
+      crumb: securityStrings.nav.sessions,
+      lazy: () => import("./settings/SessionsPage"),
+    },
+    {
+      path: "seguridad/cuentas",
+      crumb: securityStrings.nav.accounts,
+      lazy: () => import("./settings/AccountsPage"),
+    },
+    {
+      path: "seguridad/agentes",
+      crumb: securityStrings.nav.agents,
+      lazy: () => import("./settings/AgentsSecurityPage"),
     },
     {
       path: "accesos/usuario/:userId",

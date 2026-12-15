@@ -64,6 +64,7 @@ export const auditEntrySchema = z.object({
   ipAddress: z.string().nullable(),
   traceId: z.string().nullable(),
   createdAt: z.string(),
+  severity: z.enum(["critical", "high", "medium", "low"]).catch("low"),
 });
 
 /** Página del servidor: `{ items, page, pageSize, totalCount }`. */
