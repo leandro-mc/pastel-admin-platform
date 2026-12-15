@@ -16,7 +16,7 @@ namespace Pastel.Modules.Identity.Features.UpdateProfile;
 /// optimista (<c>xmin</c> de la fila) hace que una escritura simultánea de otra vía (p. ej. un bloqueo) responda 409 en vez de pisarse.
 /// </summary>
 internal sealed class UpdateProfileHandler(
-    IdentityDbContext db, ICurrentUser currentUser, IAuditTrail audit, IClock clock, ILogger<UpdateProfileHandler> logger)
+    IdentityDbContext db, ICurrentUser currentUser, AccountViewFactory view, IAuditTrail audit, IClock clock, ILogger<UpdateProfileHandler> logger)
 {
     public async Task<Result<AccountResponse>> HandleAsync(UpdateProfileRequest request, CancellationToken cancellationToken)
     {
@@ -65,7 +65,7 @@ internal sealed class UpdateProfileHandler(
 
         if (after.Count == 0)
         {
-            return AccountView.From(user);
+            return await view.BuildAsync(user, cancellationToken);
         }
 
         user.UpdatedAt = clock.UtcNow;
@@ -73,6 +73,6 @@ internal sealed class UpdateProfileHandler(
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation(
             IdentityEventIds.ProfileUpdated, "{UserId} actualizó su perfil ({Fields})", userId, string.Join(", ", after.Keys));
-        return AccountView.From(user);
+        return await view.BuildAsync(user, cancellationToken);
     }
 }

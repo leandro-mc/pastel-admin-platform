@@ -22,7 +22,7 @@ Login local opcional y Google OAuth/OIDC opcional (código + PKCE); Google requi
 
 ## Mi cuenta (autoservicio)
 
-Cualquier persona con sesión cambia sus propios datos sin intermediarios, en `/cuenta`: **nombre para mostrar** y **zona horaria** (define su «hoy»; la usa el Asistente; vacía = `America/Costa_Rica`). Lo administrativo (roles, estado, permisos, bloqueo) no se edita aquí y un intento de enviarlo se rechaza. Cada cambio queda en la auditoría con los campos que cambiaron. No hay teléfono ni foto: la plataforma no los usa y no se piden datos sin uso. El tamaño del texto y el tema son preferencias del dispositivo (`core/preferences`), no de la cuenta.
+Cualquier persona con sesión cambia sus propios datos sin intermediarios, en `/cuenta`: **nombre para mostrar** y **zona horaria** (define su «hoy»; la usa el Asistente; vacía = `America/Costa_Rica`). Lo administrativo (roles, estado, permisos, bloqueo) no se edita aquí y un intento de enviarlo se rechaza. Cada cambio queda en la auditoría con los campos que cambiaron. El **correo** es sensible (identificador de ingreso y destino de la recuperación): se cambia pidiendo la contraseña actual y confirmando un enlace que llega a la dirección nueva, con la sesión de la misma cuenta; al confirmar se cierran todas las sesiones y la dirección anterior recibe un aviso. Solo existe si hay proveedor de correo. Las cuentas que ingresan solo con Google (su correo es el de Google), la del propietario y la de arranque no lo cambian aquí: lo pide a administración. No hay teléfono ni foto: la plataforma no los usa y no se piden datos sin uso. El tamaño del texto y el tema son preferencias del dispositivo (`core/preferences`), no de la cuenta.
 
 ## Agentes de IA
 
@@ -34,4 +34,4 @@ Cuentas, contraseñas y protección: `docs/TESTING.md` §5 y `docs/SECURITY.md`,
 
 ## Fuera de alcance o pendiente
 
-No están implementadas confirmación por correo ni MFA. La recuperación de contraseña por correo existe solo cuando hay un proveedor de correo configurado (`docs/SECURITY.md`). La administración específica de membresías por aplicación, Cosecha y las funciones del perfil público de Huella siguen pendientes. La existencia de páginas o contratos de documentación no implica validación de seguridad/UX; Build/QA debe probar endpoints, permisos, migraciones y escenarios de seguridad.
+No están implementadas la confirmación del correo al registrarse ni MFA. La recuperación de contraseña por correo existe solo cuando hay un proveedor de correo configurado (`docs/SECURITY.md`). La administración específica de membresías por aplicación, Cosecha y las funciones del perfil público de Huella siguen pendientes. La existencia de páginas o contratos de documentación no implica validación de seguridad/UX; Build/QA debe probar endpoints, permisos, migraciones y escenarios de seguridad.

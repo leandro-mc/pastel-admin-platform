@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Pastel.Modules.Identity.Features.BlockUser;
+using Pastel.Modules.Identity.Features.ChangeEmail;
 using Pastel.Modules.Identity.Features.ChangePassword;
 using Pastel.Modules.Identity.Features.CreateRole;
 using Pastel.Modules.Identity.Features.CreateUser;
@@ -34,6 +35,7 @@ using Pastel.Modules.Identity.Features.SetUserPermissions;
 using Pastel.Modules.Identity.Features.SetUserRoles;
 using Pastel.Modules.Identity.Features.UnblockUser;
 using Pastel.Modules.Identity.Features.UpdateProfile;
+using Pastel.Modules.Identity.Common;
 using Pastel.Modules.Identity.Security;
 
 namespace Pastel.Modules.Identity.Features;
@@ -55,6 +57,11 @@ internal static class IdentityEndpoints
         services.AddScoped<LogoutHandler>();
         services.AddScoped<ChangePasswordHandler>();
         services.AddScoped<UpdateProfileHandler>();
+        services.AddScoped<RequestEmailChangeHandler>();
+        services.AddScoped<ConfirmEmailChangeHandler>();
+        services.AddScoped<EmailChangePolicy>();
+        services.AddScoped<Reauthentication>();
+        services.AddScoped<AccountViewFactory>();
         services.AddScoped<ForgotPasswordHandler>();
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<GoogleCompleteHandler>();
@@ -88,6 +95,8 @@ internal static class IdentityEndpoints
         ChangePasswordEndpoint.Map(auth);
         GetAccountEndpoint.Map(auth);
         UpdateProfileEndpoint.Map(auth);
+        RequestEmailChangeEndpoint.Map(auth);
+        ConfirmEmailChangeEndpoint.Map(auth);
         ForgotPasswordEndpoint.Map(auth);
         ResetPasswordEndpoint.Map(auth);
         GoogleStartEndpoint.Map(auth);

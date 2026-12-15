@@ -18,7 +18,7 @@ internal static class GetAccountEndpoint
     public static void Map(IEndpointRouteBuilder auth) => auth.MapGet("/account", HandleAsync).RequireSession();
 
     private static async Task<IResult> HandleAsync(
-        ICurrentUser currentUser, IdentityDbContext db, HttpContext http, CancellationToken cancellationToken)
+        ICurrentUser currentUser, IdentityDbContext db, AccountViewFactory view, HttpContext http, CancellationToken cancellationToken)
     {
         if (currentUser.UserId is not { } userId)
         {
@@ -29,6 +29,6 @@ internal static class GetAccountEndpoint
             .SingleOrDefaultAsync(x => x.Id == userId, cancellationToken);
         return user is null
             ? PastelProblem.From(IdentityErrors.InvalidSession, http)
-            : Results.Ok(AccountView.From(user));
+            : Results.Ok(await view.BuildAsync(user, cancellationToken));
     }
 }

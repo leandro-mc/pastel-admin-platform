@@ -18,6 +18,7 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+    public DbSet<EmailChangeToken> EmailChangeTokens => Set<EmailChangeToken>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AgentClient> AgentClients => Set<AgentClient>();
     public DbSet<AgentAuthCode> AgentAuthCodes => Set<AgentAuthCode>();
@@ -117,6 +118,18 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
         {
             e.ToTable("password_reset_tokens");
             e.HasKey(x => x.Id);
+            e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => new { x.UserId, x.ExpiresAt });
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<EmailChangeToken>(e =>
+        {
+            e.ToTable("email_change_tokens");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NewEmail).HasMaxLength(320).IsRequired();
+            e.Property(x => x.NewNormalizedEmail).HasMaxLength(320).IsRequired();
             e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
             e.HasIndex(x => x.TokenHash).IsUnique();
             e.HasIndex(x => new { x.UserId, x.ExpiresAt });
