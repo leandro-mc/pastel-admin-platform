@@ -15,7 +15,6 @@ type Props = {
   settings: Settings | undefined;
   onCreated: (id: string) => void;
   onDeleted: () => void;
-  onOpenList: () => void;
   onStartNew: () => void;
 };
 
@@ -31,7 +30,6 @@ export function ChatPane({
   settings,
   onCreated,
   onDeleted,
-  onOpenList,
   onStartNew,
 }: Props) {
   const [adopted, setAdopted] = useState<{ id: string; key: string } | null>(
@@ -47,7 +45,7 @@ export function ChatPane({
     if (adopted && selected !== null && selected !== adopted.id)
       setAdopted(null);
   }, [adopted, selected]);
-  const common = { scope, settings, onDeleted, onOpenList };
+  const common = { scope, settings, onDeleted };
 
   if (selected === null || adopted?.id === selected) {
     const key = adopted?.id === selected ? adopted.key : `new-${freshToken}`;

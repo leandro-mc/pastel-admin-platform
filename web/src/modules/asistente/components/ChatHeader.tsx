@@ -1,5 +1,6 @@
-import { ChevronLeft, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useCrumbLabel } from "@/core/crumbs";
 import { useNotify } from "@/core/notifications";
 import { Button, ConfirmDialog } from "@/core/ui";
 import { useDeleteConversation, useRenameConversation } from "../api/mutations";
@@ -11,16 +12,17 @@ type Props = {
   title: string;
   /** Sin id la conversación aún no existe: no hay qué renombrar ni eliminar. */
   conversationId: string | null;
-  onOpenList: () => void;
   onRenamed: (title: string) => void;
   onDeleted: () => void;
 };
 
-/** Título de la conversación con renombrar y eliminar (con confirmación). En teléfono, vuelve a la lista. */
+/**
+ * Título de la conversación con renombrar y eliminar (con confirmación). El título también es la última miga del shell; volver
+ * a la lista es el «volver» del shell, no un botón propio.
+ */
 export function ChatHeader({
   title,
   conversationId,
-  onOpenList,
   onRenamed,
   onDeleted,
 }: Props) {
@@ -29,18 +31,12 @@ export function ChatHeader({
   const rename = useRenameConversation();
   const remove = useDeleteConversation();
   const notify = useNotify();
+  // Una conversación sin crear aún conserva la miga fija «Nueva conversación».
+  useCrumbLabel(conversationId ? title : undefined);
 
   return (
-    <div className="flex flex-wrap items-center gap-1 border-b border-line pb-2 md:flex-nowrap">
-      <button
-        type="button"
-        onClick={onOpenList}
-        className="inline-flex min-h-11 items-center gap-1 rounded-xl pr-2 text-sm font-medium text-accent-strong hover:bg-accent-soft focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none max-md:mr-auto md:hidden"
-      >
-        <ChevronLeft aria-hidden="true" className="size-5" />
-        {strings.list.title}
-      </button>
-      <h2 className="px-1 font-semibold text-fg max-md:order-last max-md:line-clamp-2 max-md:basis-full md:min-w-0 md:flex-1 md:truncate">
+    <div className="flex items-center gap-1 border-b border-line pb-2">
+      <h2 className="line-clamp-2 min-w-0 flex-1 px-1 font-semibold break-words text-fg md:truncate">
         {title}
       </h2>
       {conversationId ? (

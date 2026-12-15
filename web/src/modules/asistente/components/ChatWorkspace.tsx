@@ -1,14 +1,23 @@
 import { Settings as Cog } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
+import { KEEP_FOCUS } from "@/core/routes";
 import { Alert, Badge } from "@/core/ui";
 import { linkButton } from "@/core/ui/styles";
 import { useConversations, useScopes, useSettings } from "../api/queries";
 import {
   ALL_SCOPE,
+  LEGACY_PARAM,
   NEW_CONVERSATION,
-  SELECTED_PARAM,
   asistentePaths,
+  conversationPath,
+  parseChatPath,
 } from "../paths";
 import { useAppName } from "../state/useAppName";
 import { usePageTitle } from "../state/usePageTitle";
@@ -19,11 +28,27 @@ import { ConversationList } from "./ConversationList";
 /**
  * Pantalla del chat, la misma para el panel global (`scope = all`) y para la entrada de cada app (`scope = <app>`): lista de
  * conversaciones y conversación abierta. En pantallas anchas se ven juntas; en teléfono, primero la lista y luego el chat.
- * La conversación abierta vive en la dirección (`?c=<id>` o `?c=nueva`), así «atrás» y recargar funcionan.
+ * La conversación abierta es una pantalla hija en la dirección (`…/c/<id>` o `…/c/nueva`), así el shell dibuja sus migas y
+ * «volver», y «atrás» y recargar funcionan. Las direcciones antiguas `?c=<id>` se redirigen a ella.
  */
 export function ChatWorkspace({ scope }: { scope: string }) {
-  usePageTitle(strings.name);
   const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const legacy = params.get(LEGACY_PARAM);
+  if (legacy)
+    return (
+      <Navigate
+        to={conversationPath(parseChatPath(pathname).base, legacy)}
+        state={KEEP_FOCUS}
+        replace
+      />
+    );
+  return <Workspace scope={scope} />;
+}
+
+function Workspace({ scope }: { scope: string }) {
+  usePageTitle(strings.name);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const [freshToken, setFreshToken] = useState(0);
   const settings = useSettings();
@@ -31,17 +56,22 @@ export function ChatWorkspace({ scope }: { scope: string }) {
   const conversations = useConversations(scope);
   const appName = useAppName();
 
-  const param = params.get(SELECTED_PARAM);
-  const selected = param && param !== NEW_CONVERSATION ? param : null;
+  const { base, open } = parseChatPath(pathname);
+  const selected = open && open !== NEW_CONVERSATION ? open : null;
   const total = conversations.data?.pages[0]?.total;
-  // En teléfono sin `?c`, la lista; si todavía no hay conversaciones, directo a escribir.
-  const showList = param === null && total !== 0;
+  // En teléfono sin conversación abierta, la lista; si todavía no hay conversaciones, directo a escribir.
+  const showList = open === null && total !== 0;
 
-  const go = (next: string | null, replace = false) =>
-    void navigate(
-      { search: next ? `?${SELECTED_PARAM}=${next}` : "" },
-      { replace },
-    );
+  /** Cambia la conversación abierta (`null` vuelve a la lista). `keepFocus`: el foco se queda donde estaba. */
+  const go = (next: string | null, replace: boolean, keepFocus = false) =>
+    void navigate(next ? conversationPath(base, next) : base, {
+      replace,
+      state: keepFocus ? KEEP_FOCUS : undefined,
+    });
+  const startNew = (replace: boolean, keepFocus: boolean) => {
+    setFreshToken((token) => token + 1);
+    go(NEW_CONVERSATION, replace, keepFocus);
+  };
   const provider = settings.data?.providers.find(
     (p) => p.id === settings.data.provider,
   );
@@ -86,11 +116,10 @@ export function ChatWorkspace({ scope }: { scope: string }) {
           <ConversationList
             query={conversations}
             scope={scope}
+            base={base}
             selected={selected}
-            onNew={() => {
-              setFreshToken((token) => token + 1);
-              go(NEW_CONVERSATION);
-            }}
+            replaceOnPick={open !== null}
+            onNew={() => startNew(open !== null, true)}
             onDeleted={(id) => {
               if (id === selected) go(null, true);
             }}
@@ -104,13 +133,9 @@ export function ChatWorkspace({ scope }: { scope: string }) {
             freshToken={freshToken}
             scope={scope}
             settings={settings.data}
-            onCreated={(id) => go(id, true)}
+            onCreated={(id) => go(id, true, true)}
             onDeleted={() => go(null, true)}
-            onOpenList={() => go(null)}
-            onStartNew={() => {
-              setFreshToken((token) => token + 1);
-              go(NEW_CONVERSATION);
-            }}
+            onStartNew={() => startNew(true, false)}
           />
         </div>
       </div>
