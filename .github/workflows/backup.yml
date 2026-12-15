@@ -1,9 +1,12 @@
 name: Backup
-# Respaldo diario cifrado de la base de producción (scripts/backup-db.sh; docs/OPERATIONS.md §8).
-# Autorizado por el propietario: corre solo por calendario o a mano, nunca por commit ni PR.
+# Respaldo cifrado de la base de producción (docs/OPERATIONS.md §8). Autorizado por el propietario: corre solo por calendario o a mano,
+# nunca por commit ni PR. El calendario es una cadencia fija y corta (cada hora, minuto 17 UTC); la frecuencia real (cada 6 h, 12 h,
+# diario, semanal o desactivado), la hora y la retención las elige Workspace › Respaldos y las lee la compuerta de la base
+# (scripts/backup-gate.sh): si no toca respaldar, el trabajo termina en segundos. El minuto del cron está duplicado en
+# BackupSchedule.GateMinuteUtc (Identity); BackupGateTests exige que coincidan.
 on:
   schedule:
-    - cron: "17 7 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,16 +19,29 @@ concurrency:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts
+      - name: Decidir si toca respaldar
+        id: gate
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
+          BACKUP_GATE_EVENT: ${{ github.event_name }}
+        run: ./scripts/backup-gate.sh
       # age >= 1.3 para las claves poscuánticas (age1pq1…); versión y suma fijadas en el script (lo comparte Deploy).
       - name: Instalar age
+        if: steps.gate.outputs.due == 'true'
         run: ./scripts/install-age.sh
       - name: Respaldar
+        if: steps.gate.outputs.due == 'true'
         env:
           DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
           BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
           BACKUP_REPO: ${{ vars.BACKUP_REPO }}
           GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
-        run: ./scripts/backup-db.sh diario
+          # Los dos valores salen de la compuerta, que los validó contra listas cerradas; viajan por entorno, nunca dentro del comando.
+          BACKUP_LABEL: ${{ steps.gate.outputs.label }}
+          BACKUP_RETENTION_DAYS: ${{ steps.gate.outputs.retention_days }}
+        run: ./scripts/backup-db.sh "$BACKUP_LABEL"
