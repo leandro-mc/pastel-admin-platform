@@ -28,6 +28,7 @@ export const identityKeys = {
   roles: ["identity", "roles"] as const,
   permissions: ["identity", "permissions"] as const,
   modules: ["identity", "modules"] as const,
+  account: ["identity", "account"] as const,
   audit: (filters: AuditFilters) => ["identity", "audit", filters] as const,
 };
 

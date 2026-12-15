@@ -8,6 +8,7 @@ import {
   type UserFilters,
 } from "./keys";
 import {
+  accountSchema,
   auditEntrySchema,
   moduleSchema,
   pageSchema,
@@ -40,6 +41,15 @@ export function useUsers(filters: UserFilters, { enabled = true }: Gate = {}) {
       ),
     placeholderData: keepPreviousData,
     enabled,
+  });
+}
+
+/** La propia cuenta: nombre, zona horaria y si puede cambiar el correo («Mi cuenta»). El servidor la toma de la sesión. */
+export function useAccount() {
+  return useQuery({
+    queryKey: identityKeys.account,
+    queryFn: ({ signal }) =>
+      api.get("/api/auth/account", accountSchema, { signal }),
   });
 }
 
