@@ -36,18 +36,18 @@ export function ChatHeader({
 
   return (
     <div className="flex items-center gap-1 border-b border-line pb-2">
-      <h2 className="line-clamp-2 min-w-0 flex-1 px-1 font-semibold break-words text-fg md:truncate">
+      <h2 className="line-clamp-2 min-w-0 flex-1 px-1 font-semibold break-words text-fg">
         {title}
       </h2>
       {conversationId ? (
         <>
           <Button variant="ghost" onClick={() => setDialog("rename")}>
             <Pencil aria-hidden="true" className="size-4" />
-            <span className="max-sm:sr-only">{t.rename}</span>
+            <span className="max-xl:sr-only">{t.rename}</span>
           </Button>
           <Button variant="quietDanger" onClick={() => setDialog("delete")}>
             <Trash2 aria-hidden="true" className="size-4" />
-            <span className="max-sm:sr-only">{t.delete}</span>
+            <span className="max-xl:sr-only">{t.delete}</span>
           </Button>
         </>
       ) : null}

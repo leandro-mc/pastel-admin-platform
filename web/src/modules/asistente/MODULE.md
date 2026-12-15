@@ -15,7 +15,7 @@ Código `asistente` · API `/api/asistente`. Producto: `docs/modules/ASISTENTE.m
 - Dentro de `/<app>/asistente` el chat hereda la paleta de la app (`data-module`); el módulo no define colores propios.
 - La conversación abierta es una **ruta hija** (`…/c/<id>` o `…/c/nueva`; `paths.ts`: `conversationPath`, `parseChatPath`): el shell dibuja «Asistente › <título>» (y «<App> › Asistente › <título>»), la flecha «volver» y recargar y «atrás» funcionan. `manifest.ts` declara las rutas hijas con `crumb` fijo («Conversación», «Nueva conversación») y todas montan la **misma** pantalla (mismo componente), para que pasar de «nueva» a su id no desmonte la sesión ni corte el flujo; `ChatHeader` aporta el título real con `useCrumbLabel`. Los enlaces antiguos `?c=<id>`/`?c=nueva` se redirigen (`ChatWorkspace`).
 - «Volver» es el del shell: el encabezado del chat no trae botón propio para abrir la lista. Elegir una conversación de la lista **reemplaza** la entrada si ya hay una abierta (la lista es un selector: «volver» regresa a la lista, no a la conversación anterior) y marca la navegación con `KEEP_FOCUS` (`@/core/routes`) para que el shell no lleve el foco al `h1`; sin conversación abierta, la empuja.
-- Sin conversación abierta, en teléfono se ve la lista y en `md+` el chat vacío. La lista del alcance global muestra todas con su etiqueta de app; la de una app, solo las suyas.
+- Sin conversación abierta, en teléfono se ve la lista y en `md+` el chat vacío. En `md+` una línea vertical (`border-line`) separa la lista del chat y llega hasta el final del panel. La lista del alcance global muestra todas con su etiqueta de app; la de una app, solo las suyas.
 
 ## Mapa
 

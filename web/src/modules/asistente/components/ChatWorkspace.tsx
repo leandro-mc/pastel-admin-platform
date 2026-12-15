@@ -108,25 +108,27 @@ function Workspace({ scope }: { scope: string }) {
       {unavailable ? (
         <Alert variant="warning" message={strings.noTools(appName(scope))} />
       ) : null}
-      <div className="grid items-start gap-4 md:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid md:grid-cols-[17rem_minmax(0,1fr)]">
         <aside
           aria-label={strings.list.title}
-          className={`${showList ? "block" : "hidden"} md:sticky md:top-[calc(var(--shell-topbar-height)+1rem)] md:block md:max-h-[calc(100dvh-var(--shell-topbar-height)-2rem)] md:overflow-y-auto`}
+          className={`${showList ? "block" : "hidden"} md:block md:border-r md:border-line md:pr-5`}
         >
-          <ConversationList
-            query={conversations}
-            scope={scope}
-            base={base}
-            selected={selected}
-            replaceOnPick={open !== null}
-            onNew={() => startNew(open !== null, true)}
-            onDeleted={(id) => {
-              if (id === selected) go(null, true);
-            }}
-          />
+          <div className="md:sticky md:top-[calc(var(--shell-topbar-height)+1rem)] md:-mx-1 md:max-h-[calc(100dvh-var(--shell-topbar-height)-2rem)] md:overflow-y-auto md:px-1">
+            <ConversationList
+              query={conversations}
+              scope={scope}
+              base={base}
+              selected={selected}
+              replaceOnPick={open !== null}
+              onNew={() => startNew(open !== null, true)}
+              onDeleted={(id) => {
+                if (id === selected) go(null, true);
+              }}
+            />
+          </div>
         </aside>
         <div
-          className={`${showList ? "hidden" : "flex"} min-h-[60dvh] min-w-0 md:flex md:min-h-[calc(100dvh-11rem)]`}
+          className={`${showList ? "hidden" : "flex"} min-h-[60dvh] min-w-0 md:flex md:min-h-[calc(100dvh-11rem)] md:pl-5`}
         >
           <ChatPane
             selected={selected}
