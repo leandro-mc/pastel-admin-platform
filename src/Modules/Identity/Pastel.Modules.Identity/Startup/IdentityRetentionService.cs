@@ -110,6 +110,10 @@ internal sealed class IdentityRetentionService(
                 await db.AgentGrants.Where(x => (x.RevokedAt != null && x.RevokedAt < agentCutoff) || x.ExpiresAt < agentCutoff)
                     .ExecuteDeleteAsync(cancellationToken);
                 await db.AgentClients.Where(x => x.UsedAt == null && x.CreatedAt < agentRecent).ExecuteDeleteAsync(cancellationToken);
+                // Respaldos y almacenamiento: el historial de respaldos y las instantáneas se conservan más de un año.
+                var operationsCutoff = now.AddDays(-400);
+                await db.BackupRuns.Where(x => x.FinishedAt < operationsCutoff).ExecuteDeleteAsync(cancellationToken);
+                await db.StorageSnapshots.Where(x => x.TakenAt < operationsCutoff).ExecuteDeleteAsync(cancellationToken);
                 deletedAuditRecords = await db.AuditLogs
                     .Where(x => x.CreatedAt < auditCutoff)
                     .ExecuteDeleteAsync(cancellationToken);

@@ -114,5 +114,7 @@ internal static class IdentityEndpoints
         ListAuditEndpoint.Map(apiRoot.MapGroup("/admin/audit"));
 
         ListDeveloperRolesEndpoint.Map(apiRoot.MapGroup("/admin/developer"));
+
+        OperationsEndpoints.Map(apiRoot);
     }
 }

@@ -51,6 +51,7 @@ internal static class IdentityPermissions
             new(WorkspaceAccess, "Acceder a Pastel Workspace", "Entrar al espacio de administración global de la plataforma."),
             new(DeveloperMode, "Modo desarrollador", "Previsualizar cada aplicación con los permisos de otro rol. Solo cambia lo que se muestra; la autorización real no cambia."),
             new(OwnerPrivilege, "Propietario y superusuario", "Privilegio reservado al rol Owner/Superuser; no se concede a administradores generales ni a roles de aplicaciones."),
+            .. OperationsPermissions.Catalog,
         ]),
     ];
 }
