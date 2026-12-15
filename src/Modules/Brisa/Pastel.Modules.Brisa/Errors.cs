@@ -48,7 +48,4 @@ internal static class BrisaErrors
 
     public static readonly Error ImportAlreadyReverted = Error.Conflict(
         "brisa.import.already_reverted", "Esa importación ya se revirtió.");
-
-    public static readonly Error TimeZoneInvalid = Error.Validation(
-        "brisa.settings.timezone_invalid", "Esa zona horaria no es válida. Elige una de la lista.");
 }

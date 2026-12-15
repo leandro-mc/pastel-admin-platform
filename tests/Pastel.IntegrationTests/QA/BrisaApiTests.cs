@@ -3,6 +3,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Pastel.Modules.Brisa.Domain;
+using Pastel.Modules.Brisa.Persistence;
 using Pastel.Modules.Identity.Domain;
 using Pastel.Modules.Identity.Persistence;
 using Xunit;
@@ -196,6 +198,77 @@ public sealed class BrisaApiTests : IClassFixture<IdentityApiFactory>
         Assert.DoesNotContain(await ListIdsAsync(actors.A), listed => listed == first.ToString());
         using var repeated = await QaSupport.SendAsync(actors.A, HttpMethod.Post, $"/api/brisa/import/{batchId}/revert");
         await QaSupport.AssertProblemAsync(repeated, HttpStatusCode.Conflict);
+    }
+
+    // ---------------------------------------------------------------- Zona horaria: la de «Mi cuenta»
+
+    [RequiresPostgresFact]
+    public async Task The_zone_is_the_one_of_my_account_then_the_one_stored_before_in_brisa_then_costa_rica_and_brisa_cannot_change_it()
+    {
+        await ActorsAsync();
+        Account account;
+        Guid userId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+            var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<AppUser>>();
+            account = await CreateUserAsync(db, hasher, "zona", await CreateBrisaRoleAsync(db));
+            userId = (await db.Users.SingleAsync(u => u.Email == account.Email)).Id;
+        }
+
+        using var client = QaSupport.NewClient(_factory);
+        await QaSupport.LoginAsync(client, account.Email, account.Password);
+
+        // Sin zona en «Mi cuenta» ni guardada antes: Costa Rica.
+        Assert.Equal("America/Costa_Rica", (await ActAsync(client, HttpMethod.Get, "/api/brisa/settings")).GetProperty("timeZoneId").GetString());
+
+        // Con la que se guardó antes en Brisa (el valor que ya existía) y «Mi cuenta» sin zona: se respeta.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var brisa = scope.ServiceProvider.GetRequiredService<BrisaDbContext>();
+            brisa.Settings.Add(new BrisaSettings { UserId = userId, TimeZoneId = "America/New_York", UpdatedAt = DateTimeOffset.UtcNow });
+            await brisa.SaveChangesAsync();
+        }
+
+        Assert.Equal("America/New_York", (await ActAsync(client, HttpMethod.Get, "/api/brisa/settings")).GetProperty("timeZoneId").GetString());
+
+        // Al elegir una en «Mi cuenta» manda esa, y «hoy» sale de ella (Tokio va entre 14 y 19 horas por delante de Nueva York o Costa Rica).
+        var tokyo = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo");
+        var earliest = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tokyo).DateTime);
+        await SaveAccountZoneAsync(client, "Asia/Tokyo");
+        var settings = await ActAsync(client, HttpMethod.Get, "/api/brisa/settings");
+        var latest = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tokyo).DateTime);
+        Assert.Equal("Asia/Tokyo", settings.GetProperty("timeZoneId").GetString());
+        Assert.Contains(settings.GetProperty("today").GetString(), new[] { earliest.ToString("yyyy-MM-dd"), latest.ToString("yyyy-MM-dd") });
+
+        // Una tarea sin día nace en el «hoy» de esa zona.
+        using (var created = await QaSupport.SendAsync(client, HttpMethod.Post, TasksPath, new { title = "Sin día, zona de Mi cuenta" }))
+        {
+            Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+            using var document = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
+            Assert.Equal(settings.GetProperty("today").GetString(), document.RootElement.GetProperty("scheduledDate").GetString());
+        }
+
+        // Brisa ya no escribe la zona: el PUT no existe y lo guardado antes no cambia.
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, await QaSupport.StatusOfAsync(client, HttpMethod.Put, "/api/brisa/settings", new { timeZoneId = "Europe/Madrid" }));
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var brisa = scope.ServiceProvider.GetRequiredService<BrisaDbContext>();
+            Assert.Equal("America/New_York", (await brisa.Settings.AsNoTracking().SingleAsync(x => x.UserId == userId)).TimeZoneId);
+        }
+
+        // Quitar la zona de «Mi cuenta» vuelve a la guardada antes, y otra persona nunca recibe la de esta.
+        await SaveAccountZoneAsync(client, "");
+        Assert.Equal("America/New_York", (await ActAsync(client, HttpMethod.Get, "/api/brisa/settings")).GetProperty("timeZoneId").GetString());
+        var other = await ActAsync((await ActorsAsync()).B, HttpMethod.Get, "/api/brisa/settings");
+        Assert.Equal("America/Costa_Rica", other.GetProperty("timeZoneId").GetString());
+    }
+
+    private static async Task SaveAccountZoneAsync(HttpClient client, string timeZoneId)
+    {
+        using var response = await QaSupport.SendAsync(
+            client, HttpMethod.Put, "/api/auth/account/profile", new { displayName = "QA Brisa zona", timeZoneId });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     // ---------------------------------------------------------------- Apoyo

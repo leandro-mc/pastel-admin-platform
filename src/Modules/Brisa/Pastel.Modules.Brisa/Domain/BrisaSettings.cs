@@ -1,6 +1,9 @@
 namespace Pastel.Modules.Brisa.Domain;
 
-/// <summary>Ajustes de una persona. Hoy solo la zona horaria (IANA); sin fila se usa <see cref="TaskRules.DefaultTimeZoneId"/>.</summary>
+/// <summary>
+/// Zona horaria que la persona eligió en Brisa antes de que existiera la de «Mi cuenta». Ya no se escribe: solo se lee como respaldo
+/// cuando «Mi cuenta» no tiene zona (<c>PersonContext.ResolveZone</c>). La tabla se retira en un despliegue posterior.
+/// </summary>
 internal sealed class BrisaSettings
 {
     public Guid UserId { get; set; }

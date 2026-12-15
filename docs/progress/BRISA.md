@@ -4,7 +4,8 @@ Estado actual (no es un diario). Última actualización: 2026-12-14.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), aprobada por el propietario e integrada en `dev`.
-- **Agentes de IA (MCP):** `/mcp/brisa` con 12 herramientas (3 leer, 7 crear y editar, 2 eliminar) sobre los mismos manejadores que la web; mapa y permisos en `src/Modules/Brisa/MODULE.md`. Rama `feat/brisa-agents`, pendiente de revisión del propietario.
+- **Agentes de IA (MCP):** `/mcp/brisa` con 11 herramientas (3 leer, 6 crear y editar, 2 eliminar) sobre los mismos manejadores que la web; mapa y permisos en `src/Modules/Brisa/MODULE.md`. Rama `feat/brisa-agents`, pendiente de revisión del propietario.
+- **Zona horaria:** ya no es un ajuste de Brisa; usa la de «Mi cuenta» (respaldo: la guardada antes, luego Costa Rica). Por verificar con un cliente real; la tabla `brisa.settings` se retira en un despliegue posterior.
 - Material inicial (investigación, requisitos, inventario de la app Android, prototipo) en `archive/modulos`.
 
 ## Verificado (2026-11-29)
