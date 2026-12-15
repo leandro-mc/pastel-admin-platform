@@ -34,6 +34,10 @@ internal static class AgoraErrors
     public static readonly Error ArticleInvalidState = Error.Conflict(
         "agora.article.invalid_state", "La pieza no está en un estado que permita esta acción.");
 
+    public static readonly Error ArticleDeletePublished = Error.Conflict(
+        "agora.article.delete_published",
+        "Una pieza publicada no se elimina directamente. Despublíquela o archívela primero; así deja de verse antes de borrarse para siempre.");
+
     public static readonly Error ArticleConcurrency = Error.Conflict(
         "agora.article.concurrency",
         "Otra persona editó esta pieza mientras usted la trabajaba. Recargue la página para ver los cambios y vuelva a intentar.");

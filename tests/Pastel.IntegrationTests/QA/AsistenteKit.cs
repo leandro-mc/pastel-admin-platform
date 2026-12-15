@@ -33,7 +33,7 @@ public class AsistenteApiFactory : WebApplicationFactory<global::Program>
 {
     private readonly IReadOnlyDictionary<string, string?> _overrides;
 
-    /// <summary>Por defecto el catálogo es falso; una prueba de humo lo deja real (las 257 herramientas de verdad) y solo falsea al proveedor.</summary>
+    /// <summary>Por defecto el catálogo es falso; una prueba de humo lo deja real (las 258 herramientas de verdad) y solo falsea al proveedor.</summary>
     protected virtual bool UseFakeCatalog => true;
 
     public AsistenteApiFactory()
