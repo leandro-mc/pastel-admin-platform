@@ -102,11 +102,24 @@ Chat dentro de Pastel donde la persona conecta su propio proveedor de IA (Gemini
 - **Auditoría y retención.** `assistant.tool.executed|denied|confirmed|rejected` con persona, herramienta, app, nivel y resultado, **nunca argumentos ni contenido**; se conserva según la retención de auditoría (sección «Retención de datos de sesión y auditoría»). Las conversaciones (mensajes y acciones pendientes) duran 90 días desde su última actividad (`Asistente:RetentionDays`, purga al listar o escribir) y la persona puede borrarlas antes.
 - **Frente al acceso de agentes externos (MCP).** Mismo catálogo, otra puerta. El MCP lo usa un cliente de terceros con un token OAuth que la persona concede por app y nivel (eliminar apagado por defecto) y que solo vale en `/mcp/<app>`. El Asistente corre dentro de Pastel con la sesión: no tiene token, concesión ni niveles propios, puede lo que la persona puede en ese momento y la salvaguarda de lo destructivo es la confirmación por acción. La cookie de sesión sigue sin valer en `/mcp` y el token de agente no vale en `/api/asistente`.
 
+## Cuenta propia, Panel, Seguridad y operaciones de Workspace
+
+- **Mi cuenta (autoservicio):** cualquier persona edita su nombre y su zona horaria (`PUT /api/auth/account/profile`: cuerpo cerrado, nombre normalizado sin caracteres de control ni bidi, concurrencia optimista, auditoría `user.profile.updated` solo con los campos cambiados). Cambiar el correo (`POST /api/auth/account/email`) exige la contraseña, cuenta los intentos fallidos como el ingreso, responde igual exista o no el destino, envía un enlace de un solo uso de 30 minutos (solo su hash en la base, en el fragmento de la URL) y avisa al correo anterior; al confirmar se sube `TokenVersion` y se revocan sesiones y agentes. No pueden cambiarlo las cuentas solo de Google, las Owner/Superuser ni la de arranque, y exige proveedor de correo y `App:PublicBaseUrl`. Eventos 1034 a 1037.
+- **Permisos nuevos:** `settings.overview.read`, `settings.security.read` y `settings.security.manage` (Administrator y Owner, no Member); `platform.backups.read`, `platform.backups.manage` y `platform.storage.read` (solo Owner/Superuser).
+- **Revocación administrativa:** cerrar una sesión cierra su cadena de refresh y sube `TokenVersion` de la persona (las otras sesiones de esa persona se recuperan con un refresco silencioso); «cerrar todas» también revoca los grants de agentes, salvo sobre la propia cuenta, donde se conserva la sesión actual. Las cuentas propietarias están protegidas (`owner_account_protected`, `identity.privilege.denied`). Eventos: `admin.session.revoked`, `admin.session.revoked-all`, `admin.agent.revoked`, `admin.user.password-change-required`.
+- **Postura:** 22 verificaciones calculadas con datos reales; nunca devuelven valores de configuración ni secretos.
+- **Exportación de auditoría:** CSV de hasta 5.000 filas, una cada 15 s por persona, sin IP ni detalles y con neutralización de fórmulas; queda auditada (`admin.audit.exported`).
+- **Respaldos y almacenamiento:** todo cambio y toda lectura quedan auditados (`admin.backups.viewed`, `admin.backups.settings.changed`, `admin.backups.requested`, `admin.storage.viewed`; las lecturas, una por persona y acción cada 5 min). Las consultas de catálogo son de solo lectura y con tiempo límite, y con límites de tasa. Pastel no guarda tokens de GitHub, cadenas de conexión ni rutas del repositorio de respaldos. Regla: los registros de Actions son públicos, así que ningún script escribe secretos, rutas privadas ni el error crudo de `psql`, `pg_dump` o `gh`.
+
 ## Dependencias
 
 GitHub avisa de vulnerabilidades conocidas en las librerías (alertas de Dependabot, pestaña *Security*). No se abren PR ni ramas automáticas: las actualizaciones se hacen a mano en una rama propia.
 
 ## Límites conocidos
+
+- Sin MFA. Los limitadores (ingreso, exportación de auditoría) y la caché de 30 s del Panel viven en la memoria de cada instancia: con varias réplicas no se comparten.
+- `ProductionSecurityValidationTask` solo corre con entorno `Production`; si se desactiva `TestingSeed`, las cuentas de prueba ya creadas siguen activas (la postura lo marca).
+- `ChangePasswordHandler` no cuenta intentos fallidos (solo el límite por IP).
 
 No incluye confirmación de correo, MFA ni notificaciones administrativas (la recuperación de contraseña por correo existe solo con proveedor de correo configurado, sección siguiente). Google OAuth 2.0/OIDC ya está implementado de forma opcional, conforme a la sección «Ingreso con Google»; requiere configurar las credenciales en el entorno. La verificación de bloqueo/versionado de usuario se hace por petición; cualquier optimización debe mantener el mismo modelo de permisos. Antes de producción, agregar pruebas de integración completas de los flujos de seguridad, evaluación de dependencias y revisión independiente.
 
