@@ -18,6 +18,9 @@ Estado: **implementación completa; validada en lo esencial** (Vitest, guardas y
 - `/configuracion`: resumen de Workspace; requiere `platform.workspace.access`.
 - `/configuracion/usuarios`, `/configuracion/roles`, `/configuracion/modulos`, `/configuracion/auditoria`.
 - `/configuracion/accesos/usuario/:userId` y `/configuracion/accesos/rol/:roleId`.
+- `/configuracion/respaldos` (`settings/BackupsPage.tsx`, `platform.backups.read`; editar y pedir exigen `platform.backups.manage`, si no queda de solo lectura): estado y salud, próximo ciclo estimado, frecuencia/hora/retención, «pedir respaldo ahora» con su retraso máximo e historial paginado (`?page=`).
+- `/configuracion/almacenamiento` (`settings/StoragePage.tsx` y `StorageVisuals.tsx`, `platform.storage.read`): uso contra el límite (medidor con marcas 80/90 %), esquemas, partes (tabla, índices, TOAST), crecimiento y proyección; cada gráfico trae su tabla de datos y los avisos de degradación se muestran tal cual.
+- Contratos de ambas en `api/operations.ts`; formato en `settings/operationsFormat.ts`; textos en `settings/operationsStrings.ts`. Los permisos se leen de `identityPermissions` (`paths.ts`) y filtran la navegación; la autorización es del servidor.
 
 ## Límites
 

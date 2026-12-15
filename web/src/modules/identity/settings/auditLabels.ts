@@ -24,6 +24,10 @@ const labels: Record<string, string> = {
   "admin.role.permissions-updated": "Permisos de rol actualizados",
   "admin.module.enabled": "Módulo activado",
   "admin.module.disabled": "Módulo desactivado",
+  "admin.backups.viewed": "Consulta de respaldos",
+  "admin.backups.settings.changed": "Configuración de respaldos cambiada",
+  "admin.backups.requested": "Respaldo pedido",
+  "admin.storage.viewed": "Consulta de almacenamiento",
   "identity.bootstrap.admin_created": "Cuenta de arranque creada",
   "identity.bootstrap.admin_restored": "Cuenta de arranque restaurada",
   "identity.bootstrap.admin_lockout_cleared":
