@@ -34,6 +34,7 @@ public sealed class AgoraAgentsTests : IClassFixture<IdentityApiFactory>, IDispo
     private const string Manage = "agora.content.manage";
     private const string Review = "agora.content.review";
     private const string Import = "agora.content.import";
+    private const string Delete = "agora.content.delete";
 
     private readonly AgentsKit _kit;
 
@@ -72,7 +73,8 @@ public sealed class AgoraAgentsTests : IClassFixture<IdentityApiFactory>, IDispo
         var all = await _kit.ConnectAsync(owner, "read", "write", "delete");
         var allNames = await _kit.ToolNamesAsync(all.Token);
         Assert.Equal(expected.Values.SelectMany(x => x).Order(), allNames.Order());
-        Assert.Equal(4, expected[AgentScope.Delete].Count);
+        Assert.Equal(5, expected[AgentScope.Delete].Count);
+        Assert.Contains("agora_delete_article", expected[AgentScope.Delete]);
 
         // Nada anónimo, de secretos ni la marca de lectura de la persona.
         Assert.DoesNotContain(allNames, n => new[] { "_home", "_feed", "_seen", "_share", "_card", "secret", "password", "token" }.Any(part => n.Contains(part, StringComparison.Ordinal)));
@@ -233,15 +235,16 @@ public sealed class AgoraAgentsTests : IClassFixture<IdentityApiFactory>, IDispo
         var reviewer = await CreateAccountAsync("revisor", Access, Review);
         var author = await CreateAccountAsync("autor", Access, Manage);
         var importer = await CreateAccountAsync("importador", Access, Import);
+        var eraser = await CreateAccountAsync("eliminador", Access, Delete);
         var noAccess = await CreateAccountAsync("sinacceso", Review);
 
-        // «Eliminar» lo habilita gestionar contenido o importar; revisar o guardar no.
+        // «Eliminar» lo habilita gestionar contenido, importar o eliminar piezas; revisar o guardar no.
         using (var denied = await _kit.TryApproveAsync(await _kit.SessionAsync(reviewer.Email, reviewer.Password), ["read", "delete"]))
         {
             Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode);
         }
 
-        foreach (var allowed in new[] { author, importer })
+        foreach (var allowed in new[] { author, importer, eraser })
         {
             using var ok = await _kit.TryApproveAsync(await _kit.SessionAsync(allowed.Email, allowed.Password), ["read", "write", "delete"]);
             Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
@@ -471,6 +474,37 @@ public sealed class AgoraAgentsTests : IClassFixture<IdentityApiFactory>, IDispo
     }
 
     [RequiresPostgresFact]
+    public async Task Deleting_a_piece_by_tool_needs_its_own_permission_the_delete_level_and_follows_the_web_rules()
+    {
+        var manager = await CreateAccountAsync("gestor", Access, Manage);
+        var admin = await CreateAccountAsync("administracion", Access, Manage, Delete);
+        var managerGrant = await ConnectAsync(manager, "read", "write", "delete");
+        var adminWrite = await ConnectAsync(admin, "read", "write");
+        var adminGrant = await ConnectAsync(admin, "read", "write", "delete");
+
+        var suffix = Suffix();
+        var category = await OkAsync(adminGrant.Token, "agora_create_category", new { input = new { name = $"Eliminar {suffix}" } });
+        var created = await OkAsync(adminGrant.Token, "agora_create_article", new { input = Article(category.GetProperty("id").GetString()!, suffix) });
+        var id = created.GetProperty("detail").GetProperty("card").GetProperty("id").GetString()!;
+
+        // Gestionar no basta: aun con el nivel «eliminar» concedido, la herramienta exige su propio permiso y no llega al manejador.
+        await FailsAsync(managerGrant.Token, "agora_delete_article", new { articleId = id }, "agents.permission.missing");
+
+        // Con solo el nivel «escribir», llamarla por su nombre no hace nada.
+        var attempt = await _kit.McpAsync(adminWrite.Token, "tools/call", new { name = "agora_delete_article", arguments = new { articleId = id } });
+        Assert.True(AgentsKit.IsFailure(attempt), attempt.ToString());
+        Assert.Equal("draft", (await OkAsync(adminGrant.Token, "agora_get_article", new { articleId = id })).GetProperty("status").GetString());
+
+        // Misma regla que la web: una publicada no se elimina; archivada sí, y repetirlo es 404.
+        await OkAsync(adminGrant.Token, "agora_publish_article", new { articleId = id });
+        await FailsAsync(adminGrant.Token, "agora_delete_article", new { articleId = id }, "agora.article.delete_published");
+        await OkAsync(adminGrant.Token, "agora_archive_article", new { articleId = id });
+        await OkAsync(adminGrant.Token, "agora_delete_article", new { articleId = id });
+        await FailsAsync(adminGrant.Token, "agora_get_article", new { articleId = id }, "agora.article.not_found");
+        await FailsAsync(adminGrant.Token, "agora_delete_article", new { articleId = id }, "agora.article.not_found");
+    }
+
+    [RequiresPostgresFact]
     public async Task Verification_keeps_the_separation_of_duties_and_the_alcance_requirement()
     {
         var owner = await _kit.SessionAsync(OwnerEmail, OwnerPassword);
@@ -658,6 +692,7 @@ public sealed class AgoraAgentsTests : IClassFixture<IdentityApiFactory>, IDispo
         ("GET /editorial/taxonomy", "agora_get_taxonomy"),
         ("POST /editorial/categories", "agora_create_category"),
         ("PUT /editorial/categories/{id:guid}", "agora_update_category"),
+        ("DELETE /editorial/articles/{id:guid}", "agora_delete_article"),
         ("DELETE /editorial/categories/{id:guid}", "agora_delete_category"),
         ("POST /editorial/series", "agora_create_series"),
         ("PUT /editorial/series/{id:guid}", "agora_update_series"),

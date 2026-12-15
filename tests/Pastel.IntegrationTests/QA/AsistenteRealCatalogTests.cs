@@ -1,7 +1,10 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
+using Pastel.Modules.Agora.Domain;
+using Pastel.Modules.Agora.Persistence;
 using Xunit;
 
 namespace Pastel.IntegrationTests.QA;
@@ -137,6 +140,85 @@ public sealed class AsistenteRealCatalogTests(AsistenteRealCatalogFactory factor
         using var undo = await QaSupport.SendAsync(actors.A, HttpMethod.Post, $"{Api}/conversations/{conversation}/tool-calls/d1/undo");
         Assert.Equal("ok", (await undo.JsonAsync(HttpStatusCode.OK)).GetProperty("outcome").GetString());
         Assert.Contains(title, await ListedByAsync(actors.A, "lc"));
+    }
+
+    [RequiresPostgresFact]
+    public async Task Real_agora_article_deletion_waits_for_a_click_rejecting_keeps_the_piece_and_approving_deletes_it_with_no_undo()
+    {
+        var actors = await AsistenteActors.ForAsync(factory);
+        var key = NewKey();
+        await actors.A.ConfigureAsync(key);
+        var role = await AsistenteActors.CreateRoleAsync(factory, "asistente.access", "agora.access", "agora.content.manage", "agora.content.delete");
+        var articleId = await SeedArchivedPieceAsync();
+        var script = Providers.Script(key).Calls(ScriptedChatClient.Call("d1", "agora_delete_article", new { articleId }));
+        try
+        {
+            await AsistenteActors.SetRoleAsync(factory, actors.AId, role);
+            var conversation = (await actors.A.CreateConversationAsync("agora")).GetProperty("id").GetGuid();
+
+            // El modelo la pide: queda esperando el clic y no se borra nada.
+            var first = await actors.A.SseAsync($"{Api}/conversations/{conversation}/messages", new { text = "Elimina esa pieza" });
+            Assert.Equal(HttpStatusCode.OK, first.Status);
+            Assert.Equal("pending_confirmation", first.StopReason);
+            var rejected = first.Of("confirmation_required").Single().GetProperty("actionId").GetGuid();
+            Assert.True(await PieceExistsAsync(articleId));
+
+            // Rechazar no la ejecuta: la pieza sigue ahí.
+            script.Text("Entendido, no la eliminé.");
+            var refused = await actors.A.SseAsync($"{Api}/conversations/{conversation}/actions/{rejected}/decision", new { decision = "reject" });
+            Assert.Equal("reject", refused.Of("action_resolved").Single().GetProperty("decision").GetString());
+            Assert.True(await PieceExistsAsync(articleId));
+
+            // Aprobar la ejecuta con los argumentos guardados; no ofrece «deshacer» porque no hay forma de recuperarla.
+            script.Calls(ScriptedChatClient.Call("d2", "agora_delete_article", new { articleId }));
+            var again = await actors.A.SseAsync($"{Api}/conversations/{conversation}/messages", new { text = "Sí, elimínala" });
+            Assert.Equal("pending_confirmation", again.StopReason);
+            Assert.True(await PieceExistsAsync(articleId));
+            var action = again.Of("confirmation_required").Single().GetProperty("actionId").GetGuid();
+            script.Text("Listo, la eliminé.");
+            var approved = await actors.A.SseAsync($"{Api}/conversations/{conversation}/actions/{action}/decision", new { decision = "approve" });
+
+            Assert.Equal("end", approved.StopReason);
+            var result = approved.Of("tool_result").First();
+            Assert.Equal("ok", result.GetProperty("outcome").GetString());
+            Assert.False(result.GetProperty("undoAvailable").GetBoolean());
+            Assert.False(await PieceExistsAsync(articleId));
+        }
+        finally
+        {
+            await AsistenteActors.SetRoleAsync(factory, actors.AId, actors.BrisaRoleId);
+        }
+    }
+
+    private async Task<Guid> SeedArchivedPieceAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AgoraDbContext>();
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var category = new Category { Slug = $"asistente-{suffix}", Name = $"Asistente {suffix}" };
+        var now = DateTimeOffset.UtcNow;
+        var article = new Article
+        {
+            Slug = $"archivada-{suffix}",
+            Title = $"Pieza archivada {suffix}",
+            Summary = "Resumen de prueba.",
+            Status = ArticleStatus.Archived,
+            CategoryId = category.Id,
+            AuthorUserId = Guid.NewGuid(),
+            AuthorName = "Autoría de prueba",
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        db.Categories.Add(category);
+        db.Articles.Add(article);
+        await db.SaveChangesAsync();
+        return article.Id;
+    }
+
+    private async Task<bool> PieceExistsAsync(Guid articleId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<AgoraDbContext>().Articles.AnyAsync(a => a.Id == articleId);
     }
 
     [RequiresPostgresFact]

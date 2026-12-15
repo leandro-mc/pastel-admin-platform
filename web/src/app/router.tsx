@@ -16,7 +16,7 @@ import LoadingScreen from "./pages/LoadingScreen";
 import NotFoundPage from "./pages/NotFoundPage";
 import RouteErrorPage from "./pages/RouteErrorPage";
 import { routes } from "./routes";
-import { receivesAppEntry } from "./shell/appEntry";
+import { appEntryChildren, receivesAppEntry } from "./shell/appEntry";
 
 /** Ruta de módulo del manifiesto → ruta de React Router (su miga la lee el shell del manifiesto, no del router). */
 function toRoute(route: ModuleRoute): RouteObject {
@@ -78,7 +78,7 @@ function appEntryRoute(host: ModuleManifest): RouteObject | null {
             appCode={host.code}
           />
         ),
-        children: [{ path: entry.path, lazy: entry.lazy }],
+        children: appEntryChildren(entry),
       },
     ],
   };

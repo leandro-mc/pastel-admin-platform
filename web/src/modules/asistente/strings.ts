@@ -32,6 +32,7 @@ export const strings = {
     yesterday: "Ayer",
   },
   conversation: {
+    crumb: "Conversación",
     loadFailed: "No pudimos abrir esta conversación.",
     notFound: "Esta conversación ya no existe.",
     rename: "Renombrar",

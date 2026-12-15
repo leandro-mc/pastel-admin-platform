@@ -23,7 +23,6 @@ type Props = {
   settings: Settings | undefined;
   onCreated: (id: string) => void;
   onDeleted: () => void;
-  onOpenList: () => void;
 };
 
 function providerLabel(settings: Settings | undefined): string | null {
@@ -44,7 +43,6 @@ export function ChatSession({
   settings,
   onCreated,
   onDeleted,
-  onOpenList,
 }: Props) {
   const chat = useChatStream({ conversationId, scope, initial, onCreated });
   const { state } = chat;
@@ -122,7 +120,6 @@ export function ChatSession({
       <ChatHeader
         title={title}
         conversationId={conversationId}
-        onOpenList={onOpenList}
         onRenamed={chat.setTitle}
         onDeleted={onDeleted}
       />
