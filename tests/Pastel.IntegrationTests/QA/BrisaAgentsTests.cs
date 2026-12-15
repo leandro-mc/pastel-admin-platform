@@ -30,7 +30,7 @@ public sealed class BrisaAgentsTests(IdentityApiFactory factory) : IClassFixture
     private static readonly string[] WriteTools =
     [
         "brisa_create_task", "brisa_import_tasks", "brisa_preview_import", "brisa_set_task_completed",
-        "brisa_undo_change", "brisa_update_settings", "brisa_update_task",
+        "brisa_undo_change", "brisa_update_task",
     ];
 
     private static readonly string[] DeleteTools = ["brisa_delete_task", "brisa_revert_import"];
@@ -109,7 +109,6 @@ public sealed class BrisaAgentsTests(IdentityApiFactory factory) : IClassFixture
         Assert.Equal("agents.permission.missing", await ErrorCodeAsync(grant.Token, "brisa_delete_task", new { taskId }));
         Assert.Equal("agents.permission.missing", await ErrorCodeAsync(grant.Token, "brisa_import_tasks", new { content = "[]" }));
         Assert.Equal("agents.permission.missing", await ErrorCodeAsync(grant.Token, "brisa_preview_import", new { content = "[]" }));
-        Assert.Equal("agents.permission.missing", await ErrorCodeAsync(grant.Token, "brisa_update_settings", new { timeZoneId = "America/New_York" }));
         Assert.Contains(await ListIdsAsync(grant.Token), id => id == taskId);
         Assert.Equal(HttpStatusCode.Forbidden, await QaSupport.StatusOfAsync(session, HttpMethod.Post, TasksPath, new { title = "La web tampoco" }));
 
@@ -145,7 +144,6 @@ public sealed class BrisaAgentsTests(IdentityApiFactory factory) : IClassFixture
         var deleteUndo = (await OkAsync(agentA, "brisa_delete_task", new { taskId = removedId })).GetProperty("undoId").GetString();
         var imported = await OkAsync(agentA, "brisa_import_tasks", new { content = Archive(Guid.NewGuid(), Guid.NewGuid(), "2026-10-15") });
         var batchId = imported.GetProperty("batchId").GetString();
-        await OkAsync(agentA, "brisa_update_settings", new { timeZoneId = "America/New_York" });
 
         // B no ve nada de A.
         Assert.DoesNotContain(await ListIdsAsync(agentB), id => id == taskId || id == removedId);
@@ -333,33 +331,64 @@ public sealed class BrisaAgentsTests(IdentityApiFactory factory) : IClassFixture
     // ---------------------------------------------------------------- Áreas funcionales: ajustes
 
     [RequiresPostgresFact]
-    public async Task Settings_change_only_the_persons_time_zone_and_reject_unknown_zones_like_the_web()
+    public async Task Settings_are_read_only_for_agents_and_the_web_so_the_zone_is_only_changed_in_my_account()
     {
         var person = await NewAccountAsync("zona", Access, Manage);
         var web = await _kit.SessionAsync(person.Email, person.Password);
-        var agent = (await _kit.ConnectAsync(web, "read", "write")).Token;
+        var agent = (await _kit.ConnectAsync(web, "read", "write", "delete")).Token;
         var task = await OkAsync(agent, "brisa_create_task", new { title = "Fecha intacta", scheduledDate = "2026-10-18", dueDate = "2026-10-30" });
 
+        // La zona vigente se lee (la predeterminada mientras «Mi cuenta» no tenga una); no existe herramienta ni endpoint para cambiarla.
         var before = await OkAsync(agent, "brisa_get_settings");
         Assert.Equal("America/Costa_Rica", before.GetProperty("timeZoneId").GetString());
+        Assert.DoesNotContain("brisa_update_settings", await _kit.ToolNamesAsync(agent));
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, await QaSupport.StatusOfAsync(web, HttpMethod.Put, "/api/brisa/settings", new { timeZoneId = "America/New_York" }));
+        Assert.Equal("America/Costa_Rica", (await OkAsync(agent, "brisa_get_settings")).GetProperty("timeZoneId").GetString());
 
-        var updated = await OkAsync(agent, "brisa_update_settings", new { timeZoneId = "America/New_York" });
-        Assert.Equal("America/New_York", updated.GetProperty("timeZoneId").GetString());
-        Assert.Equal("America/New_York", (await OkAsync(agent, "brisa_get_settings")).GetProperty("timeZoneId").GetString());
-        using var viaWeb = await QaSupport.SendAsync(web, HttpMethod.Get, "/api/brisa/settings");
-        Assert.Equal("America/New_York", JsonDocument.Parse(await viaWeb.Content.ReadAsStringAsync()).RootElement.GetProperty("timeZoneId").GetString());
-
-        // Solo cambia «hoy»: ninguna fecha de las tareas se reescribe.
+        // Las fechas de las tareas no se tocan.
         var after = (await ListAsync(agent)).Single(t => t.GetProperty("id").GetString() == task.GetProperty("id").GetString());
         Assert.Equal("2026-10-18", after.GetProperty("scheduledDate").GetString());
         Assert.Equal("2026-10-30", after.GetProperty("dueDate").GetString());
+    }
 
-        // Una zona desconocida se rechaza con el mismo código que la web y no cambia la guardada.
-        var code = await ErrorCodeAsync(agent, "brisa_update_settings", new { timeZoneId = "Marte/Fobos" });
-        using var rejected = await QaSupport.SendAsync(web, HttpMethod.Put, "/api/brisa/settings", new { timeZoneId = "Marte/Fobos" });
-        Assert.Equal(code, (await QaSupport.AssertProblemAsync(rejected, HttpStatusCode.BadRequest)).GetProperty("code").GetString());
-        Assert.Equal("brisa.settings.timezone_invalid", code);
-        Assert.Equal("America/New_York", (await OkAsync(agent, "brisa_get_settings")).GetProperty("timeZoneId").GetString());
+    [RequiresPostgresFact]
+    public async Task The_agent_reads_the_zone_of_its_own_person_live_and_an_invalid_or_missing_one_falls_back_without_failing()
+    {
+        var ana = await NewAccountAsync("zonaAna", Access, Manage);
+        var beto = await NewAccountAsync("zonaBeto", Access, Manage);
+        await SetAccountZoneAsync(ana.Id, "Asia/Tokyo");
+        var agentAna = (await _kit.ConnectAsync(await _kit.SessionAsync(ana.Email, ana.Password), "read", "write")).Token;
+        var agentBeto = (await _kit.ConnectAsync(await _kit.SessionAsync(beto.Email, beto.Password), "read", "write")).Token;
+
+        // Cada agente ve la zona de su propia persona; la de Ana no llega al agente de Beto (que no eligió y usa la predeterminada).
+        var settings = await OkAsync(agentAna, "brisa_get_settings");
+        Assert.Equal("Asia/Tokyo", settings.GetProperty("timeZoneId").GetString());
+        Assert.Equal("America/Costa_Rica", (await OkAsync(agentBeto, "brisa_get_settings")).GetProperty("timeZoneId").GetString());
+
+        // El «hoy» de una tarea nueva sale de esa zona, igual que en la web.
+        var created = await OkAsync(agentAna, "brisa_create_task", new { title = "Con la zona de Mi cuenta" });
+        Assert.Equal(settings.GetProperty("today").GetString(), created.GetProperty("scheduledDate").GetString());
+        var web = await _kit.SessionAsync(ana.Email, ana.Password);
+        using var viaWeb = await QaSupport.SendAsync(web, HttpMethod.Get, "/api/brisa/settings");
+        Assert.Equal("Asia/Tokyo", JsonDocument.Parse(await viaWeb.Content.ReadAsStringAsync()).RootElement.GetProperty("timeZoneId").GetString());
+
+        // Se lee en cada llamada: cambiar la zona en Mi cuenta se ve de inmediato con el mismo token.
+        await SetAccountZoneAsync(ana.Id, "Europe/Madrid");
+        Assert.Equal("Europe/Madrid", (await OkAsync(agentAna, "brisa_get_settings")).GetProperty("timeZoneId").GetString());
+
+        // Una zona que no pasa la regla de Identity (o ya no existe) o la ausencia de zona caen al respaldo sin romper al agente.
+        foreach (var invalid in new string?[] { "Marte/Fobos", "../../etc/passwd", "America/Costa Rica", new string('a', 64), null })
+        {
+            await SetAccountZoneAsync(ana.Id, invalid);
+            var fallback = await OkAsync(agentAna, "brisa_get_settings");
+            Assert.Equal("America/Costa_Rica", fallback.GetProperty("timeZoneId").GetString());
+            Assert.Contains(await ListIdsAsync(agentAna), id => id == created.GetProperty("id").GetString());
+        }
+
+        // La zona no concede nada: el agente de solo lectura sigue sin poder escribir aunque su persona tenga zona.
+        await SetAccountZoneAsync(ana.Id, "Asia/Tokyo");
+        var readOnly = (await _kit.ConnectAsync(await _kit.SessionAsync(ana.Email, ana.Password), "read")).Token;
+        Assert.True(AgentsKit.IsFailure(await _kit.McpAsync(readOnly, "tools/call", new { name = "brisa_create_task", arguments = new { title = "No debería" } })));
     }
 
     // ---------------------------------------------------------------- Áreas funcionales: importación
@@ -569,6 +598,14 @@ public sealed class BrisaAgentsTests(IdentityApiFactory factory) : IClassFixture
 
         await SetPermissionsAsync(role.Id, permissionCodes);
         return new Account(user.Id, role.Id, email, password);
+    }
+
+    /// <summary>Guarda la zona de «Mi cuenta» directamente en la base (también valores que la API rechazaría).</summary>
+    private async Task SetAccountZoneAsync(Guid userId, string? timeZoneId)
+    {
+        using var scope = _kit.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+        await db.Users.Where(u => u.Id == userId).ExecuteUpdateAsync(s => s.SetProperty(u => u.TimeZoneId, timeZoneId));
     }
 
     /// <summary>Deja al rol con exactamente estos permisos (los efectivos de la cuenta cambian en la siguiente petición).</summary>

@@ -8,10 +8,10 @@ Los códigos `V…`, `AC…`, `C…` y `N…` de las pruebas remiten al inventar
 La app pide `brisa.access`; toda escritura, además, `brisa.items.manage` (rol `Brisa — Usuario`, que cada cuenta activa por sí misma). **Cada persona ve y cambia solo sus pendientes**; uno ajeno es **404**. No hay nada compartido.
 
 ## 2. Alcance
-Semana · Mes · Vencidas · Fechas límite · editor · búsqueda · «Deshacer» · Importar · Configuración (zona horaria, tamaño de texto y tema).
+Semana · Mes · Vencidas · Fechas límite · editor · búsqueda · «Deshacer» · Importar · Configuración (zona horaria vigente, tamaño de texto y tema).
 
 ## 3. Fechas (la regla crítica)
-Una tarea tiene **día asignado** (desde cuándo aparece) y **fecha límite** opcional. «Hoy» y la medianoche son los de la **zona IANA de la persona** (`America/Costa_Rica` por defecto; cambiarla solo cambia «hoy»). Fechas sin hora; los instantes (`CompletedAt`, `UpdatedAt`) en UTC. No hay horas del día ni repetición.
+Una tarea tiene **día asignado** (desde cuándo aparece) y **fecha límite** opcional. «Hoy» y la medianoche son los de la **zona IANA de «Mi cuenta»** de la persona (`America/Costa_Rica` por defecto; la que se eligió antes en Brisa se respeta mientras «Mi cuenta» no tenga zona; Brisa ya no la edita: se cambia en «Mi cuenta» y solo cambia «hoy»). Fechas sin hora; los instantes (`CompletedAt`, `UpdatedAt`) en UTC. No hay horas del día ni repetición.
 
 **Día efectivo** (derivado; el día asignado **nunca se reescribe**):
 

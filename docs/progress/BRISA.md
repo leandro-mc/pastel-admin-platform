@@ -4,9 +4,10 @@ Estado actual (no es un diario). Última actualización: 2026-12-15.
 
 ## Estado
 - **Estable** (MVP de Etapa 1), aprobada por el propietario e integrada en `dev`.
-- **Agentes de IA (MCP):** `/mcp/brisa` con 12 herramientas (3 leer, 7 crear y editar, 2 eliminar) sobre los mismos manejadores que la web; mapa y permisos en `src/Modules/Brisa/MODULE.md`. Rama `feat/brisa-agents`, pendiente de revisión del propietario.
+- **Agentes de IA (MCP):** `/mcp/brisa` con 11 herramientas (3 leer, 6 crear y editar, 2 eliminar) sobre los mismos manejadores que la web; mapa y permisos en `src/Modules/Brisa/MODULE.md`. Rama `feat/brisa-agents`, pendiente de revisión del propietario.
 - **API lista para la app Android** (rama `feat/brisa-sync`, sin PR): creación idempotente con id del cliente, `completedAt`/`createdAt` acotados, política de ids eliminados, lectura incremental con lápidas, orden estable y cursor, `GET /tasks/{id}`, reintentos sin efecto y código estable `brisa.access.not_activated`. Contrato: ficha §7 y `MODULE.md`. La web no cambia (solo tolera `undoId` nulo al eliminar).
 - **Plataforma tocada por esa rama:** `refresh` con cuota propia (30/min por IP), nginx responde 429 con `problem+json` y separa login de refresh, y `PermissionDeniedError` permite que un módulo nombre su 403 (`docs/SECURITY.md`, «Clientes nativos»).
+- **Zona horaria:** ya no es un ajuste de Brisa; usa la de «Mi cuenta» (respaldo: la guardada antes, luego Costa Rica). Por verificar con un cliente real; la tabla `brisa.settings` se retira en un despliegue posterior.
 - Material inicial (investigación, requisitos, inventario de la app Android, prototipo) en `archive/modulos`.
 
 ## Verificado (2026-11-29)

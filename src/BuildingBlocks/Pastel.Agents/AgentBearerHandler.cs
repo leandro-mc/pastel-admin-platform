@@ -51,6 +51,13 @@ internal sealed class AgentBearerHandler(
             return AuthenticateResult.Fail("Token no válido.");
         }
 
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(ClaimsFor(identity), AgentDefaults.Scheme, "name", "role"));
+        return AuthenticateResult.Success(new AuthenticationTicket(principal, AgentDefaults.Scheme));
+    }
+
+    /// <summary>Los claims del agente. La zona horaria de «Mi cuenta» solo viaja si existe: sirve para formatear fechas y no concede nada.</summary>
+    internal static List<Claim> ClaimsFor(AgentIdentity identity)
+    {
         var claims = new List<Claim>
         {
             new("sub", identity.UserId.ToString()),
@@ -59,8 +66,12 @@ internal sealed class AgentBearerHandler(
             new(AgentClaims.Module, identity.Module),
             new(AgentClaims.Client, identity.ClientName),
         };
+        if (!string.IsNullOrWhiteSpace(identity.TimeZoneId))
+        {
+            claims.Add(new Claim(AgentClaims.TimeZone, identity.TimeZoneId));
+        }
+
         claims.AddRange(identity.Scopes.Select(s => new Claim(AgentClaims.Scope, s)));
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, AgentDefaults.Scheme, "name", "role"));
-        return AuthenticateResult.Success(new AuthenticationTicket(principal, AgentDefaults.Scheme));
+        return claims;
     }
 }

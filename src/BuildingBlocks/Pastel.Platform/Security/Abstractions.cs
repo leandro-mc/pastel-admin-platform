@@ -15,7 +15,8 @@ public interface ICurrentUser
 
     /// <summary>
     /// Zona horaria IANA que la persona eligió en «Mi cuenta» (define su «hoy»), o nulo si usa la predeterminada de la plataforma
-    /// (<c>America/Costa_Rica</c>). Solo existe en peticiones con sesión; otras formas de acceso (p. ej. agentes MCP) devuelven nulo.
+    /// (<c>America/Costa_Rica</c>). Existe en la sesión del navegador y en las peticiones de agentes MCP (la de la persona que autorizó
+    /// al agente, leída en cada llamada); fuera de ellas es nulo. Solo sirve para formatear fechas, nunca para autorizar.
     /// Quien la usa debe resolverla con tolerancia (<c>TimeZoneInfo.TryFindSystemTimeZoneById</c>) y caer a la predeterminada.
     /// </summary>
     string? TimeZoneId => null;

@@ -33,7 +33,7 @@ Quien administra puede **agregar a una persona sin cuenta** (no usará la app, n
 - **D6 · Reparto retroactivo** (quien entra después comparte todos los gastos), sin participación parcial. Solo se sugieren transferencias; **no se registran pagos**.
 - **D7 · Ciclo de vida:** cerrar y reabrir; borrar solo grupos sin gastos; la fecha de un gasto se edita; el grupo muestra su inicio (fijo) y cierre.
 - **D8 · Moneda:** una ISO 4217 por grupo, del catálogo de **40** (no 41). Cambiarla reexpresa **sin convertir** y se rechaza si algún monto tiene más decimales de los admitidos.
-- **D9 · Zona horaria** por grupo (`America/Costa_Rica` por defecto): instantes en UTC; la fecha del gasto es de calendario.
+- **D9 · Zona horaria** por grupo, no por persona (los días de un grupo son iguales para todos sus miembros): al crearlo sin zona se usa la de «Mi cuenta» de quien lo crea y, si no la tiene, `America/Costa_Rica`; después se edita en los ajustes del grupo. Instantes en UTC; la fecha del gasto es de calendario.
 
 ## 5. Identidad visual (prototipo aprobado, archivado)
 «Papel mineral» (propietario, 2026-12-05): superficies minerales neutras, caoba como acento, **pizarra = le deben** y **rojo oscuro mate = debe**; en oscuro, grafito con caoba suave. Encabezado y pestañas sutiles (nombre, rol y tres cifras en poco alto); todo saldo con palabras. **Densidad compacta** (propietario, 2026-11-29: lo importante visible sin desplazarse y controles proporcionados). Trato de usted.

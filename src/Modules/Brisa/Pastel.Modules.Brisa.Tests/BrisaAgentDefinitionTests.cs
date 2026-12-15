@@ -110,6 +110,16 @@ public sealed partial class BrisaAgentDefinitionTests
     }
 
     [Fact]
+    public void The_time_zone_belongs_to_my_account_so_no_tool_can_change_it()
+    {
+        // Solo se lee (brisa_get_settings): la zona se cambia en «Mi cuenta», no desde Brisa ni desde un agente.
+        Assert.Equal(["brisa_get_settings"], NamesWhere(t => t.Tool.Name!.Contains("settings", StringComparison.Ordinal) || t.Tool.Name.Contains("zone", StringComparison.Ordinal)));
+        Assert.DoesNotContain("cambiar tu zona", BrisaAgent.Definition.ScopeDescriptions[AgentScope.Write], StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("brisa_update_settings", BrisaAgent.Definition.Instructions, StringComparison.Ordinal);
+        Assert.DoesNotContain("brisa_update_settings", BrisaAgent.Definition.AssistantGuide ?? string.Empty, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Deleting_and_reverting_live_only_in_the_delete_level_and_are_the_only_destructive_tools()
     {
         var destructive = Tools.Where(t => !t.Tool.ReadOnly && t.Tool.Destructive).Select(t => t.Tool.Name!).Order().ToArray();

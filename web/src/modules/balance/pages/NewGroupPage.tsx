@@ -3,11 +3,12 @@ import { Link, useNavigate } from "react-router";
 import { Alert, Button, SelectField, TextField } from "@/core/ui";
 import { secondaryButton } from "@/core/ui/styles";
 import { isApiError } from "@/core/api";
+import { useAccountTimeZone } from "@/core/auth";
 import { useCreateGroup } from "../api/mutations";
 import { useCurrencies } from "../api/queries";
 import { cardClass, pageClass, titleClass } from "../components/styles";
 import { fieldError, messageFor } from "../lib/errors";
-import { DEFAULT_ZONE, timeZones, todayLocal } from "../lib/timeZones";
+import { initialZone, timeZones, todayLocal } from "../lib/timeZones";
 import { usePageIdentity } from "../lib/usePageIdentity";
 import { strings } from "../strings";
 
@@ -19,7 +20,12 @@ export function Component() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [currencyCode, setCurrencyCode] = useState("CRC");
-  const [timeZone, setTimeZone] = useState(DEFAULT_ZONE);
+  // La zona de un grupo nuevo empieza en la de «Mi cuenta»; si la persona la cambia aquí, esa elección manda.
+  const accountZone = useAccountTimeZone();
+  const [chosenZone, setChosenZone] = useState<string | null>(null);
+  const timeZone = chosenZone ?? initialZone(accountZone.data);
+  // Mientras no se conoce la zona de la cuenta (unos milisegundos) no se envía la de respaldo como si fuera la elegida.
+  const zonePending = chosenZone === null && accountZone.isPending;
   const [startDate, setStartDate] = useState(todayLocal());
   const [nameError, setNameError] = useState<string | undefined>();
 
@@ -119,9 +125,9 @@ export function Component() {
             label={strings.newGroup.timeZone}
             hint={strings.newGroup.timeZoneHint}
             value={timeZone}
-            onChange={(event) => setTimeZone(event.target.value)}
+            onChange={(event) => setChosenZone(event.target.value)}
             error={fieldError(create.error, "timeZone")}
-            options={timeZones().map((zone) => ({
+            options={timeZones(timeZone).map((zone) => ({
               value: zone,
               label: zone.replace(/_/g, " "),
             }))}
@@ -133,6 +139,7 @@ export function Component() {
           </Link>
           <Button
             type="submit"
+            disabled={zonePending}
             loading={create.isPending}
             loadingLabel={strings.common.saving}
           >

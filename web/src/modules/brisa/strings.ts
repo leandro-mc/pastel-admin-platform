@@ -254,13 +254,11 @@ export const strings = {
       "Ajusta Brisa para que acompañe tu ritmo y tu forma de organizarte.",
     timeZoneTitle: "Fecha y zona horaria",
     timeZoneDescription:
-      "Brisa trabaja con días completos. Tu zona horaria define cuándo empieza «hoy» y cuándo avanzan las tareas con fecha límite.",
-    timeZoneLabel: "Tu zona horaria",
+      "Brisa trabaja con días completos. La zona horaria de tu cuenta define cuándo empieza «hoy» y cuándo avanzan las tareas con fecha límite.",
+    timeZoneLabel: "Zona horaria de tu cuenta",
     timeZoneNow: (date: string) =>
       `Para ti hoy es ${date}. Cambiar la zona no modifica las fechas guardadas.`,
-    save: "Guardar zona horaria",
-    saving: "Guardando…",
-    saved: "Listo, guardamos tu zona horaria.",
+    timeZoneChange: "Cambiar en Mi cuenta",
     appearanceTitle: "Lectura y apariencia",
     appearanceDescription:
       "Elige un tamaño de texto cómodo y cómo quieres ver Brisa. Se aplica al momento.",

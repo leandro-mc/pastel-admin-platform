@@ -20,7 +20,8 @@ internal sealed class GroupsHandler(BalanceDbContext db, GroupAccess access, Led
             errors.Add("currencyCode", BalanceErrors.CurrencyUnknown);
         }
 
-        var zoneId = string.IsNullOrWhiteSpace(request.TimeZone) ? GroupTimeZone.Default : request.TimeZone.Trim();
+        // Sin zona explícita, la del grupo nuevo es la de «Mi cuenta» de quien lo crea; después es del grupo y se edita en sus ajustes.
+        var zoneId = string.IsNullOrWhiteSpace(request.TimeZone) ? GroupTimeZone.DefaultFor(access.AccountTimeZoneId) : request.TimeZone.Trim();
         var zoneValid = GroupTimeZone.TryResolve(zoneId, out _);
         if (!zoneValid)
         {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pastel.Agents;
+using Pastel.Modules.Identity.Common;
 using Pastel.Modules.Identity.Domain;
 using Pastel.Modules.Identity.Persistence;
 using Pastel.Platform.Auditing;
@@ -251,6 +252,7 @@ internal sealed class AgentStore(IServiceScopeFactory scopeFactory, IClock clock
                 t.Grant.Module,
                 t.Grant.Scopes,
                 t.Grant.LastUsedAt,
+                t.Grant.User.TimeZoneId,
             })
             .SingleOrDefaultAsync(cancellationToken);
         if (row is null)
@@ -263,7 +265,9 @@ internal sealed class AgentStore(IServiceScopeFactory scopeFactory, IClock clock
             await db.AgentGrants.Where(x => x.Id == row.GrantId).ExecuteUpdateAsync(s => s.SetProperty(x => x.LastUsedAt, now), cancellationToken);
         }
 
-        return new AgentIdentity(row.GrantId, row.UserId, row.UserName, row.ClientId, row.ClientName, row.Module, row.Scopes);
+        // La zona de «Mi cuenta» solo sirve para formatear fechas; se valida con la misma regla que al guardarla y, si no sirve, se omite.
+        var timeZoneId = AccountTimeZones.TryNormalize(row.TimeZoneId, out var zone) ? zone : null;
+        return new AgentIdentity(row.GrantId, row.UserId, row.UserName, row.ClientId, row.ClientName, row.Module, row.Scopes, timeZoneId);
     }
 
     public async Task RecordActivityAsync(AgentActivityEntry entry, CancellationToken cancellationToken)
