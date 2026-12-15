@@ -9,29 +9,31 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { Badge, Button, type BadgeVariant } from "@/core/ui";
+import { Button } from "@/core/ui";
+import { useToolResult } from "../api/queries";
 import type { ToolPart, ToolStatus } from "../api/schemas";
+import { looksLikeJson } from "../state/resultView";
 import { argumentRows } from "../state/toolArguments";
 import { useAppName } from "../state/useAppName";
 import { strings } from "../strings";
+import { DataView } from "./DataView";
 
 const look: Record<
   ToolStatus,
-  { Icon: LucideIcon; tone: string; badge: BadgeVariant; spin?: true }
+  { Icon: LucideIcon; tone: string; spin?: true }
 > = {
   running: {
     Icon: LoaderCircle,
     tone: "text-accent-strong",
-    badge: "info",
     spin: true,
   },
-  ok: { Icon: CircleCheck, tone: "text-success", badge: "success" },
-  error: { Icon: CircleAlert, tone: "text-danger", badge: "danger" },
-  denied: { Icon: Ban, tone: "text-danger", badge: "danger" },
-  pending_confirmation: { Icon: Clock, tone: "text-warning", badge: "warning" },
-  rejected: { Icon: Ban, tone: "text-muted", badge: "neutral" },
-  expired: { Icon: Clock, tone: "text-muted", badge: "neutral" },
-  interrupted: { Icon: CircleAlert, tone: "text-warning", badge: "warning" },
+  ok: { Icon: CircleCheck, tone: "text-success" },
+  error: { Icon: CircleAlert, tone: "text-danger" },
+  denied: { Icon: Ban, tone: "text-danger" },
+  pending_confirmation: { Icon: Clock, tone: "text-warning" },
+  rejected: { Icon: Ban, tone: "text-muted" },
+  expired: { Icon: Clock, tone: "text-muted" },
+  interrupted: { Icon: CircleAlert, tone: "text-warning" },
 };
 
 /** Lista «dato → valor» con los argumentos de una herramienta, legible para quien no conoce los nombres técnicos. */
@@ -55,18 +57,58 @@ export function ArgumentList({ args }: { args: unknown }) {
 
 type Props = {
   part: ToolPart;
+  /** Conversación a la que pertenece; con ella se piden los datos guardados de la llamada. */
+  conversationId: string | null;
   onUndo: (toolCallId: string) => void;
   busy: boolean;
 };
 
-/** Qué hizo el asistente: herramienta en español, app, estado, resumen y, si se puede, «Deshacer». */
-export function ToolCard({ part, onUndo, busy }: Props) {
+/** Lo que se muestra como resumen: nunca un volcado de JSON (los pasos guardados antes de que el servidor dejara de volcarlo lo traen). */
+function readableSummary(summary: string | undefined): string | undefined {
+  const text = summary?.trim();
+  return text && !looksLikeJson(text) ? text : undefined;
+}
+
+function ResultSection({
+  conversationId,
+  toolCallId,
+}: {
+  conversationId: string | null;
+  toolCallId: string;
+}) {
+  const query = useToolResult(conversationId, toolCallId, true);
+  const t = strings.tool;
+  return (
+    <section className="flex flex-col gap-1.5">
+      <p className="text-xs font-medium text-muted">{t.obtained}</p>
+      {query.isPending ? (
+        <p role="status" className="text-sm text-muted">
+          {t.loadingData}
+        </p>
+      ) : query.isError ? (
+        <p className="text-sm text-muted">{t.dataUnavailable}</p>
+      ) : (
+        <DataView result={query.data.result} truncated={query.data.truncated} />
+      )}
+    </section>
+  );
+}
+
+/**
+ * Un paso del asistente en una línea: qué hizo, en qué app y cómo terminó. Los datos van colapsados detrás de «Ver datos»: lo que
+ * se pidió y lo que se obtuvo, ordenados (se piden al servidor solo al abrir). Si se puede, «Deshacer».
+ */
+export function ToolCard({ part, conversationId, onUndo, busy }: Props) {
   const [open, setOpen] = useState(false);
   const appName = useAppName();
-  const { Icon, tone, badge, spin } = look[part.status];
+  const { Icon, tone, spin } = look[part.status];
   const t = strings.tool;
   const detailsId = `tool-${part.toolCallId}`;
   const hasArguments = argumentRows(part.arguments).length > 0;
+  const hasResult =
+    (part.status === "ok" || part.status === "error") &&
+    conversationId !== null;
+  const canOpen = hasArguments || hasResult;
   const canUndo = part.undoAvailable && part.status === "ok";
   const resolved =
     part.status === "rejected"
@@ -74,65 +116,89 @@ export function ToolCard({ part, onUndo, busy }: Props) {
       : part.status === "expired"
         ? strings.confirm.expired
         : undefined;
+  const summary = resolved ?? readableSummary(part.summary);
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-3">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <div className="rounded-xl border border-line bg-surface">
+      <div className="flex items-center gap-2 py-0.5 pr-1 pl-3">
         <Icon
           aria-hidden="true"
-          className={`size-5 ${tone} ${spin ? "animate-spin motion-reduce:animate-none" : ""}`}
+          className={`size-5 shrink-0 ${tone} ${spin ? "animate-spin motion-reduce:animate-none" : ""}`}
         />
-        <span className="min-w-0 flex-1 font-medium break-words text-fg">
-          {part.label}
-        </span>
-        <Badge variant="neutral">{appName(part.module)}</Badge>
-        <Badge variant={badge}>{t.status[part.status]}</Badge>
+        <div className="min-w-0 flex-1 py-1.5">
+          <p className="text-sm font-medium break-words text-fg">
+            {part.label}
+          </p>
+          <p className="text-xs text-muted">
+            {appName(part.module)}
+            {part.status === "ok" ? (
+              <span className="sr-only">{t.status.ok}</span>
+            ) : (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span>{t.status[part.status]}</span>
+              </>
+            )}
+          </p>
+        </div>
+        {canOpen ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={detailsId}
+            onClick={() => setOpen((value) => !value)}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-accent-strong focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
+          >
+            {open ? t.hideDetails : t.showDetails}
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+            />
+          </button>
+        ) : null}
       </div>
-      {part.summary || resolved ? (
-        <p className="mt-2 text-sm break-words text-fg-secondary">
-          {resolved ?? part.summary}
+      {summary ? (
+        <p className="line-clamp-2 pr-3 pb-2 pl-10 text-xs break-words text-fg-secondary">
+          {summary}
         </p>
       ) : null}
       {part.undo ? (
         <p
           role="status"
-          className={`mt-2 text-sm ${part.undo.state === "failed" ? "text-danger" : "text-fg-secondary"}`}
+          className={`pr-3 pb-2 pl-10 text-sm ${part.undo.state === "failed" ? "text-danger" : "text-fg-secondary"}`}
         >
           {part.undo.state === "working" ? t.undoing : part.undo.text}
         </p>
       ) : null}
-      {hasArguments || canUndo ? (
-        <div className="mt-1 flex flex-wrap items-center gap-1">
-          {hasArguments ? (
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={detailsId}
-              onClick={() => setOpen((value) => !value)}
-              className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-accent-strong focus-visible:ring-3 focus-visible:ring-accent-strong/45 focus-visible:outline-none"
-            >
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
-              />
-              {open ? t.hideDetails : t.showDetails}
-            </button>
-          ) : null}
-          {canUndo ? (
-            <Button
-              variant="tonal"
-              disabled={busy}
-              onClick={() => onUndo(part.toolCallId)}
-            >
-              <Undo2 aria-hidden="true" className="size-4" />
-              {t.undo}
-            </Button>
-          ) : null}
+      {canUndo ? (
+        <div className="pr-3 pb-2 pl-10">
+          <Button
+            variant="tonal"
+            disabled={busy}
+            onClick={() => onUndo(part.toolCallId)}
+          >
+            <Undo2 aria-hidden="true" className="size-4" />
+            {t.undo}
+          </Button>
         </div>
       ) : null}
-      {open && hasArguments ? (
-        <div id={detailsId} className="mt-1 rounded-lg bg-surface-sunken p-3">
-          <ArgumentList args={part.arguments} />
+      {open && canOpen ? (
+        <div
+          id={detailsId}
+          className="mx-2 mb-2 flex flex-col gap-3 rounded-lg bg-surface-sunken p-3"
+        >
+          {hasArguments ? (
+            <section className="flex flex-col gap-1.5">
+              <p className="text-xs font-medium text-muted">{t.requested}</p>
+              <ArgumentList args={part.arguments} />
+            </section>
+          ) : null}
+          {hasResult ? (
+            <ResultSection
+              conversationId={conversationId}
+              toolCallId={part.toolCallId}
+            />
+          ) : null}
         </div>
       ) : null}
     </div>

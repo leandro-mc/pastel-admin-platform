@@ -5,6 +5,7 @@ import type { ConversationDetail, Settings } from "../api/schemas";
 import { ALL_SCOPE } from "../paths";
 import { lastAssistantText } from "../state/chatMessages";
 import { useChatStream } from "../state/useChatStream";
+import { useKeyboardInset } from "../state/useKeyboardInset";
 import { useStickToBottom } from "../state/useStickToBottom";
 import { strings } from "../strings";
 import { ChatHeader } from "./ChatHeader";
@@ -59,6 +60,10 @@ export function ChatSession({
     ),
   );
   const scroll = useStickToBottom(state.messages);
+  // Al abrir o cerrar el teclado cambia el espacio visible: si estaba al final, sigue al final.
+  const { keep } = scroll;
+  const onKeyboard = useCallback(() => requestAnimationFrame(keep), [keep]);
+  const keyboard = useKeyboardInset(onKeyboard);
   const streaming = state.phase === "streaming";
   const configured = settings?.configured !== false;
 
@@ -136,6 +141,7 @@ export function ChatSession({
               <MessageView
                 key={message.key}
                 message={message}
+                conversationId={conversationId}
                 locked={streaming}
                 known={known.current}
                 onDecide={chat.decide}
@@ -149,10 +155,18 @@ export function ChatSession({
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <div className="sticky bottom-[calc(var(--shell-bottomnav-height)+env(safe-area-inset-bottom))] z-20 -mx-1 flex flex-col gap-2 bg-app px-1 pt-2 pb-2 lg:bottom-0">
+      {/* Pegado abajo: sobre la barra inferior del shell o, con el teclado del móvil abierto, justo sobre el teclado (que tapa esa barra). */}
+      <div
+        className="sticky bottom-[calc(var(--shell-bottomnav-height)+env(safe-area-inset-bottom))] z-20 -mx-1 bg-app px-1 pt-2 pb-2 lg:bottom-0"
+        style={keyboard.covered ? { bottom: keyboard.gap } : undefined}
+      >
         {scroll.away ? (
-          <div className="flex justify-center">
-            <Button variant="secondary" onClick={() => scroll.toEnd(true)}>
+          <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center pb-2">
+            <Button
+              variant="secondary"
+              className="pointer-events-auto shadow-sm"
+              onClick={() => scroll.toEnd(true)}
+            >
               <ArrowDown aria-hidden="true" className="size-4" />
               {strings.thread.toEnd}
             </Button>
@@ -167,6 +181,7 @@ export function ChatSession({
             streaming={streaming}
             provider={providerLabel(settings)}
             inputRef={input}
+            compact={keyboard.covered || keyboard.short}
           />
         ) : null}
       </div>
