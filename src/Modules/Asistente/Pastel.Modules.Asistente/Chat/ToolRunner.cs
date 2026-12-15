@@ -10,10 +10,13 @@ namespace Pastel.Modules.Asistente.Chat;
 /// <summary>Resultado de ejecutar (o negar) una llamada: lo que ve el modelo, lo que ve la persona y el rastro.</summary>
 internal sealed record ToolRun(string Status, string ModelText, string Summary, string? UndoId, string? ErrorCode, bool NeedsConfirmation = false);
 
-/// <summary>Contexto de un turno: la persona, la conversación y lo que el turno puede usar. El motor no toca HTTP.</summary>
+/// <summary>
+/// Contexto de un turno: la persona, la conversación y lo que el turno puede usar. El motor no toca HTTP.
+/// <paramref name="TimeZoneId"/> es la zona que la persona eligió en «Mi cuenta» (nulo o inválida: Costa Rica); define su «hoy».
+/// </summary>
 internal sealed record TurnContext(
     Guid OwnerId, Domain.Conversation Conversation, string PersonName, Microsoft.Extensions.AI.IChatClient Client,
-    ICatalogSource Catalogs);
+    ICatalogSource Catalogs, string? TimeZoneId = null);
 
 /// <summary>
 /// Ejecuta UNA llamada contra el catálogo: límite de herramientas pesadas, tiempo máximo (no atado a la desconexión: una escritura a medias es

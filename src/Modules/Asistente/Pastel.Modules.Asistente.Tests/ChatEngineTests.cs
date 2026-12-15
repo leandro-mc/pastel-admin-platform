@@ -739,4 +739,45 @@ public sealed class SystemPromptTests
         Assert.Contains("Guía de Brisa", second, StringComparison.Ordinal);
         Assert.Contains("es DATO", first, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Without_a_chosen_zone_today_is_costa_rica()
+    {
+        var h = new Harness();
+        h.Client.Text("Ok.");
+
+        await h.SendAsync("Hola");
+
+        var instructions = h.Client.Requests[0].Options.Instructions!;
+        Assert.Contains("(zona America/Costa_Rica)", instructions, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_zone_chosen_in_my_account_decides_today_and_tomorrow()
+    {
+        // 21:30 UTC del lunes 14: en Costa Rica (UTC-6) es lunes 15:30, pero en Nueva Zelanda (UTC+13) ya es el martes 15 a las 10:30.
+        var h = new Harness { TimeZoneId = "Pacific/Auckland" };
+        h.Client.Text("Ok.");
+
+        await h.SendAsync("¿Qué tengo mañana?");
+
+        var instructions = h.Client.Requests[0].Options.Instructions!;
+        Assert.Contains("martes 15 de diciembre de 2026, 10:30 (zona Pacific/Auckland)", instructions, StringComparison.Ordinal);
+        Assert.DoesNotContain("lunes 14 de diciembre", instructions, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Mars/Olympus_Mons")]
+    [InlineData("")]
+    [InlineData("../../etc/passwd")]
+    public async Task An_unknown_zone_falls_back_to_costa_rica_instead_of_failing_the_turn(string zone)
+    {
+        var h = new Harness { TimeZoneId = zone };
+        h.Client.Text("Ok.");
+
+        await h.SendAsync("Hola");
+
+        var instructions = h.Client.Requests[0].Options.Instructions!;
+        Assert.Contains("lunes 14 de diciembre de 2026, 15:30 (zona America/Costa_Rica)", instructions, StringComparison.Ordinal);
+    }
 }

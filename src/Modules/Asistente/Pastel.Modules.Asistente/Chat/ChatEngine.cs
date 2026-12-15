@@ -53,7 +53,6 @@ internal sealed class ChatEngine(
     IChatStore store, ToolRunner tools, IClock clock, IOptions<AsistenteOptions> options, ILogger<ChatEngine> logger)
 {
     private const int TitleChars = 60;
-    private static readonly TimeZoneInfo CostaRica = ResolveZone();
 
     // ───────────────────────────── Turno nuevo ─────────────────────────────
 
@@ -503,8 +502,8 @@ internal sealed class ChatEngine(
 
     private PromptInput PromptFor(TurnContext ctx, StepPlan plan)
     {
-        var local = TimeZoneInfo.ConvertTime(clock.UtcNow, CostaRica);
-        return new PromptInput(ctx.PersonName, local, "America/Costa_Rica", ctx.Conversation.Scope, plan.Accessible, plan.Active, plan.CanLoadApps);
+        var (local, zoneId) = PersonTime.Now(clock.UtcNow, ctx.TimeZoneId);
+        return new PromptInput(ctx.PersonName, local, zoneId, ctx.Conversation.Scope, plan.Accessible, plan.Active, plan.CanLoadApps);
     }
 
     public static string Hash(string argumentsJson) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(argumentsJson)));
@@ -527,18 +526,6 @@ internal sealed class ChatEngine(
         catch (JsonException)
         {
             return [];
-        }
-    }
-
-    private static TimeZoneInfo ResolveZone()
-    {
-        try
-        {
-            return TimeZoneInfo.FindSystemTimeZoneById("America/Costa_Rica");
-        }
-        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
-        {
-            return TimeZoneInfo.CreateCustomTimeZone("America/Costa_Rica", TimeSpan.FromHours(-6), "Costa Rica", "Costa Rica");
         }
     }
 }
