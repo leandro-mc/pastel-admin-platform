@@ -28,6 +28,7 @@ import type {
 } from "../../api/schemas";
 import { Chip } from "../../components/Chip";
 import { contentTypeLabels } from "../../components/ContentTypeBadge";
+import { DeleteArticle } from "../../components/DeleteArticle";
 import { EditorialShell } from "../../components/EditorialShell";
 import { LoadError, LoadingState } from "../../components/Feedback";
 import { LeaveGuard } from "../../components/LeaveGuard";
@@ -702,6 +703,17 @@ function ArticleEditor({
           ) : null}
 
           {existing ? <StatusPanel existing={existing} dirty={dirty} /> : null}
+          {existing ? (
+            <DeleteArticle
+              article={existing}
+              // La pieza ya no existe: los cambios sin guardar no importan y no se pregunta por ellos.
+              onDeleted={() =>
+                leaveFreely(
+                  () => void navigate(agoraPaths.editorial, { replace: true }),
+                )
+              }
+            />
+          ) : null}
         </aside>
 
         <div className="flex flex-col gap-2 lg:col-span-2">
