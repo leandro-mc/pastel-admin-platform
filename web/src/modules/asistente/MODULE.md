@@ -4,11 +4,11 @@ Código `asistente` · API `/api/asistente`. Producto: `docs/modules/ASISTENTE.m
 
 ## Rutas y entrada en las demás apps
 
-| Ruta | Pantalla | Alcance (`scope`) |
-|---|---|---|
-| `/asistente` | `AssistantPage`: lista de conversaciones + chat | `all` (todas las apps) |
-| `/asistente/ajustes` | `SettingsPage`: proveedor, modelo y clave | — |
-| `/<app>/asistente` | `AppAssistantPage` (la monta el shell) | el código de la app, de `useModuleScope()` |
+| Ruta                 | Pantalla                                        | Alcance (`scope`)                          |
+| -------------------- | ----------------------------------------------- | ------------------------------------------ |
+| `/asistente`         | `AssistantPage`: lista de conversaciones + chat | `all` (todas las apps)                     |
+| `/asistente/ajustes` | `SettingsPage`: proveedor, modelo y clave       | —                                          |
+| `/<app>/asistente`   | `AppAssistantPage` (la monta el shell)          | el código de la app, de `useModuleScope()` |
 
 - `manifest.ts`: `access: "permission"`, `requiredPermission: "asistente.access"`, icono `MessageSquareText`. Su `appEntry` (`ModuleAppEntry`, `@/core/modules/types`) es lo que la plataforma monta en cada app: ruta reservada `asistente` (`app/router.tsx`, `appEntryRoute`) y **primer ítem del menú** (`app/shell/appEntry.ts`: `appEntryNavItem`, `composeMenu`). Solo aparece si el módulo existe en el manifiesto generado **y** la persona tiene `asistente.access`; no se agrega a sí mismo ni a Workspace (`identity`). El shell nunca importa este módulo: al borrar la carpeta todo sigue compilando y el ítem desaparece.
 - Dentro de `/<app>/asistente` el chat hereda la paleta de la app (`data-module`); el módulo no define colores propios.
@@ -16,13 +16,13 @@ Código `asistente` · API `/api/asistente`. Producto: `docs/modules/ASISTENTE.m
 
 ## Mapa
 
-| Carpeta | Contenido |
-|---|---|
-| `api/` | `schemas.ts` (zod en el borde; tolera partes desconocidas), `queries.ts`, `mutations.ts`, `keys.ts`, `sse.ts` (`SseParser`, `readSse`), `events.ts` (`parseChatEvent`) |
-| `state/` | `chatReducer.ts` (puro e inmutable), `useChatStream.ts`, `chatMessages.ts`, `errors.ts` (código → mensaje), `useStickToBottom.ts`, `toolArguments.ts` |
-| `markdown/` | `blocks.ts` + `inline.ts` → elementos React (sin `dangerouslySetInnerHTML`), `Markdown.tsx` |
-| `components/` | `ChatWorkspace` (lista + panel), `ChatPane` → `ChatSession` (hilo, avisos, composer), `MessageView`, `ToolCard`, `ConfirmCard`, `Composer`, `EmptyChat`, `ConversationList`, `ChatHeader`, `SettingsForm` |
-| `strings.ts` · `paths.ts` | Todos los textos (español, tuteo) · rutas y constantes |
+| Carpeta                   | Contenido                                                                                                                                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api/`                    | `schemas.ts` (zod en el borde; tolera partes desconocidas), `queries.ts`, `mutations.ts`, `keys.ts`, `sse.ts` (`SseParser`, `readSse`), `events.ts` (`parseChatEvent`)                                                 |
+| `state/`                  | `chatReducer.ts` (puro e inmutable), `useChatStream.ts`, `chatMessages.ts`, `errors.ts` (código → mensaje), `useStickToBottom.ts`, `useKeyboardInset.ts`, `toolArguments.ts`, `resultView.ts`                          |
+| `markdown/`               | `blocks.ts` + `inline.ts` → elementos React (sin `dangerouslySetInnerHTML`), `Markdown.tsx`                                                                                                                            |
+| `components/`             | `ChatWorkspace` (lista + panel), `ChatPane` → `ChatSession` (hilo, avisos, composer), `MessageView`, `ToolCard` + `DataView`, `ConfirmCard`, `Composer`, `EmptyChat`, `ConversationList`, `ChatHeader`, `SettingsForm` |
+| `strings.ts` · `paths.ts` | Todos los textos (español, tuteo) · rutas y constantes                                                                                                                                                                 |
 
 ## Flujo del chat
 
@@ -35,11 +35,12 @@ Código `asistente` · API `/api/asistente`. Producto: `docs/modules/ASISTENTE.m
 ## Piezas con reglas propias
 
 - **Confirmación** (`ConfirmCard`): tarjeta `role="group"` con los datos legibles de lo que se va a ejecutar, Cancelar → Confirmar (Escape = Cancelar), foco al aparecer en vivo (no en las que ya estaban al recargar) y aviso por `aria-live`. Sobrevive a recargar porque sale de `GET /conversations/{id}`. Estados: pendiente, vencida (`expiresAt` o `expired`), rechazada, ejecutada. Aprobar/rechazar llama a `POST …/actions/{actionId}/decision` y lee su flujo SSE.
+- **Pasos** (`ToolCard`): una fila por paso (ícono de estado, nombre, app y estado si no es «Listo»); los pasos seguidos se agrupan. Nunca se muestra JSON: el resumen que parezca JSON (conversaciones guardadas antes) se oculta. «Ver datos» abre, colapsado por defecto, lo pedido (`argumentRows`) y lo obtenido, que se pide solo al abrir (`GET …/tool-calls/{id}`, `useToolResult`) y `DataView` ordena: etiquetas en español, listas de objetos en tarjetas de 5 en 5, fechas locales, Sí/No; un JSON recortado se recompone hasta su último valor completo y avisa; el texto libre se muestra como texto.
 - **Deshacer** (`ToolCard`): botón cuando `undoAvailable` y el estado es `ok`; `POST …/tool-calls/{id}/undo` (un solo uso).
 - **Markdown seguro**: bloques (párrafo, título, listas anidadas, cita, código, tabla, regla) e incisos (negrita, cursiva, código, enlace). Los enlaces solo `https:` sin credenciales, con `rel="noopener noreferrer"` y el host real visible si el texto difiere. Todo lo demás se muestra como texto. Los mensajes de la persona son texto plano.
 - **Clave de solo escritura** (`SettingsForm`): campo `password`, `autocomplete="off"`, siempre vacío; solo se muestra «Clave guardada». Vacía al guardar = se conserva la guardada; al cambiar de proveedor se exige una nueva. «Probar clave y cargar modelos» llena la lista (`datalist`) sin impedir escribir otro modelo. Borrar la clave pide confirmación.
 - **Errores**: `errors.ts` traduce el código del contrato (`asistente.not_configured` → enlace a Ajustes, `rate_limited`, errores del proveedor) a un mensaje; nunca se muestra el cuerpo del proveedor. El borrador no se pierde al fallar.
-- **Desplazamiento**: la página es la que se desplaza (DESIGN §9.4.8, sin contenedores con scroll propio); el composer es `sticky` sobre la barra inferior. Autoscroll al final solo si la persona no se alejó del final; «Ir al final» aparece si lo hizo.
+- **Desplazamiento**: la página es la que se desplaza (DESIGN §9.4.8, sin contenedores con scroll propio); el composer es `sticky` sobre la barra inferior; con el teclado del móvil abierto (`useKeyboardInset`: el teclado solo achica el viewport visual) sube justo sobre el teclado y se compacta, y se mantiene el final a la vista. «Ir al final» flota sobre el composer sin cambiarle la altura. Autoscroll al final solo si la persona no se alejó del final; «Ir al final» aparece si lo hizo.
 
 ## Diseño y accesibilidad
 

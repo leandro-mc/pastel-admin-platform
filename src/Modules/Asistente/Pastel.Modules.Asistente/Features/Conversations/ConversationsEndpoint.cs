@@ -20,6 +20,7 @@ internal static class ConversationsEndpoint
         Messages.MessagesEndpoint.Map(conversations);
         Actions.ActionsEndpoint.Map(conversations);
         Undo.UndoEndpoint.Map(conversations);
+        ToolCalls.ToolResultEndpoint.Map(conversations);
     }
 
     private static async Task<IResult> ListAsync(

@@ -4,6 +4,7 @@ using Pastel.Modules.Asistente.Chat;
 using Pastel.Modules.Asistente.Features.Conversations;
 using Pastel.Modules.Asistente.Features.Actions;
 using Pastel.Modules.Asistente.Features.Messages;
+using Pastel.Modules.Asistente.Features.ToolCalls;
 using Pastel.Modules.Asistente.Features.Undo;
 using Pastel.Modules.Asistente.Features.Settings;
 
@@ -26,6 +27,7 @@ internal static class AsistenteEndpoints
         services.AddScoped<MessagesHandler>();
         services.AddScoped<ActionsHandler>();
         services.AddScoped<UndoHandler>();
+        services.AddScoped<ToolResultHandler>();
         return services;
     }
 

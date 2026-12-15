@@ -238,7 +238,7 @@ export function useChatStream({
           toolCallId,
           state: failed ? "failed" : "done",
           text:
-            result.text ??
+            result.text ||
             (failed ? strings.tool.undoFailed : strings.tool.undone),
         });
         const tool = tools.current.get(toolCallId);

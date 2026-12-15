@@ -1,4 +1,5 @@
 import { strings } from "../strings";
+import { humanizeKey } from "./resultView";
 
 export type ArgumentRow = { label: string; value: string };
 
@@ -27,7 +28,11 @@ function collect(value: unknown, path: string, rows: ArgumentRow[]): void {
     const entries = Object.entries(value);
     if (entries.length === 0 && path) rows.push({ label: path, value: "—" });
     for (const [key, inner] of entries)
-      collect(inner, path ? `${path} › ${key}` : key, rows);
+      collect(
+        inner,
+        path ? `${path} › ${humanizeKey(key)}` : humanizeKey(key),
+        rows,
+      );
     return;
   }
   rows.push({ label: path, value: scalar(value) });

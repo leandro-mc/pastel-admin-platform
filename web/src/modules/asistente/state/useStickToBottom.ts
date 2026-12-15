@@ -66,5 +66,11 @@ export function useStickToBottom(content: unknown) {
     pinned.current = true;
   }, []);
 
-  return { root, away, toEnd, follow };
+  /** Si seguía pegada al final, la vuelve a dejar ahí (p. ej. cuando el teclado del móvil achica el espacio visible). */
+  const keep = useCallback(() => {
+    if (pinned.current)
+      window.scrollTo({ top: document.documentElement.scrollHeight });
+  }, []);
+
+  return { root, away, toEnd, follow, keep };
 }
