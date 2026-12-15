@@ -7,6 +7,7 @@ import {
   conversationsPageSchema,
   scopesSchema,
   settingsSchema,
+  toolResultSchema,
 } from "./schemas";
 
 const BASE = "/api/asistente";
@@ -43,6 +44,26 @@ export function useConversation(id: string | null) {
     queryKey: asistenteKeys.conversation(id ?? ""),
     queryFn: ({ signal }) => fetchConversation(id!, signal),
     enabled: id !== null,
+  });
+}
+
+/** Resultado guardado de una llamada a herramienta; solo se pide cuando la persona abre «Ver datos». */
+export function useToolResult(
+  conversationId: string | null,
+  toolCallId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: asistenteKeys.toolResult(conversationId ?? "", toolCallId),
+    queryFn: ({ signal }) =>
+      api.get(
+        `${conversationPath(conversationId!)}/tool-calls/${encodeURIComponent(toolCallId)}`,
+        toolResultSchema,
+        { signal },
+      ),
+    enabled: enabled && conversationId !== null,
+    retry: false,
+    staleTime: Infinity,
   });
 }
 
