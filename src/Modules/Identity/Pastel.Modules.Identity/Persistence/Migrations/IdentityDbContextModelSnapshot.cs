@@ -65,6 +65,8 @@ namespace Pastel.Modules.Identity.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("At");
+
                     b.HasIndex("GrantId", "At");
 
                     b.ToTable("agent_activity", "identity");
@@ -408,6 +410,8 @@ namespace Pastel.Modules.Identity.Persistence.Migrations
 
                     b.HasIndex("TargetUserId");
 
+                    b.HasIndex("Action", "CreatedAt");
+
                     b.HasIndex("Module", "Action");
 
                     b.ToTable("audit_logs", "identity");
@@ -616,6 +620,10 @@ namespace Pastel.Modules.Identity.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("IX_refresh_tokens_ExpiresAt_active")
+                        .HasFilter("\"RevokedAt\" IS NULL");
 
                     b.HasIndex("TokenHash")
                         .IsUnique();

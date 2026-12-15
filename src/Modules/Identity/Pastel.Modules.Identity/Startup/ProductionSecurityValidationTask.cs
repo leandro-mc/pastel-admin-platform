@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Pastel.Modules.Identity.Security;
 using Pastel.Platform.Modules;
 
 namespace Pastel.Modules.Identity.Startup;
@@ -71,18 +72,5 @@ internal sealed class ProductionSecurityValidationTask(
         return Task.CompletedTask;
     }
 
-    private static bool IsExampleSecret(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return true;
-        }
-
-        return value.Contains("LOCAL-ONLY", StringComparison.OrdinalIgnoreCase)
-            || value.Contains("CHANGE_THIS", StringComparison.OrdinalIgnoreCase)
-            || value.Contains("DEV-ONLY", StringComparison.OrdinalIgnoreCase)
-            || value.Contains("EXAMPLE", StringComparison.OrdinalIgnoreCase)
-            || value.Contains("REPLACE_ME", StringComparison.OrdinalIgnoreCase)
-            || value.Contains("YOUR_SECRET", StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool IsExampleSecret(string? value) => ExampleSecrets.IsExample(value);
 }

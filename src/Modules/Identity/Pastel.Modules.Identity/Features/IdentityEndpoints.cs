@@ -32,7 +32,19 @@ using Pastel.Modules.Identity.Features.SetRolePermissions;
 using Pastel.Modules.Identity.Features.SetUserPermissions;
 using Pastel.Modules.Identity.Features.SetUserRoles;
 using Pastel.Modules.Identity.Features.UnblockUser;
+using Pastel.Modules.Identity.Features.ExportAudit;
+using Pastel.Modules.Identity.Features.GetAuditStats;
+using Pastel.Modules.Identity.Features.GetOverview;
+using Pastel.Modules.Identity.Features.GetSecurityPosture;
+using Pastel.Modules.Identity.Features.ListAgentGrants;
+using Pastel.Modules.Identity.Features.ListSecurityAccounts;
+using Pastel.Modules.Identity.Features.ListSessions;
+using Pastel.Modules.Identity.Features.RequirePasswordChange;
+using Pastel.Modules.Identity.Features.RevokeAgentGrant;
+using Pastel.Modules.Identity.Features.RevokeSession;
+using Pastel.Modules.Identity.Features.RevokeUserSessions;
 using Pastel.Modules.Identity.Security;
+using Pastel.Modules.Identity.Security.Posture;
 
 namespace Pastel.Modules.Identity.Features;
 
@@ -45,6 +57,9 @@ internal static class IdentityEndpoints
     public static IServiceCollection AddIdentityFeatures(this IServiceCollection services)
     {
         services.AddSingleton<SessionCookies>();
+        services.AddMemoryCache();
+        services.AddSingleton<SecuritySnapshotCache>();
+        services.AddSingleton<AuditExportThrottle>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<IPrivilegeGuard, PrivilegeGuard>();
         services.AddScoped<LoginHandler>();
@@ -65,6 +80,18 @@ internal static class IdentityEndpoints
         services.AddScoped<CreateRoleHandler>();
         services.AddScoped<SetRolePermissionsHandler>();
         services.AddScoped<ListAuditHandler>();
+        services.AddScoped<ExportAuditHandler>();
+        services.AddScoped<GetAuditStatsHandler>();
+        services.AddScoped<GetOverviewHandler>();
+        services.AddScoped<GetSecurityPostureHandler>();
+        services.AddScoped<ListSessionsHandler>();
+        services.AddScoped<RevokeSessionHandler>();
+        services.AddScoped<RevokeUserSessionsHandler>();
+        services.AddScoped<ListAgentGrantsHandler>();
+        services.AddScoped<RevokeAgentGrantHandler>();
+        services.AddScoped<ListSecurityAccountsHandler>();
+        services.AddScoped<RequirePasswordChangeHandler>();
+        services.AddScoped<PostureService>();
         services.AddScoped<SelfServiceApps>();
         services.AddScoped<MyAppsHandler>();
         services.AddScoped<AppAccessHandler>();
@@ -111,7 +138,21 @@ internal static class IdentityEndpoints
         ListModulesEndpoint.Map(modules);
         SetModuleEnabledEndpoint.Map(modules);
 
-        ListAuditEndpoint.Map(apiRoot.MapGroup("/admin/audit"));
+        var audit = apiRoot.MapGroup("/admin/audit");
+        ListAuditEndpoint.Map(audit);
+        ExportAuditEndpoint.Map(audit);
+        GetAuditStatsEndpoint.Map(audit);
+
+        GetOverviewEndpoint.Map(apiRoot.MapGroup("/admin"));
+        var security = apiRoot.MapGroup("/admin/security");
+        GetSecurityPostureEndpoint.Map(security);
+        ListSessionsEndpoint.Map(security);
+        RevokeSessionEndpoint.Map(security);
+        RevokeUserSessionsEndpoint.Map(security);
+        ListAgentGrantsEndpoint.Map(security);
+        RevokeAgentGrantEndpoint.Map(security);
+        ListSecurityAccountsEndpoint.Map(security);
+        RequirePasswordChangeEndpoint.Map(security);
 
         ListDeveloperRolesEndpoint.Map(apiRoot.MapGroup("/admin/developer"));
     }
