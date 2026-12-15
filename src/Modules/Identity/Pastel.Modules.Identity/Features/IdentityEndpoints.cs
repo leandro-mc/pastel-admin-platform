@@ -2,10 +2,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Pastel.Modules.Identity.Features.BlockUser;
+using Pastel.Modules.Identity.Features.ChangeEmail;
 using Pastel.Modules.Identity.Features.ChangePassword;
 using Pastel.Modules.Identity.Features.CreateRole;
 using Pastel.Modules.Identity.Features.CreateUser;
 using Pastel.Modules.Identity.Features.ForgotPassword;
+using Pastel.Modules.Identity.Features.GetAccount;
 using Pastel.Modules.Identity.Features.GetCsrfToken;
 using Pastel.Modules.Identity.Features.GetCurrentUser;
 using Pastel.Modules.Identity.Features.GetAuthOptions;
@@ -32,7 +34,21 @@ using Pastel.Modules.Identity.Features.SetRolePermissions;
 using Pastel.Modules.Identity.Features.SetUserPermissions;
 using Pastel.Modules.Identity.Features.SetUserRoles;
 using Pastel.Modules.Identity.Features.UnblockUser;
+using Pastel.Modules.Identity.Features.UpdateProfile;
+using Pastel.Modules.Identity.Common;
+using Pastel.Modules.Identity.Features.ExportAudit;
+using Pastel.Modules.Identity.Features.GetAuditStats;
+using Pastel.Modules.Identity.Features.GetOverview;
+using Pastel.Modules.Identity.Features.GetSecurityPosture;
+using Pastel.Modules.Identity.Features.ListAgentGrants;
+using Pastel.Modules.Identity.Features.ListSecurityAccounts;
+using Pastel.Modules.Identity.Features.ListSessions;
+using Pastel.Modules.Identity.Features.RequirePasswordChange;
+using Pastel.Modules.Identity.Features.RevokeAgentGrant;
+using Pastel.Modules.Identity.Features.RevokeSession;
+using Pastel.Modules.Identity.Features.RevokeUserSessions;
 using Pastel.Modules.Identity.Security;
+using Pastel.Modules.Identity.Security.Posture;
 
 namespace Pastel.Modules.Identity.Features;
 
@@ -45,6 +61,9 @@ internal static class IdentityEndpoints
     public static IServiceCollection AddIdentityFeatures(this IServiceCollection services)
     {
         services.AddSingleton<SessionCookies>();
+        services.AddMemoryCache();
+        services.AddSingleton<SecuritySnapshotCache>();
+        services.AddSingleton<AuditExportThrottle>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<IPrivilegeGuard, PrivilegeGuard>();
         services.AddScoped<LoginHandler>();
@@ -52,6 +71,12 @@ internal static class IdentityEndpoints
         services.AddScoped<RefreshHandler>();
         services.AddScoped<LogoutHandler>();
         services.AddScoped<ChangePasswordHandler>();
+        services.AddScoped<UpdateProfileHandler>();
+        services.AddScoped<RequestEmailChangeHandler>();
+        services.AddScoped<ConfirmEmailChangeHandler>();
+        services.AddScoped<EmailChangePolicy>();
+        services.AddScoped<Reauthentication>();
+        services.AddScoped<AccountViewFactory>();
         services.AddScoped<ForgotPasswordHandler>();
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<GoogleCompleteHandler>();
@@ -65,6 +90,18 @@ internal static class IdentityEndpoints
         services.AddScoped<CreateRoleHandler>();
         services.AddScoped<SetRolePermissionsHandler>();
         services.AddScoped<ListAuditHandler>();
+        services.AddScoped<ExportAuditHandler>();
+        services.AddScoped<GetAuditStatsHandler>();
+        services.AddScoped<GetOverviewHandler>();
+        services.AddScoped<GetSecurityPostureHandler>();
+        services.AddScoped<ListSessionsHandler>();
+        services.AddScoped<RevokeSessionHandler>();
+        services.AddScoped<RevokeUserSessionsHandler>();
+        services.AddScoped<ListAgentGrantsHandler>();
+        services.AddScoped<RevokeAgentGrantHandler>();
+        services.AddScoped<ListSecurityAccountsHandler>();
+        services.AddScoped<RequirePasswordChangeHandler>();
+        services.AddScoped<PostureService>();
         services.AddScoped<SelfServiceApps>();
         services.AddScoped<MyAppsHandler>();
         services.AddScoped<AppAccessHandler>();
@@ -83,6 +120,10 @@ internal static class IdentityEndpoints
         GetCurrentUserEndpoint.Map(auth);
         MyAppsEndpoint.Map(auth);
         ChangePasswordEndpoint.Map(auth);
+        GetAccountEndpoint.Map(auth);
+        UpdateProfileEndpoint.Map(auth);
+        RequestEmailChangeEndpoint.Map(auth);
+        ConfirmEmailChangeEndpoint.Map(auth);
         ForgotPasswordEndpoint.Map(auth);
         ResetPasswordEndpoint.Map(auth);
         GoogleStartEndpoint.Map(auth);
@@ -111,8 +152,24 @@ internal static class IdentityEndpoints
         ListModulesEndpoint.Map(modules);
         SetModuleEnabledEndpoint.Map(modules);
 
-        ListAuditEndpoint.Map(apiRoot.MapGroup("/admin/audit"));
+        var audit = apiRoot.MapGroup("/admin/audit");
+        ListAuditEndpoint.Map(audit);
+        ExportAuditEndpoint.Map(audit);
+        GetAuditStatsEndpoint.Map(audit);
+
+        GetOverviewEndpoint.Map(apiRoot.MapGroup("/admin"));
+        var security = apiRoot.MapGroup("/admin/security");
+        GetSecurityPostureEndpoint.Map(security);
+        ListSessionsEndpoint.Map(security);
+        RevokeSessionEndpoint.Map(security);
+        RevokeUserSessionsEndpoint.Map(security);
+        ListAgentGrantsEndpoint.Map(security);
+        RevokeAgentGrantEndpoint.Map(security);
+        ListSecurityAccountsEndpoint.Map(security);
+        RequirePasswordChangeEndpoint.Map(security);
 
         ListDeveloperRolesEndpoint.Map(apiRoot.MapGroup("/admin/developer"));
+
+        OperationsEndpoints.Map(apiRoot);
     }
 }

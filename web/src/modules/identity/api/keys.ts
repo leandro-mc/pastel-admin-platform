@@ -15,6 +15,12 @@ export type AuditFilters = {
   targetUserId: string;
   from: string;
   to: string;
+  /** Grupo de acciones del servidor (`access`, `session`, `admin`, `privilege`, `agents`). */
+  category?: string;
+  /** Gravedad mínima (`medium`, `high`, `critical`). */
+  severity?: string;
+  /** Oculta las renovaciones de sesión, que se repiten solas. */
+  hideRoutine?: boolean;
 };
 
 /** Claves de TanStack Query de Identity. Invalidar `identityKeys.all` refresca todo el módulo. */
@@ -28,6 +34,7 @@ export const identityKeys = {
   roles: ["identity", "roles"] as const,
   permissions: ["identity", "permissions"] as const,
   modules: ["identity", "modules"] as const,
+  account: ["identity", "account"] as const,
   audit: (filters: AuditFilters) => ["identity", "audit", filters] as const,
 };
 

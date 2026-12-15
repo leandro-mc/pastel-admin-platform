@@ -29,4 +29,4 @@ internal sealed record DeveloperRolesResponse(string App, IReadOnlyList<string> 
 
 internal sealed record AuditEntry(
     long Id, Guid? ActorUserId, string? ActorEmail, Guid? TargetUserId, string Action, string Module,
-    string? Target, string? DetailsJson, string? IpAddress, string? TraceId, DateTimeOffset CreatedAt);
+    string? Target, string? DetailsJson, string? IpAddress, string? TraceId, DateTimeOffset CreatedAt, string Severity = "low");

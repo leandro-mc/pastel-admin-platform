@@ -55,8 +55,35 @@ jobs:
           echo "web=$web" >> "$GITHUB_OUTPUT"
           echo "Desplegar API: $api · Desplegar web: $web"
 
-  api:
+  # El respaldo previo comparte el grupo `backup` con el flujo Backup (docs/OPERATIONS.md §8): nunca corren a la vez. Va antes que `api`,
+  # que no avisa a Render hasta que este termine bien (si falla, no se migra).
+  backup:
     needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: backup
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts
+      - name: Respaldo cifrado antes de migrar
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          ./scripts/install-age.sh
+          ./scripts/backup-db.sh pre-deploy
+
+  api:
+    needs: [changes, backup]
     if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -81,16 +108,6 @@ jobs:
           docker push "$repo:$GITHUB_SHA"
           docker push "$repo:latest"
           echo "ref=$repo:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-      - name: Respaldo cifrado antes de migrar
-        shell: bash
-        env:
-          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
-          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
-          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
-          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
-        run: |
-          ./scripts/install-age.sh
-          ./scripts/backup-db.sh pre-deploy
       - name: Desplegar en Render
         id: render
         shell: bash

@@ -68,7 +68,9 @@ export default function Shell() {
     ? (allModules.find((m) => matchesPath(pathname, m.basePath)) ?? null)
     : null;
   const isGlobalAccountRoute =
-    pathname === routes.account || pathname === routes.password;
+    pathname === routes.account ||
+    pathname === routes.password ||
+    pathname === routes.accountEmail;
   const accountFallback = isGlobalAccountRoute
     ? (available.find((m) => m.basePath === rememberedAppPath) ??
       available.find((m) => m.code === "agora") ??

@@ -1,5 +1,9 @@
 import {
+  DatabaseBackup,
+  HardDrive,
+  LayoutDashboard,
   LayoutGrid,
+  LockKeyhole,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -14,14 +18,17 @@ import {
   settingsPaths,
   termsPath,
 } from "./paths";
+import { operationsStrings } from "./settings/operationsStrings";
+import { securityStrings } from "./settings/securityStrings";
 import { settingsStrings } from "./settings/strings";
 import { identityStrings } from "./strings";
 
 const tabs = settingsStrings.tabs;
+const operationsTabs = operationsStrings.tabs;
 
 /**
  * Módulo de plataforma Identity: Configuración (`/configuracion/*`) y las pantallas de acceso que usa todo el shell
- * (`/ingresar`, `/cuenta`, `/cuenta/contrasena`). Siempre se incluye en el paquete.
+ * (`/ingresar`, `/cuenta`, `/cuenta/contrasena`, `/cuenta/correo`). Siempre se incluye en el paquete.
  */
 export default {
   code: "identity",
@@ -36,6 +43,12 @@ export default {
   // Solo cuentas con el permiso explícito de Workspace entran al espacio global; cada pestaña exige el suyo.
   requiredAnyPermission: [identityPermissions.workspaceAccess],
   nav: [
+    {
+      label: securityStrings.nav.overview,
+      to: "",
+      icon: LayoutDashboard,
+      requiredPermission: identityPermissions.overviewRead,
+    },
     {
       label: tabs.users,
       to: "usuarios",
@@ -58,14 +71,32 @@ export default {
       requiredPermission: identityPermissions.modulesRead,
     },
     {
+      label: securityStrings.nav.security,
+      to: "seguridad",
+      icon: LockKeyhole,
+      requiredPermission: identityPermissions.securityRead,
+    },
+    {
       label: tabs.audit,
       to: "auditoria",
       icon: ScrollText,
       requiredPermission: identityPermissions.auditRead,
     },
+    {
+      label: operationsTabs.backups,
+      to: "respaldos",
+      icon: DatabaseBackup,
+      requiredPermission: identityPermissions.backupsRead,
+    },
+    {
+      label: operationsTabs.storage,
+      to: "almacenamiento",
+      icon: HardDrive,
+      requiredPermission: identityPermissions.storageRead,
+    },
   ],
   routes: [
-    { index: true, lazy: () => import("./settings/SettingsIndex") },
+    { index: true, lazy: () => import("./settings/OverviewPage") },
     {
       path: "usuarios",
       crumb: tabs.users,
@@ -85,6 +116,36 @@ export default {
       path: "auditoria",
       crumb: tabs.audit,
       lazy: () => import("./settings/AuditPage"),
+    },
+    {
+      path: "seguridad",
+      crumb: securityStrings.nav.security,
+      lazy: () => import("./settings/PosturePage"),
+    },
+    {
+      path: "seguridad/sesiones",
+      crumb: securityStrings.nav.sessions,
+      lazy: () => import("./settings/SessionsPage"),
+    },
+    {
+      path: "seguridad/cuentas",
+      crumb: securityStrings.nav.accounts,
+      lazy: () => import("./settings/AccountsPage"),
+    },
+    {
+      path: "seguridad/agentes",
+      crumb: securityStrings.nav.agents,
+      lazy: () => import("./settings/AgentsSecurityPage"),
+    },
+    {
+      path: "respaldos",
+      crumb: operationsTabs.backups,
+      lazy: () => import("./settings/BackupsPage"),
+    },
+    {
+      path: "almacenamiento",
+      crumb: operationsTabs.storage,
+      lazy: () => import("./settings/StoragePage"),
     },
     {
       path: "accesos/usuario/:userId",
@@ -128,6 +189,11 @@ export default {
       path: routes.password,
       session: true,
       lazy: () => import("./pages/ChangePasswordPage"),
+    },
+    {
+      path: routes.accountEmail,
+      session: true,
+      lazy: () => import("./pages/ConfirmEmailPage"),
     },
     {
       path: routes.agents,

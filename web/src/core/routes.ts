@@ -5,6 +5,8 @@ export const routes = {
   account: "/cuenta",
   /** Ruta obligatoria mientras la contraseña sea temporal. */
   password: "/cuenta/contrasena",
+  /** Destino del enlace del correo que confirma un cambio de correo (`/cuenta/correo#<enlace>`). Requiere sesión. */
+  accountEmail: "/cuenta/correo",
   settings: "/configuracion",
   /** Agentes de IA (MCP): gestión y pantalla de aprobación que abre el asistente al conectarse. Requieren sesión. */
   agents: "/agentes",
