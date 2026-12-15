@@ -24,6 +24,10 @@ Login local opcional y Google OAuth/OIDC opcional (código + PKCE); Google requi
 
 Una persona con acceso a una aplicación (hoy Huella) puede conectarle asistentes de IA mediante su servidor MCP: aprueba cada agente, elige qué puede hacer (leer, crear y editar, eliminar; este último apagado por defecto), ve su actividad y lo revoca cuando quiera. El agente actúa solo en nombre de quien lo autorizó y nunca con más permisos que ella. Pantallas `/agentes` y `/agentes/autorizar`; reglas en `docs/SECURITY.md`.
 
+## Respaldos y almacenamiento
+
+Solo el Owner/Superuser (permisos `platform.backups.*` y `platform.storage.read`) ve en Workspace dos pantallas: **Respaldos**, donde elige cada cuánto se respalda la base (6, 12, 24 horas o semanal), la hora preferida y cuántos días se conservan, pide un respaldo adicional (se hace en el siguiente ciclo horario, con un retraso máximo declarado) y ve el historial y la salud; y **Almacenamiento**, de solo lectura, con el uso de la base frente a un límite configurable (0,5 GiB por defecto), el reparto por esquema y tabla, el crecimiento y una proyección con alertas al 80 % y 90 %. Pastel no guarda ningún token de GitHub; todo cambio y toda consulta quedan auditados.
+
 ## Fixtures de QA locales
 
 Cuentas, contraseñas y protección: `docs/TESTING.md` §5 y `docs/SECURITY.md`, «Cuentas de prueba locales».
