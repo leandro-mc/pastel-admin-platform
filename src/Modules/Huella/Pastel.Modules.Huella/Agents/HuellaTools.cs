@@ -13,6 +13,7 @@ using Pastel.Modules.Huella.Features.MyProfile;
 using Pastel.Modules.Huella.Features.PublicContent;
 using Pastel.Modules.Huella.Features.Publication;
 using Pastel.Modules.Huella.Features.Studio;
+using Pastel.Modules.Huella.Features.StudioBackup;
 using Pastel.SharedKernel;
 
 namespace Pastel.Modules.Huella.Agents;
@@ -30,6 +31,7 @@ internal sealed class HuellaTools(
     ContentHandler content,
     BankHandler bank,
     BankBackupHandler backup,
+    StudioBackupHandler studioBackup,
     StudioHandler studio,
     LetterHandler letters,
     EmailHandler emails,
@@ -157,6 +159,35 @@ internal sealed class HuellaTools(
         }
 
         return AgentResults.From(await backup.ImportAsync(parsed, ct));
+    }
+
+    [McpServerTool(Name = "huella_export_studio_backup", ReadOnly = true), HuellaTool(AgentScope.Read, AssistantHidden = true)]
+    [Description("Respaldo JSON de las ofertas (con su estado y seguimiento), los CV, las cartas, los correos y el contenido del perfil público (sin banco, claves ni enlace).")]
+    public async Task<CallToolResult> ExportStudioBackup(CancellationToken ct) => AgentResults.From(await studioBackup.ExportAsync(ct));
+
+    [McpServerTool(Name = "huella_import_studio_backup", Destructive = true, Idempotent = true), HuellaTool(AgentScope.Delete)]
+    [Description("FUNDE un respaldo de ofertas y documentos: agrega lo nuevo, ACTUALIZA lo que ya existe (mismo id) con lo del archivo y conserva lo demás. Todo o nada, con las mismas validaciones. Con dryRun=true solo informa qué pasaría. Solo si la persona lo pidió.")]
+    public async Task<CallToolResult> ImportStudioBackup(
+        [Description("El respaldo, tal como lo devuelve huella_export_studio_backup.")] JsonElement backupFile,
+        [Description("true = simular sin guardar nada.")] bool? dryRun,
+        CancellationToken ct)
+    {
+        if (backupFile.GetRawText().Length > 1024 * 1024)
+        {
+            return AgentResults.Fail(Error.Validation("huella.studio.backup_invalid", "El respaldo no puede superar 1 MB por llamada."));
+        }
+
+        StudioBackupFile? parsed;
+        try
+        {
+            parsed = backupFile.Deserialize<StudioBackupFile>(Web);
+        }
+        catch (JsonException)
+        {
+            return AgentResults.Fail(Error.Validation("huella.studio.backup_invalid", "El respaldo no tiene el formato esperado."));
+        }
+
+        return AgentResults.From(await studioBackup.ImportAsync(parsed, dryRun == true, ct));
     }
 
     // ───────────────────────────── Ofertas ─────────────────────────────

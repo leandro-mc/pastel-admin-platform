@@ -13,6 +13,9 @@ internal sealed record SectionStatus(string Id, string Status, DateTimeOffset? U
 
 internal sealed record ContentView(ContentDoc Es, ContentDoc En, IReadOnlyList<SectionStatus> Sections);
 
+/// <summary>Resultado de fundir un respaldo: cuántas secciones se actualizaron y cuáles se omitieron por no pasar las reglas.</summary>
+internal sealed record ContentMergeResult(int Updated, IReadOnlyList<string> Skipped);
+
 /// <summary>
 /// Contenido del perfil público. La persona edita el español; el inglés lo reescribe la IA sección por sección. Lo que se
 /// edita o se importa se valida contra los máximos de cada sección y contra el banco (los hechos no se pueden cambiar a mano
@@ -65,6 +68,63 @@ internal sealed class ContentHandler(HuellaDbContext db, OwnerProfiles owners, B
     }
 
     // ───────────────────────────── IA: generar desde el banco ─────────────────────────────
+    // ───────────────────────────── Respaldo ─────────────────────────────
+
+    /// <summary>
+    /// Funde el contenido de un respaldo sin guardar (lo hace quien llama, dentro de su transacción): cada sección que el
+    /// archivo trae en español se valida como si la persona la hubiera editado (mismos máximos y mismos hechos del banco) y
+    /// reemplaza la de aquí, con su inglés si lo trae; las secciones que el archivo no trae se conservan. El inglés queda «al
+    /// día» solo si el archivo así lo marcaba. Una sección que no pasa las reglas se omite y se informa; no detiene el resto.
+    /// </summary>
+    public async Task<ContentMergeResult> MergeBackupAsync(Profile profile, ContentDoc? fileEs, ContentDoc? fileEn, IReadOnlyList<SectionStatus>? fileSections, CancellationToken cancellationToken)
+    {
+        if (fileEs is null)
+        {
+            return new ContentMergeResult(0, []);
+        }
+
+        var records = await loader.LoadAsync(profile.Id, cancellationToken);
+        var row = await RowAsync(profile, cancellationToken);
+        var (es, en, state) = Parse(row);
+        var updated = 0;
+        var skipped = new List<string>();
+        foreach (var section in ContentSections.All)
+        {
+            if (ContentSections.IsEmpty(fileEs, section))
+            {
+                continue;
+            }
+
+            var errors = new FieldErrors();
+            var cleanEs = Sanitize(section, fileEs, records, errors);
+            var hasEn = fileEn is not null && !ContentSections.IsEmpty(fileEn, section);
+            var cleanEn = hasEn ? Sanitize(section, fileEn!, records, errors) : null;
+            if (errors.Any)
+            {
+                skipped.Add(section);
+                continue;
+            }
+
+            ContentSections.Copy(cleanEs, es, section);
+            if (cleanEn is not null)
+            {
+                ContentSections.Copy(cleanEn, en, section);
+            }
+
+            var esHash = ContentSections.Hash(es, section);
+            var wasReady = fileSections?.Any(s => s.Id == section && s.Status == "ready") == true;
+            Touch(state, section, esHash, enFromHash: cleanEn is not null && wasReady ? esHash : null);
+            updated++;
+        }
+
+        if (updated > 0)
+        {
+            Save(row, es, en, state);
+        }
+
+        return new ContentMergeResult(updated, skipped);
+    }
+
     public async Task<Result<AiTaskPackage>> GeneratePackageAsync(IReadOnlyList<string>? requested, CancellationToken cancellationToken)
     {
         var sections = Resolve(requested);

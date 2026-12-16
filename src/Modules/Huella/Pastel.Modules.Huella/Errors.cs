@@ -95,6 +95,18 @@ internal static class HuellaErrors
     public static Error BankBackupInvalid(IReadOnlyDictionary<string, string[]> details) =>
         Error.Validation("huella.bank.backup_invalid", "El respaldo tiene datos que no se pueden importar. No se cambió nada: revise lo marcado.", details);
 
+    public static readonly Error StudioBackupNotRecognized = Error.Validation(
+        "huella.studio.backup_not_recognized",
+        "Este archivo no parece un respaldo de ofertas y documentos de Huella. Use un archivo descargado desde «Respaldo»; no se cambió nada.");
+
+    public static readonly Error StudioBackupTooNew = Error.Validation(
+        "huella.studio.backup_too_new",
+        "Este respaldo es de una versión más nueva de Huella. Actualice la aplicación e intente de nuevo; no se cambió nada.");
+
+    /// <summary>El respaldo de ofertas y documentos trae datos que no pasan las reglas: nada se importó (cada clave dice sección, posición y campo).</summary>
+    public static Error StudioBackupInvalid(IReadOnlyDictionary<string, string[]> details) =>
+        Error.Validation("huella.studio.backup_invalid", "El respaldo tiene datos que no se pueden importar. No se cambió nada: revise lo marcado.", details);
+
     public static readonly Error PairNothingPending = Error.Validation(
         "huella.cv.pair_nothing_pending", "Esta versión ya está al día con la otra: no hay cambios por reflejar.");
 
