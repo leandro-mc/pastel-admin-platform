@@ -705,3 +705,46 @@ export const bankImportResultSchema = z.object({
 
 export type BankBackup = z.infer<typeof bankBackupSchema>;
 export type BankImportResult = z.infer<typeof bankImportResultSchema>;
+
+// ───────── Respaldo de ofertas y documentos ─────────
+export const STUDIO_BACKUP_FORMAT = "pastel-huella-studio";
+/** La versión del documento que esta pantalla entiende (la misma que escribe el servidor). */
+export const STUDIO_BACKUP_VERSION = 1;
+
+const looseList = z.array(z.looseObject({})).default([]);
+
+/**
+ * Lo mínimo que la pantalla necesita del archivo para mostrar qué trae. El servidor valida todo lo demás; al importar se
+ * envían los elementos tal cual se leyeron (no esta versión recortada).
+ */
+export const studioBackupSchema = z.looseObject({
+  format: z.literal(STUDIO_BACKUP_FORMAT),
+  version: z.number().int().min(1),
+  exportedAt: z.string().optional(),
+  offers: looseList,
+  cvVersions: looseList,
+  letters: looseList,
+  emails: looseList,
+  publicContent: z.looseObject({}).nullable().optional(),
+});
+
+const sectionOutcomeSchema = z.object({
+  created: z.number(),
+  updated: z.number(),
+  unchanged: z.number(),
+  kept: z.number(),
+});
+
+export const studioImportResultSchema = z.object({
+  dryRun: z.boolean(),
+  offers: sectionOutcomeSchema,
+  cvVersions: sectionOutcomeSchema,
+  letters: sectionOutcomeSchema,
+  emails: sectionOutcomeSchema,
+  publicContentSections: z.number(),
+  skippedPublicContent: z.array(z.string()),
+});
+
+export type StudioBackup = z.infer<typeof studioBackupSchema>;
+export type SectionOutcome = z.infer<typeof sectionOutcomeSchema>;
+export type StudioImportResult = z.infer<typeof studioImportResultSchema>;

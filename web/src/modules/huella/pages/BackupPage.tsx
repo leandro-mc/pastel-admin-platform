@@ -7,6 +7,7 @@ import { labelClass } from "@/core/ui/styles";
 import { downloadBankBackup, useBank, useImportBank } from "../api/hooks";
 import type { BankImportResult } from "../api/schemas";
 import { ErrorNotice, Loaded } from "../components/Form";
+import { StudioBackupPanels } from "../components/StudioBackupPanels";
 import { formatDateTime } from "../lib/format";
 import { nestedCard } from "../lib/marker";
 import {
@@ -31,7 +32,7 @@ const summarize = (counts: BackupCounts) =>
     .join(", ");
 
 /**
- * Respaldo del banco: descargar el perfil y el banco completo como JSON e importarlo en esta u otra computadora. Importar
+ * Respaldo del banco (y, debajo, el de ofertas y documentos: `StudioBackupPanels`): descargar el perfil y el banco completo como JSON e importarlo en esta u otra computadora. Importar
  * reemplaza todo y es todo o nada (el servidor deshace cualquier cambio si el archivo trae algo inválido); por eso se muestra
  * qué cambia, se ofrece una copia de lo actual antes y se pide confirmar.
  */
@@ -312,6 +313,8 @@ export function Component() {
           );
         }}
       </Loaded>
+
+      <StudioBackupPanels />
     </div>
   );
 }
