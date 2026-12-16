@@ -16,6 +16,7 @@ using Pastel.Modules.Huella.Features.PublicContent;
 using Pastel.Modules.Huella.Features.PublicProfile;
 using Pastel.Modules.Huella.Features.Publication;
 using Pastel.Modules.Huella.Features.Studio;
+using Pastel.Modules.Huella.Features.StudioBackup;
 using Pastel.Platform.Errors;
 using Pastel.Platform.Security;
 
@@ -39,6 +40,7 @@ internal static class HuellaEndpoints
         services.AddScoped<BankHandler>();
         services.AddScoped<BankBackupHandler>();
         services.AddScoped<StudioHandler>();
+        services.AddScoped<StudioBackupHandler>();
         services.AddScoped<ContentHandler>();
         services.AddScoped<LetterHandler>();
         services.AddScoped<EmailHandler>();
@@ -131,6 +133,25 @@ internal static class HuellaEndpoints
 
         // Estudio de CV
         var studio = api.MapGroup("/studio");
+
+        // Respaldo de ofertas y documentos (aparte del del banco): descargar todo como JSON e importarlo fusionando (agrega lo
+        // nuevo, actualiza lo que está en ambos y conserva el resto), todo o nada; `?dryRun=true` simula y no guarda.
+        studio.MapGet("/backup/export", async (StudioBackupHandler h, HttpContext http, CancellationToken ct) =>
+        {
+            var export = await h.ExportAsync(ct);
+            if (export.IsFailure)
+            {
+                return PastelProblem.From(export.Error, http);
+            }
+
+            // Datos personales: que ningún intermediario ni el navegador lo guarde.
+            http.Response.Headers.CacheControl = "no-store";
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(export.Value, BackupJson);
+            return Results.File(bytes, "application/json", $"huella-ofertas-y-documentos-{export.Value.ExportedAt:yyyy-MM-dd}.json");
+        }).RequirePermission(read);
+        studio.MapPost("/backup/import", async (StudioBackupFile input, bool? dryRun, StudioBackupHandler h, HttpContext http, CancellationToken ct) =>
+            (await h.ImportAsync(input, dryRun == true, ct)).ToResponse(http)).RequirePermission(write);
+
         studio.MapGet("/offers", async (StudioHandler h, HttpContext http, CancellationToken ct) => (await h.ListOffersAsync(ct)).ToResponse(http)).RequirePermission(read);
         studio.MapPost("/offers", async (OfferInput i, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.CreateOfferAsync(i, ct)).ToResponse(http, StatusCodes.Status201Created)).RequirePermission(write);
         studio.MapGet("/offers/{offerId:guid}", async (Guid offerId, StudioHandler h, HttpContext http, CancellationToken ct) => (await h.GetOfferAsync(offerId, ct)).ToResponse(http)).RequirePermission(read);
