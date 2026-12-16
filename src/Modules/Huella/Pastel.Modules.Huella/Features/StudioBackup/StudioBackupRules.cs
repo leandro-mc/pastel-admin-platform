@@ -171,44 +171,44 @@ internal static class StudioBackupRules
         switch (node)
         {
             case JsonObject obj:
-            {
-                var result = new JsonObject();
-                foreach (var (key, child) in obj)
                 {
-                    result[key] = Clean(child, depth + 1, state);
-                }
+                    var result = new JsonObject();
+                    foreach (var (key, child) in obj)
+                    {
+                        result[key] = Clean(child, depth + 1, state);
+                    }
 
-                return result;
-            }
+                    return result;
+                }
 
             case JsonArray array:
-            {
-                if (array.Count > MaxArrayItems)
                 {
-                    state.Problem = $"Una lista tiene demasiados elementos (máximo {MaxArrayItems}).";
-                    return null;
-                }
+                    if (array.Count > MaxArrayItems)
+                    {
+                        state.Problem = $"Una lista tiene demasiados elementos (máximo {MaxArrayItems}).";
+                        return null;
+                    }
 
-                var result = new JsonArray();
-                foreach (var item in array)
-                {
-                    result.Add(Clean(item, depth + 1, state));
-                }
+                    var result = new JsonArray();
+                    foreach (var item in array)
+                    {
+                        result.Add(Clean(item, depth + 1, state));
+                    }
 
-                return result;
-            }
+                    return result;
+                }
 
             case JsonValue scalar when scalar.TryGetValue<string>(out var text):
-            {
-                var clean = TextInput.Clean(text);
-                if (clean.Length > MaxStringChars)
                 {
-                    state.Problem = $"Un texto supera el máximo de {MaxStringChars} caracteres.";
-                    return null;
-                }
+                    var clean = TextInput.Clean(text);
+                    if (clean.Length > MaxStringChars)
+                    {
+                        state.Problem = $"Un texto supera el máximo de {MaxStringChars} caracteres.";
+                        return null;
+                    }
 
-                return JsonValue.Create(clean);
-            }
+                    return JsonValue.Create(clean);
+                }
 
             default:
                 return node.DeepClone();
