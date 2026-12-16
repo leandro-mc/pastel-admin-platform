@@ -23,7 +23,7 @@ public sealed class HuellaAssistantDefinitionTests
     private static readonly string[] Hidden =
     [
         "huella_ai_package", "huella_ai_result", "huella_cv_section_package", "huella_cv_section_result", "huella_download_cv",
-        "huella_download_letter", "huella_export_backup",
+        "huella_download_letter", "huella_export_backup", "huella_export_studio_backup",
     ];
 
     private static readonly IReadOnlyList<(string Name, AgentToolAttribute Mark, McpServerToolAttribute Tool)> Tools = typeof(HuellaTools)
@@ -36,7 +36,7 @@ public sealed class HuellaAssistantDefinitionTests
     [Fact]
     public void Only_publishing_and_the_tools_that_spend_the_persons_ai_ask_for_confirmation_beyond_the_delete_level()
     {
-        Assert.Equal(64, Tools.Count);
+        Assert.Equal(66, Tools.Count);
         Assert.Equal(HighImpact.Order(), Tools.Where(t => t.Mark.HighImpact).Select(t => t.Name).Order());
         Assert.All(Tools.Where(t => t.Mark.HighImpact), t =>
         {
@@ -55,6 +55,7 @@ public sealed class HuellaAssistantDefinitionTests
         Assert.All(Tools.Where(t => t.Mark.AssistantHidden), t => Assert.True(t.Tool.ReadOnly || t.Name is "huella_ai_result" or "huella_cv_section_result", $"{t.Name}: solo se oculta lo que no sirve en un chat."));
         Assert.All(Tools.Where(t => t.Mark.Scope == AgentScope.Delete), t => Assert.False(t.Mark.AssistantHidden || t.Mark.HighImpact));
         Assert.Contains(Tools, t => t.Name == "huella_import_backup" && t.Mark.Scope == AgentScope.Delete && !t.Mark.AssistantHidden);
+        Assert.Contains(Tools, t => t.Name == "huella_import_studio_backup" && t.Mark.Scope == AgentScope.Delete && !t.Mark.AssistantHidden);
         Assert.Contains(Tools, t => t.Name == "huella_regenerate_public_link" && t.Mark.Scope == AgentScope.Delete && !t.Mark.AssistantHidden);
     }
 

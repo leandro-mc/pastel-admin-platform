@@ -5,7 +5,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { z } from "zod";
-import { api } from "@/core/api";
+import { api, ApiError, isApiError } from "@/core/api";
 import {
   aiModelSchema,
   aiPackageSchema,
@@ -14,6 +14,7 @@ import {
   aiTaskPackageSchema,
   bankImportResultSchema,
   bankSchema,
+  studioImportResultSchema,
   cvSectionSchema,
   contentViewSchema,
   emailSchema,
@@ -32,6 +33,13 @@ import {
   versionSchema,
   versionSummarySchema,
 } from "./schemas";
+import type { StudioImportResult } from "./schemas";
+import {
+  mergeOutcomes,
+  shiftErrorPaths,
+  splitStudioBackup,
+  type StudioBatch,
+} from "../lib/studioBackup";
 
 const base = "/api/huella";
 
@@ -700,6 +708,69 @@ export function useImportBank() {
       api.post(`${base}/bank/import`, bankImportResultSchema, document),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: huellaKeys.all });
+    },
+  });
+}
+
+/** Descarga el respaldo de ofertas y documentos (ofertas, CV, cartas, correos y perfil público) como un archivo JSON. */
+export async function downloadStudioBackup(fileName: string) {
+  const blob = await api.blob(`${base}/studio/backup/export`, { retries: 0 });
+  saveFile(blob, fileName);
+}
+
+/**
+ * Importa un respaldo de ofertas y documentos fusionándolo con lo que hay: agrega lo nuevo, actualiza lo que está en ambos y
+ * conserva lo demás. El archivo viaja en partes (nginx limita cada petición a 1 MB): primero se simulan todas (no guardan nada)
+ * y solo si todas pasan se aplican, así un problema se detecta antes de cambiar algo. Con `dryRun` solo se simula.
+ */
+export function useImportStudioBackup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      raw: Record<string, unknown>;
+      dryRun: boolean;
+      onProgress?: (done: number, total: number) => void;
+    }) => {
+      const batches = splitStudioBackup(input.raw);
+      const send = async (batch: StudioBatch, dryRun: boolean) => {
+        try {
+          return await api.post(
+            `${base}/studio/backup/import${dryRun ? "?dryRun=true" : ""}`,
+            studioImportResultSchema,
+            batch.body,
+          );
+        } catch (error) {
+          if (!isApiError(error) || Object.keys(error.errors).length === 0)
+            throw error;
+          throw new ApiError({
+            status: error.status,
+            code: error.code,
+            detail: error.detail,
+            traceId: error.traceId,
+            cause: error,
+            errors: shiftErrorPaths(error.errors, batch.section, batch.start),
+          });
+        }
+      };
+      const total = batches.length * (input.dryRun ? 1 : 2);
+      let done = 0;
+      const step = () => input.onProgress?.(++done, total);
+      const simulated: StudioImportResult[] = [];
+      for (const batch of batches) {
+        simulated.push(await send(batch, true));
+        step();
+      }
+      if (input.dryRun) return mergeOutcomes(batches, simulated);
+      const applied: StudioImportResult[] = [];
+      for (const batch of batches) {
+        applied.push(await send(batch, false));
+        step();
+      }
+      return mergeOutcomes(batches, applied);
+    },
+    onSuccess: (_result, input) => {
+      if (!input.dryRun)
+        void client.invalidateQueries({ queryKey: huellaKeys.all });
     },
   });
 }

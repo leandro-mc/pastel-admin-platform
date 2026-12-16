@@ -295,7 +295,7 @@ export const strings = {
         "Perfil (nombre, contacto y enlaces), notas privadas, experiencias y proyectos con sus logros, habilidades, competencias, educación, certificaciones e idiomas.",
       excludesTitle: "Qué no incluye",
       excludes:
-        "Las claves de IA, el enlace público, las ofertas, los CV ni las cartas. Cada computadora conserva lo suyo en esas partes.",
+        "Las claves de IA, el enlace público, las ofertas, los CV, las cartas ni los correos (esos van en «Ofertas y documentos», más abajo). Cada computadora conserva lo suyo en esas partes.",
       privacy:
         "El archivo lleva sus datos personales sin cifrar (contacto, expectativa salarial, notas privadas). Guárdelo en un lugar privado y no lo comparta.",
       download: "Descargar respaldo (.json)",
@@ -351,6 +351,88 @@ export const strings = {
       educations: "Educación",
       certifications: "Certificaciones",
       languages: "Idiomas",
+    },
+    studio: {
+      sections: {
+        offers: "Ofertas",
+        cvVersions: "CV",
+        letters: "Cartas",
+        emails: "Correos",
+      },
+      publicContent: "Perfil público",
+      export: {
+        title: "Exportar ofertas y documentos",
+        description:
+          "Descargue en un archivo JSON aparte sus ofertas guardadas, su estado y seguimiento, y los CV, cartas y correos que generó.",
+        today: "Hoy tiene:",
+        includesTitle: "Qué incluye",
+        includes:
+          "Ofertas con su estado, fechas y notas; CV, cartas y correos con sus envíos y su pareja español/inglés; y el contenido redactado del perfil público (español e inglés).",
+        excludesTitle: "Qué no incluye",
+        excludes:
+          "El banco (tiene su propio respaldo, arriba), las claves de IA, el enlace público ni las publicaciones: el perfil se vuelve a publicar.",
+        privacy:
+          "El archivo lleva las ofertas y documentos que envió o va a enviar, sin cifrar. Guárdelo en un lugar privado y no lo comparta.",
+        download: "Descargar ofertas y documentos (.json)",
+        downloading: "Preparando el archivo…",
+        done: "Archivo descargado.",
+        fileName: (date: string) => `huella-ofertas-y-documentos-${date}.json`,
+      },
+      import: {
+        title: "Importar ofertas y documentos",
+        description:
+          "Cargue un archivo descargado desde esta pantalla para sumarlo a lo que ya tiene en este servidor.",
+        howTitle: "Cómo se fusiona",
+        how: "Lo nuevo se agrega. Lo que está en el archivo y aquí (mismo elemento) se actualiza con lo del archivo. Lo que ya tenía aquí y el archivo no trae se conserva. Si algo del archivo no es válido, no se cambia nada.",
+        pick: "Archivo de ofertas y documentos (.json)",
+        exportedOn: "Exportado el",
+        compare: "Qué trae el archivo",
+        fileColumn: "Archivo",
+        todayColumn: "Hoy",
+        publicContentFile: "El archivo trae el contenido del perfil público.",
+        nothing: "El archivo no trae nada para importar.",
+        preview: "Ver qué cambiaría",
+        previewing: "Simulando…",
+        previewTitle: "Si importara ahora",
+        previewHint:
+          "Es una simulación: no se guardó nada. Muestra cuántos elementos se agregarían, actualizarían o quedarían igual.",
+        saveFirst: "Descargar copia de lo actual antes",
+        saveFirstHint:
+          "Lo que se actualiza queda con la versión del archivo; esa copia le permite volver atrás.",
+        run: "Importar y fusionar",
+        clear: "Elegir otro archivo",
+        confirmTitle: "Importar ofertas y documentos",
+        confirmMessage: (counts: string) =>
+          `Se sumará el archivo (${counts}) a lo que ya tiene. Lo que esté en ambos se actualizará con la versión del archivo y no se puede deshacer, salvo con una copia que haya descargado antes.`,
+        confirm: "Importar",
+        working: "Importando…",
+        progress: (done: number, total: number) =>
+          `Importando… parte ${done} de ${total}`,
+        success: "Ofertas y documentos importados.",
+        successDetail: "Resultado:",
+        problemsTitle:
+          "No se importó nada. Corrija esto en el archivo e intente de nuevo:",
+        reasons: {
+          too_big: "El archivo es demasiado grande para leerlo (más de 60 MB).",
+          not_json: "El archivo no es un JSON válido.",
+          not_backup:
+            "Este archivo no parece un respaldo de ofertas y documentos de Huella. Use uno descargado desde esta pantalla.",
+          too_new:
+            "Este respaldo es de una versión más nueva de Huella. Actualice la aplicación e intente de nuevo.",
+        },
+        columns: {
+          created: "Nuevas",
+          updated: "Actualizadas",
+          unchanged: "Iguales",
+          kept: "Se conservan",
+        },
+        skippedContent: (sections: string) =>
+          `Del perfil público se omitieron secciones que no pasan las reglas de hoy: ${sections}.`,
+        contentSections: (n: number) =>
+          n === 1
+            ? "1 sección del perfil público"
+            : `${n} secciones del perfil público`,
+      },
     },
   },
   appearance: {
