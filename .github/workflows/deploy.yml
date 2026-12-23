@@ -31,6 +31,7 @@ jobs:
     outputs:
       api: ${{ steps.scope.outputs.api }}
       web: ${{ steps.scope.outputs.web }}
+      migrations: ${{ steps.scope.outputs.migrations }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -42,24 +43,29 @@ jobs:
           TARGET: ${{ inputs.target }}
           BEFORE: ${{ github.event.before }}
         run: |
-          api=false; web=false
+          api=false; web=false; migrations=false
           if [ "$EVENT" = "workflow_dispatch" ]; then
-            case "$TARGET" in api) api=true ;; web) web=true ;; *) api=true; web=true ;; esac
+            # A mano se respalda siempre que se despliegue la API: no hay diff que mire.
+            case "$TARGET" in api) api=true; migrations=true ;; web) web=true ;; *) api=true; web=true; migrations=true ;; esac
           elif files="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null)" && [ -n "$BEFORE" ]; then
             echo "$files" | grep -Eq '^(src/|Pastel\.slnx|Directory\.|global\.json|\.github/workflows/deploy\.yml)' && api=true
             echo "$files" | grep -Eq '^(web/|deploy/cloudflare/|\.github/workflows/deploy\.yml)' && web=true
+            echo "$files" | grep -Eq '^src/.*/Migrations/' && migrations=true
           else
-            api=true; web=true   # sin punto de comparación (primer push, historia reescrita): se despliega todo
+            api=true; web=true; migrations=true   # sin punto de comparación (primer push, historia reescrita): se despliega todo
           fi
           echo "api=$api" >> "$GITHUB_OUTPUT"
           echo "web=$web" >> "$GITHUB_OUTPUT"
-          echo "Desplegar API: $api · Desplegar web: $web"
+          echo "migrations=$migrations" >> "$GITHUB_OUTPUT"
+          echo "Desplegar API: $api · Desplegar web: $web · Con migraciones: $migrations"
 
   # El respaldo previo comparte el grupo `backup` con el flujo Backup (docs/OPERATIONS.md §8): nunca corren a la vez. Va antes que `api`,
-  # que no avisa a Render hasta que este termine bien (si falla, no se migra).
+  # que no avisa a Render hasta que este termine bien (si falla, no se migra). Solo corre si el despliegue trae migraciones (archivos en
+  # `src/**/Migrations/`) o es a mano: cada respaldo despierta Neon y gasta cómputo del plan gratuito, y sin migraciones no hay nada que
+  # proteger que no cubra el respaldo programado (semanal).
   backup:
     needs: changes
-    if: needs.changes.outputs.api == 'true'
+    if: needs.changes.outputs.api == 'true' && needs.changes.outputs.migrations == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -84,7 +90,8 @@ jobs:
 
   api:
     needs: [changes, backup]
-    if: needs.changes.outputs.api == 'true'
+    # `backup` puede quedar omitido (despliegue sin migraciones): se despliega igual; si falla, no se migra.
+    if: ${{ !cancelled() && needs.changes.outputs.api == 'true' && (needs.backup.result == 'success' || needs.backup.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
